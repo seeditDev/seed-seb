@@ -49,7 +49,7 @@ const POPULAR_SEARCHES = [
   'Web Development',
   'Database',
   'System Design',
-  'AI/ML'
+  'Aptitude'
 ];
 
 const DOMAIN_PILLS = [
@@ -185,6 +185,21 @@ const CourseThumbnailIllustration = ({ category = '', slug = '', title = '' }) =
         <line x1="52" y1="46" x2="80" y2="46" stroke="#94a3b8" strokeWidth="2.5" strokeLinecap="round" />
         <line x1="52" y1="56" x2="74" y2="56" stroke="#cbd5e1" strokeWidth="2" strokeLinecap="round" />
         <line x1="52" y1="64" x2="68" y2="64" stroke="#64748b" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (query.includes('aptitude') || query.includes('logical') || query.includes('verbal') || query.includes('analytical') || query.includes('reasoning') || query.includes('practice-papers')) {
+    return (
+      <svg viewBox="0 0 100 100" fill="none" className="thumb-svg-graphic" xmlns="http://www.w3.org/2000/svg">
+        <rect x="16" y="18" width="68" height="64" rx="12" fill="#1e293b" stroke="#60a5fa" strokeWidth="2" />
+        <path d="M 30 38 L 42 50 L 54 32 L 70 46" stroke="#38bdf8" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="30" cy="38" r="3.5" fill="#fbbf24" />
+        <circle cx="42" cy="50" r="3.5" fill="#fbbf24" />
+        <circle cx="54" cy="32" r="3.5" fill="#fbbf24" />
+        <circle cx="70" cy="46" r="3.5" fill="#fbbf24" />
+        <line x1="28" y1="66" x2="72" y2="66" stroke="#94a3b8" strokeWidth="2.5" strokeLinecap="round" />
+        <line x1="28" y1="73" x2="56" y2="73" stroke="#64748b" strokeWidth="2" strokeLinecap="round" />
       </svg>
     );
   }

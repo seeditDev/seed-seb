@@ -319,11 +319,11 @@ export const fetchLiveCoursesFromFirestore = async (fallbackList = []) => {
 
   // 1. Check in-memory / sessionStorage cache (1-hour TTL)
   const now = Date.now();
-  const CACHE_KEY = 'seed_live_courses_cache_v4';
+  const CACHE_KEY = 'seed_live_courses_cache_v6';
 
   // Purge any legacy caches
   try {
-    ['seed_live_courses_cache', 'seed_live_courses_cache_v2', 'seed_live_courses_cache_v3'].forEach(k => {
+    ['seed_live_courses_cache', 'seed_live_courses_cache_v2', 'seed_live_courses_cache_v3', 'seed_live_courses_cache_v4', 'seed_live_courses_cache_v5'].forEach(k => {
       sessionStorage.removeItem(k);
     });
   } catch (_) {}
@@ -362,8 +362,14 @@ export const fetchLiveCoursesFromFirestore = async (fallbackList = []) => {
       const slug = data.slug || courseId;
       const normTitle = (data.title || '').trim().toLowerCase();
 
-      // Check enabled status
-      const isEnabled = data.enabled !== undefined ? Boolean(data.enabled) : true;
+      // Merge with local rich course modules and topics (ignore stale Firestore docs removed from catalog)
+      const localCourse = fallbackMap[courseId] || fallbackMap[slug] || fallbackMap[data.id];
+      if (!localCourse) {
+        return;
+      }
+
+      // Check enabled status (both local manifest and Firestore flag must allow it)
+      const isEnabled = localCourse.enabled !== false && (data.enabled !== undefined ? Boolean(data.enabled) : true);
       if (!isEnabled) {
         return; // Filter out disabled courses
       }
@@ -372,9 +378,6 @@ export const fetchLiveCoursesFromFirestore = async (fallbackList = []) => {
       if (seenIds.has(courseId) || seenSlugs.has(slug) || (normTitle && seenTitles.has(normTitle))) {
         return;
       }
-
-      // Merge with local rich course modules and topics
-      const localCourse = fallbackMap[courseId] || fallbackMap[slug] || fallbackMap[data.id] || {};
       const mergedCourse = {
         ...localCourse,
         ...data,

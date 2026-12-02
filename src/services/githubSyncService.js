@@ -319,11 +319,19 @@ const GITHUB_API_BASE = 'https://api.github.com';
 
 function getHeaders(token) {
   return {
-    Authorization: `Bearer ${token}`,
+    Authorization: `Bearer ${(token || '').trim()}`,
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
     'Content-Type': 'application/json',
   };
+}
+
+function encodeRepoPath(path) {
+  return String(path || '')
+    .split('/')
+    .filter(Boolean)
+    .map(encodeURIComponent)
+    .join('/');
 }
 
 /**
@@ -477,16 +485,14 @@ export async function fetchUserRepositories(token) {
 
 /**
  * Fetch a file from the repository to get its current content and SHA.
- * Includes query timestamp and cache-control to ensure the latest remote SHA.
+ * Includes query timestamp and Fetch cache:'no-store' without sending disallowed CORS headers.
  */
 export async function getRepoFile(token, owner, repo, path) {
-  const url = `${GITHUB_API_BASE}/repos/${owner}/${repo}/contents/${path}?_t=${Date.now()}`;
+  const cleanRepo = slugify(repo || DEFAULT_REPO_NAME);
+  const encodedPath = encodeRepoPath(path);
+  const url = `${GITHUB_API_BASE}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(cleanRepo)}/contents/${encodedPath}?_t=${Date.now()}`;
   const res = await fetch(url, {
-    headers: {
-      ...getHeaders(token),
-      'Cache-Control': 'no-cache, no-store, must-revalidate',
-      'Pragma': 'no-cache',
-    },
+    headers: getHeaders(token),
     cache: 'no-store',
   });
 
@@ -512,6 +518,8 @@ export async function getRepoFile(token, owner, repo, path) {
  * Handles HTTP 409 Conflict / SHA mismatch gracefully by auto-resolving to latest remote SHA.
  */
 export async function putRepoFile(token, owner, repo, path, contentStr, commitMessage, sha = null, author = null, retryCount = 0) {
+  const cleanRepo = slugify(repo || DEFAULT_REPO_NAME);
+  const encodedPath = encodeRepoPath(path);
   const bodyPayload = {
     message: commitMessage,
     content: toBase64Utf8(contentStr),
@@ -532,12 +540,10 @@ export async function putRepoFile(token, owner, repo, path, contentStr, commitMe
     };
   }
 
-  const res = await fetch(`${GITHUB_API_BASE}/repos/${owner}/${repo}/contents/${path}`, {
+  const res = await fetch(`${GITHUB_API_BASE}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(cleanRepo)}/contents/${encodedPath}`, {
     method: 'PUT',
-    headers: {
-      ...getHeaders(token),
-      'Cache-Control': 'no-cache, no-store, must-revalidate',
-    },
+    headers: getHeaders(token),
+    cache: 'no-store',
     body: JSON.stringify(bodyPayload),
   });
 

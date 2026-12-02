@@ -353,6 +353,19 @@ export const buildCompactFirestoreProgress = (progress, course, uid) => {
     .filter(tId => progress.topics[tId]?.checkpoints?.videoWatched || progress.topics[tId]?.videoWatched);
   const completedExamples = Object.keys(progress.topics || {})
     .filter(tId => progress.topics[tId]?.checkpoints?.exampleRun || progress.topics[tId]?.checkpoints?.examplesViewed);
+  const completedPracticeAssessments = Object.keys(progress.topics || {})
+    .filter(tId => progress.topics[tId]?.checkpoints?.practiceAssessmentPassed);
+  const practiceAssessmentScores = {};
+  const practiceTestScores = {};
+  Object.keys(progress.topics || {}).forEach(tId => {
+    const tp = progress.topics[tId];
+    if (typeof tp?.practiceAssessmentScore === 'number') {
+      practiceAssessmentScores[tId] = tp.practiceAssessmentScore;
+    }
+    if (tp?.practiceTestScores && Object.keys(tp.practiceTestScores).length > 0) {
+      practiceTestScores[tId] = tp.practiceTestScores;
+    }
+  });
 
   // 5. Solved practice problems map per topic
   const solvedProblemsMap = {};
@@ -414,6 +427,9 @@ export const buildCompactFirestoreProgress = (progress, course, uid) => {
     completedReadings,
     completedVideos,
     completedExamples,
+    completedPracticeAssessments,
+    practiceAssessmentScores,
+    practiceTestScores,
     passedCheckpoints,
     solvedProblems: solvedProblemsMap,
     msaResults,                                    // ONLY marks
@@ -483,6 +499,9 @@ export const hydrateProgressFromFirestore = (firestoreData, course) => {
   const completedReadingSet = new Set(firestoreData.completedReading || firestoreData.completedReadings || []);
   const completedVideoSet = new Set(firestoreData.completedVideos || []);
   const completedExampleSet = new Set(firestoreData.completedExamples || []);
+  const completedPracticeAssessmentSet = new Set(firestoreData.completedPracticeAssessments || []);
+  const practiceAssessmentScores = firestoreData.practiceAssessmentScores || {};
+  const practiceTestScores = firestoreData.practiceTestScores || {};
   const passedCpSet = new Set(firestoreData.passedCheckpoints || []);
 
   course.modules?.forEach((m) => {
@@ -505,12 +524,15 @@ export const hydrateProgressFromFirestore = (firestoreData, course) => {
         currentPageIdx: isOngoing ? (firestoreData.ongoingPageIdx || 0) : 0,
         passedCheckpoints: topicCps.map(cp => cp.checkpointId).filter(id => passedCpSet.has(id)),
         solvedProblems: topicSolved,
+        practiceAssessmentScore: practiceAssessmentScores[t.topicId] ?? (isCompleted ? 100 : null),
+        practiceTestScores: practiceTestScores[t.topicId] || {},
         checkpoints: {
           quickCheck: isCompleted || passedCpSet.has(`cp-${t.topicId}`),
           practiceSolved: isCompleted || (practiceList.length > 0 && practiceList.every((q, idx) => {
             const rawId = typeof q === 'string' ? q : (q.problemId || q.questionId || q.id || `P_${idx + 1}`);
             return topicSolved.includes(rawId) || topicSolved.includes(`${rawId}_v${idx + 1}`);
           })),
+          practiceAssessmentPassed: isCompleted || completedPracticeAssessmentSet.has(t.topicId),
           videoWatched: isCompleted || completedVideoSet.has(t.topicId),
           readingCompleted: isCompleted || completedReadingSet.has(t.topicId),
           exampleRun: isCompleted || completedExampleSet.has(t.topicId),
@@ -1034,19 +1056,29 @@ export const findTopicInCourse = (course, topicId) => {
  */
 export const getTopicAvailableRequirements = (topic) => {
   if (!topic) return [];
+
+  if (topic.mode === 'PRACTICE_PAPERS' || (topic.practiceTests && topic.practiceTests.length > 0)) {
+    return ['practice_papers'];
+  }
+
   const reqs = ['lesson'];
 
-  const hasExamples = 
+  const hasExamples =
     (topic.codeExamples && topic.codeExamples.length > 0) ||
     (topic.pages && topic.pages.some(p => p.codeCard)) ||
     (topic.lessonContent?.codeExamples && topic.lessonContent.codeExamples.length > 0);
   if (hasExamples) reqs.push('examples');
 
-  const hasPractice = 
+  const hasPractice =
     (topic.practiceProblems && topic.practiceProblems.length > 0) ||
     (topic.practiceQuestions && topic.practiceQuestions.length > 0) ||
     (topic.codingQuestions && topic.codingQuestions.length > 0);
   if (hasPractice) reqs.push('practice');
+
+  const hasPracticeAssessment =
+    (topic.practiceAssessment?.questions && topic.practiceAssessment.questions.length > 0) ||
+    Boolean(topic.practiceAssessment?.enabled);
+  if (hasPracticeAssessment) reqs.push('practice_assessment');
 
   return reqs;
 };
@@ -1134,6 +1166,27 @@ export const getTopicActivityStatus = (topic, topicProgress) => {
         done,
         count: practiceList.length > 0 ? `${countSolved}/${practiceList.length}` : undefined
       });
+    } else if (req === 'practice_assessment') {
+      const done = isTopicMarkedCompleted || Boolean(cp.practiceAssessmentPassed);
+      if (done) completedCount++;
+      items.push({
+        key: 'practice_assessment',
+        label: 'Practice Assessment',
+        done,
+        score: topicProgress?.practiceAssessmentScore ?? null
+      });
+    } else if (req === 'practice_papers') {
+      const testsList = topic.practiceTests || [];
+      const solvedSet = new Set(solved);
+      const completedTests = testsList.filter(t => solvedSet.has(t.testId)).length;
+      const done = isTopicMarkedCompleted || (testsList.length > 0 && completedTests >= testsList.length);
+      if (done) completedCount++;
+      items.push({
+        key: 'practice_papers',
+        label: 'Practice Tests',
+        done,
+        count: testsList.length > 0 ? `${completedTests}/${testsList.length}` : undefined
+      });
     }
   }
 
@@ -1148,12 +1201,9 @@ export const getTopicActivityStatus = (topic, topicProgress) => {
 };
 
 /**
- * Record a solved coding practice problem for a topic.
+ * Ensure a topic progress entry exists inside the course progress object.
  */
-export const recordTopicPracticeSolved = async (uid, course, moduleId, topicId, problemIdOrIds) => {
-  if (!course || !topicId) return null;
-  const courseId = course.courseId;
-  const progress = getLatestLocalProgress(uid, course) || await getCourseProgress(uid, course);
+const ensureTopicProgressEntry = (progress, topicId) => {
   if (!progress.topics[topicId]) {
     progress.topics[topicId] = {
       topicId,
@@ -1162,12 +1212,53 @@ export const recordTopicPracticeSolved = async (uid, course, moduleId, topicId, 
       currentPageIdx: 0,
       passedCheckpoints: [],
       solvedProblems: [],
+      practiceAssessmentScore: null,
+      practiceTestScores: {},
       checkpoints: {}
     };
   }
+  const tp = progress.topics[topicId];
+  if (!tp.solvedProblems) tp.solvedProblems = [];
+  if (!tp.checkpoints) tp.checkpoints = {};
+  if (!tp.practiceTestScores) tp.practiceTestScores = {};
+  return tp;
+};
 
+/**
+ * Recompute topic completion, course percentage, graduation state, and persist progress.
+ */
+const commitTopicProgressMutation = (uid, course, progress, topicId, topicObj, flushReason) => {
   const topicProg = progress.topics[topicId];
-  if (!topicProg.solvedProblems) topicProg.solvedProblems = [];
+  if (topicProg && isTopicRequirementsSatisfied(topicObj, topicProg)) {
+    topicProg.completed = true;
+    if (!topicProg.completedAt) topicProg.completedAt = new Date().toISOString();
+    awardCourseMilestone(uid, progress, course, 'topic_complete', topicId, COURSE_GAMIFICATION_SPEC.TOPIC_COMPLETION_XP, COURSE_GAMIFICATION_SPEC.TOPIC_COMPLETION_CREDITS);
+  }
+
+  const totalTopics = Object.keys(progress.topics).length;
+  const completedTopics = Object.values(progress.topics).filter(t => t.completed).length;
+  progress.completedTopics = completedTopics;
+  progress.totalTopics = totalTopics;
+  progress.percentage = calculateLiveCoursePercentage(progress, course);
+  progress.hasStarted = true;
+  progress.status = progress.percentage >= 100 ? 'COMPLETED' : 'IN_PROGRESS';
+  progress.lastActivityAt = new Date().toISOString();
+
+  checkCourseGraduation(uid, progress, course);
+  saveLocalCourseProgress(uid, course.courseId, progress);
+  syncCourseProgressToFirestore(uid, course.courseId, progress, course);
+  flushActiveSessionTime(flushReason);
+  return progress;
+};
+
+/**
+ * Record a solved practice problem or aptitude practice question for a topic.
+ */
+export const recordTopicPracticeSolved = async (uid, course, moduleId, topicId, problemIdOrIds) => {
+  if (!course || !topicId) return null;
+  const courseId = course.courseId;
+  const progress = getLatestLocalProgress(uid, course) || await getCourseProgress(uid, course);
+  const topicProg = ensureTopicProgressEntry(progress, topicId);
 
   const incomingIds = Array.isArray(problemIdOrIds) ? problemIdOrIds : [problemIdOrIds].filter(Boolean);
   incomingIds.forEach(id => {
@@ -1195,40 +1286,63 @@ export const recordTopicPracticeSolved = async (uid, course, moduleId, topicId, 
     });
   }
   const allProblemsSolved = practiceList.length > 0 ? solvedCount >= practiceList.length : true;
-
-  if (!topicProg.checkpoints) topicProg.checkpoints = {};
   topicProg.checkpoints.practiceSolved = allProblemsSolved;
 
   const primaryId = incomingIds[0] || 'p';
   awardCourseMilestone(uid, progress, course, 'practice', `${topicId}_${primaryId}`, COURSE_GAMIFICATION_SPEC.TOPIC_PRACTICE_XP, COURSE_GAMIFICATION_SPEC.TOPIC_PRACTICE_CREDITS);
 
-  if (isTopicRequirementsSatisfied(topicObj, topicProg)) {
-    topicProg.completed = true;
-    if (!topicProg.completedAt) topicProg.completedAt = new Date().toISOString();
-    awardCourseMilestone(uid, progress, course, 'topic_complete', topicId, COURSE_GAMIFICATION_SPEC.TOPIC_COMPLETION_XP, COURSE_GAMIFICATION_SPEC.TOPIC_COMPLETION_CREDITS);
-  }
+  commitTopicProgressMutation(uid, course, progress, topicId, topicObj, 'practice_solved');
 
-  const totalTopics = Object.keys(progress.topics).length;
-  const completedTopics = Object.values(progress.topics).filter(t => t.completed).length;
-  progress.completedTopics = completedTopics;
-  progress.totalTopics = totalTopics;
-  progress.percentage = calculateLiveCoursePercentage(progress, course);
-  progress.hasStarted = true;
-  progress.status = progress.percentage >= 100 ? 'COMPLETED' : 'IN_PROGRESS';
-  progress.lastActivityAt = new Date().toISOString();
-
-  checkCourseGraduation(uid, progress, course);
-
-  saveLocalCourseProgress(uid, courseId, progress);
-  syncCourseProgressToFirestore(uid, courseId, progress, course);
-
-  flushActiveSessionTime('practice_solved');
   try {
     const authData = JSON.parse(localStorage.getItem('auth_data') || '{}');
     recordDailyProblemMetric(authData.tenantId, authData.cohortId, courseId, true);
   } catch (_) {}
 
   return progress;
+};
+
+/**
+ * Record completion/attempt of a topic's Practice Assessment (unlocked after Practice Questions).
+ */
+export const recordTopicPracticeAssessment = async (uid, course, moduleId, topicId, { scorePct = 0, passed = false } = {}) => {
+  if (!course || !topicId) return null;
+  const progress = getLatestLocalProgress(uid, course) || await getCourseProgress(uid, course);
+  const topicProg = ensureTopicProgressEntry(progress, topicId);
+
+  const prevBest = typeof topicProg.practiceAssessmentScore === 'number' ? topicProg.practiceAssessmentScore : 0;
+  topicProg.practiceAssessmentScore = Math.max(prevBest, Math.round(scorePct));
+  if (passed) {
+    topicProg.checkpoints.practiceAssessmentPassed = true;
+    awardCourseMilestone(uid, progress, course, 'practice_assessment', topicId, COURSE_GAMIFICATION_SPEC.TOPIC_COMPLETION_XP, COURSE_GAMIFICATION_SPEC.TOPIC_COMPLETION_CREDITS);
+  }
+
+  const topicObj = findTopicInCourse(course, topicId)?.topic;
+  return commitTopicProgressMutation(uid, course, progress, topicId, topicObj, 'practice_assessment');
+};
+
+/**
+ * Record completion of a 30-question test paper inside the Aptitude Practice Papers course.
+ */
+export const recordPracticePaperCompletion = async (uid, course, moduleId, topicId, testId, { scorePct = 0, correctCount = 0, totalCount = 30 } = {}) => {
+  if (!course || !topicId || !testId) return null;
+  const progress = getLatestLocalProgress(uid, course) || await getCourseProgress(uid, course);
+  const topicProg = ensureTopicProgressEntry(progress, topicId);
+
+  if (!topicProg.solvedProblems.includes(testId)) {
+    topicProg.solvedProblems.push(testId);
+    awardCourseMilestone(uid, progress, course, 'practice_paper', `${topicId}_${testId}`, COURSE_GAMIFICATION_SPEC.TOPIC_PRACTICE_XP, COURSE_GAMIFICATION_SPEC.TOPIC_PRACTICE_CREDITS);
+  }
+
+  const prevScore = topicProg.practiceTestScores[testId]?.scorePct ?? 0;
+  topicProg.practiceTestScores[testId] = {
+    scorePct: Math.max(prevScore, Math.round(scorePct)),
+    correctCount,
+    totalCount,
+    completedAt: new Date().toISOString()
+  };
+
+  const topicObj = findTopicInCourse(course, topicId)?.topic;
+  return commitTopicProgressMutation(uid, course, progress, topicId, topicObj, 'practice_paper');
 };
 
 /**

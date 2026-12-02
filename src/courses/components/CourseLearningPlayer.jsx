@@ -12,6 +12,9 @@ import NotesActivity from './activities/NotesActivity';
 import CourseMSAView from './msa/CourseMSAView';
 import CourseOverviewView from './views/CourseOverviewView';
 import CourseCodingPracticeView from './views/CourseCodingPracticeView';
+import CourseAptitudePracticeView from './views/CourseAptitudePracticeView';
+import CoursePracticeAssessmentView from './views/CoursePracticeAssessmentView';
+import CoursePracticePapersView from './views/CoursePracticePapersView';
 import CourseResourcesView from './views/CourseResourcesView';
 import ModuleCompletionModal from './views/ModuleCompletionModal';
 import CourseCertificateModal from './views/CourseCertificateModal';
@@ -19,6 +22,8 @@ import learningEngineService, {
   markTopicCompleted,
   getTopicActivityStatus,
   recordTopicPracticeSolved,
+  recordTopicPracticeAssessment,
+  recordPracticePaperCompletion,
   findTopicInCourse
 } from '../services/learningEngineService';
 import { toast } from 'sonner';
@@ -29,6 +34,26 @@ import '../styles/CourseLearningPlayer.css';
 import '../styles/LessonDelivery.css';
 import '../styles/CourseMSA.css';
 
+const getOrderedTopicSteps = (topic, topicProgress) => {
+  if (!topic) return ['LESSON'];
+  const status = getTopicActivityStatus(topic, topicProgress);
+  const items = status.items || [];
+  if (items.some(i => i.key === 'practice_papers') || topic.mode === 'PRACTICE_PAPERS' || (topic.practiceTests && topic.practiceTests.length > 0)) {
+    return ['PRACTICE_PAPERS'];
+  }
+  const steps = ['LESSON'];
+  if (items.some(i => i.key === 'examples')) steps.push('EXAMPLES');
+  if (items.some(i => i.key === 'practice')) steps.push('PRACTICE');
+  if (items.some(i => i.key === 'practice_assessment')) steps.push('PRACTICE_ASSESSMENT');
+  return steps;
+};
+
+const isAptitudeTopic = (topic) => Boolean(
+  topic?.mode === 'APTITUDE' ||
+  topic?.practiceType === 'APTITUDE_MCQ' ||
+  (topic?.practiceQuestions && topic.practiceQuestions.length > 0 && !topic?.codingQuestions?.length)
+);
+
 const CourseLearningPlayer = ({ course, onExit, user, initialView = 'OVERVIEW' }) => {
   const uid = user?.uid || 'demo-student';
 
@@ -36,7 +61,7 @@ const CourseLearningPlayer = ({ course, onExit, user, initialView = 'OVERVIEW' }
   const firstTop = firstMod?.topics?.[0];
 
   const [activePlayerView, setActivePlayerView] = useState(initialView); // 'CLASS' | 'OVERVIEW'
-  const [activeStep, setActiveStep] = useState('LESSON'); // 'LESSON' | 'CHECKPOINTS' | 'EXAMPLES' | 'PRACTICE' | 'MSA'
+  const [activeStep, setActiveStep] = useState(() => getOrderedTopicSteps(firstTop, null)[0]);
 
   const { entitlement } = useCourseEntitlement(course, user);
 
@@ -115,6 +140,7 @@ const CourseLearningPlayer = ({ course, onExit, user, initialView = 'OVERVIEW' }
       setSelectedModuleId(fMod.moduleId);
       setSelectedTopicId(fTop?.topicId || '');
       setExpandedModules({ [fMod.moduleId]: true });
+      setActiveStep(getOrderedTopicSteps(fTop, null)[0]);
     }
   }, [course?.courseId]);
 
@@ -204,7 +230,7 @@ const CourseLearningPlayer = ({ course, onExit, user, initialView = 'OVERVIEW' }
     // Automatically expand current module and close others
     setExpandedModules({ [module.moduleId]: true });
     setActivePlayerView('CLASS');
-    setActiveStep('LESSON');
+    setActiveStep(getOrderedTopicSteps(topic, progress?.topics?.[topic.topicId])[0]);
     learningEngineService.updateOngoingTopic(uid, course, module.moduleId, topic.topicId, progress);
 
     // On narrow screens auto-close sidebar so student sees content immediately
@@ -294,6 +320,30 @@ const CourseLearningPlayer = ({ course, onExit, user, initialView = 'OVERVIEW' }
     }
   };
 
+  const handlePracticeAssessmentComplete = async (res) => {
+    const targetModId = activeModule?.moduleId || selectedModuleId;
+    const targetTopicId = activeTopic?.topicId || selectedTopicId;
+    const updated = await recordTopicPracticeAssessment(uid, course, targetModId, targetTopicId, res);
+    if (updated) {
+      setProgress({ ...updated });
+    }
+    if (res?.passed) {
+      toast.success(`Practice Assessment passed (${res.scorePct}%)!`);
+    } else {
+      toast.warning(`Scored ${res?.scorePct ?? 0}%. Score at least ${res?.passingPercentage ?? 70}% to pass.`);
+    }
+  };
+
+  const handlePracticePaperComplete = async (testId, res) => {
+    const targetModId = activeModule?.moduleId || selectedModuleId;
+    const targetTopicId = activeTopic?.topicId || selectedTopicId;
+    const updated = await recordPracticePaperCompletion(uid, course, targetModId, targetTopicId, testId, res);
+    if (updated) {
+      setProgress({ ...updated });
+    }
+    toast.success(`Test paper completed (${res?.correctCount ?? 0}/${res?.totalCount ?? 30} correct)`);
+  };
+
   const handleMSAPass = async (res) => {
     if (res?.progress) {
       setProgress({ ...res.progress });
@@ -328,18 +378,13 @@ const CourseLearningPlayer = ({ course, onExit, user, initialView = 'OVERVIEW' }
       });
     }
     setActivePlayerView('CLASS');
-    setActiveStep('LESSON');
+    setActiveStep(getOrderedTopicSteps(nextMod?.topics?.[0], null)[0]);
   };
 
   // Stepping logic for Bottom Sticky Footer
   const availableTopicSteps = useMemo(() => {
-    if (!activeTopic) return ['LESSON'];
-    const steps = ['LESSON'];
-    const items = activeTopicStatus.items || [];
-    if (items.some(i => i.key === 'examples')) steps.push('EXAMPLES');
-    if (items.some(i => i.key === 'practice')) steps.push('PRACTICE');
-    return steps;
-  }, [activeTopic, activeTopicStatus]);
+    return getOrderedTopicSteps(activeTopic, activeTopicProgress);
+  }, [activeTopic, activeTopicProgress]);
 
   const currentStepIdx = availableTopicSteps.indexOf(activeStep);
 
@@ -401,11 +446,7 @@ const CourseLearningPlayer = ({ course, onExit, user, initialView = 'OVERVIEW' }
       const lastTopic = activeModule?.topics?.[activeModule.topics.length - 1];
       if (lastTopic) {
         setSelectedTopicId(lastTopic.topicId);
-        const lastTopicStatus = getTopicActivityStatus(lastTopic, progress?.topics?.[lastTopic.topicId]);
-        const lastSteps = ['LESSON'];
-        if (lastTopicStatus.items.some(i => i.key === 'checkpoints')) lastSteps.push('CHECKPOINTS');
-        if (lastTopicStatus.items.some(i => i.key === 'examples')) lastSteps.push('EXAMPLES');
-        if (lastTopicStatus.items.some(i => i.key === 'practice')) lastSteps.push('PRACTICE');
+        const lastSteps = getOrderedTopicSteps(lastTopic, progress?.topics?.[lastTopic.topicId]);
         setActiveStep(lastSteps[lastSteps.length - 1]);
       }
       return;
@@ -422,11 +463,7 @@ const CourseLearningPlayer = ({ course, onExit, user, initialView = 'OVERVIEW' }
     if (currentTopicIdx > 0) {
       const prevTopic = activeModule.topics[currentTopicIdx - 1];
       setSelectedTopicId(prevTopic.topicId);
-      const prevStatus = getTopicActivityStatus(prevTopic, progress?.topics?.[prevTopic.topicId]);
-      const prevSteps = ['LESSON'];
-      if (prevStatus.items.some(i => i.key === 'checkpoints')) prevSteps.push('CHECKPOINTS');
-      if (prevStatus.items.some(i => i.key === 'examples')) prevSteps.push('EXAMPLES');
-      if (prevStatus.items.some(i => i.key === 'practice')) prevSteps.push('PRACTICE');
+      const prevSteps = getOrderedTopicSteps(prevTopic, progress?.topics?.[prevTopic.topicId]);
       setActiveStep(prevSteps[prevSteps.length - 1]);
       return;
     }
@@ -440,7 +477,7 @@ const CourseLearningPlayer = ({ course, onExit, user, initialView = 'OVERVIEW' }
       const lastTop = prevMod.topics?.[prevMod.topics.length - 1];
       if (lastTop) {
         setSelectedTopicId(lastTop.topicId);
-        setActiveStep('LESSON');
+        setActiveStep(getOrderedTopicSteps(lastTop, progress?.topics?.[lastTop.topicId])[0]);
       }
     }
   };
@@ -840,9 +877,11 @@ const CourseLearningPlayer = ({ course, onExit, user, initialView = 'OVERVIEW' }
                               <div className="tree-sub-activities-stack">
                                 {tStatus.items.map((subItem) => {
                                   const isSubActive = (
-                                    (subItem.key === 'lesson' && activeStep === 'LESSON') ||
+                                    (subItem.key === 'lesson' && (activeStep === 'LESSON' || activeStep === 'CHECKPOINTS')) ||
                                     (subItem.key === 'examples' && activeStep === 'EXAMPLES') ||
-                                    (subItem.key === 'practice' && activeStep === 'PRACTICE')
+                                    (subItem.key === 'practice' && activeStep === 'PRACTICE') ||
+                                    (subItem.key === 'practice_assessment' && activeStep === 'PRACTICE_ASSESSMENT') ||
+                                    (subItem.key === 'practice_papers' && activeStep === 'PRACTICE_PAPERS')
                                   );
 
                                   return (
@@ -938,32 +977,54 @@ const CourseLearningPlayer = ({ course, onExit, user, initialView = 'OVERVIEW' }
 
               {/* In-lesson switch controls for available topic elements */}
               <div className="stage-activities-segmented-bar">
-                <button
-                  className={`stage-seg-btn ${activeStep === 'LESSON' || activeStep === 'CHECKPOINTS' ? 'active' : ''}`}
-                  onClick={() => setActiveStep('LESSON')}
-                >
-                  <FaBookOpen />
-                  <span>Lesson Content</span>
-                </button>
-
-                {activeTopicStatus.items.some(i => i.key === 'examples') && (
+                {availableTopicSteps.includes('PRACTICE_PAPERS') ? (
                   <button
-                    className={`stage-seg-btn ${activeStep === 'EXAMPLES' ? 'active' : ''}`}
-                    onClick={() => setActiveStep('EXAMPLES')}
+                    className={`stage-seg-btn ${activeStep === 'PRACTICE_PAPERS' ? 'active' : ''}`}
+                    onClick={() => setActiveStep('PRACTICE_PAPERS')}
                   >
-                    <FaCode />
-                    <span>Code Examples</span>
+                    <FaFileAlt />
+                    <span>{activeTopic?.practiceTests?.length || 10} Practice Papers</span>
                   </button>
-                )}
+                ) : (
+                  <>
+                    <button
+                      className={`stage-seg-btn ${activeStep === 'LESSON' || activeStep === 'CHECKPOINTS' ? 'active' : ''}`}
+                      onClick={() => setActiveStep('LESSON')}
+                    >
+                      <FaBookOpen />
+                      <span>Lesson Content</span>
+                    </button>
 
-                {activeTopicStatus.items.some(i => i.key === 'practice') && (
-                  <button
-                    className={`stage-seg-btn ${activeStep === 'PRACTICE' ? 'active' : ''}`}
-                    onClick={() => setActiveStep('PRACTICE')}
-                  >
-                    <FaLaptopCode />
-                    <span>Practice Problems</span>
-                  </button>
+                    {activeTopicStatus.items.some(i => i.key === 'examples') && (
+                      <button
+                        className={`stage-seg-btn ${activeStep === 'EXAMPLES' ? 'active' : ''}`}
+                        onClick={() => setActiveStep('EXAMPLES')}
+                      >
+                        <FaCode />
+                        <span>Code Examples</span>
+                      </button>
+                    )}
+
+                    {activeTopicStatus.items.some(i => i.key === 'practice') && (
+                      <button
+                        className={`stage-seg-btn ${activeStep === 'PRACTICE' ? 'active' : ''}`}
+                        onClick={() => setActiveStep('PRACTICE')}
+                      >
+                        <FaLaptopCode />
+                        <span>{isAptitudeTopic(activeTopic) ? 'Practice Questions' : 'Practice Problems'}</span>
+                      </button>
+                    )}
+
+                    {activeTopicStatus.items.some(i => i.key === 'practice_assessment') && (
+                      <button
+                        className={`stage-seg-btn ${activeStep === 'PRACTICE_ASSESSMENT' ? 'active' : ''}`}
+                        onClick={() => setActiveStep('PRACTICE_ASSESSMENT')}
+                      >
+                        <FaAward />
+                        <span>Practice Assessment</span>
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -978,20 +1039,46 @@ const CourseLearningPlayer = ({ course, onExit, user, initialView = 'OVERVIEW' }
                 user={user}
                 onComplete={(res) => handleMSAPass(res)}
                 onBack={() => {
-                  setActiveStep('LESSON');
+                  setActiveStep(getOrderedTopicSteps(activeTopic, activeTopicProgress)[0]);
                 }}
                 passingPercentage={90}
               />
-            ) : activeStep === 'PRACTICE' ? (
-              <CourseCodingPracticeView
+            ) : activeStep === 'PRACTICE_PAPERS' ? (
+              <CoursePracticePapersView
+                topic={activeTopic}
+                module={activeModule}
+                topicProgress={activeTopicProgress}
+                onTestCompleted={(testId, res) => handlePracticePaperComplete(testId, res)}
+                onLaunchMSA={() => handleSelectMSA(activeModule)}
+              />
+            ) : activeStep === 'PRACTICE_ASSESSMENT' ? (
+              <CoursePracticeAssessmentView
                 topic={activeTopic}
                 topicProgress={activeTopicProgress}
-                onBack={() => setActiveStep('LESSON')}
+                onAssessmentComplete={(res) => handlePracticeAssessmentComplete(res)}
                 onContinue={handleNextStep}
-                onCheckpointComplete={() => handleCheckpointComplete('practiceSolved')}
-                onProblemSolved={(pId, allIds) => handlePracticeProblemSolved(pId, allIds)}
-                user={user}
+                onBack={() => setActiveStep(availableTopicSteps.includes('PRACTICE') ? 'PRACTICE' : 'LESSON')}
               />
+            ) : activeStep === 'PRACTICE' ? (
+              isAptitudeTopic(activeTopic) ? (
+                <CourseAptitudePracticeView
+                  topic={activeTopic}
+                  topicProgress={activeTopicProgress}
+                  onBack={() => setActiveStep('LESSON')}
+                  onContinue={handleNextStep}
+                  onProblemSolved={(pId, allIds) => handlePracticeProblemSolved(pId, allIds)}
+                />
+              ) : (
+                <CourseCodingPracticeView
+                  topic={activeTopic}
+                  topicProgress={activeTopicProgress}
+                  onBack={() => setActiveStep('LESSON')}
+                  onContinue={handleNextStep}
+                  onCheckpointComplete={() => handleCheckpointComplete('practiceSolved')}
+                  onProblemSolved={(pId, allIds) => handlePracticeProblemSolved(pId, allIds)}
+                  user={user}
+                />
+              )
             ) : activeStep === 'EXAMPLES' ? (
               <CodeExamplesActivity 
                 topic={activeTopic} 
@@ -1024,6 +1111,8 @@ const CourseLearningPlayer = ({ course, onExit, user, initialView = 'OVERVIEW' }
                     setActiveStep('EXAMPLES');
                   } else if (availableTopicSteps.includes('PRACTICE')) {
                     setActiveStep('PRACTICE');
+                  } else if (availableTopicSteps.includes('PRACTICE_ASSESSMENT')) {
+                    setActiveStep('PRACTICE_ASSESSMENT');
                   } else {
                     // No further sub-activities in this topic: mark topic fully completed
                     const finishedProg = await markTopicCompleted(
@@ -1063,7 +1152,11 @@ const CourseLearningPlayer = ({ course, onExit, user, initialView = 'OVERVIEW' }
 
         <div className="bottom-footer-center-status">
           {activeStep === 'MSA' ? (
-            <span>Module Assessment • MCQ &amp; Coding (Dual 90% Pass Gate)</span>
+            <span>
+              {activeModule?.msa?.codingSection?.problems?.length > 0 || activeModule?.msa?.codingProblems?.length > 0
+                ? 'Module Assessment • MCQ & Coding (Dual 90% Pass Gate)'
+                : 'Module Assessment • 90% Qualifying Cutoff'}
+            </span>
           ) : activeTopicStatus.isCompleted ? (
             <span className="status-all-done"><FaCheckCircle style={{ marginRight: '6px' }} /> All required activities complete for this lesson</span>
           ) : (

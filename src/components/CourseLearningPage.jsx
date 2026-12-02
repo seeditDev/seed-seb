@@ -58,8 +58,10 @@ const CourseLearningPage = () => {
             const cached = JSON.parse(cachedRaw);
             const isHydrated = Boolean(cached?.modules?.[0]?.topics && Array.isArray(cached.modules[0].topics) && cached.modules[0].topics.length > 0);
             const manifest = getCourseById(courseId);
-            const firstTopicContentLen = cached?.modules?.[0]?.topics?.[0]?.lesson?.content?.length || 0;
-            const isContentFresh = firstTopicContentLen > 150;
+            const firstTopic = cached?.modules?.[0]?.topics?.[0];
+            const firstTopicContentLen = firstTopic?.lesson?.content?.length || firstTopic?.pages?.[0]?.content?.length || 0;
+            const isPracticePaperCourse = Boolean(firstTopic?.practiceTests?.length > 0 || cached?.isPracticePapers);
+            const isContentFresh = isPracticePaperCourse || firstTopicContentLen > 150;
             const isUpToDate = (!manifest || ((cached.modules?.length || 0) >= (manifest.modules?.length || 0))) && isContentFresh;
             if (isHydrated && isUpToDate && cached && (cached.courseId === courseId || cached.slug === courseId || cached.id === courseId)) {
               if (isMounted) {

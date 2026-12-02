@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FaCopy, FaCheck } from 'react-icons/fa';
 import DiagramViewer, { MermaidDiagram } from './DiagramEngine';
+import { ProblemImage } from '../../../components/common/ProblemMarkdownRenderer';
 
 /**
  * YouTubeBlock:
@@ -144,7 +145,17 @@ const LessonMarkdownRenderer = ({ content }) => {
         continue;
       }
 
-      // 4. Markdown links: [text](url)
+      // 4. Markdown images: ![alt](url)
+      const imgMatch = remaining.match(/^!\[(.*?)\]\((.*?)\)/);
+      if (imgMatch) {
+        elements.push(
+          <ProblemImage key={`img-${keyIdx++}`} src={imgMatch[2]} alt={imgMatch[1] || 'Lesson Illustration'} />
+        );
+        remaining = remaining.substring(imgMatch[0].length);
+        continue;
+      }
+
+      // 5. Markdown links: [text](url)
       const linkMatch = remaining.match(/^\[(.*?)\]\((.*?)\)/);
       if (linkMatch) {
         elements.push(
@@ -162,8 +173,22 @@ const LessonMarkdownRenderer = ({ content }) => {
         continue;
       }
 
-      // 5. Plain text segment up to next markdown symbol
-      const nextSpecial = remaining.search(/[`*\\[\]]/);
+      // 6. Simple mathematical exponents: x^2 or x^{n+1}
+      const supBraceMatch = remaining.match(/^\^\{([^}]+)\}/);
+      if (supBraceMatch) {
+        elements.push(<sup key={`sup-${keyIdx++}`} className="lesson-sup">{supBraceMatch[1]}</sup>);
+        remaining = remaining.substring(supBraceMatch[0].length);
+        continue;
+      }
+      const supSimpleMatch = remaining.match(/^\^([0-9a-zA-Z]+)(?![0-9a-zA-Z]*\))/);
+      if (supSimpleMatch) {
+        elements.push(<sup key={`sup-${keyIdx++}`} className="lesson-sup">{supSimpleMatch[1]}</sup>);
+        remaining = remaining.substring(supSimpleMatch[0].length);
+        continue;
+      }
+
+      // 7. Plain text segment up to next markdown symbol
+      const nextSpecial = remaining.search(/[`*\\[!^]/);
       if (nextSpecial === -1) {
         elements.push(remaining);
         break;
@@ -241,35 +266,52 @@ const LessonMarkdownRenderer = ({ content }) => {
           );
         }
 
-        // Non-code blocks: split by lines and group into headings, lists, hr, and paragraphs
+        // Non-code blocks: split by lines and group into headings, tables, blockquotes, lists, hr, and paragraphs
         const lines = part.split(/\r?\n/);
         const renderedBlocks = [];
         let currentListItems = [];
         let listType = null; // 'ul' | 'ol'
         let currentParagraph = [];
+        let currentQuoteLines = [];
+
+        const splitTableRow = (rowLine) => {
+          const stripped = rowLine.trim().replace(/^\|/, '').replace(/\|$/, '');
+          return stripped.split(/(?<!\\)\|/).map(c => c.replace(/\\\|/g, '|').trim());
+        };
+
+        const flushQuote = () => {
+          const cleanLines = currentQuoteLines.filter(l => l.trim().length > 0);
+          if (cleanLines.length > 0) {
+            renderedBlocks.push(
+              <blockquote key={`bq-${partIdx}-${renderedBlocks.length}`} className="lesson-blockquote">
+                {cleanLines.map((ql, qIdx) => (
+                  <p key={qIdx} className="lesson-blockquote-line">{renderInline(ql)}</p>
+                ))}
+              </blockquote>
+            );
+          }
+          currentQuoteLines = [];
+        };
 
         const flushList = () => {
           if (currentListItems.length > 0) {
             const listKey = `list-${partIdx}-${renderedBlocks.length}`;
-            if (listType === 'ol') {
-              renderedBlocks.push(
-                <ol key={listKey} className="lesson-ordered-list">
-                  {currentListItems.map((item, idx) => (
-                    <li key={idx}>{renderInline(item)}</li>
-                  ))}
-                </ol>
-              );
-            } else {
-              renderedBlocks.push(
-                <ul key={listKey} className="lesson-bullet-list">
-                  {currentListItems.map((item, idx) => (
-                    <li key={idx} className={item.isNested ? 'nested-item' : ''}>
-                      {renderInline(item.text)}
+            const ListTag = listType === 'ol' ? 'ol' : 'ul';
+            const listCls = listType === 'ol' ? 'lesson-ordered-list' : 'lesson-bullet-list';
+            renderedBlocks.push(
+              <ListTag key={listKey} className={listCls}>
+                {currentListItems.map((item, idx) => {
+                  const text = typeof item === 'string' ? item : item.text;
+                  const indent = typeof item === 'object' ? (item.indentLevel || 0) : 0;
+                  const subCls = item.isSubBullet ? 'nested-sub-bullet' : (indent > 0 ? `nested-item nested-lvl-${Math.min(2, indent)}` : '');
+                  return (
+                    <li key={idx} className={subCls}>
+                      {renderInline(text)}
                     </li>
-                  ))}
-                </ul>
-              );
-            }
+                  );
+                })}
+              </ListTag>
+            );
             currentListItems = [];
             listType = null;
           }
@@ -293,10 +335,76 @@ const LessonMarkdownRenderer = ({ content }) => {
           const line = lines[i];
           const trimmed = line.trim();
 
-          // Empty line: flush active paragraph / list
+          // Empty line: flush active paragraph / list / quote
           if (!trimmed) {
+            flushQuote();
             flushList();
             flushParagraph();
+            continue;
+          }
+
+          // Blockquote lines: > text
+          const quoteMatch = trimmed.match(/^>\s?(.*)$/);
+          if (quoteMatch) {
+            flushList();
+            flushParagraph();
+            currentQuoteLines.push(quoteMatch[1].trim());
+            continue;
+          }
+          flushQuote();
+
+          // Standalone Markdown image line: ![alt](url)
+          const imgLineMatch = trimmed.match(/^!\[(.*?)\]\((.*?)\)$/);
+          if (imgLineMatch) {
+            flushList();
+            flushParagraph();
+            renderedBlocks.push(
+              <div key={`img-blk-${partIdx}-${renderedBlocks.length}`} className="lesson-image-block">
+                <ProblemImage src={imgLineMatch[2]} alt={imgLineMatch[1] || 'Diagram'} />
+              </div>
+            );
+            continue;
+          }
+
+          // Markdown Table block: header row + separator row (| --- | --- |) + body rows
+          if (
+            trimmed.startsWith('|') &&
+            i + 1 < lines.length &&
+            /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$/.test(lines[i + 1].trim())
+          ) {
+            flushList();
+            flushParagraph();
+            const headers = splitTableRow(trimmed);
+            i += 2; // skip separator row
+            const bodyRows = [];
+            while (i < lines.length && lines[i].trim().startsWith('|')) {
+              bodyRows.push(splitTableRow(lines[i]));
+              i++;
+            }
+            i--; // step back so outer loop increments properly
+
+            renderedBlocks.push(
+              <div key={`tbl-${partIdx}-${renderedBlocks.length}`} className="lesson-table-wrapper">
+                <table className="lesson-table">
+                  <thead>
+                    <tr>
+                      {headers.map((h, hIdx) => (
+                        <th key={hIdx}>{renderInline(h)}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {bodyRows.map((row, rIdx) => (
+                      <tr key={rIdx}>
+                        {headers.map((_, cIdx) => (
+                          <td key={cIdx}>{renderInline(row[cIdx] || '')}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            );
             continue;
           }
 
@@ -334,12 +442,16 @@ const LessonMarkdownRenderer = ({ content }) => {
           const bulletMatch = line.match(/^(\s*)([-*•])\s+(.+)$/);
           if (bulletMatch) {
             flushParagraph();
-            if (listType !== 'ul') {
-              flushList();
-              listType = 'ul';
+            const indentLevel = Math.floor(bulletMatch[1].length / 2);
+            if (listType === 'ol' && indentLevel >= 1) {
+              currentListItems.push({ text: bulletMatch[3], indentLevel, isSubBullet: true });
+            } else {
+              if (listType !== 'ul') {
+                flushList();
+                listType = 'ul';
+              }
+              currentListItems.push({ text: bulletMatch[3], indentLevel, isSubBullet: false });
             }
-            const indentLevel = bulletMatch[1].length >= 2;
-            currentListItems.push({ text: bulletMatch[3], isNested: indentLevel });
             continue;
           }
 
@@ -347,11 +459,12 @@ const LessonMarkdownRenderer = ({ content }) => {
           const numMatch = line.match(/^(\s*)(\d+)\.\s+(.+)$/);
           if (numMatch) {
             flushParagraph();
+            const indentLevel = Math.floor(numMatch[1].length / 2);
             if (listType !== 'ol') {
               flushList();
               listType = 'ol';
             }
-            currentListItems.push(numMatch[3]);
+            currentListItems.push({ text: numMatch[3], indentLevel, isSubBullet: false });
             continue;
           }
 
@@ -360,6 +473,7 @@ const LessonMarkdownRenderer = ({ content }) => {
           currentParagraph.push(trimmed);
         }
 
+        flushQuote();
         flushList();
         flushParagraph();
 
