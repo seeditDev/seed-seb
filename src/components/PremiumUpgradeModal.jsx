@@ -1,11 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { FaStar, FaCheck, FaTimes, FaShieldAlt, FaSyncAlt, FaInfoCircle, FaLock } from 'react-icons/fa';
+import { FaStar, FaCheck, FaTimes, FaShieldAlt, FaSyncAlt, FaLock } from 'react-icons/fa';
 import { SUBSCRIPTION_PLANS, getSubscriptionPlans } from '../services/razorpayService';
 import { db } from '../lib/firebase-config';
 import { doc, getDoc, collection, query, where, getDocs, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { checkSubscriptionStatus } from '../services/subscriptionValidator';
 
-export default function PremiumUpgradeModal({ isOpen, onClose, user, onUpgradeSuccess }) {
+export function SubscriptionVerificationContainer({
+  isOpen = true,
+  onClose,
+  user,
+  onUpgradeSuccess,
+  title = 'SEED Premium Membership & Verification',
+  subtitle = 'Purchases and subscriptions are managed on the web portal. Verify your status below.',
+}) {
   const [plans, setPlans] = useState(SUBSCRIPTION_PLANS);
   const [selectedPlanId, setSelectedPlanId] = useState('premium_annual');
   const [verifying, setVerifying] = useState(false);
@@ -107,7 +114,9 @@ export default function PremiumUpgradeModal({ isOpen, onClose, user, onUpgradeSu
             cached.lastPaymentId = activePayment.paymentId || activePayment.id;
             localStorage.setItem('auth_data', JSON.stringify(cached));
           }
-        } catch (_) {}
+        } catch { /* ignore storage error */ }
+
+        window.dispatchEvent(new Event('seedit:premium-updated'));
 
         if (onUpgradeSuccess) {
           onUpgradeSuccess({
@@ -118,7 +127,9 @@ export default function PremiumUpgradeModal({ isOpen, onClose, user, onUpgradeSu
           });
         }
 
-        setTimeout(() => onClose(), 2000);
+        if (typeof onClose === 'function') {
+          setTimeout(() => onClose(), 2000);
+        }
       } else if (hasActiveInstitution) {
         const instExpiry = !isNaN(instEndMs)
           ? new Date(instEndMs).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
@@ -127,6 +138,7 @@ export default function PremiumUpgradeModal({ isOpen, onClose, user, onUpgradeSu
           type: 'success',
           text: `Verified! Campus Pro License confirmed active (${instExpiry}).`,
         });
+        window.dispatchEvent(new Event('seedit:premium-updated'));
         if (onUpgradeSuccess) {
           onUpgradeSuccess({
             success: true,
@@ -135,7 +147,9 @@ export default function PremiumUpgradeModal({ isOpen, onClose, user, onUpgradeSu
             endDate: institutionEndDateStr || null,
           });
         }
-        setTimeout(() => onClose(), 2000);
+        if (typeof onClose === 'function') {
+          setTimeout(() => onClose(), 2000);
+        }
       } else {
         // No valid payment and no campus license: clean up any stale flags
         if (userData.isPremium || userData.subscriptionStatus === 'active') {
@@ -154,7 +168,7 @@ export default function PremiumUpgradeModal({ isOpen, onClose, user, onUpgradeSu
               cached.subscriptionStatus = 'none';
               localStorage.setItem('auth_data', JSON.stringify(cached));
             }
-          } catch (_) {}
+          } catch { /* ignore storage error */ }
         }
 
         setStatusMsg({
@@ -163,7 +177,7 @@ export default function PremiumUpgradeModal({ isOpen, onClose, user, onUpgradeSu
         });
       }
     } catch (err) {
-      console.error('[PremiumUpgradeModal] Verification error:', err);
+      console.error('[SubscriptionVerificationContainer] Verification error:', err);
       setStatusMsg({
         type: 'error',
         text: 'Network error verifying status: ' + (err?.message || 'Please check your connection.'),
@@ -173,141 +187,148 @@ export default function PremiumUpgradeModal({ isOpen, onClose, user, onUpgradeSu
     }
   };
 
+  const currentSub = checkSubscriptionStatus(user);
+
   return (
-    <div
+    <section
+      aria-label="Subscription Verification & Plans"
       style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(5, 10, 20, 0.88)',
-        backdropFilter: 'blur(10px)',
-        zIndex: 999999,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '16px',
-        animation: 'fadeIn 0.2s ease-out',
+        width: '100%',
+        background: 'linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(11, 17, 32, 0.98) 100%)',
+        border: '1px solid rgba(245, 158, 11, 0.35)',
+        borderRadius: '18px',
+        boxShadow: '0 12px 36px rgba(0, 0, 0, 0.35), 0 0 28px rgba(245, 158, 11, 0.08)',
+        color: '#f3f4f6',
+        padding: '24px',
+        position: 'relative',
+        overflow: 'hidden',
+        boxSizing: 'border-box',
+        textAlign: 'left',
       }}
-      onClick={onClose}
     >
+      {/* Ambient Top Glow */}
       <div
         style={{
-          width: '100%',
-          maxWidth: '560px',
-          background: 'linear-gradient(180deg, #111827 0%, #0b1120 100%)',
-          border: '1px solid rgba(245, 158, 11, 0.35)',
-          borderRadius: '20px',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(245, 158, 11, 0.15)',
-          color: '#f3f4f6',
-          padding: '28px',
-          position: 'relative',
-          overflow: 'hidden',
+          position: 'absolute',
+          top: '-60px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: '320px',
+          height: '110px',
+          background: 'radial-gradient(circle, rgba(245, 158, 11, 0.25) 0%, transparent 70%)',
+          pointerEvents: 'none',
         }}
-        onClick={(e) => e.stopPropagation()}
+      />
+
+      {/* Header Row */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          gap: '16px',
+          marginBottom: '18px',
+          flexWrap: 'wrap',
+        }}
       >
-        {/* Ambient Top Glow */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '-60px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: '280px',
-            height: '120px',
-            background: 'radial-gradient(circle, rgba(245, 158, 11, 0.35) 0%, transparent 70%)',
-            pointerEvents: 'none',
-          }}
-        />
-
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          style={{
-            position: 'absolute',
-            top: '18px',
-            right: '18px',
-            background: 'rgba(255, 255, 255, 0.06)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            borderRadius: '50%',
-            width: '32px',
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#9ca3af',
-            cursor: 'pointer',
-            transition: 'all 0.15s',
-          }}
-          onMouseEnter={(e) => { e.currentTarget.style.color = '#fff'; e.currentTarget.style.background = 'rgba(255,255,255,0.15)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.color = '#9ca3af'; e.currentTarget.style.background = 'rgba(255,255,255,0.06)'; }}
-        >
-          <FaTimes size={14} />
-        </button>
-
-        {/* Header */}
-        <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '54px',
-              height: '54px',
-              borderRadius: '16px',
+              width: '46px',
+              height: '46px',
+              borderRadius: '14px',
               background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-              boxShadow: '0 8px 24px rgba(245, 158, 11, 0.35)',
-              marginBottom: '14px',
+              boxShadow: '0 6px 18px rgba(245, 158, 11, 0.3)',
+              flexShrink: 0,
             }}
           >
-            <FaStar size={26} color="#ffffff" />
+            <FaStar size={22} color="#ffffff" />
           </div>
-          <h2 style={{ fontSize: '24px', fontWeight: '800', margin: '0 0 6px 0', letterSpacing: '-0.02em', color: '#ffffff' }}>
-            SEED Premium Membership
-          </h2>
-          <p style={{ fontSize: '13.5px', color: '#9ca3af', margin: 0 }}>
-            Purchases and subscriptions are managed on the web portal.
-          </p>
+          <div>
+            <h3 style={{ fontSize: '19px', fontWeight: '800', margin: '0 0 4px 0', letterSpacing: '-0.01em', color: '#ffffff' }}>
+              {title}
+            </h3>
+            <p style={{ fontSize: '13px', color: '#9ca3af', margin: 0, lineHeight: '1.4' }}>
+              {subtitle}
+            </p>
+          </div>
         </div>
 
-        {/* Active Premium Card if user is already Pro */}
-        {(() => {
-          const sub = checkSubscriptionStatus(user);
-          if (sub.isPremium && sub.status === 'active') {
-            return (
-              <div
-                style={{
-                  background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.1) 100%)',
-                  border: '1px solid rgba(16, 185, 129, 0.4)',
-                  borderRadius: '12px',
-                  padding: '12px 16px',
-                  marginBottom: '16px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '12px'
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <FaStar style={{ color: '#10b981', fontSize: '18px' }} />
-                  <div>
-                    <div style={{ fontSize: '13px', fontWeight: '700', color: '#34d399' }}>
-                      Active {sub.plan === 'premium_annual' ? 'Annual Pro' : 'Monthly'} Membership
-                    </div>
-                    <div style={{ fontSize: '11.5px', color: '#94a3b8' }}>
-                      Expires on {new Date(sub.endDate).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} ({sub.daysLeft} days remaining)
-                    </div>
-                  </div>
-                </div>
-                <span style={{ fontSize: '11px', fontWeight: '800', background: 'rgba(16, 185, 129, 0.25)', color: '#34d399', padding: '3px 8px', borderRadius: '10px' }}>
-                  ACTIVE
-                </span>
-              </div>
-            );
-          }
-          return null;
-        })()}
+        {typeof onClose === 'function' && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Hide subscription container"
+            title="Dismiss"
+            style={{
+              background: 'rgba(255, 255, 255, 0.06)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              borderRadius: '8px',
+              width: '32px',
+              height: '32px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#9ca3af',
+              cursor: 'pointer',
+              flexShrink: 0,
+              transition: 'all 0.15s',
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = '#fff'; e.currentTarget.style.background = 'rgba(255,255,255,0.14)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = '#9ca3af'; e.currentTarget.style.background = 'rgba(255,255,255,0.06)'; }}
+          >
+            <FaTimes size={13} />
+          </button>
+        )}
+      </div>
 
-        {/* Plan Cards Selection */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '18px' }}>
+      {/* Active Premium Card if user is already Pro */}
+      {currentSub.isPremium && currentSub.status === 'active' && (
+        <div
+          style={{
+            background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.1) 100%)',
+            border: '1px solid rgba(16, 185, 129, 0.4)',
+            borderRadius: '12px',
+            padding: '12px 16px',
+            marginBottom: '16px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <FaStar style={{ color: '#10b981', fontSize: '18px', flexShrink: 0 }} />
+            <div>
+              <div style={{ fontSize: '13px', fontWeight: '700', color: '#34d399' }}>
+                Active {currentSub.plan === 'premium_annual' ? 'Annual Pro' : 'Monthly'} Membership
+              </div>
+              <div style={{ fontSize: '11.5px', color: '#94a3b8' }}>
+                Expires on {currentSub.endDate ? new Date(currentSub.endDate).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A'}
+                {typeof currentSub.daysLeft === 'number' ? ` (${currentSub.daysLeft} days remaining)` : ''}
+              </div>
+            </div>
+          </div>
+          <span style={{ fontSize: '11px', fontWeight: '800', background: 'rgba(16, 185, 129, 0.25)', color: '#34d399', padding: '3px 8px', borderRadius: '10px' }}>
+            ACTIVE
+          </span>
+        </div>
+      )}
+
+      {/* Plan Cards Selection + Benefits Grid */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gap: '14px',
+          marginBottom: '16px',
+        }}
+      >
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px' }}>
           {plans.map((plan) => {
             const isSelected = plan.id === selectedPlanId;
             return (
@@ -316,7 +337,7 @@ export default function PremiumUpgradeModal({ isOpen, onClose, user, onUpgradeSu
                 onClick={() => setSelectedPlanId(plan.id)}
                 style={{
                   position: 'relative',
-                  padding: '16px',
+                  padding: '15px',
                   borderRadius: '14px',
                   border: isSelected ? '2px solid #f59e0b' : '1px solid rgba(255, 255, 255, 0.1)',
                   background: isSelected ? 'rgba(245, 158, 11, 0.08)' : 'rgba(255, 255, 255, 0.03)',
@@ -329,7 +350,7 @@ export default function PremiumUpgradeModal({ isOpen, onClose, user, onUpgradeSu
                   <span
                     style={{
                       position: 'absolute',
-                      top: '-10px',
+                      top: '-9px',
                       right: '12px',
                       background: 'linear-gradient(135deg, #f59e0b, #d97706)',
                       color: '#000',
@@ -347,8 +368,8 @@ export default function PremiumUpgradeModal({ isOpen, onClose, user, onUpgradeSu
                   {plan.name}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginBottom: '4px' }}>
-                  <span style={{ fontSize: '24px', fontWeight: '800', color: '#ffffff' }}>₹{plan.priceINR}</span>
-                  <span style={{ fontSize: '13px', color: '#6b7280', textDecoration: 'line-through' }}>₹{plan.originalPriceINR}</span>
+                  <span style={{ fontSize: '22px', fontWeight: '800', color: '#ffffff' }}>₹{plan.priceINR}</span>
+                  <span style={{ fontSize: '12.5px', color: '#6b7280', textDecoration: 'line-through' }}>₹{plan.originalPriceINR}</span>
                 </div>
                 <div style={{ fontSize: '11px', color: '#10b981', fontWeight: '700' }}>
                   {plan.savingsPct} · {plan.duration}
@@ -362,22 +383,21 @@ export default function PremiumUpgradeModal({ isOpen, onClose, user, onUpgradeSu
         <div
           style={{
             background: 'rgba(255, 255, 255, 0.02)',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
-            borderRadius: '12px',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            borderRadius: '14px',
             padding: '14px 16px',
-            marginBottom: '16px',
           }}
         >
-          <div style={{ fontSize: '11.5px', fontWeight: '700', color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
+          <div style={{ fontSize: '11px', fontWeight: '700', color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '9px' }}>
             What you get with SEED Premium:
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
             {selectedPlan.features.map((feat, idx) => (
-              <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12.5px', color: '#d1d5db' }}>
+              <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '9px', fontSize: '12.5px', color: '#d1d5db' }}>
                 <span
                   style={{
-                    width: '18px',
-                    height: '18px',
+                    width: '17px',
+                    height: '17px',
                     borderRadius: '50%',
                     background: 'rgba(16, 185, 129, 0.15)',
                     color: '#10b981',
@@ -387,72 +407,96 @@ export default function PremiumUpgradeModal({ isOpen, onClose, user, onUpgradeSu
                     flexShrink: 0,
                   }}
                 >
-                  <FaCheck size={9} />
+                  <FaCheck size={8} />
                 </span>
                 <span>{feat}</span>
               </div>
             ))}
           </div>
         </div>
+      </div>
 
-        {/* Secure Browser Lockdown Notice */}
+      {/* Secure Browser Lockdown Notice */}
+      <div
+        style={{
+          background: 'rgba(245, 158, 11, 0.08)',
+          border: '1px solid rgba(245, 158, 11, 0.25)',
+          borderRadius: '10px',
+          padding: '11px 14px',
+          marginBottom: '14px',
+          fontSize: '12.5px',
+          color: '#fef3c7',
+          lineHeight: '1.45',
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: '10px',
+        }}
+      >
+        <FaLock style={{ color: '#f59e0b', marginTop: '2px', flexShrink: 0 }} />
+        <div>
+          <strong>How to Subscribe:</strong> Please open <strong>https://seedit.site</strong> in your regular desktop browser to complete your subscription. SEED-SEB does not open external web browsers for security reasons. Once purchased, click the button below to verify and unlock your account.
+        </div>
+      </div>
+
+      {/* Inline Subscription Verification Status Container */}
+      {statusMsg && (
         <div
+          role="status"
           style={{
-            background: 'rgba(245, 158, 11, 0.08)',
-            border: '1px solid rgba(245, 158, 11, 0.25)',
+            padding: '11px 14px',
             borderRadius: '10px',
-            padding: '12px 14px',
-            marginBottom: '16px',
+            background: statusMsg.type === 'success' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.12)',
+            border: `1px solid ${statusMsg.type === 'success' ? 'rgba(16, 185, 129, 0.35)' : 'rgba(239, 68, 68, 0.35)'}`,
+            color: statusMsg.type === 'success' ? '#34d399' : '#f87171',
             fontSize: '12.5px',
-            color: '#fef3c7',
+            fontWeight: '600',
+            marginBottom: '14px',
+            textAlign: 'left',
             lineHeight: '1.45',
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: '10px',
           }}
         >
-          <FaLock style={{ color: '#f59e0b', marginTop: '2px', flexShrink: 0 }} />
-          <div>
-            <strong>How to Subscribe:</strong> Please open <strong>https://seedit.site</strong> in your regular desktop browser to complete your subscription. SEED-SEB does not open external web browsers for security reasons. Once purchased, click the button below to verify and unlock your account.
-          </div>
+          {statusMsg.text}
+        </div>
+      )}
+
+      {/* Action Footer */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '12px',
+          flexWrap: 'wrap',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontSize: '11.5px',
+            color: '#94a3b8',
+          }}
+        >
+          <FaShieldAlt color="#10b981" /> Exam lockdown active: External browser links are disabled.
         </div>
 
-        {/* Status Alerts */}
-        {statusMsg && (
-          <div
-            style={{
-              padding: '11px 14px',
-              borderRadius: '8px',
-              background: statusMsg.type === 'success' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.12)',
-              border: `1px solid ${statusMsg.type === 'success' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
-              color: statusMsg.type === 'success' ? '#34d399' : '#f87171',
-              fontSize: '12.5px',
-              marginBottom: '14px',
-              textAlign: 'center',
-              lineHeight: '1.4',
-            }}
-          >
-            {statusMsg.text}
-          </div>
-        )}
-
-        {/* Action Button: Strictly Verify Status */}
-        <div style={{ display: 'flex', gap: '10px' }}>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <button
+            type="button"
             onClick={handleVerifyStatus}
             disabled={verifying}
             style={{
-              flex: 1,
-              padding: '13px',
-              borderRadius: '12px',
+              padding: '11px 22px',
+              borderRadius: '10px',
               background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
               color: '#000000',
               fontWeight: '800',
-              fontSize: '14px',
+              fontSize: '13.5px',
               border: 'none',
               cursor: verifying ? 'not-allowed' : 'pointer',
-              boxShadow: '0 4px 16px rgba(245, 158, 11, 0.35)',
-              display: 'flex',
+              boxShadow: '0 4px 14px rgba(245, 158, 11, 0.3)',
+              display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: '8px',
@@ -460,41 +504,32 @@ export default function PremiumUpgradeModal({ isOpen, onClose, user, onUpgradeSu
               transition: 'all 0.15s ease',
             }}
           >
-            <FaSyncAlt size={13} className={verifying ? 'fa-spin' : ''} />
+            <FaSyncAlt size={12} className={verifying ? 'fa-spin' : ''} />
             {verifying ? 'Verifying Subscription...' : 'Verify Subscription Status'}
           </button>
-          <button
-            onClick={onClose}
-            style={{
-              padding: '13px 20px',
-              borderRadius: '12px',
-              background: 'rgba(255, 255, 255, 0.08)',
-              border: '1px solid rgba(255, 255, 255, 0.15)',
-              color: '#cbd5e1',
-              fontWeight: '700',
-              fontSize: '14px',
-              cursor: 'pointer',
-            }}
-          >
-            Close
-          </button>
-        </div>
 
-        {/* Security Trust Note */}
-        <div
-          style={{
-            marginTop: '12px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '6px',
-            fontSize: '11px',
-            color: '#6b7280',
-          }}
-        >
-          <FaShieldAlt color="#10b981" /> Exam lockdown active: External browser links are disabled.
+          {typeof onClose === 'function' && (
+            <button
+              type="button"
+              onClick={onClose}
+              style={{
+                padding: '11px 18px',
+                borderRadius: '10px',
+                background: 'rgba(255, 255, 255, 0.08)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                color: '#cbd5e1',
+                fontWeight: '700',
+                fontSize: '13.5px',
+                cursor: 'pointer',
+              }}
+            >
+              Hide
+            </button>
+          )}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
+
+export default SubscriptionVerificationContainer;

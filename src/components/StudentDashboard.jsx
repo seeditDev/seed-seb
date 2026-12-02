@@ -126,7 +126,7 @@ import { ensureUserHasUsername } from '../services/usernameService';
 import { publishPublicProfile } from '../services/publicProfileService';
 import GitHubSyncModal from './common/GitHubSyncModal';
 import PurchaseHistoryTab from './profile/PurchaseHistoryTab';
-import PremiumUpgradeModal from './PremiumUpgradeModal';
+import { SubscriptionVerificationContainer } from './PremiumUpgradeModal';
 import { checkSubscriptionStatus, syncAndValidateSubscription, isProOrAbove } from '../services/subscriptionValidator';
 import { purchaseContestPass } from '../services/razorpayService';
 import {
@@ -201,16 +201,13 @@ const StudentDashboard = () => {
   const [loadingProfileProgress, setLoadingProfileProgress] = useState(false);
   const [showLogoutAnimation, setShowLogoutAnimation] = useState(false);
   const handleUpgradeProToast = () => {
-    toast.info(
-      'Payments and Pro upgrades are disabled in SEED-SEB lockdown. Please log into the SEED Website (https://seedit.site/subscription) to upgrade or complete payments.',
-      { duration: 6000 }
-    );
+    setProfileSubTab('subscription');
+    setActiveTab('profile');
   };
   const [userPremiumState, setUserPremiumState] = useState(null);
   const [subscriptionInfo, setSubscriptionInfo] = useState(() => checkSubscriptionStatus(user));
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const isProUser = Boolean(isProOrAbove(user) || subscriptionInfo?.isPro || subscriptionInfo?.isPremium);
-  const [profileSubTab, setProfileSubTab] = useState('info'); // 'info', 'utilisation', 'widget', 'password'
+  const [profileSubTab, setProfileSubTab] = useState('info'); // 'info', 'github', 'utilisation', 'widget', 'subscription', 'password'
   const [studentUsername, setStudentUsername] = useState(() => user?.username || '');
   const [practiceInitialTab, setPracticeInitialTab] = useState(() => location.state?.practiceTab || 'bank');
   const [practiceInitialCourse, setPracticeInitialCourse] = useState(null);
@@ -2986,29 +2983,25 @@ const StudentDashboard = () => {
           <h2 style={{ fontSize: '26px', fontWeight: 800, color: '#f8fafc', margin: '0 0 12px 0' }}>
             Contests &amp; Live Coding Competitions
           </h2>
-          <p style={{ fontSize: '15px', color: '#94a3b8', maxWidth: '600px', margin: '0 auto 28px auto', lineHeight: 1.6 }}>
+          <p style={{ fontSize: '15px', color: '#94a3b8', maxWidth: '600px', margin: '0 auto 24px auto', lineHeight: 1.6 }}>
             Participate in scheduled algorithmic contests, benchmark yourself against nationwide peers on the live leaderboard, and get directly shortlisted by campus recruiters.
           </p>
-          <button
-            type="button"
-            onClick={() => setShowUpgradeModal(true)}
-            style={{
-              background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '10px',
-              padding: '12px 28px',
-              fontSize: '14.5px',
-              fontWeight: 700,
-              cursor: 'pointer',
-              boxShadow: '0 4px 16px rgba(245, 158, 11, 0.4)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px'
+          <SubscriptionVerificationContainer
+            user={user}
+            onUpgradeSuccess={(res) => {
+              const nextUser = {
+                ...(user || {}),
+                isPremium: true,
+                premium: true,
+                subscriptionStatus: 'active',
+                premiumPlan: res?.plan || 'premium_annual',
+                premiumEndDate: res?.endDate || null,
+              };
+              setUser(nextUser);
+              setSubscriptionInfo(checkSubscriptionStatus(nextUser));
+              toast.success("Welcome to SEED Pro! All features, contests, and AI interviews are unlocked.");
             }}
-          >
-            <FaStar /> Upgrade to Pro to Enter Contests
-          </button>
+          />
         </div>
       </div>
     );
@@ -3058,29 +3051,25 @@ const StudentDashboard = () => {
           <h2 style={{ fontSize: '26px', fontWeight: 800, color: '#f8fafc', margin: '0 0 12px 0' }}>
             AI Placement Interview Studio
           </h2>
-          <p style={{ fontSize: '15px', color: '#94a3b8', maxWidth: '600px', margin: '0 auto 28px auto', lineHeight: 1.6 }}>
+          <p style={{ fontSize: '15px', color: '#94a3b8', maxWidth: '600px', margin: '0 auto 24px auto', lineHeight: 1.6 }}>
             Practice realistic technical and HR mock interviews with intelligent speech analysis, domain-specific scenario trees, live rubrics, and automated scorecards.
           </p>
-          <button
-            type="button"
-            onClick={() => setShowUpgradeModal(true)}
-            style={{
-              background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '10px',
-              padding: '12px 28px',
-              fontSize: '14.5px',
-              fontWeight: 700,
-              cursor: 'pointer',
-              boxShadow: '0 4px 16px rgba(99, 102, 241, 0.4)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px'
+          <SubscriptionVerificationContainer
+            user={user}
+            onUpgradeSuccess={(res) => {
+              const nextUser = {
+                ...(user || {}),
+                isPremium: true,
+                premium: true,
+                subscriptionStatus: 'active',
+                premiumPlan: res?.plan || 'premium_annual',
+                premiumEndDate: res?.endDate || null,
+              };
+              setUser(nextUser);
+              setSubscriptionInfo(checkSubscriptionStatus(nextUser));
+              toast.success("Welcome to SEED Pro! All features, contests, and AI interviews are unlocked.");
             }}
-          >
-            <FaStar /> Upgrade to Pro to Unlock AI Interviews
-          </button>
+          />
         </div>
       </div>
     );
@@ -3101,7 +3090,10 @@ const StudentDashboard = () => {
         onOpenSEBModal={(contest) => {
           navigate(`/student/contest/${contest.id}`);
         }}
-        onUpgradePro={() => setShowUpgradeModal(true)}
+        onUpgradePro={() => {
+          setProfileSubTab('subscription');
+          setActiveTab('profile');
+        }}
       />
     );
   };
@@ -3970,6 +3962,12 @@ const StudentDashboard = () => {
             <FaMobileAlt className="profile-tab-icon" /> Android Widget
           </button>
           <button
+            className={`profile-subtab-btn ${profileSubTab === 'subscription' ? 'active' : ''}`}
+            onClick={() => setProfileSubTab('subscription')}
+          >
+            <FaReceipt className="profile-tab-icon" /> Subscription &amp; Billing
+          </button>
+          <button
             className={`profile-subtab-btn ${profileSubTab === 'password' ? 'active' : ''}`}
             onClick={() => setProfileSubTab('password')}
           >
@@ -4802,7 +4800,7 @@ const StudentDashboard = () => {
               {/* Left Column: Connection Methods & Settings */}
               <div className="github-config-col-left">
 
-                {/* Method A: One-Click GitHub Connect (OAuth) */}
+                {/* Method A: One-Click GitHub Connect (OAuth) - Hidden
                 <div className="github-settings-card">
                   <div className="github-card-header">
                     <div>
@@ -4826,6 +4824,7 @@ const StudentDashboard = () => {
                     </span>
                   </div>
                 </div>
+                */}
 
                 {/* Method B: Personal Access Token (PAT) Manual Option */}
                 <div className="github-settings-card">
@@ -5464,6 +5463,32 @@ const StudentDashboard = () => {
 
               </div>
             </div>
+          </div>
+        ) : profileSubTab === 'subscription' ? (
+          <div className="profile-info-cards-stack">
+            <SubscriptionVerificationContainer
+              user={user}
+              onUpgradeSuccess={(res) => {
+                const nextUser = {
+                  ...(user || {}),
+                  isPremium: true,
+                  premium: true,
+                  subscriptionStatus: 'active',
+                  premiumPlan: res?.plan || 'premium_annual',
+                  premiumEndDate: res?.endDate || null,
+                };
+                setUser(nextUser);
+                setSubscriptionInfo(checkSubscriptionStatus(nextUser));
+                toast.success("Welcome to SEED Pro! All features, contests, and AI interviews are unlocked.");
+              }}
+            />
+            <PurchaseHistoryTab
+              user={user}
+              isSebEnvironment={true}
+              onPlanPurchased={() => {
+                setSubscriptionInfo(checkSubscriptionStatus(user));
+              }}
+            />
           </div>
         ) : (
           /* ─── REDESIGNED: Change Password ─── */
@@ -7156,9 +7181,6 @@ const StudentDashboard = () => {
               <button
                 className={`sidebar-nav-pill ${activeTab === "contests" ? "active" : ""}`}
                 onClick={() => {
-                  if (!isProUser) {
-                    setShowUpgradeModal(true);
-                  }
                   setActiveTab("contests");
                 }}
               >
@@ -7218,9 +7240,6 @@ const StudentDashboard = () => {
               <button
                 className={`sidebar-nav-pill ${activeTab === "ai-interview" ? "active" : ""}`}
                 onClick={() => {
-                  if (!isProUser) {
-                    setShowUpgradeModal(true);
-                  }
                   setActiveTab("ai-interview");
                 }}
                 title={collapsed ? "AI Interview" : undefined}
@@ -7687,18 +7706,6 @@ const StudentDashboard = () => {
           }}
         />
       )}
-
-      {/* SEED Pro / Premium Upgrade Modal */}
-      <PremiumUpgradeModal
-        isOpen={showUpgradeModal}
-        onClose={() => setShowUpgradeModal(false)}
-        user={user}
-        onUpgradeSuccess={() => {
-          setUser(prev => ({ ...prev, isPremium: true, premium: true, subscriptionStatus: 'active' }));
-          setSubscriptionInfo(checkSubscriptionStatus({ ...user, isPremium: true, premium: true, subscriptionStatus: 'active' }));
-          toast.success("Welcome to SEED Pro! All features, contests, and AI interviews are unlocked.");
-        }}
-      />
 
       {/* Logout animation screen */}
       {showLogoutAnimation && (

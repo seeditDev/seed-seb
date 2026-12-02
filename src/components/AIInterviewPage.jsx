@@ -1,14 +1,13 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from './router-compat';
 import AIInterviewSimulator from './AIInterviewSimulator';
 import SecurityWatermark from './SecurityWatermark';
-import PremiumUpgradeModal from './PremiumUpgradeModal';
+import { SubscriptionVerificationContainer } from './PremiumUpgradeModal';
 import { isProOrAbove } from '../services/subscriptionValidator';
-import { FaArrowLeft, FaUserTie, FaLock, FaStar } from 'react-icons/fa';
+import { FaArrowLeft, FaUserTie, FaLock } from 'react-icons/fa';
 
 const AIInterviewPage = () => {
   const navigate = useNavigate();
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
   const user = useMemo(() => {
     try {
@@ -169,30 +168,10 @@ const AIInterviewPage = () => {
               <h2 style={{ fontSize: '26px', fontWeight: 800, color: '#f8fafc', margin: '0 0 12px 0' }}>
                 AI Placement Interview Studio
               </h2>
-              <p style={{ fontSize: '15px', color: '#94a3b8', maxWidth: '600px', margin: '0 auto 28px auto', lineHeight: 1.6 }}>
+              <p style={{ fontSize: '15px', color: '#94a3b8', maxWidth: '600px', margin: '0 auto 24px auto', lineHeight: 1.6 }}>
                 The AI Mock Interview Studio is exclusively available for SEED Pro &amp; Premium members. Simulate realistic technical, behavioral, and HR interviews with real-time speech feedback and performance scorecards.
               </p>
-              <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  onClick={() => setShowUpgradeModal(true)}
-                  style={{
-                    background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
-                    color: '#ffffff',
-                    border: 'none',
-                    borderRadius: '10px',
-                    padding: '12px 28px',
-                    fontSize: '14.5px',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    boxShadow: '0 4px 16px rgba(99, 102, 241, 0.4)',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px'
-                  }}
-                >
-                  <FaStar /> Upgrade to Pro to Unlock
-                </button>
+              <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '28px' }}>
                 <button
                   type="button"
                   onClick={() => navigate('/student/dashboard')}
@@ -210,19 +189,16 @@ const AIInterviewPage = () => {
                   Back to Dashboard
                 </button>
               </div>
+              <SubscriptionVerificationContainer
+                user={user}
+                onUpgradeSuccess={() => window.location.reload()}
+              />
             </div>
           </div>
         ) : (
           <AIInterviewSimulator user={user} />
         )}
       </main>
-
-      <PremiumUpgradeModal
-        isOpen={showUpgradeModal}
-        onClose={() => setShowUpgradeModal(false)}
-        user={user}
-        onUpgradeSuccess={() => window.location.reload()}
-      />
     </div>
   );
 };

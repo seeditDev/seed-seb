@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   FaPlay, FaBookOpen, FaClock, FaCheckCircle, FaLock, 
   FaGraduationCap, FaChevronRight, FaStar, FaAward, 
@@ -14,7 +14,7 @@ import { enrollCourse, unenrollCourse } from '../../services/learningEngineServi
 import { checkCourseEntitlement, useCourseEntitlement } from '../../services/courseEntitlementService';
 import { calculateCourseRewards } from '../../../utils/gamificationService';
 import SeedCreditCoin from '../../../components/SeedCreditCoin';
-import PremiumUpgradeModal from '../../../components/PremiumUpgradeModal';
+import { SubscriptionVerificationContainer } from '../../../components/PremiumUpgradeModal';
 import { toast } from 'sonner';
 
 /**
@@ -33,7 +33,8 @@ const CourseOverviewView = ({
 }) => {
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'curriculum' | 'learn' | 'prerequisites' | 'reviews'
   const [showTrailerModal, setShowTrailerModal] = useState(false);
-  const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const [showPremiumPanel, setShowPremiumPanel] = useState(false);
+  const premiumPanelRef = useRef(null);
   const [isEnrolling, setIsEnrolling] = useState(false);
   const [isUnenrolling, setIsUnenrolling] = useState(false);
   const [showUnenrollModal, setShowUnenrollModal] = useState(false);
@@ -107,12 +108,19 @@ const CourseOverviewView = ({
 
   const { entitlement } = useCourseEntitlement(course, user);
 
+  const openInlinePremiumPanel = () => {
+    setShowPremiumPanel(true);
+    setTimeout(() => {
+      premiumPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 60);
+  };
+
   // Enroll or Continue learning handler
   const handleEnrollOrResume = async () => {
     if (!isEnrolled) {
       if (entitlement.isLocked && !entitlement.isPreview) {
         toast.error(entitlement.reason, { duration: 6000 });
-        setShowPremiumModal(true);
+        openInlinePremiumPanel();
         return;
       }
       setIsEnrolling(true);
@@ -133,7 +141,7 @@ const CourseOverviewView = ({
       }
     } else if (entitlement.isLocked && !entitlement.isPreview) {
       toast.error(entitlement.reason, { duration: 6000 });
-      setShowPremiumModal(true);
+      openInlinePremiumPanel();
       return;
     }
     if (onStartLearning) {
@@ -318,6 +326,21 @@ const CourseOverviewView = ({
           )}
         </div>
       </div>
+
+      {/* Inline Subscription & Verification Container */}
+      {showPremiumPanel && (
+        <div ref={premiumPanelRef} style={{ margin: '18px 0 6px 0' }}>
+          <SubscriptionVerificationContainer
+            isOpen={showPremiumPanel}
+            onClose={() => setShowPremiumPanel(false)}
+            user={user}
+            onUpgradeSuccess={() => {
+              setLocalEnrolled(true);
+              toast.success("Account upgraded to Premium! You can now enroll and learn.");
+            }}
+          />
+        </div>
+      )}
 
       {/* 3. Sub-Navigation Tabs Bar */}
       <div className="overview-navigation-tabs">
@@ -565,7 +588,7 @@ const CourseOverviewView = ({
                       ) : isPreviewModule ? (
                         <span className="status-badge-pill in-progress" style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa', borderColor: 'rgba(59, 130, 246, 0.3)' }}>✨ Free Preview</span>
                       ) : isPreviewLocked ? (
-                        <span className="status-badge-pill locked" style={{ cursor: 'pointer' }} onClick={(e) => { e.stopPropagation(); setShowPremiumModal(true); }}>
+                        <span className="status-badge-pill locked" style={{ cursor: 'pointer' }} onClick={(e) => { e.stopPropagation(); openInlinePremiumPanel(); }}>
                           <FaLock /> Pro Required
                         </span>
                       ) : isLocked ? (
@@ -598,12 +621,12 @@ const CourseOverviewView = ({
                             onClick={() => {
                               if (isPreviewLocked) {
                                 toast.info('Module 2 onwards requires SEED Premium or individual course purchase for lifetime access.');
-                                setShowPremiumModal(true);
+                                openInlinePremiumPanel();
                                 return;
                               }
                               if (entitlement.isLocked && !isPreviewModule) {
                                 toast.error(entitlement.reason || "This course is restricted to institutional or SEED Premium access.", { duration: 6000 });
-                                setShowPremiumModal(true);
+                                openInlinePremiumPanel();
                                 return;
                               }
                               if (!isEnrolled) {
@@ -919,17 +942,6 @@ const CourseOverviewView = ({
           </div>
         </div>
       )}
-
-      {/* Premium Upgrade Modal */}
-      <PremiumUpgradeModal
-        isOpen={showPremiumModal}
-        onClose={() => setShowPremiumModal(false)}
-        user={user}
-        onUpgradeSuccess={() => {
-          setLocalEnrolled(true);
-          toast.success("Account upgraded to Premium! You can now enroll and learn.");
-        }}
-      />
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useLocation } from './router-compat';
 import { fetchQuestionsIndex, sortQuestionsNaturally } from '../services/codingQuestionBankService';
 import { getFullProgress, syncProgressWithFirebase, getQuestionDisplayStatus, saveSheetProgress } from '../services/codingProgressService';
@@ -23,7 +23,7 @@ import { CATEGORIZED_SHEETS } from '../config/sheetsData';
 import { getAuthData } from '../utils/storageUtils';
 import { getGitHubConfig, fetchGitHubConfigFromFirestore } from '../services/githubSyncService';
 import GitHubSyncModal from './common/GitHubSyncModal';
-import PremiumUpgradeModal from './PremiumUpgradeModal';
+import { SubscriptionVerificationContainer } from './PremiumUpgradeModal';
 import DOMPurify from 'dompurify';
 import { toast } from 'sonner';
 import { PLACEMENT_TRACK_CONFIG } from '../config/placementTrackConfig';
@@ -211,7 +211,17 @@ const PracticeHome = ({
   const [syncMsg, setSyncMsg] = useState({ text: '', type: '' });
   const [user, setUser] = useState(propUser || null);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const premiumContainerRef = useRef(null);
   const [showGitHubModal, setShowGitHubModal] = useState(false);
+
+  useEffect(() => {
+    if (showPremiumModal) {
+      const timer = setTimeout(() => {
+        premiumContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 60);
+      return () => clearTimeout(timer);
+    }
+  }, [showPremiumModal]);
   const [gitHubConfig, setGitHubConfig] = useState(getGitHubConfig());
 
   // Subscription & Pro Tier Authorization
@@ -1109,26 +1119,7 @@ const PracticeHome = ({
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button
-              onClick={() => setShowPremiumModal(true)}
-              style={{
-                background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: '10px',
-                padding: '12px 28px',
-                fontSize: '14.5px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                boxShadow: '0 4px 16px rgba(245, 158, 11, 0.4)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px'
-              }}
-            >
-              <FaStar /> Upgrade to Pro to Unlock
-            </button>
+          <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '28px' }}>
             <button
               onClick={() => handleTabChange('bank')}
               style={{
@@ -1145,6 +1136,14 @@ const PracticeHome = ({
               Explore Free Question Bank (Level 1)
             </button>
           </div>
+
+          <SubscriptionVerificationContainer
+            user={user || propUser}
+            onUpgradeSuccess={() => {
+              setUser(p => ({ ...(p || {}), isPremium: true, premium: true }));
+              toast.success("Welcome to SEED Premium! All questions and courses are now unlocked.");
+            }}
+          />
         </div>
       </div>
     );
@@ -1221,26 +1220,7 @@ const PracticeHome = ({
             ))}
           </div>
 
-          <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button
-              onClick={() => setShowPremiumModal(true)}
-              style={{
-                background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: '10px',
-                padding: '12px 28px',
-                fontSize: '14.5px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                boxShadow: '0 4px 16px rgba(99, 102, 241, 0.4)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px'
-              }}
-            >
-              <FaStar /> Upgrade to Pro to Unlock All Levels
-            </button>
+          <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '28px' }}>
             <button
               onClick={() => {
                 setSelectedLevel('1');
@@ -1260,6 +1240,14 @@ const PracticeHome = ({
               Practice Free Level 1 Problems
             </button>
           </div>
+
+          <SubscriptionVerificationContainer
+            user={user || propUser}
+            onUpgradeSuccess={() => {
+              setUser(p => ({ ...(p || {}), isPremium: true, premium: true }));
+              toast.success("Welcome to SEED Premium! All questions and courses are now unlocked.");
+            }}
+          />
         </div>
       </div>
     );
@@ -3344,9 +3332,6 @@ const PracticeHome = ({
             <button
               className={`ph-topbar-btn ${activeTab === 'sheets' && !selectedModule ? 'active' : ''}`}
               onClick={() => {
-                if (!isProUser) {
-                  setShowPremiumModal(true);
-                }
                 handleTabChange('sheets');
               }}
               style={{ borderRadius: '8px' }}
@@ -3379,9 +3364,6 @@ const PracticeHome = ({
             <button
               className={`ph-topbar-btn ${activeTab === 'placementTrack' && !selectedModule ? 'active' : ''}`}
               onClick={() => {
-                if (!isProUser) {
-                  setShowPremiumModal(true);
-                }
                 handleTabChange('placementTrack');
               }}
               style={{ borderRadius: '8px' }}
@@ -3450,6 +3432,19 @@ const PracticeHome = ({
         </div>
       ) : (
         <div className="ph-tab-content-fade">
+          {showPremiumModal && !(!isProUser && (activeTab === 'sheets' || activeTab === 'placementTrack')) && (
+            <div ref={premiumContainerRef} className="ph-section" style={{ margin: '16px auto 20px auto', maxWidth: '1100px' }}>
+              <SubscriptionVerificationContainer
+                isOpen={showPremiumModal}
+                onClose={() => setShowPremiumModal(false)}
+                user={user || propUser}
+                onUpgradeSuccess={() => {
+                  setUser(p => ({ ...(p || {}), isPremium: true, premium: true }));
+                  toast.success("Welcome to SEED Premium! All questions and courses are now unlocked.");
+                }}
+              />
+            </div>
+          )}
           {selectedModule ? (
         // ─── CONTEST QUESTION LIST VIEW ───
         <div className="ph-section" style={{ margin: '30px auto' }}>
@@ -5313,16 +5308,6 @@ const PracticeHome = ({
     </div>
   )}
 
-      {/* Premium Upgrade Modal with Razorpay Checkout */}
-      <PremiumUpgradeModal
-        isOpen={showPremiumModal}
-        onClose={() => setShowPremiumModal(false)}
-        user={user}
-        onUpgradeSuccess={() => {
-          setUser(p => ({ ...p, isPremium: true, premium: true }));
-          toast.success("Welcome to SEED Premium! All questions and courses are now unlocked.");
-        }}
-      />
       {/* Article Reader Modal */}
       {activeArticle && (
         <div className="ph-modal-overlay" onClick={() => setActiveArticle(null)}>
