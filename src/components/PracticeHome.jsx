@@ -23,6 +23,7 @@ import { CATEGORIZED_SHEETS } from '../config/sheetsData';
 import { getAuthData } from '../utils/storageUtils';
 import { getGitHubConfig, fetchGitHubConfigFromFirestore } from '../services/githubSyncService';
 import GitHubSyncModal from './common/GitHubSyncModal';
+import ThirdPartyVideoNotice from './common/ThirdPartyVideoNotice';
 import { SubscriptionVerificationContainer } from './PremiumUpgradeModal';
 import DOMPurify from 'dompurify';
 import { toast } from 'sonner';
@@ -5363,12 +5364,18 @@ const PracticeHome = ({
                     }
                     if (videoId) {
                       return (
-                        <div className="ph-article-video-container">
-                          <iframe
-                            src={`https://www.youtube.com/embed/${videoId}`}
-                            title="YouTube Video Solution"
-                            allowFullScreen
+                        <div style={{ width: '100%', maxWidth: '850px', margin: '0 auto 24px' }}>
+                          <ThirdPartyVideoNotice
+                            watchUrl={`https://www.youtube.com/watch?v=${videoId}`}
+                            compact
                           />
+                          <div className="ph-article-video-container" style={{ margin: 0, borderTopLeftRadius: 0, borderTopRightRadius: 0 }}>
+                            <iframe
+                              src={`https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1`}
+                              title="YouTube Video Solution"
+                              allowFullScreen
+                            />
+                          </div>
                         </div>
                       );
                     }

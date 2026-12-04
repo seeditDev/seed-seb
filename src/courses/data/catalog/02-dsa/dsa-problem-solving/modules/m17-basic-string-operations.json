@@ -12,18 +12,9 @@
       "readingTimeMinutes": 20,
       "pages": [
         {
-          "pageId": "p-STCP01",
-          "title": "Introduction to the module on Strings",
-          "content": "So far, we have focused on logic, integers, math. \\\nThe module on logic building and problem solving primarily covered number operations. \n\nIt is time to add 'Strings' to our arsenal for solving programming problems.\n\nLets revise some basic syntax of strings.\n- Strings are a **datatype**.\n  - A string is composed of characters. A single character can be any letter, any digit, symbol, etc.\n  - A **binary string** is one which has only '0' and '1' as component characters\n  - The character in the $i^{th}$ index of a string is represented as **S[i]**\n\nClick in **Next** to proceed.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key idea",
-            "text": "Focus on introduction to the module on strings: trace the data flow, state changes, and edge conditions before coding."
-          },
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\n\nint main(void) {\n    char s[] = \"hello\";\n    for (int i = 0; s[i] != '\\0'; ++i) printf(\"%c \", s[i]);\n    return 0;\n}"
-          },
+          "pageId": "t01-string-operations-part-1-p1",
+          "title": "Rabin-Karp Algorithm for string matching",
+          "content": "## Rabin-Karp Algorithm for string matching\n\nLast update: July 26, 2023 Created: October 5, 2016    Translated   From: e-maxx.ru\n\n## Rabin-Karp Algorithm for string matching\n\nThis algorithm is based on the concept of hashing, so if you are not familiar with string hashing, refer to the string hashing article.\n\nThis algorithm was authored by Rabin and Karp in 1987.\n\nProblem: Given two strings - a pattern $s$ and a text $t$, determine if the pattern appears in the text and if it does, enumerate all its occurrences in $O(|s| + |t|)$ time.\n\nAlgorithm: Calculate the hash for the pattern $s$. Calculate hash values for all the prefixes of the text $t$. Now, we can compare a substring of length $|s|$ with $s$ in constant time using the calculated hashes. So, compare each substring of length $|s|$ with the pattern. This will take a total of $O(|t|)$ time. Hence the final complexity of the algorithm is $O(|t| + |s|)$: $O(|s|)$ is required for calculating the hash of the pattern and $O(|t|)$ for comparing each substring of length $|s|$ with the pattern.\n\n## Implementation\n\n```cpp\nvector<int> rabin_karp(string const& s, string const& t) {\n    const int p = 31; \n    const int m = 1e9 + 9;\n    int S = s.size(), T = t.size();\n\n    vector<long long> p_pow(max(S, T)); \n    p_pow[0] = 1; \n    for (int i = 1; i < (int)p_pow.size(); i++) \n        p_pow[i] = (p_pow[i-1] * p) % m;\n\n    vector<long long> h(T + 1, 0); \n    for (int i = 0; i < T; i++)\n        h[i+1] = (h[i] + (t[i] - 'a' + 1) * p_pow[i]) % m; \n    long long h_s = 0; \n    for (int i = 0; i < S; i++) \n        h_s = (h_s + (s[i] - 'a' + 1) * p_pow[i]) % m; \n\n    vector<int> occurrences;\n    for (int i = 0; i + S - 1 < T; i++) {\n        long long cur_h = (h[i+S] + m - h[i]) % m;\n        if (cur_h == h_s * p_pow[i] % m)\n            occurrences.push_back(i);\n    }\n    return occurrences;\n}\n```\n\n## Practice Problems\n\n- SPOJ - Pattern Find\n- Codeforces - Good Substrings\n- Codeforces - Palindromic characteristics\n- Leetcode - Longest Duplicate Substring\n\n Contributors:\n\n  - jakobkogler (48.21%)\n  - paramsingh (26.79%)\n  - adamant-pwn (10.71%)\n  - hieplpvip (5.36%)\n  - likecs (5.36%)\n  - qubits-fan (1.79%)\n  - joaquingx (1.79%)\n\n---",
           "checkpoint": {
             "checkpointId": "cp-STCP01",
             "question": "In C, how does a string indicate where its characters end?",
@@ -36,15 +27,32 @@
             "correctAnswer": 0,
             "explanation": "This choice directly supports systematic problem solving and reliable debugging."
           }
+        },
+        {
+          "pageId": "t01-string-operations-part-1-p2",
+          "title": "Palindrome Permutation or Anagram",
+          "content": "## Palindrome Permutation or Anagram\n\nGiven a string s, check if the characters of the given string can be rearranged to form a palindrome.\n\n> Input: s = \"geeksgeeks\"\n> Output: True\n> Explanation: The string can be converted into a palindrome: kgeesseegk\n> Output: False\n> Explanation: More than one character has odd frequency, so it cannot form a palindrome.\n\nTable of Content\n\n- [Naive Approach] Two Loop - O(n^2) Time and O(1)\n- [Better Approach-1] Frequency Count - O(n) Time and O(1) Space\n- [Better Approach-2] Bit Manipulation (Bitmask) - O(n) Time and O(1) Space\n\n> Common Idea used in all approaches: A set of characters can form a palindrome if at most one character occurs an odd number of times and all characters occur an even number of times.\n\n### [Naive Approach] Two Loop - O(n^2) Time and O(1)\n\n> The idea is to count the frequency of each character by comparing it with every other character using nested loops. A string can form a palindrome if at most one character has an odd frequency.\n\n- For each character in the string, compare it with all other characters to count its frequency.\n- Use two loops (nested) to calculate frequency for every character.\n- While counting, track how many characters have odd frequency.\n- If more than one character has an odd count, the string cannot form a palindrome.\n- If at most one character has an odd count, the string can form a palindrome.\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nbool canFormPalindrome(string &s)\n{\n    vector<int> freq(256, 0);\n\n    // Count the frequency of each character\n    for (char ch : s)\n        freq[(unsigned char)ch]++;\n\n    int odd = 0;\n\n    // Count characters that occur an odd number of times\n    for (int count : freq) {\n        if (count % 2 != 0)\n            odd++;\n\n        if (odd > 1)\n            return false;\n    }\n\n    return true;\n}\n\nint main()\n{\n    string s1 = \"geeksgeeks\";\n    string s2 = \"geeksforgeeks\";\n\n    cout << (canFormPalindrome(s1) ? \"True\\n\" : \"False\\n\");\n    cout << (canFormPalindrome(s2) ? \"True\\n\" : \"False\\n\");\n\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nimport java.util.HashMap;\nimport java.util.Map;\n\nclass GFG {\n\n    static boolean canFormPalindrome(String s) {\n        HashMap<Character, Integer> freq = new HashMap<>();\n\n        // Count the frequency of each character\n        for (char ch : s.toCharArray())\n            freq.put(ch, freq.getOrDefault(ch, 0) + 1);\n\n        int odd = 0;\n\n        // Count characters with odd frequencies\n        for (int count : freq.values()) {\n            if (count % 2 != 0)\n                odd++;\n\n            if (odd > 1)\n                return false;\n        }\n\n        return true;\n    }\n\n    public static void main(String[] args) {\n        String s1 = \"geeksgeeks\";\n        String s2 = \"geeksforgeeks\";\n\n        System.out.println(canFormPalindrome(s1) ? \"True\" : \"False\");\n        System.out.println(canFormPalindrome(s2) ? \"True\" : \"False\");\n    }\n}\n```\n\n`  Python  `\n```cpp\ndef canFormPalindrome(s):\n    freq = {}\n\n    # Count the frequency of each character\n    for ch in s:\n        freq[ch] = freq.get(ch, 0) + 1\n\n    odd = 0\n\n    # Count characters with odd frequencies\n    for count in freq.values():\n        if count % 2 != 0:\n            odd += 1\n\n        if odd > 1:\n            return False\n\n    return True\n\nif __name__ == \"__main__\":\n    s1 = \"geeksgeeks\"\n    s2 = \"geeksforgeeks\"\n\n    print(\"True\" if canFormPalindrome(s1) else \"False\")\n    print(\"True\" if canFormPalindrome(s2) else \"False\")\n```\n\n`  C#  `"
+        },
+        {
+          "pageId": "t01-string-operations-part-1-notes",
+          "title": "String operations part-1 — Worked Notes",
+          "content": "So far, we have focused on logic, integers, math. \\\nThe module on logic building and problem solving primarily covered number operations. \n\nIt is time to add 'Strings' to our arsenal for solving programming problems.\n\nLets revise some basic syntax of strings.\n- Strings are a **datatype**.\n  - A string is composed of characters. A single character can be any letter, any digit, symbol, etc.\n  - A **binary string** is one which has only '0' and '1' as component characters\n  - The character in the $i^{th}$ index of a string is represented as **S[i]**\n\nClick in **Next** to proceed."
         }
       ],
       "codeExamples": [
         {
-          "exampleId": "ex-STCP01-c",
-          "language": "c",
-          "label": "C",
-          "title": "Introduction to the module on Strings (C)",
-          "code": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}"
+          "exampleId": "ex-t01-string-operations-part-1-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Rabin-Karp Algorithm for string matching (Example 1)",
+          "code": "vector<int> rabin_karp(string const& s, string const& t) {\n    const int p = 31; \n    const int m = 1e9 + 9;\n    int S = s.size(), T = t.size();\n\n    vector<long long> p_pow(max(S, T)); \n    p_pow[0] = 1; \n    for (int i = 1; i < (int)p_pow.size(); i++) \n        p_pow[i] = (p_pow[i-1] * p) % m;\n\n    vector<long long> h(T + 1, 0); \n    for (int i = 0; i < T; i++)\n        h[i+1] = (h[i] + (t[i] - 'a' + 1) * p_pow[i]) % m; \n    long long h_s = 0; \n    for (int i = 0; i < S; i++) \n        h_s = (h_s + (s[i] - 'a' + 1) * p_pow[i]) % m; \n\n    vector<int> occurrences;\n    for (int i = 0; i + S - 1 < T; i++) {\n        long long cur_h = (h[i+S] + m - h[i]) % m;\n        if (cur_h == h_s * p_pow[i] % m)\n            occurrences.push_back(i);\n    }\n    return occurrences;\n}"
+        },
+        {
+          "exampleId": "ex-t01-string-operations-part-1-2",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Palindrome Permutation or Anagram (Example 1)",
+          "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nbool canFormPalindrome(string &s)\n{\n    vector<int> freq(256, 0);\n\n    // Count the frequency of each character\n    for (char ch : s)\n        freq[(unsigned char)ch]++;\n\n    int odd = 0;\n\n    // Count characters that occur an odd number of times\n    for (int count : freq) {\n        if (count % 2 != 0)\n            odd++;\n\n        if (odd > 1)\n            return false;\n    }\n\n    return true;\n}\n\nint main()\n{\n    string s1 = \"geeksgeeks\";\n    string s2 = \"geeksforgeeks\";\n\n    cout << (canFormPalindrome(s1) ? \"True\\n\" : \"False\\n\");\n    cout << (canFormPalindrome(s2) ? \"True\\n\" : \"False\\n\");\n\n    return 0;\n}"
         }
       ],
       "practiceProblems": [
@@ -229,7 +237,12 @@
         }
       ],
       "_sourceFile": "c-beginner-v2-p2.json",
-      "_moduleTitle": "Basic string operations"
+      "_moduleTitle": "Basic string operations",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Rabin-Karp Algorithm for string matching Last update: July 26, 2023 Created: October 5, 2016 Translated From: e-maxx.ru Rabin-Karp Algorithm for string matching This algorithm is based on the concept of hashing, so if yo...",
+        "content": "## Rabin-Karp Algorithm for string matching\n\nLast update: July 26, 2023 Created: October 5, 2016    Translated   From: e-maxx.ru\n\n## Rabin-Karp Algorithm for string matching\n\nThis algorithm is based on the concept of hashing, so if you are not familiar with string hashing, refer to the string hashing article.\n\nThis algorithm was authored by Rabin and Karp in 1987.\n\nProblem: Given two strings - a pattern $s$ and a text $t$, determine if the pattern appears in the text and if it does, enumerate all its occurrences in $O(|s| + |t|)$ time.\n\nAlgorithm: Calculate the hash for the pattern $s$. Calculate hash values for all the prefixes of the text $t$. Now, we can compare a substring of length $|s|$ with $s$ in constant time using the calculated hashes. So, compare each substring of length $|s|$ with the pattern. This will take a total of $O(|t|)$ time. Hence the final complexity of the algorithm is $O(|t| + |s|)$: $O(|s|)$ is required for calculating the hash of the pattern and $O(|t|)$ for comparing each substring of length $|s|$ with the pattern.\n\n## Implementation\n\n```cpp\nvector<int> rabin_karp(string const& s, string const& t) {\n    const int p = 31; \n    const int m = 1e9 + 9;\n    int S = s.size(), T = t.size();\n\n    vector<long long> p_pow(max(S, T)); \n    p_pow[0] = 1; \n    for (int i = 1; i < (int)p_pow.size(); i++) \n        p_pow[i] = (p_pow[i-1] * p) % m;\n\n    vector<long long> h(T + 1, 0); \n    for (int i = 0; i < T; i++)\n        h[i+1] = (h[i] + (t[i] - 'a' + 1) * p_pow[i]) % m; \n    long long h_s = 0; \n    for (int i = 0; i < S; i++) \n        h_s = (h_s + (s[i] - 'a' + 1) * p_pow[i]) % m; \n\n    vector<int> occurrences;\n    for (int i = 0; i + S - 1 < T; i++) {\n        long long cur_h = (h[i+S] + m - h[i]) % m;\n        if (cur_h == h_s * p_pow[i] % m)\n            occurrences.push_back(i);\n    }\n    return occurrences;\n}\n```\n\n## Practice Problems\n\n- SPOJ - Pattern Find\n- Codeforces - Good Substrings\n- Codeforces - Palindromic characteristics\n- Leetcode - Longest Duplicate Substring\n\n Contributors:\n\n  - jakobkogler (48.21%)\n  - paramsingh (26.79%)\n  - adamant-pwn (10.71%)\n  - hieplpvip (5.36%)\n  - likecs (5.36%)\n  - qubits-fan (1.79%)\n  - joaquingx (1.79%)\n\n---\n\n---\n\n## Palindrome Permutation or Anagram\n\nGiven a string s, check if the characters of the given string can be rearranged to form a palindrome.\n\n> Input: s = \"geeksgeeks\"\n> Output: True\n> Explanation: The string can be converted into a palindrome: kgeesseegk\n> Output: False\n> Explanation: More than one character has odd frequency, so it cannot form a palindrome.\n\nTable of Content\n\n- [Naive Approach] Two Loop - O(n^2) Time and O(1)\n- [Better Approach-1] Frequency Count - O(n) Time and O(1) Space\n- [Better Approach-2] Bit Manipulation (Bitmask) - O(n) Time and O(1) Space\n\n> Common Idea used in all approaches: A set of characters can form a palindrome if at most one character occurs an odd number of times and all characters occur an even number of times.\n\n### [Naive Approach] Two Loop - O(n^2) Time and O(1)\n\n> The idea is to count the frequency of each character by comparing it with every other character using nested loops. A string can form a palindrome if at most one character has an odd frequency.\n\n- For each character in the string, compare it with all other characters to count its frequency.\n- Use two loops (nested) to calculate frequency for every character.\n- While counting, track how many characters have odd frequency.\n- If more than one character has an odd count, the string cannot form a palindrome.\n- If at most one character has an odd count, the string can form a palindrome.\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nbool canFormPalindrome(string &s)\n{\n    vector<int> freq(256, 0);\n\n    // Count the frequency of each character\n    for (char ch : s)\n        freq[(unsigned char)ch]++;\n\n    int odd = 0;\n\n    // Count characters that occur an odd number of times\n    for (int count : freq) {\n        if (count % 2 != 0)\n            odd++;\n\n        if (odd > 1)\n            return false;\n    }\n\n    return true;\n}\n\nint main()\n{\n    string s1 = \"geeksgeeks\";\n    string s2 = \"geeksforgeeks\";\n\n    cout << (canFormPalindrome(s1) ? \"True\\n\" : \"False\\n\");\n    cout << (canFormPalindrome(s2) ? \"True\\n\" : \"False\\n\");\n\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nimport java.util.HashMap;\nimport java.util.Map;\n\nclass GFG {\n\n    static boolean canFormPalindrome(String s) {\n        HashMap<Character, Integer> freq = new HashMap<>();\n\n        // Count the frequency of each character\n        for (char ch : s.toCharArray())\n            freq.put(ch, freq.getOrDefault(ch, 0) + 1);\n\n        int odd = 0;\n\n        // Count characters with odd frequencies\n        for (int count : freq.values()) {\n            if (count % 2 != 0)\n                odd++;\n\n            if (odd > 1)\n                return false;\n        }\n\n        return true;\n    }\n\n    public static void main(String[] args) {\n        String s1 = \"geeksgeeks\";\n        String s2 = \"geeksforgeeks\";\n\n        System.out.println(canFormPalindrome(s1) ? \"True\" : \"False\");\n        System.out.println(canFormPalindrome(s2) ? \"True\" : \"False\");\n    }\n}\n```\n\n`  Python  `"
+      }
     },
     {
       "topicId": "t02-string-operations-part-2",
@@ -237,8 +250,86 @@
       "description": "Study and practice String operations part-2 with focused C problems and verification-oriented exercises.",
       "mode": "PRACTICE",
       "readingTimeMinutes": 20,
-      "pages": [],
-      "codeExamples": [],
+      "pages": [
+        {
+          "pageId": "t02-string-operations-part-2-p1",
+          "title": "Rabin-Karp Algorithm for string matching",
+          "content": "## Rabin-Karp Algorithm for string matching\n\nLast update: July 26, 2023 Created: October 5, 2016    Translated   From: e-maxx.ru\n\n## Rabin-Karp Algorithm for string matching\n\nThis algorithm is based on the concept of hashing, so if you are not familiar with string hashing, refer to the string hashing article.\n\nThis algorithm was authored by Rabin and Karp in 1987.\n\nProblem: Given two strings - a pattern $s$ and a text $t$, determine if the pattern appears in the text and if it does, enumerate all its occurrences in $O(|s| + |t|)$ time.\n\nAlgorithm: Calculate the hash for the pattern $s$. Calculate hash values for all the prefixes of the text $t$. Now, we can compare a substring of length $|s|$ with $s$ in constant time using the calculated hashes. So, compare each substring of length $|s|$ with the pattern. This will take a total of $O(|t|)$ time. Hence the final complexity of the algorithm is $O(|t| + |s|)$: $O(|s|)$ is required for calculating the hash of the pattern and $O(|t|)$ for comparing each substring of length $|s|$ with the pattern.\n\n## Implementation\n\n```cpp\nvector<int> rabin_karp(string const& s, string const& t) {\n    const int p = 31; \n    const int m = 1e9 + 9;\n    int S = s.size(), T = t.size();\n\n    vector<long long> p_pow(max(S, T)); \n    p_pow[0] = 1; \n    for (int i = 1; i < (int)p_pow.size(); i++) \n        p_pow[i] = (p_pow[i-1] * p) % m;\n\n    vector<long long> h(T + 1, 0); \n    for (int i = 0; i < T; i++)\n        h[i+1] = (h[i] + (t[i] - 'a' + 1) * p_pow[i]) % m; \n    long long h_s = 0; \n    for (int i = 0; i < S; i++) \n        h_s = (h_s + (s[i] - 'a' + 1) * p_pow[i]) % m; \n\n    vector<int> occurrences;\n    for (int i = 0; i + S - 1 < T; i++) {\n        long long cur_h = (h[i+S] + m - h[i]) % m;\n        if (cur_h == h_s * p_pow[i] % m)\n            occurrences.push_back(i);\n    }\n    return occurrences;\n}\n```\n\n## Practice Problems\n\n- SPOJ - Pattern Find\n- Codeforces - Good Substrings\n- Codeforces - Palindromic characteristics\n- Leetcode - Longest Duplicate Substring\n\n Contributors:\n\n  - jakobkogler (48.21%)\n  - paramsingh (26.79%)\n  - adamant-pwn (10.71%)\n  - hieplpvip (5.36%)\n  - likecs (5.36%)\n  - qubits-fan (1.79%)\n  - joaquingx (1.79%)\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t02-string-operations-part-2-1",
+            "title": "Concept Check: String operations part-2",
+            "question": "In C, how does a string indicate where its characters end?",
+            "options": [
+              {
+                "id": "A",
+                "text": "A null character '\\0'"
+              },
+              {
+                "id": "B",
+                "text": "A newline after every character"
+              },
+              {
+                "id": "C",
+                "text": "A separate length field stored in the string"
+              },
+              {
+                "id": "D",
+                "text": "A comma after the last character"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "This choice directly supports systematic problem solving and reliable debugging."
+          }
+        },
+        {
+          "pageId": "t02-string-operations-part-2-p2",
+          "title": "Palindrome Permutation or Anagram",
+          "content": "## Palindrome Permutation or Anagram\n\nGiven a string s, check if the characters of the given string can be rearranged to form a palindrome.\n\n> Input: s = \"geeksgeeks\"\n> Output: True\n> Explanation: The string can be converted into a palindrome: kgeesseegk\n> Output: False\n> Explanation: More than one character has odd frequency, so it cannot form a palindrome.\n\nTable of Content\n\n- [Naive Approach] Two Loop - O(n^2) Time and O(1)\n- [Better Approach-1] Frequency Count - O(n) Time and O(1) Space\n- [Better Approach-2] Bit Manipulation (Bitmask) - O(n) Time and O(1) Space\n\n> Common Idea used in all approaches: A set of characters can form a palindrome if at most one character occurs an odd number of times and all characters occur an even number of times.\n\n### [Naive Approach] Two Loop - O(n^2) Time and O(1)\n\n> The idea is to count the frequency of each character by comparing it with every other character using nested loops. A string can form a palindrome if at most one character has an odd frequency.\n\n- For each character in the string, compare it with all other characters to count its frequency.\n- Use two loops (nested) to calculate frequency for every character.\n- While counting, track how many characters have odd frequency.\n- If more than one character has an odd count, the string cannot form a palindrome.\n- If at most one character has an odd count, the string can form a palindrome.\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nbool canFormPalindrome(string &s)\n{\n    vector<int> freq(256, 0);\n\n    // Count the frequency of each character\n    for (char ch : s)\n        freq[(unsigned char)ch]++;\n\n    int odd = 0;\n\n    // Count characters that occur an odd number of times\n    for (int count : freq) {\n        if (count % 2 != 0)\n            odd++;\n\n        if (odd > 1)\n            return false;\n    }\n\n    return true;\n}\n\nint main()\n{\n    string s1 = \"geeksgeeks\";\n    string s2 = \"geeksforgeeks\";\n\n    cout << (canFormPalindrome(s1) ? \"True\\n\" : \"False\\n\");\n    cout << (canFormPalindrome(s2) ? \"True\\n\" : \"False\\n\");\n\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nimport java.util.HashMap;\nimport java.util.Map;\n\nclass GFG {\n\n    static boolean canFormPalindrome(String s) {\n        HashMap<Character, Integer> freq = new HashMap<>();\n\n        // Count the frequency of each character\n        for (char ch : s.toCharArray())\n            freq.put(ch, freq.getOrDefault(ch, 0) + 1);\n\n        int odd = 0;\n\n        // Count characters with odd frequencies\n        for (int count : freq.values()) {\n            if (count % 2 != 0)\n                odd++;\n\n            if (odd > 1)\n                return false;\n        }\n\n        return true;\n    }\n\n    public static void main(String[] args) {\n        String s1 = \"geeksgeeks\";\n        String s2 = \"geeksforgeeks\";\n\n        System.out.println(canFormPalindrome(s1) ? \"True\" : \"False\");\n        System.out.println(canFormPalindrome(s2) ? \"True\" : \"False\");\n    }\n}\n```\n\n`  Python  `\n```cpp\ndef canFormPalindrome(s):\n    freq = {}\n\n    # Count the frequency of each character\n    for ch in s:\n        freq[ch] = freq.get(ch, 0) + 1\n\n    odd = 0\n\n    # Count characters with odd frequencies\n    for count in freq.values():\n        if count % 2 != 0:\n            odd += 1\n\n        if odd > 1:\n            return False\n\n    return True\n\nif __name__ == \"__main__\":\n    s1 = \"geeksgeeks\"\n    s2 = \"geeksforgeeks\"\n\n    print(\"True\" if canFormPalindrome(s1) else \"False\")\n    print(\"True\" if canFormPalindrome(s2) else \"False\")\n```\n\n`  C#  `",
+          "checkpoint": {
+            "checkpointId": "cp-t02-string-operations-part-2-2",
+            "title": "Concept Check: String operations part-2",
+            "question": "What is the output of the below code?\n\nC++\n\n```\n#include <iostream>\nusing namespace std;\n\nint main()\n{\n\n string str = \"GeeksForGeeks\";\n cout << str.substr(2).substr(4);\n return 0;\n}\n\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "eksForGeeks"
+              },
+              {
+                "id": "B",
+                "text": "ForGEeks"
+              },
+              {
+                "id": "C",
+                "text": "Geeks"
+              },
+              {
+                "id": "D",
+                "text": "orGeeks"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "cout << str.substr(2).substr(4); The above code will avoid the( 2 + 4 = 6) first 6 characters of the string and prints the remaining. Hence (D) is the correct option."
+          }
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-t02-string-operations-part-2-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Rabin-Karp Algorithm for string matching (Example 1)",
+          "code": "vector<int> rabin_karp(string const& s, string const& t) {\n    const int p = 31; \n    const int m = 1e9 + 9;\n    int S = s.size(), T = t.size();\n\n    vector<long long> p_pow(max(S, T)); \n    p_pow[0] = 1; \n    for (int i = 1; i < (int)p_pow.size(); i++) \n        p_pow[i] = (p_pow[i-1] * p) % m;\n\n    vector<long long> h(T + 1, 0); \n    for (int i = 0; i < T; i++)\n        h[i+1] = (h[i] + (t[i] - 'a' + 1) * p_pow[i]) % m; \n    long long h_s = 0; \n    for (int i = 0; i < S; i++) \n        h_s = (h_s + (s[i] - 'a' + 1) * p_pow[i]) % m; \n\n    vector<int> occurrences;\n    for (int i = 0; i + S - 1 < T; i++) {\n        long long cur_h = (h[i+S] + m - h[i]) % m;\n        if (cur_h == h_s * p_pow[i] % m)\n            occurrences.push_back(i);\n    }\n    return occurrences;\n}"
+        },
+        {
+          "exampleId": "ex-t02-string-operations-part-2-2",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Palindrome Permutation or Anagram (Example 1)",
+          "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nbool canFormPalindrome(string &s)\n{\n    vector<int> freq(256, 0);\n\n    // Count the frequency of each character\n    for (char ch : s)\n        freq[(unsigned char)ch]++;\n\n    int odd = 0;\n\n    // Count characters that occur an odd number of times\n    for (int count : freq) {\n        if (count % 2 != 0)\n            odd++;\n\n        if (odd > 1)\n            return false;\n    }\n\n    return true;\n}\n\nint main()\n{\n    string s1 = \"geeksgeeks\";\n    string s2 = \"geeksforgeeks\";\n\n    cout << (canFormPalindrome(s1) ? \"True\\n\" : \"False\\n\");\n    cout << (canFormPalindrome(s2) ? \"True\\n\" : \"False\\n\");\n\n    return 0;\n}"
+        }
+      ],
       "practiceProblems": [
         {
           "problemId": "Q9778",
@@ -481,7 +572,12 @@
         }
       ],
       "_sourceFile": "c-beginner-v2-p2.json",
-      "_moduleTitle": "Basic string operations"
+      "_moduleTitle": "Basic string operations",
+      "lesson": {
+        "readTime": "8 mins",
+        "summary": "Rabin-Karp Algorithm for string matching Last update: July 26, 2023 Created: October 5, 2016 Translated From: e-maxx.ru Rabin-Karp Algorithm for string matching This algorithm is based on the concept of hashing, so if yo...",
+        "content": "## Rabin-Karp Algorithm for string matching\n\nLast update: July 26, 2023 Created: October 5, 2016    Translated   From: e-maxx.ru\n\n## Rabin-Karp Algorithm for string matching\n\nThis algorithm is based on the concept of hashing, so if you are not familiar with string hashing, refer to the string hashing article.\n\nThis algorithm was authored by Rabin and Karp in 1987.\n\nProblem: Given two strings - a pattern $s$ and a text $t$, determine if the pattern appears in the text and if it does, enumerate all its occurrences in $O(|s| + |t|)$ time.\n\nAlgorithm: Calculate the hash for the pattern $s$. Calculate hash values for all the prefixes of the text $t$. Now, we can compare a substring of length $|s|$ with $s$ in constant time using the calculated hashes. So, compare each substring of length $|s|$ with the pattern. This will take a total of $O(|t|)$ time. Hence the final complexity of the algorithm is $O(|t| + |s|)$: $O(|s|)$ is required for calculating the hash of the pattern and $O(|t|)$ for comparing each substring of length $|s|$ with the pattern.\n\n## Implementation\n\n```cpp\nvector<int> rabin_karp(string const& s, string const& t) {\n    const int p = 31; \n    const int m = 1e9 + 9;\n    int S = s.size(), T = t.size();\n\n    vector<long long> p_pow(max(S, T)); \n    p_pow[0] = 1; \n    for (int i = 1; i < (int)p_pow.size(); i++) \n        p_pow[i] = (p_pow[i-1] * p) % m;\n\n    vector<long long> h(T + 1, 0); \n    for (int i = 0; i < T; i++)\n        h[i+1] = (h[i] + (t[i] - 'a' + 1) * p_pow[i]) % m; \n    long long h_s = 0; \n    for (int i = 0; i < S; i++) \n        h_s = (h_s + (s[i] - 'a' + 1) * p_pow[i]) % m; \n\n    vector<int> occurrences;\n    for (int i = 0; i + S - 1 < T; i++) {\n        long long cur_h = (h[i+S] + m - h[i]) % m;\n        if (cur_h == h_s * p_pow[i] % m)\n            occurrences.push_back(i);\n    }\n    return occurrences;\n}\n```\n\n## Practice Problems\n\n- SPOJ - Pattern Find\n- Codeforces - Good Substrings\n- Codeforces - Palindromic characteristics\n- Leetcode - Longest Duplicate Substring\n\n Contributors:\n\n  - jakobkogler (48.21%)\n  - paramsingh (26.79%)\n  - adamant-pwn (10.71%)\n  - hieplpvip (5.36%)\n  - likecs (5.36%)\n  - qubits-fan (1.79%)\n  - joaquingx (1.79%)\n\n---\n\n---\n\n## Palindrome Permutation or Anagram\n\nGiven a string s, check if the characters of the given string can be rearranged to form a palindrome.\n\n> Input: s = \"geeksgeeks\"\n> Output: True\n> Explanation: The string can be converted into a palindrome: kgeesseegk\n> Output: False\n> Explanation: More than one character has odd frequency, so it cannot form a palindrome.\n\nTable of Content\n\n- [Naive Approach] Two Loop - O(n^2) Time and O(1)\n- [Better Approach-1] Frequency Count - O(n) Time and O(1) Space\n- [Better Approach-2] Bit Manipulation (Bitmask) - O(n) Time and O(1) Space\n\n> Common Idea used in all approaches: A set of characters can form a palindrome if at most one character occurs an odd number of times and all characters occur an even number of times.\n\n### [Naive Approach] Two Loop - O(n^2) Time and O(1)\n\n> The idea is to count the frequency of each character by comparing it with every other character using nested loops. A string can form a palindrome if at most one character has an odd frequency.\n\n- For each character in the string, compare it with all other characters to count its frequency.\n- Use two loops (nested) to calculate frequency for every character.\n- While counting, track how many characters have odd frequency.\n- If more than one character has an odd count, the string cannot form a palindrome.\n- If at most one character has an odd count, the string can form a palindrome.\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nbool canFormPalindrome(string &s)\n{\n    vector<int> freq(256, 0);\n\n    // Count the frequency of each character\n    for (char ch : s)\n        freq[(unsigned char)ch]++;\n\n    int odd = 0;\n\n    // Count characters that occur an odd number of times\n    for (int count : freq) {\n        if (count % 2 != 0)\n            odd++;\n\n        if (odd > 1)\n            return false;\n    }\n\n    return true;\n}\n\nint main()\n{\n    string s1 = \"geeksgeeks\";\n    string s2 = \"geeksforgeeks\";\n\n    cout << (canFormPalindrome(s1) ? \"True\\n\" : \"False\\n\");\n    cout << (canFormPalindrome(s2) ? \"True\\n\" : \"False\\n\");\n\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nimport java.util.HashMap;\nimport java.util.Map;\n\nclass GFG {\n\n    static boolean canFormPalindrome(String s) {\n        HashMap<Character, Integer> freq = new HashMap<>();\n\n        // Count the frequency of each character\n        for (char ch : s.toCharArray())\n            freq.put(ch, freq.getOrDefault(ch, 0) + 1);\n\n        int odd = 0;\n\n        // Count characters with odd frequencies\n        for (int count : freq.values()) {\n            if (count % 2 != 0)\n                odd++;\n\n            if (odd > 1)\n                return false;\n        }\n\n        return true;\n    }\n\n    public static void main(String[] args) {\n        String s1 = \"geeksgeeks\";\n        String s2 = \"geeksforgeeks\";\n\n        System.out.println(canFormPalindrome(s1) ? \"True\" : \"False\");\n        System.out.println(canFormPalindrome(s2) ? \"True\" : \"False\");\n    }\n}\n```\n\n`  Python  `"
+      }
     },
     {
       "topicId": "t03-bonus-practice-problems",
@@ -489,8 +585,86 @@
       "description": "Study and practice Bonus practice problems with focused C problems and verification-oriented exercises.",
       "mode": "PRACTICE",
       "readingTimeMinutes": 15,
-      "pages": [],
-      "codeExamples": [],
+      "pages": [
+        {
+          "pageId": "t03-bonus-practice-problems-p1",
+          "title": "Rabin-Karp Algorithm for string matching",
+          "content": "## Rabin-Karp Algorithm for string matching\n\nLast update: July 26, 2023 Created: October 5, 2016    Translated   From: e-maxx.ru\n\n## Rabin-Karp Algorithm for string matching\n\nThis algorithm is based on the concept of hashing, so if you are not familiar with string hashing, refer to the string hashing article.\n\nThis algorithm was authored by Rabin and Karp in 1987.\n\nProblem: Given two strings - a pattern $s$ and a text $t$, determine if the pattern appears in the text and if it does, enumerate all its occurrences in $O(|s| + |t|)$ time.\n\nAlgorithm: Calculate the hash for the pattern $s$. Calculate hash values for all the prefixes of the text $t$. Now, we can compare a substring of length $|s|$ with $s$ in constant time using the calculated hashes. So, compare each substring of length $|s|$ with the pattern. This will take a total of $O(|t|)$ time. Hence the final complexity of the algorithm is $O(|t| + |s|)$: $O(|s|)$ is required for calculating the hash of the pattern and $O(|t|)$ for comparing each substring of length $|s|$ with the pattern.\n\n## Implementation\n\n```cpp\nvector<int> rabin_karp(string const& s, string const& t) {\n    const int p = 31; \n    const int m = 1e9 + 9;\n    int S = s.size(), T = t.size();\n\n    vector<long long> p_pow(max(S, T)); \n    p_pow[0] = 1; \n    for (int i = 1; i < (int)p_pow.size(); i++) \n        p_pow[i] = (p_pow[i-1] * p) % m;\n\n    vector<long long> h(T + 1, 0); \n    for (int i = 0; i < T; i++)\n        h[i+1] = (h[i] + (t[i] - 'a' + 1) * p_pow[i]) % m; \n    long long h_s = 0; \n    for (int i = 0; i < S; i++) \n        h_s = (h_s + (s[i] - 'a' + 1) * p_pow[i]) % m; \n\n    vector<int> occurrences;\n    for (int i = 0; i + S - 1 < T; i++) {\n        long long cur_h = (h[i+S] + m - h[i]) % m;\n        if (cur_h == h_s * p_pow[i] % m)\n            occurrences.push_back(i);\n    }\n    return occurrences;\n}\n```\n\n## Practice Problems\n\n- SPOJ - Pattern Find\n- Codeforces - Good Substrings\n- Codeforces - Palindromic characteristics\n- Leetcode - Longest Duplicate Substring\n\n Contributors:\n\n  - jakobkogler (48.21%)\n  - paramsingh (26.79%)\n  - adamant-pwn (10.71%)\n  - hieplpvip (5.36%)\n  - likecs (5.36%)\n  - qubits-fan (1.79%)\n  - joaquingx (1.79%)\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t03-bonus-practice-problems-1",
+            "title": "Concept Check: Bonus practice problems",
+            "question": "In DNA sequence alignment, which string-matching algorithm is commonly used to identify similarities between two DNA sequences efficiently?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Rabin-Karp algorithm"
+              },
+              {
+                "id": "B",
+                "text": "Knuth-Morris-Pratt algorithm"
+              },
+              {
+                "id": "C",
+                "text": "Z function"
+              },
+              {
+                "id": "D",
+                "text": "None of the above"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "In DNA sequence alignment, other specialized algorithms like the Smith-Waterman algorithm or Needleman-Wunsch algorithm are commonly used instead of the Rabin-Karp algorithm, Knuth-Morris-Pratt algorithm, or Z function."
+          }
+        },
+        {
+          "pageId": "t03-bonus-practice-problems-p2",
+          "title": "Palindrome Permutation or Anagram",
+          "content": "## Palindrome Permutation or Anagram\n\nGiven a string s, check if the characters of the given string can be rearranged to form a palindrome.\n\n> Input: s = \"geeksgeeks\"\n> Output: True\n> Explanation: The string can be converted into a palindrome: kgeesseegk\n> Output: False\n> Explanation: More than one character has odd frequency, so it cannot form a palindrome.\n\nTable of Content\n\n- [Naive Approach] Two Loop - O(n^2) Time and O(1)\n- [Better Approach-1] Frequency Count - O(n) Time and O(1) Space\n- [Better Approach-2] Bit Manipulation (Bitmask) - O(n) Time and O(1) Space\n\n> Common Idea used in all approaches: A set of characters can form a palindrome if at most one character occurs an odd number of times and all characters occur an even number of times.\n\n### [Naive Approach] Two Loop - O(n^2) Time and O(1)\n\n> The idea is to count the frequency of each character by comparing it with every other character using nested loops. A string can form a palindrome if at most one character has an odd frequency.\n\n- For each character in the string, compare it with all other characters to count its frequency.\n- Use two loops (nested) to calculate frequency for every character.\n- While counting, track how many characters have odd frequency.\n- If more than one character has an odd count, the string cannot form a palindrome.\n- If at most one character has an odd count, the string can form a palindrome.\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nbool canFormPalindrome(string &s)\n{\n    vector<int> freq(256, 0);\n\n    // Count the frequency of each character\n    for (char ch : s)\n        freq[(unsigned char)ch]++;\n\n    int odd = 0;\n\n    // Count characters that occur an odd number of times\n    for (int count : freq) {\n        if (count % 2 != 0)\n            odd++;\n\n        if (odd > 1)\n            return false;\n    }\n\n    return true;\n}\n\nint main()\n{\n    string s1 = \"geeksgeeks\";\n    string s2 = \"geeksforgeeks\";\n\n    cout << (canFormPalindrome(s1) ? \"True\\n\" : \"False\\n\");\n    cout << (canFormPalindrome(s2) ? \"True\\n\" : \"False\\n\");\n\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nimport java.util.HashMap;\nimport java.util.Map;\n\nclass GFG {\n\n    static boolean canFormPalindrome(String s) {\n        HashMap<Character, Integer> freq = new HashMap<>();\n\n        // Count the frequency of each character\n        for (char ch : s.toCharArray())\n            freq.put(ch, freq.getOrDefault(ch, 0) + 1);\n\n        int odd = 0;\n\n        // Count characters with odd frequencies\n        for (int count : freq.values()) {\n            if (count % 2 != 0)\n                odd++;\n\n            if (odd > 1)\n                return false;\n        }\n\n        return true;\n    }\n\n    public static void main(String[] args) {\n        String s1 = \"geeksgeeks\";\n        String s2 = \"geeksforgeeks\";\n\n        System.out.println(canFormPalindrome(s1) ? \"True\" : \"False\");\n        System.out.println(canFormPalindrome(s2) ? \"True\" : \"False\");\n    }\n}\n```\n\n`  Python  `\n```cpp\ndef canFormPalindrome(s):\n    freq = {}\n\n    # Count the frequency of each character\n    for ch in s:\n        freq[ch] = freq.get(ch, 0) + 1\n\n    odd = 0\n\n    # Count characters with odd frequencies\n    for count in freq.values():\n        if count % 2 != 0:\n            odd += 1\n\n        if odd > 1:\n            return False\n\n    return True\n\nif __name__ == \"__main__\":\n    s1 = \"geeksgeeks\"\n    s2 = \"geeksforgeeks\"\n\n    print(\"True\" if canFormPalindrome(s1) else \"False\")\n    print(\"True\" if canFormPalindrome(s2) else \"False\")\n```\n\n`  C#  `",
+          "checkpoint": {
+            "checkpointId": "cp-t03-bonus-practice-problems-2",
+            "title": "Concept Check: Bonus practice problems",
+            "question": "Why should string length and indexing bounds be checked before accessing a character?",
+            "options": [
+              {
+                "id": "A",
+                "text": "To avoid out-of-bounds access"
+              },
+              {
+                "id": "B",
+                "text": "Because every string has fixed length"
+              },
+              {
+                "id": "C",
+                "text": "To force uppercase output"
+              },
+              {
+                "id": "D",
+                "text": "To sort the string"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "This choice directly supports systematic problem solving and reliable debugging."
+          }
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-t03-bonus-practice-problems-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Rabin-Karp Algorithm for string matching (Example 1)",
+          "code": "vector<int> rabin_karp(string const& s, string const& t) {\n    const int p = 31; \n    const int m = 1e9 + 9;\n    int S = s.size(), T = t.size();\n\n    vector<long long> p_pow(max(S, T)); \n    p_pow[0] = 1; \n    for (int i = 1; i < (int)p_pow.size(); i++) \n        p_pow[i] = (p_pow[i-1] * p) % m;\n\n    vector<long long> h(T + 1, 0); \n    for (int i = 0; i < T; i++)\n        h[i+1] = (h[i] + (t[i] - 'a' + 1) * p_pow[i]) % m; \n    long long h_s = 0; \n    for (int i = 0; i < S; i++) \n        h_s = (h_s + (s[i] - 'a' + 1) * p_pow[i]) % m; \n\n    vector<int> occurrences;\n    for (int i = 0; i + S - 1 < T; i++) {\n        long long cur_h = (h[i+S] + m - h[i]) % m;\n        if (cur_h == h_s * p_pow[i] % m)\n            occurrences.push_back(i);\n    }\n    return occurrences;\n}"
+        },
+        {
+          "exampleId": "ex-t03-bonus-practice-problems-2",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Palindrome Permutation or Anagram (Example 1)",
+          "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nbool canFormPalindrome(string &s)\n{\n    vector<int> freq(256, 0);\n\n    // Count the frequency of each character\n    for (char ch : s)\n        freq[(unsigned char)ch]++;\n\n    int odd = 0;\n\n    // Count characters that occur an odd number of times\n    for (int count : freq) {\n        if (count % 2 != 0)\n            odd++;\n\n        if (odd > 1)\n            return false;\n    }\n\n    return true;\n}\n\nint main()\n{\n    string s1 = \"geeksgeeks\";\n    string s2 = \"geeksforgeeks\";\n\n    cout << (canFormPalindrome(s1) ? \"True\\n\" : \"False\\n\");\n    cout << (canFormPalindrome(s2) ? \"True\\n\" : \"False\\n\");\n\n    return 0;\n}"
+        }
+      ],
       "practiceProblems": [
         {
           "problemId": "Q9777",
@@ -672,7 +846,12 @@
         }
       ],
       "_sourceFile": "c-beginner-v2-p2.json",
-      "_moduleTitle": "Basic string operations"
+      "_moduleTitle": "Basic string operations",
+      "lesson": {
+        "readTime": "8 mins",
+        "summary": "Rabin-Karp Algorithm for string matching Last update: July 26, 2023 Created: October 5, 2016 Translated From: e-maxx.ru Rabin-Karp Algorithm for string matching This algorithm is based on the concept of hashing, so if yo...",
+        "content": "## Rabin-Karp Algorithm for string matching\n\nLast update: July 26, 2023 Created: October 5, 2016    Translated   From: e-maxx.ru\n\n## Rabin-Karp Algorithm for string matching\n\nThis algorithm is based on the concept of hashing, so if you are not familiar with string hashing, refer to the string hashing article.\n\nThis algorithm was authored by Rabin and Karp in 1987.\n\nProblem: Given two strings - a pattern $s$ and a text $t$, determine if the pattern appears in the text and if it does, enumerate all its occurrences in $O(|s| + |t|)$ time.\n\nAlgorithm: Calculate the hash for the pattern $s$. Calculate hash values for all the prefixes of the text $t$. Now, we can compare a substring of length $|s|$ with $s$ in constant time using the calculated hashes. So, compare each substring of length $|s|$ with the pattern. This will take a total of $O(|t|)$ time. Hence the final complexity of the algorithm is $O(|t| + |s|)$: $O(|s|)$ is required for calculating the hash of the pattern and $O(|t|)$ for comparing each substring of length $|s|$ with the pattern.\n\n## Implementation\n\n```cpp\nvector<int> rabin_karp(string const& s, string const& t) {\n    const int p = 31; \n    const int m = 1e9 + 9;\n    int S = s.size(), T = t.size();\n\n    vector<long long> p_pow(max(S, T)); \n    p_pow[0] = 1; \n    for (int i = 1; i < (int)p_pow.size(); i++) \n        p_pow[i] = (p_pow[i-1] * p) % m;\n\n    vector<long long> h(T + 1, 0); \n    for (int i = 0; i < T; i++)\n        h[i+1] = (h[i] + (t[i] - 'a' + 1) * p_pow[i]) % m; \n    long long h_s = 0; \n    for (int i = 0; i < S; i++) \n        h_s = (h_s + (s[i] - 'a' + 1) * p_pow[i]) % m; \n\n    vector<int> occurrences;\n    for (int i = 0; i + S - 1 < T; i++) {\n        long long cur_h = (h[i+S] + m - h[i]) % m;\n        if (cur_h == h_s * p_pow[i] % m)\n            occurrences.push_back(i);\n    }\n    return occurrences;\n}\n```\n\n## Practice Problems\n\n- SPOJ - Pattern Find\n- Codeforces - Good Substrings\n- Codeforces - Palindromic characteristics\n- Leetcode - Longest Duplicate Substring\n\n Contributors:\n\n  - jakobkogler (48.21%)\n  - paramsingh (26.79%)\n  - adamant-pwn (10.71%)\n  - hieplpvip (5.36%)\n  - likecs (5.36%)\n  - qubits-fan (1.79%)\n  - joaquingx (1.79%)\n\n---\n\n---\n\n## Palindrome Permutation or Anagram\n\nGiven a string s, check if the characters of the given string can be rearranged to form a palindrome.\n\n> Input: s = \"geeksgeeks\"\n> Output: True\n> Explanation: The string can be converted into a palindrome: kgeesseegk\n> Output: False\n> Explanation: More than one character has odd frequency, so it cannot form a palindrome.\n\nTable of Content\n\n- [Naive Approach] Two Loop - O(n^2) Time and O(1)\n- [Better Approach-1] Frequency Count - O(n) Time and O(1) Space\n- [Better Approach-2] Bit Manipulation (Bitmask) - O(n) Time and O(1) Space\n\n> Common Idea used in all approaches: A set of characters can form a palindrome if at most one character occurs an odd number of times and all characters occur an even number of times.\n\n### [Naive Approach] Two Loop - O(n^2) Time and O(1)\n\n> The idea is to count the frequency of each character by comparing it with every other character using nested loops. A string can form a palindrome if at most one character has an odd frequency.\n\n- For each character in the string, compare it with all other characters to count its frequency.\n- Use two loops (nested) to calculate frequency for every character.\n- While counting, track how many characters have odd frequency.\n- If more than one character has an odd count, the string cannot form a palindrome.\n- If at most one character has an odd count, the string can form a palindrome.\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nbool canFormPalindrome(string &s)\n{\n    vector<int> freq(256, 0);\n\n    // Count the frequency of each character\n    for (char ch : s)\n        freq[(unsigned char)ch]++;\n\n    int odd = 0;\n\n    // Count characters that occur an odd number of times\n    for (int count : freq) {\n        if (count % 2 != 0)\n            odd++;\n\n        if (odd > 1)\n            return false;\n    }\n\n    return true;\n}\n\nint main()\n{\n    string s1 = \"geeksgeeks\";\n    string s2 = \"geeksforgeeks\";\n\n    cout << (canFormPalindrome(s1) ? \"True\\n\" : \"False\\n\");\n    cout << (canFormPalindrome(s2) ? \"True\\n\" : \"False\\n\");\n\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nimport java.util.HashMap;\nimport java.util.Map;\n\nclass GFG {\n\n    static boolean canFormPalindrome(String s) {\n        HashMap<Character, Integer> freq = new HashMap<>();\n\n        // Count the frequency of each character\n        for (char ch : s.toCharArray())\n            freq.put(ch, freq.getOrDefault(ch, 0) + 1);\n\n        int odd = 0;\n\n        // Count characters with odd frequencies\n        for (int count : freq.values()) {\n            if (count % 2 != 0)\n                odd++;\n\n            if (odd > 1)\n                return false;\n        }\n\n        return true;\n    }\n\n    public static void main(String[] args) {\n        String s1 = \"geeksgeeks\";\n        String s2 = \"geeksforgeeks\";\n\n        System.out.println(canFormPalindrome(s1) ? \"True\" : \"False\");\n        System.out.println(canFormPalindrome(s2) ? \"True\" : \"False\");\n    }\n}\n```\n\n`  Python  `"
+      }
     },
     {
       "topicId": "t04-quiz-string-operations",
@@ -682,18 +861,9 @@
       "readingTimeMinutes": 20,
       "pages": [
         {
-          "pageId": "p-STCP14",
-          "title": "Review problem - 1",
-          "content": "Malvika likes only $2$ colours - amber and brass. \\\nHer mother bought $n$ balloons - each of which is either amber or brass in colour. \\\nThe colours of the balls is provided as a string consisting of characters 'a' and 'b'\n- 'a' denotes amber coloured balloon\n- 'b' denotes brass coloured balloon\n\nMalvika wants all balloons to be of the same colour - she can paint some balloons with opposite colour. \\\nFind out the **minimum** number of balloons she needs to paint to make all of them the same colour.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key idea",
-            "text": "Focus on review problem - 1: trace the data flow, state changes, and edge conditions before coding."
-          },
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[] = \"ABCDEF\";\n    printf(\"length=%zu\\n\", strlen(s));\n    return 0;\n}"
-          },
+          "pageId": "t04-quiz-string-operations-p1",
+          "title": "Rabin-Karp Algorithm for string matching",
+          "content": "## Rabin-Karp Algorithm for string matching\n\nLast update: July 26, 2023 Created: October 5, 2016    Translated   From: e-maxx.ru\n\n## Rabin-Karp Algorithm for string matching\n\nThis algorithm is based on the concept of hashing, so if you are not familiar with string hashing, refer to the string hashing article.\n\nThis algorithm was authored by Rabin and Karp in 1987.\n\nProblem: Given two strings - a pattern $s$ and a text $t$, determine if the pattern appears in the text and if it does, enumerate all its occurrences in $O(|s| + |t|)$ time.\n\nAlgorithm: Calculate the hash for the pattern $s$. Calculate hash values for all the prefixes of the text $t$. Now, we can compare a substring of length $|s|$ with $s$ in constant time using the calculated hashes. So, compare each substring of length $|s|$ with the pattern. This will take a total of $O(|t|)$ time. Hence the final complexity of the algorithm is $O(|t| + |s|)$: $O(|s|)$ is required for calculating the hash of the pattern and $O(|t|)$ for comparing each substring of length $|s|$ with the pattern.\n\n## Implementation\n\n```cpp\nvector<int> rabin_karp(string const& s, string const& t) {\n    const int p = 31; \n    const int m = 1e9 + 9;\n    int S = s.size(), T = t.size();\n\n    vector<long long> p_pow(max(S, T)); \n    p_pow[0] = 1; \n    for (int i = 1; i < (int)p_pow.size(); i++) \n        p_pow[i] = (p_pow[i-1] * p) % m;\n\n    vector<long long> h(T + 1, 0); \n    for (int i = 0; i < T; i++)\n        h[i+1] = (h[i] + (t[i] - 'a' + 1) * p_pow[i]) % m; \n    long long h_s = 0; \n    for (int i = 0; i < S; i++) \n        h_s = (h_s + (s[i] - 'a' + 1) * p_pow[i]) % m; \n\n    vector<int> occurrences;\n    for (int i = 0; i + S - 1 < T; i++) {\n        long long cur_h = (h[i+S] + m - h[i]) % m;\n        if (cur_h == h_s * p_pow[i] % m)\n            occurrences.push_back(i);\n    }\n    return occurrences;\n}\n```\n\n## Practice Problems\n\n- SPOJ - Pattern Find\n- Codeforces - Good Substrings\n- Codeforces - Palindromic characteristics\n- Leetcode - Longest Duplicate Substring\n\n Contributors:\n\n  - jakobkogler (48.21%)\n  - paramsingh (26.79%)\n  - adamant-pwn (10.71%)\n  - hieplpvip (5.36%)\n  - likecs (5.36%)\n  - qubits-fan (1.79%)\n  - joaquingx (1.79%)\n\n---",
           "checkpoint": {
             "checkpointId": "cp-STCP14",
             "question": "Why should string length and indexing bounds be checked before accessing a character?",
@@ -706,15 +876,32 @@
             "correctAnswer": 0,
             "explanation": "This choice directly supports systematic problem solving and reliable debugging."
           }
+        },
+        {
+          "pageId": "t04-quiz-string-operations-p2",
+          "title": "Palindrome Permutation or Anagram",
+          "content": "## Palindrome Permutation or Anagram\n\nGiven a string s, check if the characters of the given string can be rearranged to form a palindrome.\n\n> Input: s = \"geeksgeeks\"\n> Output: True\n> Explanation: The string can be converted into a palindrome: kgeesseegk\n> Output: False\n> Explanation: More than one character has odd frequency, so it cannot form a palindrome.\n\nTable of Content\n\n- [Naive Approach] Two Loop - O(n^2) Time and O(1)\n- [Better Approach-1] Frequency Count - O(n) Time and O(1) Space\n- [Better Approach-2] Bit Manipulation (Bitmask) - O(n) Time and O(1) Space\n\n> Common Idea used in all approaches: A set of characters can form a palindrome if at most one character occurs an odd number of times and all characters occur an even number of times.\n\n### [Naive Approach] Two Loop - O(n^2) Time and O(1)\n\n> The idea is to count the frequency of each character by comparing it with every other character using nested loops. A string can form a palindrome if at most one character has an odd frequency.\n\n- For each character in the string, compare it with all other characters to count its frequency.\n- Use two loops (nested) to calculate frequency for every character.\n- While counting, track how many characters have odd frequency.\n- If more than one character has an odd count, the string cannot form a palindrome.\n- If at most one character has an odd count, the string can form a palindrome.\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nbool canFormPalindrome(string &s)\n{\n    vector<int> freq(256, 0);\n\n    // Count the frequency of each character\n    for (char ch : s)\n        freq[(unsigned char)ch]++;\n\n    int odd = 0;\n\n    // Count characters that occur an odd number of times\n    for (int count : freq) {\n        if (count % 2 != 0)\n            odd++;\n\n        if (odd > 1)\n            return false;\n    }\n\n    return true;\n}\n\nint main()\n{\n    string s1 = \"geeksgeeks\";\n    string s2 = \"geeksforgeeks\";\n\n    cout << (canFormPalindrome(s1) ? \"True\\n\" : \"False\\n\");\n    cout << (canFormPalindrome(s2) ? \"True\\n\" : \"False\\n\");\n\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nimport java.util.HashMap;\nimport java.util.Map;\n\nclass GFG {\n\n    static boolean canFormPalindrome(String s) {\n        HashMap<Character, Integer> freq = new HashMap<>();\n\n        // Count the frequency of each character\n        for (char ch : s.toCharArray())\n            freq.put(ch, freq.getOrDefault(ch, 0) + 1);\n\n        int odd = 0;\n\n        // Count characters with odd frequencies\n        for (int count : freq.values()) {\n            if (count % 2 != 0)\n                odd++;\n\n            if (odd > 1)\n                return false;\n        }\n\n        return true;\n    }\n\n    public static void main(String[] args) {\n        String s1 = \"geeksgeeks\";\n        String s2 = \"geeksforgeeks\";\n\n        System.out.println(canFormPalindrome(s1) ? \"True\" : \"False\");\n        System.out.println(canFormPalindrome(s2) ? \"True\" : \"False\");\n    }\n}\n```\n\n`  Python  `\n```cpp\ndef canFormPalindrome(s):\n    freq = {}\n\n    # Count the frequency of each character\n    for ch in s:\n        freq[ch] = freq.get(ch, 0) + 1\n\n    odd = 0\n\n    # Count characters with odd frequencies\n    for count in freq.values():\n        if count % 2 != 0:\n            odd += 1\n\n        if odd > 1:\n            return False\n\n    return True\n\nif __name__ == \"__main__\":\n    s1 = \"geeksgeeks\"\n    s2 = \"geeksforgeeks\"\n\n    print(\"True\" if canFormPalindrome(s1) else \"False\")\n    print(\"True\" if canFormPalindrome(s2) else \"False\")\n```\n\n`  C#  `"
+        },
+        {
+          "pageId": "t04-quiz-string-operations-notes",
+          "title": "Quiz: String operations — Worked Notes",
+          "content": "Malvika likes only $2$ colours - amber and brass. \\\nHer mother bought $n$ balloons - each of which is either amber or brass in colour. \\\nThe colours of the balls is provided as a string consisting of characters 'a' and 'b'\n- 'a' denotes amber coloured balloon\n- 'b' denotes brass coloured balloon\n\nMalvika wants all balloons to be of the same colour - she can paint some balloons with opposite colour. \\\nFind out the **minimum** number of balloons she needs to paint to make all of them the same colour."
         }
       ],
       "codeExamples": [
         {
-          "exampleId": "ex-STCP14-c",
-          "language": "c",
-          "label": "C",
-          "title": "Review problem - 1 (C)",
-          "code": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}"
+          "exampleId": "ex-t04-quiz-string-operations-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Rabin-Karp Algorithm for string matching (Example 1)",
+          "code": "vector<int> rabin_karp(string const& s, string const& t) {\n    const int p = 31; \n    const int m = 1e9 + 9;\n    int S = s.size(), T = t.size();\n\n    vector<long long> p_pow(max(S, T)); \n    p_pow[0] = 1; \n    for (int i = 1; i < (int)p_pow.size(); i++) \n        p_pow[i] = (p_pow[i-1] * p) % m;\n\n    vector<long long> h(T + 1, 0); \n    for (int i = 0; i < T; i++)\n        h[i+1] = (h[i] + (t[i] - 'a' + 1) * p_pow[i]) % m; \n    long long h_s = 0; \n    for (int i = 0; i < S; i++) \n        h_s = (h_s + (s[i] - 'a' + 1) * p_pow[i]) % m; \n\n    vector<int> occurrences;\n    for (int i = 0; i + S - 1 < T; i++) {\n        long long cur_h = (h[i+S] + m - h[i]) % m;\n        if (cur_h == h_s * p_pow[i] % m)\n            occurrences.push_back(i);\n    }\n    return occurrences;\n}"
+        },
+        {
+          "exampleId": "ex-t04-quiz-string-operations-2",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Palindrome Permutation or Anagram (Example 1)",
+          "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nbool canFormPalindrome(string &s)\n{\n    vector<int> freq(256, 0);\n\n    // Count the frequency of each character\n    for (char ch : s)\n        freq[(unsigned char)ch]++;\n\n    int odd = 0;\n\n    // Count characters that occur an odd number of times\n    for (int count : freq) {\n        if (count % 2 != 0)\n            odd++;\n\n        if (odd > 1)\n            return false;\n    }\n\n    return true;\n}\n\nint main()\n{\n    string s1 = \"geeksgeeks\";\n    string s2 = \"geeksforgeeks\";\n\n    cout << (canFormPalindrome(s1) ? \"True\\n\" : \"False\\n\");\n    cout << (canFormPalindrome(s2) ? \"True\\n\" : \"False\\n\");\n\n    return 0;\n}"
         }
       ],
       "practiceProblems": [
@@ -897,7 +1084,438 @@
         }
       ],
       "_sourceFile": "c-beginner-v2-p2.json",
-      "_moduleTitle": "Basic string operations"
+      "_moduleTitle": "Basic string operations",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Rabin-Karp Algorithm for string matching Last update: July 26, 2023 Created: October 5, 2016 Translated From: e-maxx.ru Rabin-Karp Algorithm for string matching This algorithm is based on the concept of hashing, so if yo...",
+        "content": "## Rabin-Karp Algorithm for string matching\n\nLast update: July 26, 2023 Created: October 5, 2016    Translated   From: e-maxx.ru\n\n## Rabin-Karp Algorithm for string matching\n\nThis algorithm is based on the concept of hashing, so if you are not familiar with string hashing, refer to the string hashing article.\n\nThis algorithm was authored by Rabin and Karp in 1987.\n\nProblem: Given two strings - a pattern $s$ and a text $t$, determine if the pattern appears in the text and if it does, enumerate all its occurrences in $O(|s| + |t|)$ time.\n\nAlgorithm: Calculate the hash for the pattern $s$. Calculate hash values for all the prefixes of the text $t$. Now, we can compare a substring of length $|s|$ with $s$ in constant time using the calculated hashes. So, compare each substring of length $|s|$ with the pattern. This will take a total of $O(|t|)$ time. Hence the final complexity of the algorithm is $O(|t| + |s|)$: $O(|s|)$ is required for calculating the hash of the pattern and $O(|t|)$ for comparing each substring of length $|s|$ with the pattern.\n\n## Implementation\n\n```cpp\nvector<int> rabin_karp(string const& s, string const& t) {\n    const int p = 31; \n    const int m = 1e9 + 9;\n    int S = s.size(), T = t.size();\n\n    vector<long long> p_pow(max(S, T)); \n    p_pow[0] = 1; \n    for (int i = 1; i < (int)p_pow.size(); i++) \n        p_pow[i] = (p_pow[i-1] * p) % m;\n\n    vector<long long> h(T + 1, 0); \n    for (int i = 0; i < T; i++)\n        h[i+1] = (h[i] + (t[i] - 'a' + 1) * p_pow[i]) % m; \n    long long h_s = 0; \n    for (int i = 0; i < S; i++) \n        h_s = (h_s + (s[i] - 'a' + 1) * p_pow[i]) % m; \n\n    vector<int> occurrences;\n    for (int i = 0; i + S - 1 < T; i++) {\n        long long cur_h = (h[i+S] + m - h[i]) % m;\n        if (cur_h == h_s * p_pow[i] % m)\n            occurrences.push_back(i);\n    }\n    return occurrences;\n}\n```\n\n## Practice Problems\n\n- SPOJ - Pattern Find\n- Codeforces - Good Substrings\n- Codeforces - Palindromic characteristics\n- Leetcode - Longest Duplicate Substring\n\n Contributors:\n\n  - jakobkogler (48.21%)\n  - paramsingh (26.79%)\n  - adamant-pwn (10.71%)\n  - hieplpvip (5.36%)\n  - likecs (5.36%)\n  - qubits-fan (1.79%)\n  - joaquingx (1.79%)\n\n---\n\n---\n\n## Palindrome Permutation or Anagram\n\nGiven a string s, check if the characters of the given string can be rearranged to form a palindrome.\n\n> Input: s = \"geeksgeeks\"\n> Output: True\n> Explanation: The string can be converted into a palindrome: kgeesseegk\n> Output: False\n> Explanation: More than one character has odd frequency, so it cannot form a palindrome.\n\nTable of Content\n\n- [Naive Approach] Two Loop - O(n^2) Time and O(1)\n- [Better Approach-1] Frequency Count - O(n) Time and O(1) Space\n- [Better Approach-2] Bit Manipulation (Bitmask) - O(n) Time and O(1) Space\n\n> Common Idea used in all approaches: A set of characters can form a palindrome if at most one character occurs an odd number of times and all characters occur an even number of times.\n\n### [Naive Approach] Two Loop - O(n^2) Time and O(1)\n\n> The idea is to count the frequency of each character by comparing it with every other character using nested loops. A string can form a palindrome if at most one character has an odd frequency.\n\n- For each character in the string, compare it with all other characters to count its frequency.\n- Use two loops (nested) to calculate frequency for every character.\n- While counting, track how many characters have odd frequency.\n- If more than one character has an odd count, the string cannot form a palindrome.\n- If at most one character has an odd count, the string can form a palindrome.\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nbool canFormPalindrome(string &s)\n{\n    vector<int> freq(256, 0);\n\n    // Count the frequency of each character\n    for (char ch : s)\n        freq[(unsigned char)ch]++;\n\n    int odd = 0;\n\n    // Count characters that occur an odd number of times\n    for (int count : freq) {\n        if (count % 2 != 0)\n            odd++;\n\n        if (odd > 1)\n            return false;\n    }\n\n    return true;\n}\n\nint main()\n{\n    string s1 = \"geeksgeeks\";\n    string s2 = \"geeksforgeeks\";\n\n    cout << (canFormPalindrome(s1) ? \"True\\n\" : \"False\\n\");\n    cout << (canFormPalindrome(s2) ? \"True\\n\" : \"False\\n\");\n\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nimport java.util.HashMap;\nimport java.util.Map;\n\nclass GFG {\n\n    static boolean canFormPalindrome(String s) {\n        HashMap<Character, Integer> freq = new HashMap<>();\n\n        // Count the frequency of each character\n        for (char ch : s.toCharArray())\n            freq.put(ch, freq.getOrDefault(ch, 0) + 1);\n\n        int odd = 0;\n\n        // Count characters with odd frequencies\n        for (int count : freq.values()) {\n            if (count % 2 != 0)\n                odd++;\n\n            if (odd > 1)\n                return false;\n        }\n\n        return true;\n    }\n\n    public static void main(String[] args) {\n        String s1 = \"geeksgeeks\";\n        String s2 = \"geeksforgeeks\";\n\n        System.out.println(canFormPalindrome(s1) ? \"True\" : \"False\");\n        System.out.println(canFormPalindrome(s2) ? \"True\" : \"False\");\n    }\n}\n```\n\n`  Python  `"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m17-basic-string-operations",
+    "title": "Module Assessment: Basic string operations",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Algorithmic MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-dsa-problem-solving-17-q1",
+          "question": "In C, how does a string indicate where its characters end?",
+          "options": [
+            "A null character '\\0'",
+            "A newline after every character",
+            "A separate length field stored in the string",
+            "A comma after the last character"
+          ],
+          "correctAnswer": 0,
+          "explanation": "This choice directly supports systematic problem solving and reliable debugging.",
+          "tags": [
+            "String operations part-1"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-17-q2",
+          "question": "Predict output of following program \n\nC++\n\n```\n#include <iostream>\n\nint fun(int n)\n{\n if (n == 4)\n return n;\n else return 2 * fun(n + 1);\n}\n\nint main()\n{\n std::cout << fun(2);\n return 0;\n}\n\n```\n\nC\n\n```\n#include <stdio.h>\n\nint fun(int n)\n{\n if (n == 4)\n return n;\n else return 2*fun(n+1);\n}\n\nint main()\n{\n printf(\"%d\", fun(2));\n return 0;\n}\n\n```\n\nJava\n\n```\npublic class Main {\n public static int fun(int n) {\n if (n == 4)\n return n;\n else return 2 * fun(n + 1);\n }\n\n public static void main(String[] args) {\n System.out.println(fun(2));\n }\n}\n\n```\n\nPython\n\n```\ndef fun(n):\n if n == 4:\n return n\n else:\n return 2 * fun(n + 1)\n\nprint(fun(2))\n\n```\n\nJavaScript\n\n```\nfunction fun(n) {\n if (n === 4)\n return n;\n else return 2 * fun(n + 1);\n}\n\nconsole.log(fun(2));\n\n```",
+          "options": [
+            "4",
+            "8",
+            "16",
+            "Runtime Error"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Fun(2) = 2 * Fun(3) and Fun(3) = 2 * Fun(4) ....(i) Fun(4) = 4 ......(ii) From equation (i) and (ii), Fun(2) = 2 * 2 * Fun(4) Fun(2) = 2 * 2 * 4 Fun(2) = 16. So, C is the correct answer",
+          "tags": [
+            "top-mcqs-on-recursion-algorithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-17-q3",
+          "question": "Predict the Output:\n\nC++\n\n```\n#include <iostream>\nusing namespace std;\n\nint f(int a[], int i, int n) {\n if (n <= 0) return 0;\n else if (a[i] % 2 == 0) return a[i] + f(a, i + 1, n - 1);\n else return a[i] - f(a, i + 1, n - 1);\n}\n\nint main() {\n int a[] = {12, 7, 13, 4, 11, 6};\n cout << f(a, 0, 6);\n return 0;\n}\n\n```\n\nC\n\n```\n#include <stdio.h>\n\nint f(int a[], int i, int n) {\n if (n <= 0) return 0;\n else if (a[i] % 2 == 0) return a[i] + f(a, i + 1, n - 1);\n else return a[i] - f(a, i + 1, n - 1);\n}\n\nint main() {\n int a[] = {12, 7, 13, 4, 11, 6};\n printf(\"%d\", f(a, 0, 6));\n return 0;\n}\n\n```\n\nJava\n\n```\nclass GFG\n{\n static int f(int a[],int i, int n)\n {\n if(n <= 0) return 0;\n else if(a[i] % 2 == 0) return a[i] + f(a, i+1, n-1);\n else return a[i] - f(a, i+1, n-1);\n }\n public static void main(String args[])\n {\n int a[] = {12, 7, 13, 4, 11, 6};\n System.out.print(f(a,0,6));\n }\n}\n\n```\n\nPython\n\n```\ndef f(a, i, n):\n if n <= 0:\n return 0\n elif a[i] % 2 == 0:\n return a[i] + f(a, i + 1, n - 1)\n else:\n return a[i] - f(a, i + 1, n - 1)\n\nif __name__ == '__main__':\n a = [12, 7, 13, 4, 11, 6]\n print(f(a, 0, 6))\n\n```\n\nJavaScript\n\n```\nfunction f(a, i, n) {\n if (n <= 0) return 0;\n else if (a[i] % 2 === 0) return a[i] + f(a, i + 1, n - 1);\n else return a[i] - f(a, i + 1, n - 1);\n}\n\nconst a = [12, 7, 13, 4, 11, 6];\nconsole.log(f(a, 0, 6));\n\n```",
+          "options": [
+            "-9",
+            "5",
+            "15",
+            "19"
+          ],
+          "correctAnswer": 2,
+          "explanation": "f() is a recursive function which adds f(a+1, n-1) to *a if *a is even. If *a is odd then f() subtracts f(a+1, n-1) from *a. See below recursion tree for execution of f(a, 6). . f(add(12), 6) /*Since 12 is first element. a contains address of 12 */ | 12 + f(add(7), 5) /* Since 7 is the next element, a+1 contains address of 7 */ | 7 - f(add(13), 4) | 13 - f(add(4), 3) | 4 + f(add(11), 2) | 11 - f(add(6), 1) | 6 + 0 So, the final returned value is 12 + (7 – (13 – (4 + (11 – (6 + 0))))) = 15 Hence (C) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-recursion-algorithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-17-q4",
+          "question": "Predict the output of following program \n\nC++\n\n```\n#include <iostream>\nusing namespace std;\n\nint f(int n) {\n if(n <= 1)\n return 1;\n if(n % 2 == 0)\n return f(n / 2);\n return f(n / 2) + f(n / 2 + 1);\n}\n\nint main() {\n cout << f(11);\n return 0;\n}\n\n```\n\nC\n\n```\n#include <stdio.h>\nint f(int n)\n{\n if(n <= 1)\n return 1;\n if(n%2 == 0)\n return f(n/2);\n return f(n/2) + f(n/2+1);\n}\n\nint main()\n{\n printf(\"%d\", f(11));\n return 0;\n}\n\n```\n\nJava\n\n```\npublic class Main {\n public static int f(int n) {\n if(n <= 1)\n return 1;\n if(n % 2 == 0)\n return f(n / 2);\n return f(n / 2) + f(n / 2 + 1);\n }\n\n public static void main(String[] args) {\n System.out.println(f(11));\n }\n}\n\n```\n\nPython\n\n```\ndef f(n):\n if n <= 1:\n return 1\n if n % 2 == 0:\n return f(n // 2)\n return f(n // 2) + f(n // 2 + 1)\n\nprint(f(11))\n\n```\n\nJavaScript\n\n```\nfunction f(n) {\n if (n <= 1)\n return 1;\n if (n % 2 === 0)\n return f(n / 2);\n return f(Math.floor(n / 2)) + f(Math.floor(n / 2) + 1);\n}\n\nconsole.log(f(11));\n\n```",
+          "options": [
+            "Stack Overflow",
+            "3",
+            "4",
+            "5"
+          ],
+          "correctAnswer": 3,
+          "explanation": "On successive recursion F(11) will be decomposed into F(5) + F(6) -> F(2) + F(3) + F(3) -> F(1) + 2 * [F(1) + F(2)] -> 1 + 2 * [1 + F(1)] -> 1 + 2 * (1 + 1) -> 5.",
+          "tags": [
+            "top-mcqs-on-recursion-algorithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-17-q5",
+          "question": "Predict the output of the following sorting code:\n\n```java\nList<String> list = Arrays.asList(\"10\", \"2\", \"1\");\nCollections.sort(list);\nSystem.out.println(list);\n```",
+          "options": [
+            "[1, 2, 10]",
+            "[1, 10, 2]",
+            "[10, 1, 2]",
+            "Compilation Error"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Strings are sorted lexicographically (dictionary order). \"10\" starts with '1', which comes before '2'. So \"1\" < \"10\" < \"2\".",
+          "tags": [
+            "javamcq360test2"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-17-q6",
+          "question": "Why should string length and indexing bounds be checked before accessing a character?",
+          "options": [
+            "To avoid out-of-bounds access",
+            "Because every string has fixed length",
+            "To force uppercase output",
+            "To sort the string"
+          ],
+          "correctAnswer": 0,
+          "explanation": "This choice directly supports systematic problem solving and reliable debugging.",
+          "tags": [
+            "Quiz: String operations"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-17-q7",
+          "question": "What is a palindromic string?",
+          "options": [
+            "The string of length 0",
+            "The string of having a special character.",
+            "The string of having an uppercase letter",
+            "The string whose reversed string is equal to the original string."
+          ],
+          "correctAnswer": 3,
+          "explanation": "A string is called a palindrome if the reverse of the string is the same as the original one. For example, “madam”, “racecar”, and “12321”. Hence Option (D) is correct.",
+          "tags": [
+            "string-data-structure-quiz-for-beginners"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-17-q8",
+          "question": "What is the below image explaining?",
+          "options": [
+            "The image is about the substring of a string",
+            "The image is about the subsequence of a string",
+            "The image is about arrays.",
+            "None"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The above image is about the subsequences of a string. Hence Option (B) is the correct answer.",
+          "tags": [
+            "string-data-structure-quiz-for-beginners"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-17-q9",
+          "question": "What is the function present to sort a string in C++?",
+          "options": [
+            "sort();",
+            "sort(str.begin(), str.end());",
+            "Sort_asec();",
+            "None"
+          ],
+          "correctAnswer": 1,
+          "explanation": "sort(str.begin(), str.end()); is the syntax for sorting the string in C++. For more reference, Please visit: https://www.geeksforgeeks.org/sort-string-characters/ Hence Option(B) is the correct answer.",
+          "tags": [
+            "string-data-structure-quiz-for-beginners"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-17-q10",
+          "question": "How will you print \"\\\\\\n\" on the screen?",
+          "options": [
+            "cout << \"\\\\\\n\";",
+            "cout<<\"\\\\\\\\\\n\";",
+            "cout<<\"//n\";",
+            "cout<<\"///n\""
+          ],
+          "correctAnswer": 0,
+          "explanation": "The statement cout << \"\\\\\\n\"; will print \\n on the screen. Hence (A) is the correct option.",
+          "tags": [
+            "string-data-structure-quiz-for-beginners"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-17-q11",
+          "question": "If two string s are identical, then strcmp() functions returns ______",
+          "options": [
+            "-1",
+            "1",
+            "YES",
+            "0"
+          ],
+          "correctAnswer": 3,
+          "explanation": "If two strings are identical, then strcmp() functions returns 0. The strcmp() function returns three different values after the comparison of the two strings which are as follows: A value equal to zero when both strings are found to be identical. That is, all of the characters in both strings are the same. A value greater than zero is returned when the first not-matching character in first_str has a greater ASCII value than the corresponding character in second_str or we can also say that if the character in first_str is lexicographically after the character of second_str, then zero is returned. A value less than zero is returned when the first not-matching character in first_str has a lesser ASCII value than the corresponding character in second_str. We can also say that if the character in first_str is lexicographically before the character of second_str, zero is returned. Hence Option (C) is correct.",
+          "tags": [
+            "string-data-structure-quiz-for-beginners"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-17-q12",
+          "question": "Consider the following recurrence: T(n) = 2T(n\n1/2\n) + 1 T(1) = 1 Which of the following is true?",
+          "options": [
+            "T(n)= O(log log n)",
+            "T(n) = O(log n)",
+            "T(n) = O(n 1/2 )",
+            "T(n)= O(n)"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: T(n) = O(log n)",
+          "tags": [
+            "top-mcqs-on-complexity-analysis-using-recurrence-relations-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-17-q13",
+          "question": "What is the value of following recurrence.\n\n```\nT(n) = T(n/4) + T(n/2) + cn2\nT(1) = c\nT(0) = 0\n\n```\n\nWhere c is a positive constant",
+          "options": [
+            "O(n 3 )",
+            "O(n 2 )",
+            "O(n 2 Logn)",
+            "O(nLogn)"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The cn² term dominates the smaller recursive calls, the total complexity becomes O(n²).",
+          "tags": [
+            "top-mcqs-on-complexity-analysis-using-recurrence-relations-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-17-q14",
+          "question": "Which one of the following correctly determines the solution of the recurrence relation with T(1) = 1? \n\n```\nT(n) = 2T(n/2) + Logn \n```",
+          "options": [
+            "Θ(n)",
+            "Θ(nLogn)",
+            "Θ(n*n)",
+            "Θ(log n)"
+          ],
+          "correctAnswer": 0,
+          "explanation": "T(n) = 2T(n/2) + log n T(1) = 1 Substitute n = 2^k T(2^k) = k + 2T(2^(k-1)) T(2^k) = k + 2(k-1) + 4T(2^(k-2)) = k + 2(k-1) + 4(K-2) + 8T(2^(k-3)) = k + 2(k-1) + 4(K-2) + 8(k-3) + 16T(2^(k-4)) = k + 2(k-1) + 4(K-2) + 8(k-3) + ...... + 2^kT(2^(k-k)) = k + 2(k-1) + 4(K-2) + 8(k-3) + .......+ 2^kT(1) = k + 2(k-1) + 4(K-2) + 8(k-3) + .......+ 2^k --------(1) 2T(2^k) = 2k + 4(k-1) + 8(K-2) + ...... + 2*2^k + 2^(k+1) --------(2) Subtracting 1 from 2, we get below T(2^k) = - k + 2 + 4 ...... 2^(k-2) + 2^(k-1) + 2^k + 2^(k+1) = - k + 2 * (1 + 2 + 4 + ..... 2^k) = -k + [2*(2^k - 1)] / [2-1] = -k + [2*(2^k - 1)] T(n) = -Logn + 2*(n - 1) T(n) = Θ(n)",
+          "tags": [
+            "top-mcqs-on-complexity-analysis-using-recurrence-relations-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-17-q15",
+          "question": "Consider the following recurrence relation\nThe value of T(m\n2\n) for m ≥ 1 is",
+          "options": [
+            "(m/6) (21m - 39) + 4",
+            "(m/6) (4m 2 - 3m + 5)",
+            "(m/2) (m 2.5 - 11m + 20) - 5",
+            "(m/6) (5m 3 - 34m 2 + 137m - 104) + (5/6)"
+          ],
+          "correctAnswer": 1,
+          "explanation": "One easy way to solve this is to try putting different values of m. For example, we know T(1) = 1. If we put m = 1, only A and B satisfy the result. m = 2 T(2) = T(1) + 1 = 2 T(3) = T(2) + 1 = 3 T(4) = T(3) + 2 = 5 Both A & B produce 5 m = 3 T(9) = T(4) + 2*5 + 1 = 5 + 10 + 1 = 16 Both A & B produce 16 m = 4 T(16) = T(9) + 3*7 + 1 = 16 + 21 + 1 = 38 Only B produces 38, A produces 34 which doesn't match",
+          "tags": [
+            "top-mcqs-on-complexity-analysis-using-recurrence-relations-with-answers"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Coding Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "STCP02",
+          "questionId": "STCP02",
+          "title": "Create a replica and reverse string",
+          "difficulty": "Easy",
+          "description": "Given a lowercase string $S$, construct an exact copy $A$ and a reversed copy $B$. Print both.",
+          "problemStatement": "Given a lowercase string $S$, construct an exact copy $A$ and a reversed copy $B$. Print both.",
+          "constraints": [
+            "- $1 \\leq T\\leq100$",
+            "- $1\\leq |S|\\leq10^4$",
+            "- lowercase English letters only"
+          ],
+          "inputFormat": "Each test case contains one string $S$.",
+          "outputFormat": "Print $A$ and $B$ on one line separated by a space.",
+          "sampleTestCases": [
+            {
+              "input": "2\nhello\ncode",
+              "output": "hello olleh\ncode edoc",
+              "explanation": "The replica preserves order; the second string reverses it."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void) {\n    // Read input and solve the problem.\n    return 0;\n}",
+            "C++": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input and solve the problem.\n    return 0;\n}",
+            "Java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        // Read input and solve the problem.\n    }\n}",
+            "Python3": "import sys\n\ndef main():\n    # Read input and solve the problem.\n    pass\n\nif __name__ == '__main__':\n    main()\n",
+            "JavaScript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Read input and solve the problem.\n",
+            "Go": "package main\nimport \"fmt\"\nfunc main() { _ = fmt.Sprint(\"\")\n    // Read input and solve the problem.\n}",
+            "Rust": "use std::io::{self, Read};\nfn main() { let mut input = String::new(); io::stdin().read_to_string(&mut input).unwrap();\n    // Read input and solve the problem.\n}",
+            "C#": "using System;\nclass Program { static void Main() {\n    // Read input and solve the problem.\n} }",
+            "SQL": "-- SQL is not required for this C programming problem.\n"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "3\nhello\ncode\nabc",
+              "output": "hello olleh\ncode edoc\nabc cba",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "1\na",
+              "output": "a a",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "1\nzzzy",
+              "output": "zzzy yzzz",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "1\nseedit",
+              "output": "seedit tidees",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "1\nprogram",
+              "output": "program margorp",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            }
+          ]
+        },
+        {
+          "problemId": "Q7160",
+          "questionId": "Q7160",
+          "title": "Binary strings",
+          "difficulty": "Easy",
+          "description": "Given two binary strings of equal length, output the number of 1s in the first string, the number of 1s in the second string, and the number of positions where the two strings are equal.",
+          "problemStatement": "Given two binary strings of equal length, output the number of 1s in the first string, the number of 1s in the second string, and the number of positions where the two strings are equal.",
+          "constraints": [
+            "- $1\\leq T\\leq100$",
+            "- $1\\leq |A|=|B|\\leq10^4$"
+          ],
+          "inputFormat": "Each test case contains two binary strings $A$ and $B$.",
+          "outputFormat": "Print three space-separated integers.",
+          "sampleTestCases": [
+            {
+              "input": "2\n10001\n10000\n10101\n00110",
+              "output": "2 1 4\n3 2 2",
+              "explanation": "Count ones independently and compare corresponding positions."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void) {\n    // Read input and solve the problem.\n    return 0;\n}",
+            "C++": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input and solve the problem.\n    return 0;\n}",
+            "Java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        // Read input and solve the problem.\n    }\n}",
+            "Python3": "import sys\n\ndef main():\n    # Read input and solve the problem.\n    pass\n\nif __name__ == '__main__':\n    main()\n",
+            "JavaScript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Read input and solve the problem.\n",
+            "Go": "package main\nimport \"fmt\"\nfunc main() { _ = fmt.Sprint(\"\")\n    // Read input and solve the problem.\n}",
+            "Rust": "use std::io::{self, Read};\nfn main() { let mut input = String::new(); io::stdin().read_to_string(&mut input).unwrap();\n    // Read input and solve the problem.\n}",
+            "C#": "using System;\nclass Program { static void Main() {\n    // Read input and solve the problem.\n} }",
+            "SQL": "-- SQL is not required for this C programming problem.\n"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "2\n10001\n10000\n10101\n00110",
+              "output": "2 1 4\n3 2 2",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "1\n0\n0",
+              "output": "0 0 1",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "1\n1111\n0000",
+              "output": "4 0 0",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "1\n01010\n01110",
+              "output": "2 3 4",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "1\n101\n101",
+              "output": "2 2 3",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            }
+          ]
+        },
+        {
+          "problemId": "Q9779",
+          "questionId": "Q9779",
+          "title": "Count numerical characters",
+          "difficulty": "Easy",
+          "description": "For each alphanumeric string, count how many characters are digits from 0 to 9.",
+          "problemStatement": "For each alphanumeric string, count how many characters are digits from 0 to 9.",
+          "constraints": [
+            "- $1\\leq T\\leq100$",
+            "- $1\\leq |S|\\leq10^4$",
+            "- letters and digits only"
+          ],
+          "inputFormat": "Each test case contains one alphanumeric string.",
+          "outputFormat": "Print the number of numeric characters.",
+          "sampleTestCases": [
+            {
+              "input": "4\nabc123\nA1B2C3\n007abc\nxyz",
+              "output": "3\n3\n3\n0",
+              "explanation": "A character is numeric exactly when it lies between '0' and '9'."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void) {\n    // Read input and solve the problem.\n    return 0;\n}",
+            "C++": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input and solve the problem.\n    return 0;\n}",
+            "Java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        // Read input and solve the problem.\n    }\n}",
+            "Python3": "import sys\n\ndef main():\n    # Read input and solve the problem.\n    pass\n\nif __name__ == '__main__':\n    main()\n",
+            "JavaScript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Read input and solve the problem.\n",
+            "Go": "package main\nimport \"fmt\"\nfunc main() { _ = fmt.Sprint(\"\")\n    // Read input and solve the problem.\n}",
+            "Rust": "use std::io::{self, Read};\nfn main() { let mut input = String::new(); io::stdin().read_to_string(&mut input).unwrap();\n    // Read input and solve the problem.\n}",
+            "C#": "using System;\nclass Program { static void Main() {\n    // Read input and solve the problem.\n} }",
+            "SQL": "-- SQL is not required for this C programming problem.\n"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "4\nabc123\nA1B2C3\n007abc\nxyz",
+              "output": "3\n3\n3\n0",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "1\n0",
+              "output": "1",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "1\nabc999xyz",
+              "output": "3",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "1\nA1B2C3D4",
+              "output": "4",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "1\nabcdef",
+              "output": "0",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            }
+          ]
+        }
+      ]
+    }
+  }
 }

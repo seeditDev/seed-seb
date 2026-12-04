@@ -525,7 +525,12 @@
         }
       ],
       "_sourceFile": "flask.json",
-      "_moduleTitle": "Templates and Routing continued"
+      "_moduleTitle": "Templates and Routing continued",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "In this lesson, we'll explore how to use Jinja2 templating in Flask to make our HTML pages more dynamic and reusable. Jinja2 is a powerful templating engine that allows us to insert Python-like code directly into our HTM...",
+        "content": "In this lesson, we'll explore how to use Jinja2 templating in Flask to make our HTML pages more dynamic and reusable. Jinja2 is a powerful templating engine that allows us to insert Python-like code directly into our HTML files.\n\nPlaceholders and Variable Interpolation:\nJinja2 uses double curly braces {{ }} to denote placeholders where we can insert variables or expressions. This process is called variable interpolation. When Flask renders the template, it replaces these placeholders with actual values.\n\nFor example, if we have a variable 'name' in our Flask route:\n```python\n@app.route('/greet')\ndef greet():\n name = \"Alice\"\n return render_template('greet.html', name=name)\n```\nIn our 'greet.html' template, we can use:\n```html\nHello, {{ name }}!\n```\n**When rendered, this will display: \"Hello, Alice!\"**\n\nExpressions:\nInside the double curly braces, we can also use simple Python-like expressions. For instance:\n```html\nThe result of 2 + 2 is {{ 2 + 2 }}\n```\nThis will output: \"The result of 2 + 2 is 4\"\n\nWe can also use variables in expressions:\n```python\n@app.route('/calculate')\ndef calculate():\n x = 10\n y = 5\n return render_template('calculate.html', x=x, y=y)\n```\nIn 'calculate.html':\n```html\n{{ x }} plus {{ y }} equals {{ x + y }}\n```\n**This will display: \"10 plus 5 equals 15\"**\n\nAccessing Dictionary Values:\nIf we pass a dictionary to the template, we can access its values using dot notation or square brackets:\n```html\n@app.route('/user')\ndef user_info():\n user = {'name': 'Bob', 'age': 30}\n return render_template('user.html', user=user)\n```\nIn 'user.html':\n```html\nName: {{ user.name }} or {{ user['name'] }}\nAge: {{ user.age }} or {{ user['age'] }}\n```\nBoth ways of accessing dictionary values will work in Jinja2 templates.\n\n### Notes:\nThe html files that are being used with jinja2 should always be stored in `templates` folder.\n```html\n project-root/\n├── main.py # Contains your Flask app logic\n├── templates/ # Default Jinja2 templates folder\n│ └── index.html # Rendered by Jinja2 via render_template()\n```\n\nRemember, Jinja2 templating allows us to separate our Python logic (in route handlers) from our presentation logic (in HTML templates), making our Flask applications more organized and easier to maintain.\n\n---\n\nIn this lesson, we'll explore how to use control structures in Jinja2 templates within Flask applications. \n\nControl structures allow you to add logic and dynamic behavior to your HTML templates, making them more powerful and flexible.\n1. Loops: \\\nJinja2 provides a 'for' loop to iterate over sequences like lists or dictionaries. \\\nThis is useful for rendering dynamic content, such as displaying items from a database. \\\nSyntax: \n```html\n{% for user in users %}\n {{ user.name }}\n{% endfor %}\n```\n2. Conditionals: \\\nYou can use 'if' statements to add conditional logic to your templates. \\\nThis allows you to display different content based on certain conditions. \\\nSyntax:\n```html\n{% if user.is_admin %}\n Welcome, Admin!\n{% else %}\n Welcome, User!\n{% endif %}\n```\n3. Filters: \\\nFilters in Jinja2 allow you to modify variables before they are displayed. \\\nThey are applied using the pipe symbol (|).\n\nSyntax:\n```html\n{{ username | upper }} \n{{ price | round(2) }} \n```\n\nRemember, when using these control structures, make sure to pass the necessary data from your Flask route to the template using the render_template() function, as we learned in earlier lessons.\n\n---\n\nIn this lesson, we'll explore how to use Jinja2 templating in Flask to dynamically render HTML elements such as lists and tables. \\\n\nTo render dynamic content, we'll use Jinja2's control structures, particularly loops, to iterate over data and generate HTML elements. Here's how you can do it:\n\n1. Lists:\nTo create a dynamic list, you can use a Jinja2 for loop to iterate over a list of items passed from your Flask route:\n\n```html\n\n {% for item in items %}\n {{ item }}\n {% endfor %}\n\n```\n\nIn your Flask route, you would pass the 'items' list:\n\n```python\n@app.route('/list')\ndef show_list():\n items = ['Apple', 'Banana', 'Cherry']\n return render_template('list.html', items=items)\n```\n\n2. Tables:\nSimilarly, you can create dynamic tables by nesting loops:\n\n```html\n\n \n Name\n Age\n \n {% for person in people %}\n \n {{ person.name }}\n {{ person.age }}\n \n {% endfor %}\n\n```\n\nIn your Flask route:\n\n```python\n@app.route('/table')\ndef show_table():\n people = [\n {'name': 'Alice', 'age': 25},\n {'name': 'Bob', 'age': 30},\n {'name': 'Charlie', 'age': 35}\n ]\n return render_template('table.html', people=people)\n```\n\n3. Other HTML elements:\nYou can dynamically generate any HTML element using similar techniques. For example, creating a series of divs:\n\n```html\n{% for product in products %}\n \n {{ product.name }}\n Price: ${{ product.price }}\n \n{% endfor %}\n```"
+      }
     },
     {
       "topicId": "t02-http-methods-and-request-handling",
@@ -537,7 +542,7 @@
         {
           "pageId": "p-KQKSCP01",
           "title": "HTTP Methods: Detailed look at GET and where to use it",
-          "content": "In this lesson, we'll dive deeper into HTTP methods, specifically focusing on the GET method and its use in Flask applications.\n\nHTTP (Hypertext Transfer Protocol) is the foundation of data communication on the web. \\\nWhen you build web applications using Flask, understanding HTTP methods is crucial for handling requests and responses effectively. \\\nThe GET method is one of the most common HTTP methods used in web applications. \\\nIt is primarily used to retrieve information from the server without modifying any data. \n\nIn Flask, you can handle GET requests using the @app.route decorator or the methods parameter. \\\nFor example:\n\n```python\n@app.route('/')\ndef hello():\n return \"Hello, World!\"\n\n@app.route('/greet', methods=['GET'])\ndef greet():\n name = request.args.get('name', 'Guest')\n return f\"Hello, {name}!\"\n```\n\nIn this example, both routes handle GET requests. \\\nThe '/greet' route explicitly specifies the GET method and uses `request.args` to access query parameters.\n\n### Code Explanation:\n\n1. When we run the above code, we see the respective output\n\n\n2. When we try to change the URL to `/greet`\n\n\n3. When we pass the query parameters as `/greet?name=John` we can see the change in the output\n\n\nHere are some key points about the GET method:\n1. Purpose: GET requests are used to fetch data from the server. They should not have any side effects on the server's data.\n2. Data transmission: GET requests send data as part of the URL in the form of query parameters. \n3. Visibility: Since GET parameters are part of the URL, they are visible in the browser's address bar and can be bookmarked.\n4. Caching: GET requests can be cached by browsers and intermediate servers, which can improve performance for frequently accessed resources.\n5. Length limitations: URLs have a maximum length, so GET requests are not suitable for sending large amounts of data.",
+          "content": "In this lesson, we'll dive deeper into HTTP methods, specifically focusing on the GET method and its use in Flask applications.\n\nHTTP (Hypertext Transfer Protocol) is the foundation of data communication on the web. \\\nWhen you build web applications using Flask, understanding HTTP methods is crucial for handling requests and responses effectively. \\\nThe GET method is one of the most common HTTP methods used in web applications. \\\nIt is primarily used to retrieve information from the server without modifying any data. \n\nIn Flask, you can handle GET requests using the @app.route decorator or the methods parameter. \\\nFor example:\n\n```python\n@app.route('/')\ndef hello():\n return \"Hello, World!\"\n\n@app.route('/greet', methods=['GET'])\ndef greet():\n name = request.args.get('name', 'Guest')\n return f\"Hello, {name}!\"\n```\n\nIn this example, both routes handle GET requests. \\\nThe '/greet' route explicitly specifies the GET method and uses `request.args` to access query parameters.\n\n### Code Explanation:\n\n1. When we run the above code, we see the respective output\n\n2. When we try to change the URL to `/greet`\n\n3. When we pass the query parameters as `/greet?name=John` we can see the change in the output\n\nHere are some key points about the GET method:\n1. Purpose: GET requests are used to fetch data from the server. They should not have any side effects on the server's data.\n2. Data transmission: GET requests send data as part of the URL in the form of query parameters. \n3. Visibility: Since GET parameters are part of the URL, they are visible in the browser's address bar and can be bookmarked.\n4. Caching: GET requests can be cached by browsers and intermediate servers, which can improve performance for frequently accessed resources.\n5. Length limitations: URLs have a maximum length, so GET requests are not suitable for sending large amounts of data.",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Key takeaway",
@@ -563,7 +568,7 @@
         {
           "pageId": "p-KQKSCP02C",
           "title": "Dynamic routing vs GET requests",
-          "content": "Dynamic routes are used when part of the URL can change depending on what you want to access.\n- The URL path includes a variable (like a user ID, product name, etc.)\n- You want to show different data based on the path\n\nA GET request is a type of HTTP request. \\\nIt’s the default method used when visiting a page in a browser. It's used to retrieve data.\n- You want to get data from query parameters (like search or filters)\n- You’re not changing any data on the server\n\n\n### So when to use which?\n| Use Case | Use Dynamic Routing | Use GET (Query Params) |\n|----------|---------------------|-------------------------|\n| Show profile for a user | `/user/alice` | |\n| Search for something | | `/search?q=flask` |\n| Show product by ID | `/product/123` | |\n| Filter items by category or price | | `/items?category=books&price=low` |",
+          "content": "Dynamic routes are used when part of the URL can change depending on what you want to access.\n- The URL path includes a variable (like a user ID, product name, etc.)\n- You want to show different data based on the path\n\nA GET request is a type of HTTP request. \\\nIt’s the default method used when visiting a page in a browser. It's used to retrieve data.\n- You want to get data from query parameters (like search or filters)\n- You’re not changing any data on the server\n\n### So when to use which?\n| Use Case | Use Dynamic Routing | Use GET (Query Params) |\n|----------|---------------------|-------------------------|\n| Show profile for a user | `/user/alice` | |\n| Search for something | | `/search?q=flask` |\n| Show product by ID | `/product/123` | |\n| Filter items by category or price | | `/items?category=books&price=low` |",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Key takeaway",
@@ -605,7 +610,7 @@
         {
           "pageId": "p-TPQGVS01A",
           "title": "Data Formats in Web Communication",
-          "content": "**Building on What We Know:**\n\nYou've learned how to send data to a Flask server using the `POST` method, often using HTML forms. Remember how we accessed that data using `request.form`?\n\n```python\n# Previous example using form data\n@app.route('/set-temperature', methods=['POST'])\ndef set_temperature():\n new_temp_str = request.form['temperature'] # Accessing data from a form post\n # ... process data ...\n return redirect(url_for('show_thermostat'))\n```\n\nThis works perfectly well for simple browser-based forms. But what happens when:\n\n1. Your \"client\" isn't a web browser form, but another program, a mobile app, or a different web service?\n2. The data you need to send is more complex than simple key-value pairs (e.g., lists within dictionaries, nested structures)?\n\nThis is where choosing a standardized **data format** becomes crucial. We know *how* to send the request (e.g., using `POST`), but we need an agreement on the *structure* of the data being sent inside that request.\n\n\n**JSON(JavaScript Object Notation)**: is the standard for modern web APIs because it provides the best balance of:\n\n* **Human Readability**\n* **Easy Machine Parsing**\n* **Network Efficiency (Lightweight)**\n* **Compatibility** with data structures across different programming languages.",
+          "content": "**Building on What We Know:**\n\nYou've learned how to send data to a Flask server using the `POST` method, often using HTML forms. Remember how we accessed that data using `request.form`?\n\n```python\n# Previous example using form data\n@app.route('/set-temperature', methods=['POST'])\ndef set_temperature():\n new_temp_str = request.form['temperature'] # Accessing data from a form post\n # ... process data ...\n return redirect(url_for('show_thermostat'))\n```\n\nThis works perfectly well for simple browser-based forms. But what happens when:\n\n1. Your \"client\" isn't a web browser form, but another program, a mobile app, or a different web service?\n2. The data you need to send is more complex than simple key-value pairs (e.g., lists within dictionaries, nested structures)?\n\nThis is where choosing a standardized **data format** becomes crucial. We know *how* to send the request (e.g., using `POST`), but we need an agreement on the *structure* of the data being sent inside that request.\n\n**JSON(JavaScript Object Notation)**: is the standard for modern web APIs because it provides the best balance of:\n\n* **Human Readability**\n* **Easy Machine Parsing**\n* **Network Efficiency (Lightweight)**\n* **Compatibility** with data structures across different programming languages.",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Key takeaway",
@@ -1000,7 +1005,12 @@
         }
       ],
       "_sourceFile": "flask.json",
-      "_moduleTitle": "Templates and Routing continued"
+      "_moduleTitle": "Templates and Routing continued",
+      "lesson": {
+        "readTime": "24 mins",
+        "summary": "In this lesson, we'll dive deeper into HTTP methods, specifically focusing on the GET method and its use in Flask applications. HTTP (Hypertext Transfer Protocol) is the foundation of data communication on the web. \\ Whe...",
+        "content": "In this lesson, we'll dive deeper into HTTP methods, specifically focusing on the GET method and its use in Flask applications.\n\nHTTP (Hypertext Transfer Protocol) is the foundation of data communication on the web. \\\nWhen you build web applications using Flask, understanding HTTP methods is crucial for handling requests and responses effectively. \\\nThe GET method is one of the most common HTTP methods used in web applications. \\\nIt is primarily used to retrieve information from the server without modifying any data. \n\nIn Flask, you can handle GET requests using the @app.route decorator or the methods parameter. \\\nFor example:\n\n```python\n@app.route('/')\ndef hello():\n return \"Hello, World!\"\n\n@app.route('/greet', methods=['GET'])\ndef greet():\n name = request.args.get('name', 'Guest')\n return f\"Hello, {name}!\"\n```\n\nIn this example, both routes handle GET requests. \\\nThe '/greet' route explicitly specifies the GET method and uses `request.args` to access query parameters.\n\n### Code Explanation:\n\n1. When we run the above code, we see the respective output\n\n2. When we try to change the URL to `/greet`\n\n3. When we pass the query parameters as `/greet?name=John` we can see the change in the output\n\nHere are some key points about the GET method:\n1. Purpose: GET requests are used to fetch data from the server. They should not have any side effects on the server's data.\n2. Data transmission: GET requests send data as part of the URL in the form of query parameters. \n3. Visibility: Since GET parameters are part of the URL, they are visible in the browser's address bar and can be bookmarked.\n4. Caching: GET requests can be cached by browsers and intermediate servers, which can improve performance for frequently accessed resources.\n5. Length limitations: URLs have a maximum length, so GET requests are not suitable for sending large amounts of data.\n\n---\n\nDynamic routes are used when part of the URL can change depending on what you want to access.\n- The URL path includes a variable (like a user ID, product name, etc.)\n- You want to show different data based on the path\n\nA GET request is a type of HTTP request. \\\nIt’s the default method used when visiting a page in a browser. It's used to retrieve data.\n- You want to get data from query parameters (like search or filters)\n- You’re not changing any data on the server\n\n### So when to use which?\n| Use Case | Use Dynamic Routing | Use GET (Query Params) |\n|----------|---------------------|-------------------------|\n| Show profile for a user | `/user/alice` | |\n| Search for something | | `/search?q=flask` |\n| Show product by ID | `/product/123` | |\n| Filter items by category or price | | `/items?category=books&price=low` |\n\n---\n\nIn this lesson, we'll explore two important HTTP methods: POST and PUT. These methods are crucial for sending data to the server and creating or updating resources.\n\nPOST Method:\nThe POST method is used to submit data to be processed by the server. It's commonly used for:\n1. Submitting form data\n2. Creating new resources on the server\n3. Sending data that doesn't fit well in the URL\n\nIn Flask, you can handle POST requests using the @app.route decorator with the methods parameter:\n\n```python\n@app.route('/submit', methods=['POST'])\ndef submit_data():\n # Handle the POST request here\n return \"Data received\"\n```\n\nPUT Method:\nThe PUT method is used to update existing resources on the server. It's typically used when:\n1. Updating an entire resource\n2. Replacing existing data with new data\n\nHere's how you can handle PUT requests in Flask:\n\n```python\n@app.route('/update/', methods=['PUT'])\ndef update_data(id):\n # Handle the PUT request here\n return f\"Data updated for ID: {id}\"\n```\n\nWhen to use POST vs PUT:\n- Use POST when creating new resources or submitting form data\n- Use PUT when updating existing resources or replacing data\n\nRemember, in your Flask routes, you can specify multiple HTTP methods for a single route:\n\n```python\n@app.route('/resource', methods=['GET', 'POST', 'PUT'])\ndef handle_resource():\n if request.method == 'GET':\n # Handle GET request\n elif request.method == 'POST':\n # Handle POST request\n elif request.method == 'PUT':\n # Handle PUT request\n```\n\nThis approach allows you to handle different HTTP methods for the same URL, making your API more RESTful and following best practices for web development.\n\n### Note\nHTML forms only support `GET` and `POST` methods natively. \\\nTo learn more about `PUT` - we will need working knowledge of JavaScript - this will be covered later.\n\n---\n\nIn this lesson, we'll explore the DELETE HTTP method and understand when to use it in your Flask applications.\n\nKey points about the DELETE method:\n\n1. Purpose: It's used to request the removal of a resource from the server.\n\n2. No request body: Typically, DELETE requests don't have a request body. The resource to be deleted is usually specified in the URL.\n\nWhen to use DELETE:\n- Removing a user account\n- Deleting a blog post\n- Removing an item from a database\n\nIn Flask, you can handle DELETE requests using the @app.route decorator with the methods parameter:\n\n```python\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route('/user/', methods=['DELETE'])\ndef delete_user(user_id):\n # Code to delete the user with the given user_id\n return f\"User {user_id} has been deleted\", 200\n```\n\nIn this example, when a DELETE request is made to a URL like '/user/123', Flask will call the delete_user function, passing 123 as the user_id parameter."
+      }
     },
     {
       "topicId": "t03-template-inheritance-modularizing-views",
@@ -1038,7 +1048,7 @@
         {
           "pageId": "p-EEEKER04",
           "title": "Defining blocks and overriding multiple blocks",
-          "content": "We'll focus on defining and overriding multiple blocks in base templates.\n\nFirst, let's create a base template (e.g., base.html) that includes the common structure of our web pages:\n\n```html\n\n\n\n \n {% block title %}My Flask App{% endblock %}\n\n\n \n {% block header %}\n Welcome to My Flask App\n {% endblock %}\n \n \n \n {% block content %}\n {% endblock %}\n \n \n \n {% block footer %}\n &copy; 2023 My Flask App\n {% endblock %}\n \n\n\n```\n\nIn this base template, we've defined several blocks using the {% block %} tag. These blocks act as placeholders that can be filled or overridden by child templates.\n\nNow, let's create a child template (e.g., home.html) that extends the base template:\n\n```html\n{% extends \"base.html\" %}\n\n{% block title %}Home Page{% endblock %}\n\n{% block content %}\n Welcome to the Home Page\n This is the content of the home page.\n{% endblock %}\n```\n\nIn the child template, we use the {% extends %} tag to inherit from the base template. \\\nWe then override specific blocks to customize the content for this particular page.",
+          "content": "We'll focus on defining and overriding multiple blocks in base templates.\n\nFirst, let's create a base template (e.g., base.html) that includes the common structure of our web pages:\n\n```html\n\n \n {% block title %}My Flask App{% endblock %}\n\n \n {% block header %}\n Welcome to My Flask App\n {% endblock %}\n \n \n \n {% block content %}\n {% endblock %}\n \n \n \n {% block footer %}\n &copy; 2023 My Flask App\n {% endblock %}\n \n\n```\n\nIn this base template, we've defined several blocks using the {% block %} tag. These blocks act as placeholders that can be filled or overridden by child templates.\n\nNow, let's create a child template (e.g., home.html) that extends the base template:\n\n```html\n{% extends \"base.html\" %}\n\n{% block title %}Home Page{% endblock %}\n\n{% block content %}\n Welcome to the Home Page\n This is the content of the home page.\n{% endblock %}\n```\n\nIn the child template, we use the {% extends %} tag to inherit from the base template. \\\nWe then override specific blocks to customize the content for this particular page.",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Key takeaway",
@@ -1414,7 +1424,12 @@
         }
       ],
       "_sourceFile": "flask.json",
-      "_moduleTitle": "Templates and Routing continued"
+      "_moduleTitle": "Templates and Routing continued",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "In Flask web development, creating a consistent layout across multiple pages is crucial for maintaining a cohesive user experience. \\ This is where base templates come into play. \\ A base template serves as a foundation ...",
+        "content": "In Flask web development, creating a consistent layout across multiple pages is crucial for maintaining a cohesive user experience. \\\nThis is where base templates come into play. \\\nA base template serves as a foundation for other templates, allowing you to define a common structure that can be shared across different pages of your website.\n\nBuilding on your knowledge of Jinja2 templating, which we covered earlier, base templates take advantage of template inheritance to create a modular and efficient approach to structuring your views.\n\nHere's how base templates work:\n\n1. Create a base template: \\\nStart by creating a file, typically named \"base.html\", which will contain the common elements of your website such as the HTML structure, head section, navigation bar, and footer.\n\n2. Use placeholder blocks: \\\nWithin your base template, you'll define placeholder blocks using Jinja2 syntax. \\\nThese blocks represent areas that can be customized in child templates. \\\nFor example:\n\n ```html\n \n \n \n {% block title %}Default Title{% endblock %}\n \n \n \n \n \n \n {% block content %}\n \n {% endblock %}\n \n \n \n \n \n \n ```\n\n3. Extend the base template: \\\nIn your child templates, you'll extend the base template and override the blocks as needed.\\\nFor example, in a \"home.html\" template:\n\n ```html\n {% extends \"base.html\" %}\n\n {% block title %}Home Page{% endblock %}\n\n {% block content %}\n Welcome to our website!\n This is the home page content.\n {% endblock %}\n ```\n\n4. Render the template:\nIn your Flask routes, you'll render these child templates as usual. \\\nFlask and Jinja2 will automatically combine the base template with the child template:\n\n ```python\n @app.route('/')\n def home():\n return render_template('home.html')\n ```\n\nBy using base templates, you ensure that common elements remain consistent across your website while allowing for easy customization of specific sections on individual pages. \\\nRemember, you can have multiple levels of template inheritance, allowing for even more flexibility in structuring your views.\n\n---\n\nWe'll focus on defining and overriding multiple blocks in base templates.\n\nFirst, let's create a base template (e.g., base.html) that includes the common structure of our web pages:\n\n```html\n\n \n {% block title %}My Flask App{% endblock %}\n\n \n {% block header %}\n Welcome to My Flask App\n {% endblock %}\n \n \n \n {% block content %}\n {% endblock %}\n \n \n \n {% block footer %}\n &copy; 2023 My Flask App\n {% endblock %}\n \n\n```\n\nIn this base template, we've defined several blocks using the {% block %} tag. These blocks act as placeholders that can be filled or overridden by child templates.\n\nNow, let's create a child template (e.g., home.html) that extends the base template:\n\n```html\n{% extends \"base.html\" %}\n\n{% block title %}Home Page{% endblock %}\n\n{% block content %}\n Welcome to the Home Page\n This is the content of the home page.\n{% endblock %}\n```\n\nIn the child template, we use the {% extends %} tag to inherit from the base template. \\\nWe then override specific blocks to customize the content for this particular page.\n\n---\n\nIn this lesson, we'll learn how to create reusable components in Flask by organizing header, footer, and navigation as separate template files. \\\nThis technique allows us to:\n1. Keep our code DRY (Don't Repeat Yourself)\n2. Maintain consistency across pages\n3. Easily update shared components in one place\n\nHere's how we can organize our templates:\n\n1. Create a 'components' folder inside your 'templates' directory.\n\n2. Create separate files for each component:\n - header.html\n - footer.html\n - navigation.html\n\n3. In each component file, add the relevant HTML code. \\\nFor example, in header.html:\n\n ```html\n \n My Flask App\n \n ```\n\n4. In your base template or individual page templates, you can now include these components using Jinja2's include statement:\n\n ```html\n {% include 'components/header.html' %}\n {% include 'components/navigation.html' %}\n \n \n \n {% include 'components/footer.html' %}\n ```\n\nBy organizing your templates this way, you can easily maintain and update shared components across your entire Flask application. \\\nIf you need to change the header, you only need to modify the header.html file, and the changes will be reflected on all pages that include it.\n\nRemember, this approach works well with the URL routing we learned earlier. \\\nYou can still use your route decorators in your Flask application to render these modular templates for different URLs."
+      }
     },
     {
       "topicId": "t04-project-portfolio-website",
@@ -1424,18 +1439,9 @@
       "readingTimeMinutes": 20,
       "pages": [
         {
-          "pageId": "p-FLASKPROJ1A",
-          "title": "Portfolio website - introduction",
-          "content": "In this module, we will build a simple Portfolio Website using Flask. \\\nFirst, you will see a demonstration of the final application. Then in each problem, we will implement one piece of functionality at a time until the full project is complete. \n\nClick the Run button to start the Flask development server and explore the application in your browser.\n\n### Overview of the application:\n\n 1. **Home page**: A welcome message and brief introduction.\n 2. **About page**: A profile of John Doe, a Computer Science and Engineering student.\n 3. **Projects page**: A list of sample projects rendered from Python data.\n\n### Steps to build this project:\n\n1. Setting up the back-end file with working APIs.\n2. Basic HTML based front-end.\n3. Connecting the back-end and front-end using jinja2 templates.\n\n\nWhen you are ready to begin implementation click on `run` to see the working of the website, click `submit` to start building the portfolio step by step.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "Focus on Portfolio website - introduction: understand the Flask/Python concept and apply it through a concrete web-development workflow."
-          },
-          "codeCard": {
-            "language": "python",
-            "code": "def demonstrate(value):\n return value"
-          },
+          "pageId": "t04-project-portfolio-website-p1",
+          "title": "Add User and Display Current Username in Flask",
+          "content": "## Add User and Display Current Username in Flask\n\nCreate a Flask authentication system with user registration, login functionality, session management, and MySQL database integration. After successful login, users are redirected to a profile page where their username is displayed dynamically and user data is stored in MySQL for easy management via phpMyAdmin.\n\n## Creating Templates for User Interface\n\nWe need three HTML files inside a templates folder:\n\n- register.html: User registration form\n- login.html: User login form\n- user.html: Displays the logged-in username\n\n### register.html\n\nThis page includes fields for username, email, and password. Once submitted, it stores the data in the MySQL database and flashes a success message.\n```python\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>User Registration Form</title>\n\n</head>\n<style>\n    .hi{\n        color: green;\n    }\n    .ok{\n        display: block;\n        margin-left: 80px;\n        margin-top: -15px;\n        border: 1px solid black;\n    }\n    .gfg{\n        margin-left: 30px;\n        font-weight: bold;\n    }\n    .gf{\n        margin-left: 10px;\n        font-weight: bold;\n    }\n    .btn{\n        margin-top: 20px;\n        width: 80px;\n        height: 25px;\n        background-color: orangered;\n        color: white;\n    }\n    .y{\n        color: gray;\n    }\n</style>\n<body>\n<div class=\"container\">\n    <h2 class=\"hi\" > GFG User Registration </h2>\n    <h4 class=\"y\"  >Note : fill following details !</h4>\n    <form action=\"{{ url_for('register') }}\" method=\"post\">\n        {% if message is defined and message %}\n            <div class=\"alert alert-warning\">  <strong>  {{ message }} </strong></div>\n        {% endif %}\n        <br>\n        <div class=\"form-group\">\n            <label class=\"gfg\">Name:</label>\n             <input type=\"text\" class=\"ok form-control\" id=\"name\" name=\"name\" placeholder=\"Enter name\" >\n        </div>\n        <div class=\"form-group\">\n            <label class=\"gfg\">Email:</label>\n             <input type=\"email\" class=\"ok form-control\" id=\"email\" name=\"email\" placeholder=\"Enter email\" >\n        </div>\n        <div class=\"form-group\">\n            <label class=\"gf\">Password:</label>\n        <input class=\"ok\" type=\"password\" class=\"form-control\" id=\"password\" name=\"password\" placeholder=\"Enter password\" >\n        </div>    \n        <button class=\"btn\" type=\"submit\" class=\"btn btn-primary\">Register</button>\n        <p class=\"bottom\">Already have an account?  <a class=\"bottom\" href=\"{{url_for('login')}}\"> Login here</a></p>\n    </form>\n</div>        \n</body>\n</html>\n```\n\n` [/GFGTABS]\n\nOutput: User Registration page\n\n### login.html\n\nThis page allows registered users to log in using their email and password. Upon successful login, they will be redirected to the user profile page.\n\n---",
           "checkpoint": {
             "checkpointId": "cp-FLASKPROJ1A",
             "question": "Which statement best captures the main idea of Portfolio website - introduction?",
@@ -1448,6 +1454,21 @@
             "correctAnswer": 0,
             "explanation": "The lesson focuses on Practice project: Portfolio website as part of building Flask applications."
           }
+        },
+        {
+          "pageId": "t04-project-portfolio-website-p2",
+          "title": "Flask App Routing",
+          "content": "## Flask App Routing\n\nFlask App Routing is the process of connecting URL paths with Python functions in a Flask application. When a client requests a URL, Flask matches it with a registered route and calls the associated view function. The main routing mechanism is the route() decorator.\n\n- Create different pages such as home, about and contact.\n- Build dynamic URLs for users, products and posts.\n- Handle different HTTP methods in web applications and APIs.\n- Organize URL mappings as an application grows.\n\nExample:\n```python\n@app.route(\"/hello\")\ndef hello():\n    return \"Hello, Flask!\"\n```\n\n` [/GFGTABS]\n\nOutput\n\n> Hello, Flask!\n\nExplanation:\n\n- @app.route(\"/hello\") connects the /hello path with the hello() function.\n- Flask calls hello() when the matching request arrives.\n- Returned string becomes the HTTP response.\n\n## Creating Basic Routes\n\nAn application can contain multiple routes, with each route connected to its own view function.\n```python\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route(\"/\")\ndef home():\n    return \"Welcome to the Home Page\"\n\n@app.route(\"/about\")\ndef about():\n    return \"About Flask Routing\"\n\n@app.route(\"/contact\")\ndef contact():\n    return \"Contact Page\"\n\nif __name__ == \"__main__\":\n    app.run()\n```\n\n` [/GFGTABS]\n\nOutput\n\nExplanation:\n\n- The / route is commonly used for the application's home page.\n- Each route has a separate view function.\n- Flask chooses the function according to the requested URL path.\n- Multiple routes can exist in the same Flask application.\n\n## Dynamic URLs in Flask\n\nStatic routes work when the URL is known beforehand. Dynamic routes are useful when part of the URL changes for different users or resources.\n```python\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route(\"/user/<username>\")\ndef user_profile(username):\n    return f\"Welcome, {username}\"\n\nif __name__ == \"__main__\":\n    app.run()\n```\n\n` [/GFGTABS]\n\nOutput\n\nExplanation:\n\n- <username> is a variable part of the URL.\n- Flask passes the value to the view function as a keyword argument.\n- Different usernames can use the same route.\n- A single route can therefore handle many URLs.\n\n## Multiple Dynamic Parts in a Route\n\nA route can contain more than one variable section.\n```python\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route(\"/user/<username>/post/<post_id>\")\ndef post(username, post_id):\n    return f\"User: {username}, Post: {post_id}\"\n\nif __name__ == \"__main__\":\n    app.run()\n```\n\n` [/GFGTABS]\n\nOutput\n\nExplanation:\n\n- username receives alice.\n- post_id receives 25.\n- Both values are passed to the view function.\n- Dynamic sections can be combined to represent resources such as users, posts, products and orders."
+        },
+        {
+          "pageId": "t04-project-portfolio-website-p3",
+          "title": "URL Converters in Flask",
+          "content": "## URL Converters in Flask\n\nBy default, a variable route part accepts text without a slash. Flask also provides converters to restrict the type of value accepted by a route.\n\nFlask provides these built-in converters:\n\n- string: Accepts text without a slash. This is the default converter.\n- int: Accepts integer values.\n- float: Accepts floating-point values.\n- path: Accepts text including slashes.\n- any: Matches one value from a predefined set.\n- uuid: Accepts UUID values.\n```python\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route(\"/post/<int:post_id>\")\ndef post(post_id):\n    return f\"Post ID: {post_id}\"\n\nif __name__ == \"__main__\":\n    app.run()\n```\n\n` [/GFGTABS]\n\nOutput\n\n> The /login route accepts both GET and POST requests.\n\nExplanation:\n\n- GET can be used to request the page.\n- POST can be used to submit data.\n- A route can support multiple HTTP methods.\n- HEAD and OPTIONS are handled automatically in the relevant cases.\n\n## Trailing Slashes\n\nFlask treats trailing slashes as part of the route definition.\n```python\n@app.route(\"/projects/\")\ndef projects():\n    return \"Projects\"\n```\n\n` [/GFGTABS]\n\nExplanation:\n\n- Route has /projects/ as its canonical form.\n- Accessing /projects redirects to /projects/.\n- But a route defined without a trailing slash generally does not accept the slash-added form automatically.\n\n## Building URLs with url_for()"
+        },
+        {
+          "pageId": "t04-project-portfolio-website-notes",
+          "title": "project: Portfolio website — Practical Guide",
+          "content": "In this module, we will build a simple Portfolio Website using Flask. \\\nFirst, you will see a demonstration of the final application. Then in each problem, we will implement one piece of functionality at a time until the full project is complete. \n\nClick the Run button to start the Flask development server and explore the application in your browser.\n\n### Overview of the application:\n\n 1. **Home page**: A welcome message and brief introduction.\n 2. **About page**: A profile of John Doe, a Computer Science and Engineering student.\n 3. **Projects page**: A list of sample projects rendered from Python data.\n\n### Steps to build this project:\n\n1. Setting up the back-end file with working APIs.\n2. Basic HTML based front-end.\n3. Connecting the back-end and front-end using jinja2 templates.\n\nWhen you are ready to begin implementation click on `run` to see the working of the website, click `submit` to start building the portfolio step by step."
         }
       ],
       "codeExamples": [
@@ -1622,7 +1643,421 @@
         }
       ],
       "_sourceFile": "flask.json",
-      "_moduleTitle": "Templates and Routing continued"
+      "_moduleTitle": "Templates and Routing continued",
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Add User and Display Current Username in Flask Create a Flask authentication system with user registration, login functionality, session management, and MySQL database integration. After successful login, users are redir...",
+        "content": "## Add User and Display Current Username in Flask\n\nCreate a Flask authentication system with user registration, login functionality, session management, and MySQL database integration. After successful login, users are redirected to a profile page where their username is displayed dynamically and user data is stored in MySQL for easy management via phpMyAdmin.\n\n## Creating Templates for User Interface\n\nWe need three HTML files inside a templates folder:\n\n- register.html: User registration form\n- login.html: User login form\n- user.html: Displays the logged-in username\n\n### register.html\n\nThis page includes fields for username, email, and password. Once submitted, it stores the data in the MySQL database and flashes a success message.\n```python\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>User Registration Form</title>\n\n</head>\n<style>\n    .hi{\n        color: green;\n    }\n    .ok{\n        display: block;\n        margin-left: 80px;\n        margin-top: -15px;\n        border: 1px solid black;\n    }\n    .gfg{\n        margin-left: 30px;\n        font-weight: bold;\n    }\n    .gf{\n        margin-left: 10px;\n        font-weight: bold;\n    }\n    .btn{\n        margin-top: 20px;\n        width: 80px;\n        height: 25px;\n        background-color: orangered;\n        color: white;\n    }\n    .y{\n        color: gray;\n    }\n</style>\n<body>\n<div class=\"container\">\n    <h2 class=\"hi\" > GFG User Registration </h2>\n    <h4 class=\"y\"  >Note : fill following details !</h4>\n    <form action=\"{{ url_for('register') }}\" method=\"post\">\n        {% if message is defined and message %}\n            <div class=\"alert alert-warning\">  <strong>  {{ message }} </strong></div>\n        {% endif %}\n        <br>\n        <div class=\"form-group\">\n            <label class=\"gfg\">Name:</label>\n             <input type=\"text\" class=\"ok form-control\" id=\"name\" name=\"name\" placeholder=\"Enter name\" >\n        </div>\n        <div class=\"form-group\">\n            <label class=\"gfg\">Email:</label>\n             <input type=\"email\" class=\"ok form-control\" id=\"email\" name=\"email\" placeholder=\"Enter email\" >\n        </div>\n        <div class=\"form-group\">\n            <label class=\"gf\">Password:</label>\n        <input class=\"ok\" type=\"password\" class=\"form-control\" id=\"password\" name=\"password\" placeholder=\"Enter password\" >\n        </div>    \n        <button class=\"btn\" type=\"submit\" class=\"btn btn-primary\">Register</button>\n        <p class=\"bottom\">Already have an account?  <a class=\"bottom\" href=\"{{url_for('login')}}\"> Login here</a></p>\n    </form>\n</div>        \n</body>\n</html>\n```\n\n` [/GFGTABS]\n\nOutput: User Registration page\n\n### login.html\n\nThis page allows registered users to log in using their email and password. Upon successful login, they will be redirected to the user profile page.\n\n---\n\n---\n\n## Flask App Routing\n\nFlask App Routing is the process of connecting URL paths with Python functions in a Flask application. When a client requests a URL, Flask matches it with a registered route and calls the associated view function. The main routing mechanism is the route() decorator.\n\n- Create different pages such as home, about and contact.\n- Build dynamic URLs for users, products and posts.\n- Handle different HTTP methods in web applications and APIs.\n- Organize URL mappings as an application grows.\n\nExample:\n```python\n@app.route(\"/hello\")\ndef hello():\n    return \"Hello, Flask!\"\n```\n\n` [/GFGTABS]\n\nOutput\n\n> Hello, Flask!\n\nExplanation:\n\n- @app.route(\"/hello\") connects the /hello path with the hello() function.\n- Flask calls hello() when the matching request arrives.\n- Returned string becomes the HTTP response.\n\n## Creating Basic Routes\n\nAn application can contain multiple routes, with each route connected to its own view function.\n```python\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route(\"/\")\ndef home():\n    return \"Welcome to the Home Page\"\n\n@app.route(\"/about\")\ndef about():\n    return \"About Flask Routing\"\n\n@app.route(\"/contact\")\ndef contact():\n    return \"Contact Page\"\n\nif __name__ == \"__main__\":\n    app.run()\n```\n\n` [/GFGTABS]\n\nOutput\n\nExplanation:\n\n- The / route is commonly used for the application's home page.\n- Each route has a separate view function.\n- Flask chooses the function according to the requested URL path.\n- Multiple routes can exist in the same Flask application.\n\n## Dynamic URLs in Flask\n\nStatic routes work when the URL is known beforehand. Dynamic routes are useful when part of the URL changes for different users or resources.\n```python\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route(\"/user/<username>\")\ndef user_profile(username):\n    return f\"Welcome, {username}\"\n\nif __name__ == \"__main__\":\n    app.run()\n```\n\n` [/GFGTABS]\n\nOutput\n\nExplanation:\n\n- <username> is a variable part of the URL.\n- Flask passes the value to the view function as a keyword argument.\n- Different usernames can use the same route.\n- A single route can therefore handle many URLs.\n\n## Multiple Dynamic Parts in a Route\n\nA route can contain more than one variable section.\n```python\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route(\"/user/<username>/post/<post_id>\")\ndef post(username, post_id):\n    return f\"User: {username}, Post: {post_id}\"\n\nif __name__ == \"__main__\":\n    app.run()\n```\n\n` [/GFGTABS]\n\nOutput\n\nExplanation:"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m03-templates-and-routing-continued",
+    "title": "Module Assessment: Templates and Routing continued",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Web Architecture MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-flask-03-q1",
+          "question": "Which statement best captures the main idea of HTTP Methods: Detailed look at GET and where to use it?",
+          "options": [
+            "It applies HTTP Methods and Request handling to a Flask/Python application.",
+            "It bypasses Flask request handling.",
+            "It replaces application logic with CSS.",
+            "It disables validation and error handling."
+          ],
+          "correctAnswer": 0,
+          "explanation": "The lesson focuses on HTTP Methods and Request handling as part of building Flask applications.",
+          "tags": [
+            "HTTP Methods and Request handling"
+          ]
+        },
+        {
+          "questionId": "msa-flask-03-q2",
+          "question": "Which statement best captures the main idea of Creating Base Templates: Establishing a consistent layout across pages using base templates?",
+          "options": [
+            "It applies Template Inheritance & Modularizing Views to a Flask/Python application.",
+            "It bypasses Flask request handling.",
+            "It replaces application logic with CSS.",
+            "It disables validation and error handling."
+          ],
+          "correctAnswer": 0,
+          "explanation": "The lesson focuses on Template Inheritance & Modularizing Views as part of building Flask applications.",
+          "tags": [
+            "Template Inheritance & Modularizing Views"
+          ]
+        },
+        {
+          "questionId": "msa-flask-03-q3",
+          "question": "Which statement best captures the main idea of Placeholders, Expressions, and Variable Interpolation in Jinja2 Templates?",
+          "options": [
+            "It applies Introduction to Jinja2 Templating to a Flask/Python application.",
+            "It bypasses Flask request handling.",
+            "It replaces application logic with CSS.",
+            "It disables validation and error handling."
+          ],
+          "correctAnswer": 0,
+          "explanation": "The lesson focuses on Introduction to Jinja2 Templating as part of building Flask applications.",
+          "tags": [
+            "Jinja2 Templating"
+          ]
+        },
+        {
+          "questionId": "msa-flask-03-q4",
+          "question": "Which statement best captures the main idea of Portfolio website - introduction?",
+          "options": [
+            "It applies Practice project: Portfolio website to a Flask/Python application.",
+            "It bypasses Flask request handling.",
+            "It replaces application logic with CSS.",
+            "It disables validation and error handling."
+          ],
+          "correctAnswer": 0,
+          "explanation": "The lesson focuses on Practice project: Portfolio website as part of building Flask applications.",
+          "tags": [
+            "project: Portfolio website"
+          ]
+        },
+        {
+          "questionId": "msa-flask-03-q5",
+          "question": "Flask will look in the ____folder for templates?",
+          "options": [
+            "Static",
+            "Application",
+            "Template",
+            "None of the above"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Flask will look in the templates folder for templates.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-03-q6",
+          "question": "Which of the following method of request.cookies attribute is used to read a cookie?",
+          "options": [
+            "Get",
+            "Post",
+            "Put",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The get() method of request.cookies attribute is used to read a cookie.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-03-q7",
+          "question": "How do you obtain the HTTP headers in Flask?",
+          "options": [
+            "Headers",
+            "Http.head",
+            "Flask.request.head",
+            "flask.request.headers"
+          ],
+          "correctAnswer": 3,
+          "explanation": "flask.request.headers helps us to obtain the HTTP headers in Flask.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-03-q8",
+          "question": "How many types of data does a template have?",
+          "options": [
+            "3",
+            "4",
+            "5",
+            "2"
+          ],
+          "correctAnswer": 3,
+          "explanation": "The template contains two types of data: Static and dynamic.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-03-q9",
+          "question": "Which is Fictional HTTP request method?",
+          "options": [
+            "POST",
+            "PUT",
+            "PAUSE",
+            "PATCH"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: PAUSE",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-flask-03-q10",
+          "question": "Which statement best captures the main idea of Photo Gallery website - introduction?",
+          "options": [
+            "It applies Practice project: Photo gallery to a Flask/Python application.",
+            "It bypasses Flask request handling.",
+            "It replaces application logic with CSS.",
+            "It disables validation and error handling."
+          ],
+          "correctAnswer": 0,
+          "explanation": "The lesson focuses on Practice project: Photo gallery as part of building Flask applications.",
+          "tags": [
+            "project: Photo gallery"
+          ]
+        },
+        {
+          "questionId": "msa-flask-03-q11",
+          "question": "Flask framework is written in which of the following language?",
+          "options": [
+            "Java",
+            "Python",
+            "JavaScript",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The flask framework is written in python language.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-03-q12",
+          "question": "Is Flask an open-source framework?",
+          "options": [
+            "Yes",
+            "No",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Flask framework is open-source.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-03-q13",
+          "question": "Who developed the flask?",
+          "options": [
+            "Guido van Rossum",
+            "Armin Ronacher",
+            "James Gosling",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Armin Ronacher developed Flask.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-03-q14",
+          "question": "By default, the flask server is ____?",
+          "options": [
+            "User-level thread",
+            "Single-threaded",
+            "multi-threaded",
+            "None of the above"
+          ],
+          "correctAnswer": 2,
+          "explanation": "By default, the flask server is multi-threaded.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-03-q15",
+          "question": "____ is a framework for writing command line applications?",
+          "options": [
+            "MarkupSafe",
+            "Jinja",
+            "Click",
+            "None of the above"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Click is a framework for writing command-line applications.",
+          "tags": [
+            "flask"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Implementation Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "QMGMPX02",
+          "questionId": "QMGMPX02",
+          "title": "Dynamic Recipe Card Generator",
+          "difficulty": "Easy",
+          "description": "Read N strings and render them as an HTML unordered list. Each item must appear as `<li>ITEM</li>`.",
+          "problemStatement": "Read N strings and render them as an HTML unordered list. Each item must appear as `<li>ITEM</li>`.",
+          "constraints": [
+            "1 <= N <= 100",
+            "item contains no newline"
+          ],
+          "inputFormat": "First line N. Next N lines contain items.",
+          "outputFormat": "Print `<ul>`, then each item wrapped in `<li>`, then `</ul>`.",
+          "sampleTestCases": [
+            {
+              "input": "1\nA",
+              "output": "<ul>\n<li>A</li>\n</ul>",
+              "explanation": "Public example for the stated input/output contract."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void){return 0;}",
+            "C++": "#include <iostream>\nint main(){return 0;}",
+            "Java": "public class Main { public static void main(String[] args) {} }",
+            "Python3": "# Flask/Python exercise\nimport sys\n\n# Implement the behavior described in the problem statement.\n"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "1\nA",
+              "output": "<ul>\n<li>A</li>\n</ul>",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "2\nA\nB",
+              "output": "<ul>\n<li>A</li>\n<li>B</li>\n</ul>",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "3\nOne\nTwo\nThree",
+              "output": "<ul>\n<li>One</li>\n<li>Two</li>\n<li>Three</li>\n</ul>",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "1\nFlask User",
+              "output": "<ul>\n<li>Flask User</li>\n</ul>",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "4\nA\nB\nC\nD",
+              "output": "<ul>\n<li>A</li>\n<li>B</li>\n<li>C</li>\n<li>D</li>\n</ul>",
+              "explanation": "Hidden validation case."
+            }
+          ]
+        },
+        {
+          "problemId": "QMGMPX03",
+          "questionId": "QMGMPX03",
+          "title": "Create a personalized greeting card",
+          "difficulty": "Easy",
+          "description": "Read N strings and render them as an HTML unordered list. Each item must appear as `<li>ITEM</li>`.",
+          "problemStatement": "Read N strings and render them as an HTML unordered list. Each item must appear as `<li>ITEM</li>`.",
+          "constraints": [
+            "1 <= N <= 100",
+            "item contains no newline"
+          ],
+          "inputFormat": "First line N. Next N lines contain items.",
+          "outputFormat": "Print `<ul>`, then each item wrapped in `<li>`, then `</ul>`.",
+          "sampleTestCases": [
+            {
+              "input": "1\nA",
+              "output": "<ul>\n<li>A</li>\n</ul>",
+              "explanation": "Public example for the stated input/output contract."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void){return 0;}",
+            "C++": "#include <iostream>\nint main(){return 0;}",
+            "Java": "public class Main { public static void main(String[] args) {} }",
+            "Python3": "# Flask/Python exercise\nimport sys\n\n# Implement the behavior described in the problem statement.\n"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "1\nA",
+              "output": "<ul>\n<li>A</li>\n</ul>",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "2\nA\nB",
+              "output": "<ul>\n<li>A</li>\n<li>B</li>\n</ul>",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "3\nOne\nTwo\nThree",
+              "output": "<ul>\n<li>One</li>\n<li>Two</li>\n<li>Three</li>\n</ul>",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "1\nFlask User",
+              "output": "<ul>\n<li>Flask User</li>\n</ul>",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "4\nA\nB\nC\nD",
+              "output": "<ul>\n<li>A</li>\n<li>B</li>\n<li>C</li>\n<li>D</li>\n</ul>",
+              "explanation": "Hidden validation case."
+            }
+          ]
+        },
+        {
+          "problemId": "QMGMPX12",
+          "questionId": "QMGMPX12",
+          "title": "Display the product details",
+          "difficulty": "Easy",
+          "description": "Read N strings and render them as an HTML unordered list. Each item must appear as `<li>ITEM</li>`.",
+          "problemStatement": "Read N strings and render them as an HTML unordered list. Each item must appear as `<li>ITEM</li>`.",
+          "constraints": [
+            "1 <= N <= 100",
+            "item contains no newline"
+          ],
+          "inputFormat": "First line N. Next N lines contain items.",
+          "outputFormat": "Print `<ul>`, then each item wrapped in `<li>`, then `</ul>`.",
+          "sampleTestCases": [
+            {
+              "input": "1\nA",
+              "output": "<ul>\n<li>A</li>\n</ul>",
+              "explanation": "Public example for the stated input/output contract."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void){return 0;}",
+            "C++": "#include <iostream>\nint main(){return 0;}",
+            "Java": "public class Main { public static void main(String[] args) {} }",
+            "Python3": "# Flask/Python exercise\nimport sys\n\n# Implement the behavior described in the problem statement.\n"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "1\nA",
+              "output": "<ul>\n<li>A</li>\n</ul>",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "2\nA\nB",
+              "output": "<ul>\n<li>A</li>\n<li>B</li>\n</ul>",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "3\nOne\nTwo\nThree",
+              "output": "<ul>\n<li>One</li>\n<li>Two</li>\n<li>Three</li>\n</ul>",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "1\nFlask User",
+              "output": "<ul>\n<li>Flask User</li>\n</ul>",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "4\nA\nB\nC\nD",
+              "output": "<ul>\n<li>A</li>\n<li>B</li>\n<li>C</li>\n<li>D</li>\n</ul>",
+              "explanation": "Hidden validation case."
+            }
+          ]
+        }
+      ]
+    }
+  }
 }

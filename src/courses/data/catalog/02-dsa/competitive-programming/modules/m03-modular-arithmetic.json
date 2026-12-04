@@ -12,110 +12,102 @@
       "readingTimeMinutes": 15,
       "pages": [
         {
-          "pageId": "p-MODAR00",
-          "title": "Modular Arithmetic",
-          "content": "**In modular arithmetic**, instead of working directly with the integers themselves, we work with their\nremainders when divided by another integer $m$, we call this integer as modulo $m$ or this operating as taking modulo $m$. For example, if we take $m = 21$, then instead of working with x = $247$, we use $x$ mod $21$ = $16$, \n$247$ mod $21$ is $16$ due to the remainder left when $247$ is divided by $21$. \nUsually, m will be a large prime, given in the problem; the two most common values are $10^9 + 7$, and $998 244 353$.\nModular arithmetic is used to avoid dealing with numbers that overflow built-in data types,\nbecause we can take remainders.\n\n\nThe mathematical binary operations in Modular arithmetic transform to :\n\n$$(a+b) \\bmod m = (a \\bmod m + b \\bmod m) \\bmod m$$\n\n$$(a-b) \\bmod m = (a \\bmod m - b \\bmod m) \\bmod m$$\n\n$$(a \\cdot b) \\pmod{m} = ((a \\bmod m) \\cdot (b \\bmod m)) \\bmod m$$\n\n$$a^b \\bmod {m} = (a \\bmod m)^b \\bmod m$$ \n\n**Warning :** \nIt's important to note that when working with modular arithmetic, raising a number to a power and then taking the modulus is not the same as taking the modulus of individual components before raising to the power. In other words, In other words, $a^b$ mod $m$ is not as same as $(a \\mod m)^{b \\mod m}$",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Modular Arithmetic in Basic Modular Arithmetic is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
-          },
+          "pageId": "t01-basic-modular-arithmetic-p1",
+          "title": "Binary Exponentiation",
+          "content": "## Binary Exponentiation\n\nLast update: November 11, 2026 Created: July 30, 2014    Translated   From: e-maxx.ru\n\n## Binary Exponentiation\n\nBinary exponentiation (also known as exponentiation by squaring) is a trick which allows to calculate $a^n$, where $n$ is a non-negative integer, using only $O(\\log n)$ multiplications (instead of $O(n)$ multiplications required by the naive approach).\n\nIt also has important applications in many tasks unrelated to arithmetic, since it can be used with any operations that have the property of **associativity**: $$(X \\cdot Y) \\cdot Z = X \\cdot (Y \\cdot Z)$$\n\nMost obviously this applies to modular multiplication, to multiplication of matrices and to other problems which we will discuss below.\n\n## Algorithm\n\nRaising $a$ to the power of $n$ is expressed naively as multiplication by $a$ done $n - 1$ times: $a^{n} = a \\cdot a \\cdot \\ldots \\cdot a$. However, this approach is not practical for large $a$ or $n$.\n\n$a^{b+c} = a^b \\cdot a^c$ and $a^{2b} = a^b \\cdot a^b = (a^b)^2$.\n\nThe idea of binary exponentiation is, that we split the work using the binary representation of the exponent.\n\nLet's write $n$ in base 2, for example: $$3^{13} = 3^{1101_2} = 3^8 \\cdot 3^4 \\cdot 3^1$$\n\nSince the number $n$ has exactly $\\lfloor \\log_2 n \\rfloor + 1$ digits in base 2, we only need to perform $O(\\log n)$ multiplications, if we know the powers $a^1, a^2, a^4, a^8, \\dots, a^{2^{\\lfloor \\log_2 n \\rfloor}}$.\n\nSo we only need to know a fast way to compute those. Luckily this is very easy, since an element in the sequence is just the square of the previous element. $$\\begin{align} 3^1 &= 3 \\\\ 3^2 &= \\left(3^1\\right)^2 = 3^2 = 9 \\\\ 3^4 &= \\left(3^2\\right)^2 = 9^2 = 81 \\\\ 3^8 &= \\left(3^4\\right)^2 = 81^2 = 6561 \\end{align}$$\n\nSo to get the final answer for $3^{13}$, we only need to multiply three of them (skipping $3^2$ because the corresponding bit in $n$ is not set): $3^{13} = 6561 \\cdot 81 \\cdot 3 = 1594323$\n\nThe final complexity of this algorithm is $O(\\log n)$: we have to compute $\\log n$ powers of $a$, and then have to do at most $\\log n$ multiplications to get the final answer from them.\n\nThe following recursive approach expresses the same idea: $$a^n = \\begin{cases} 1 &\\text{if } n == 0 \\\\ \\left(a^{\\frac{n}{2}}\\right)^2 &\\text{if } n > 0 \\text{ and } n \\text{ even}\\\\ \\left(a^{\\frac{n - 1}{2}}\\right)^2 \\cdot a &\\text{if } n > 0 \\text{ and } n \\text{ odd}\\\\ \\end{cases}$$",
           "checkpoint": {
-            "checkpointId": "cp-MODAR00",
-            "question": "In Basic Modular Arithmetic, what is the key consideration regarding Modular Arithmetic?",
+            "checkpointId": "cp-t01-basic-modular-arithmetic-1",
+            "title": "Concept Check: Basic Modular Arithmetic",
+            "question": "What is the worst-case number of arithmetic operations performed by recursive binary search on a sorted array of size n?",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Number theory Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": "Θ(√n)"
+              },
+              {
+                "id": "B",
+                "text": "Θ(log 2 (n))"
+              },
+              {
+                "id": "C",
+                "text": "Θ(n 2 )"
+              },
+              {
+                "id": "D",
+                "text": "Θ(n)"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "In Number theory Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Arithmetic operations performed by binary search on sorted data items means computation of mid element required arithmetic operation. So it will be computed log(n) time and Hence option (C) will be correct."
           }
         },
         {
-          "pageId": "p-MODAR01A",
-          "title": "Simple Modulo Remainder",
-          "content": "Answer this simple problem based on Modulo Arithmetic.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Simple Modulo Remainder in Basic Modular Arithmetic is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
-          },
+          "pageId": "t01-basic-modular-arithmetic-p2",
+          "title": "Implementation¶",
+          "content": "## Implementation\n\nFirst the recursive approach, which is a direct translation of the recursive formula:\n```cpp\nlong long binpow(long long a, long long b) {\n    if (b == 0)\n        return 1;\n    long long res = binpow(a, b / 2);\n    if (b % 2)\n        return res * res * a;\n    else\n        return res * res;\n}\n```\n\nThe second approach accomplishes the same task without recursion. It computes all the powers in a loop, and multiplies the ones with the corresponding set bit in $n$. Although the complexity of both approaches is identical, this approach will be faster in practice since we don't have the overhead of the recursive calls.\n```cpp\nlong long binpow(long long a, long long b) {\n    long long res = 1;\n    while (b > 0) {\n        if (b & 1)\n            res = res * a;\n        a = a * a;\n        b >>= 1;\n    }\n    return res;\n}\n```\n\n## Applications\n\n### Effective computation of large exponents modulo a number\n\n**Problem:** Compute $x^n \\bmod m$. This is a very common operation. For instance it is used in computing the modular multiplicative inverse.**Solution:** Since we know that the modulo operator doesn't interfere with multiplications ($a \\cdot b \\equiv (a \\bmod m) \\cdot (b \\bmod m) \\pmod m$), we can directly use the same code, and just replace every multiplication with a modular multiplication:\n```cpp\nlong long binpow(long long a, long long b, long long m) {\n    a %= m;\n    long long res = 1;\n    while (b > 0) {\n        if (b & 1)\n            res = res * a % m;\n        a = a * a % m;\n        b >>= 1;\n    }\n    return res;\n}\n```\n\n---",
           "checkpoint": {
-            "checkpointId": "cp-MODAR01A",
-            "question": "In Basic Modular Arithmetic, what is the key consideration regarding Simple Modulo Remainder?",
+            "checkpointId": "cp-t01-basic-modular-arithmetic-2",
+            "title": "Concept Check: Basic Modular Arithmetic",
+            "question": "In a binary tree, what is the maximum number of nodes at level L (where the root is at level 0)?",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Number theory Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": "2^L nodes"
+              },
+              {
+                "id": "B",
+                "text": "2^(L + 1) nodes"
+              },
+              {
+                "id": "C",
+                "text": "L^2 nodes"
+              },
+              {
+                "id": "D",
+                "text": "2 * L nodes"
+              }
             ],
+            "correctOption": "A",
             "correctAnswer": 0,
-            "explanation": "In Number theory Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "explanation": "Level 0 has 2^0 = 1 node (root). Level 1 has at most 2^1 = 2 nodes. In general, level L has at most 2^L nodes."
           }
         },
         {
-          "pageId": "p-MODAR01B",
-          "title": "Modulo Congruency",
-          "content": "Two numbers $a$ and $b$ are said to be congruent modulo $c$, if $a \\mod c = b \\mod c$. That is, if they leave the same remainder when divided by $c$.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Modulo Congruency in Basic Modular Arithmetic is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-MODAR01B",
-            "question": "In Basic Modular Arithmetic, what is the key consideration regarding Modulo Congruency?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Number theory Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Number theory Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
+          "pageId": "t01-basic-modular-arithmetic-p3",
+          "title": "Binary Tree",
+          "content": "## Binary Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods      View all                            Python online compiler      JavaScript online compiler      SQL online compiler      Java online compiler      HTML online compiler      C online compiler      C++ online compiler      C# online compiler      PHP online compiler      Swift online compiler      Kotlin online compiler      TypeScript online compiler      Go online compiler      Rust online compiler      Scala online compiler      Dart online compiler      R online compiler      Ruby online compiler\n\n### Related Tutorials\n\nDS & Algorithms\n\nComplete Binary Tree\n\nDS & Algorithms\n\nBalanced Binary Tree\n\nDS & Algorithms\n\nB-tree\n\nDS & Algorithms\n\nInsertion into a B-tree"
+        },
+        {
+          "pageId": "t01-basic-modular-arithmetic-notes",
+          "title": "Basic Modular Arithmetic — Worked Notes",
+          "content": "**In modular arithmetic**, instead of working directly with the integers themselves, we work with their\nremainders when divided by another integer $m$, we call this integer as modulo $m$ or this operating as taking modulo $m$. For example, if we take $m = 21$, then instead of working with x = $247$, we use $x$ mod $21$ = $16$, \n$247$ mod $21$ is $16$ due to the remainder left when $247$ is divided by $21$. \nUsually, m will be a large prime, given in the problem; the two most common values are $10^9 + 7$, and $998 244 353$.\nModular arithmetic is used to avoid dealing with numbers that overflow built-in data types,\nbecause we can take remainders.\n\nThe mathematical binary operations in Modular arithmetic transform to :\n\n$$(a+b) \\bmod m = (a \\bmod m + b \\bmod m) \\bmod m$$\n\n$$(a-b) \\bmod m = (a \\bmod m - b \\bmod m) \\bmod m$$\n\n$$(a \\cdot b) \\pmod{m} = ((a \\bmod m) \\cdot (b \\bmod m)) \\bmod m$$\n\n$$a^b \\bmod {m} = (a \\bmod m)^b \\bmod m$$ \n\n**Warning :** \nIt's important to note that when working with modular arithmetic, raising a number to a power and then taking the modulus is not the same as taking the modulus of individual components before raising to the power. In other words, In other words, $a^b$ mod $m$ is not as same as $(a \\mod m)^{b \\mod m}$\n\nTwo numbers $a$ and $b$ are said to be congruent modulo $c$, if $a \\mod c = b \\mod c$. That is, if they leave the same remainder when divided by $c$."
         }
       ],
       "codeExamples": [
         {
-          "exampleId": "ex-MODAR00-java",
-          "language": "java",
-          "label": "Java",
-          "title": "Modular Arithmetic (Java)",
-          "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
+          "exampleId": "ex-t01-basic-modular-arithmetic-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Binary Exponentiation (Example 1)",
+          "code": "long long binpow(long long a, long long b) {\n    if (b == 0)\n        return 1;\n    long long res = binpow(a, b / 2);\n    if (b % 2)\n        return res * res * a;\n    else\n        return res * res;\n}"
         },
         {
-          "exampleId": "ex-MODAR01A-java",
-          "language": "java",
-          "label": "Java",
-          "title": "Simple Modulo Remainder (Java)",
-          "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
-        },
-        {
-          "exampleId": "ex-MODAR01B-java",
-          "language": "java",
-          "label": "Java",
-          "title": "Modulo Congruency (Java)",
-          "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
+          "exampleId": "ex-t01-basic-modular-arithmetic-2",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Binary Exponentiation (Example 2)",
+          "code": "long long binpow(long long a, long long b) {\n    long long res = 1;\n    while (b > 0) {\n        if (b & 1)\n            res = res * a;\n        a = a * a;\n        b >>= 1;\n    }\n    return res;\n}"
         }
       ],
       "practiceProblems": [],
       "_sourceFile": "number-theory.json",
-      "_moduleTitle": "Modular Arithmetic"
+      "_moduleTitle": "Modular Arithmetic",
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Binary Exponentiation Last update: November 11, 2026 Created: July 30, 2014 Translated From: e-maxx.ru Binary Exponentiation Binary exponentiation (also known as exponentiation by squaring) is a trick which allows to cal...",
+        "content": "## Binary Exponentiation\n\nLast update: November 11, 2026 Created: July 30, 2014    Translated   From: e-maxx.ru\n\n## Binary Exponentiation\n\nBinary exponentiation (also known as exponentiation by squaring) is a trick which allows to calculate $a^n$, where $n$ is a non-negative integer, using only $O(\\log n)$ multiplications (instead of $O(n)$ multiplications required by the naive approach).\n\nIt also has important applications in many tasks unrelated to arithmetic, since it can be used with any operations that have the property of **associativity**: $$(X \\cdot Y) \\cdot Z = X \\cdot (Y \\cdot Z)$$\n\nMost obviously this applies to modular multiplication, to multiplication of matrices and to other problems which we will discuss below.\n\n## Algorithm\n\nRaising $a$ to the power of $n$ is expressed naively as multiplication by $a$ done $n - 1$ times: $a^{n} = a \\cdot a \\cdot \\ldots \\cdot a$. However, this approach is not practical for large $a$ or $n$.\n\n$a^{b+c} = a^b \\cdot a^c$ and $a^{2b} = a^b \\cdot a^b = (a^b)^2$.\n\nThe idea of binary exponentiation is, that we split the work using the binary representation of the exponent.\n\nLet's write $n$ in base 2, for example: $$3^{13} = 3^{1101_2} = 3^8 \\cdot 3^4 \\cdot 3^1$$\n\nSince the number $n$ has exactly $\\lfloor \\log_2 n \\rfloor + 1$ digits in base 2, we only need to perform $O(\\log n)$ multiplications, if we know the powers $a^1, a^2, a^4, a^8, \\dots, a^{2^{\\lfloor \\log_2 n \\rfloor}}$.\n\nSo we only need to know a fast way to compute those. Luckily this is very easy, since an element in the sequence is just the square of the previous element. $$\\begin{align} 3^1 &= 3 \\\\ 3^2 &= \\left(3^1\\right)^2 = 3^2 = 9 \\\\ 3^4 &= \\left(3^2\\right)^2 = 9^2 = 81 \\\\ 3^8 &= \\left(3^4\\right)^2 = 81^2 = 6561 \\end{align}$$\n\nSo to get the final answer for $3^{13}$, we only need to multiply three of them (skipping $3^2$ because the corresponding bit in $n$ is not set): $3^{13} = 6561 \\cdot 81 \\cdot 3 = 1594323$\n\nThe final complexity of this algorithm is $O(\\log n)$: we have to compute $\\log n$ powers of $a$, and then have to do at most $\\log n$ multiplications to get the final answer from them.\n\nThe following recursive approach expresses the same idea: $$a^n = \\begin{cases} 1 &\\text{if } n == 0 \\\\ \\left(a^{\\frac{n}{2}}\\right)^2 &\\text{if } n > 0 \\text{ and } n \\text{ even}\\\\ \\left(a^{\\frac{n - 1}{2}}\\right)^2 \\cdot a &\\text{if } n > 0 \\text{ and } n \\text{ odd}\\\\ \\end{cases}$$\n\n---\n\n## Implementation\n\nFirst the recursive approach, which is a direct translation of the recursive formula:\n```cpp\nlong long binpow(long long a, long long b) {\n    if (b == 0)\n        return 1;\n    long long res = binpow(a, b / 2);\n    if (b % 2)\n        return res * res * a;\n    else\n        return res * res;\n}\n```\n\nThe second approach accomplishes the same task without recursion. It computes all the powers in a loop, and multiplies the ones with the corresponding set bit in $n$. Although the complexity of both approaches is identical, this approach will be faster in practice since we don't have the overhead of the recursive calls.\n```cpp\nlong long binpow(long long a, long long b) {\n    long long res = 1;\n    while (b > 0) {\n        if (b & 1)\n            res = res * a;\n        a = a * a;\n        b >>= 1;\n    }\n    return res;\n}\n```\n\n## Applications\n\n### Effective computation of large exponents modulo a number\n\n**Problem:** Compute $x^n \\bmod m$. This is a very common operation. For instance it is used in computing the modular multiplicative inverse.**Solution:** Since we know that the modulo operator doesn't interfere with multiplications ($a \\cdot b \\equiv (a \\bmod m) \\cdot (b \\bmod m) \\pmod m$), we can directly use the same code, and just replace every multiplication with a modular multiplication:\n```cpp\nlong long binpow(long long a, long long b, long long m) {\n    a %= m;\n    long long res = 1;\n    while (b > 0) {\n        if (b & 1)\n            res = res * a % m;\n        a = a * a % m;\n        b >>= 1;\n    }\n    return res;\n}\n```\n\n---\n\n---\n\n## Binary Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials"
+      }
     },
     {
       "topicId": "t02-fast-exponentiation",
@@ -125,72 +117,87 @@
       "readingTimeMinutes": 30,
       "pages": [
         {
-          "pageId": "p-MODAR01V",
-          "title": "Fast exponentiation",
-          "content": "#### CPP visualizer\n\n\n#### Python visualizer",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Fast exponentiation in Fast Exponentiation is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
-          },
+          "pageId": "t02-fast-exponentiation-p1",
+          "title": "Binary Exponentiation",
+          "content": "## Binary Exponentiation\n\nLast update: November 11, 2026 Created: July 30, 2014    Translated   From: e-maxx.ru\n\n## Binary Exponentiation\n\nBinary exponentiation (also known as exponentiation by squaring) is a trick which allows to calculate $a^n$, where $n$ is a non-negative integer, using only $O(\\log n)$ multiplications (instead of $O(n)$ multiplications required by the naive approach).\n\nIt also has important applications in many tasks unrelated to arithmetic, since it can be used with any operations that have the property of **associativity**: $$(X \\cdot Y) \\cdot Z = X \\cdot (Y \\cdot Z)$$\n\nMost obviously this applies to modular multiplication, to multiplication of matrices and to other problems which we will discuss below.\n\n## Algorithm\n\nRaising $a$ to the power of $n$ is expressed naively as multiplication by $a$ done $n - 1$ times: $a^{n} = a \\cdot a \\cdot \\ldots \\cdot a$. However, this approach is not practical for large $a$ or $n$.\n\n$a^{b+c} = a^b \\cdot a^c$ and $a^{2b} = a^b \\cdot a^b = (a^b)^2$.\n\nThe idea of binary exponentiation is, that we split the work using the binary representation of the exponent.\n\nLet's write $n$ in base 2, for example: $$3^{13} = 3^{1101_2} = 3^8 \\cdot 3^4 \\cdot 3^1$$\n\nSince the number $n$ has exactly $\\lfloor \\log_2 n \\rfloor + 1$ digits in base 2, we only need to perform $O(\\log n)$ multiplications, if we know the powers $a^1, a^2, a^4, a^8, \\dots, a^{2^{\\lfloor \\log_2 n \\rfloor}}$.\n\nSo we only need to know a fast way to compute those. Luckily this is very easy, since an element in the sequence is just the square of the previous element. $$\\begin{align} 3^1 &= 3 \\\\ 3^2 &= \\left(3^1\\right)^2 = 3^2 = 9 \\\\ 3^4 &= \\left(3^2\\right)^2 = 9^2 = 81 \\\\ 3^8 &= \\left(3^4\\right)^2 = 81^2 = 6561 \\end{align}$$\n\nSo to get the final answer for $3^{13}$, we only need to multiply three of them (skipping $3^2$ because the corresponding bit in $n$ is not set): $3^{13} = 6561 \\cdot 81 \\cdot 3 = 1594323$\n\nThe final complexity of this algorithm is $O(\\log n)$: we have to compute $\\log n$ powers of $a$, and then have to do at most $\\log n$ multiplications to get the final answer from them.\n\nThe following recursive approach expresses the same idea: $$a^n = \\begin{cases} 1 &\\text{if } n == 0 \\\\ \\left(a^{\\frac{n}{2}}\\right)^2 &\\text{if } n > 0 \\text{ and } n \\text{ even}\\\\ \\left(a^{\\frac{n - 1}{2}}\\right)^2 \\cdot a &\\text{if } n > 0 \\text{ and } n \\text{ odd}\\\\ \\end{cases}$$",
           "checkpoint": {
-            "checkpointId": "cp-MODAR01V",
-            "question": "In Fast Exponentiation, what is the key consideration regarding Fast exponentiation?",
+            "checkpointId": "cp-t02-fast-exponentiation-1",
+            "title": "Concept Check: Fast Exponentiation",
+            "question": "B+ trees are preferred to binary trees in databases because (GATE CS 2000)",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Number theory Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": "Disk capacities are greater than memory capacities"
+              },
+              {
+                "id": "B",
+                "text": "Disk access is much slower than memory access"
+              },
+              {
+                "id": "C",
+                "text": "Disk data transfer rates are much less than memory data transfer rates"
+              },
+              {
+                "id": "D",
+                "text": "Disks are more reliable than memory"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "In Number theory Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Disk access is slow and B+ Tree provide search in less number of disk hits. This is primarily because unlike binary search trees, B+ trees have very high fanout (typically on the order of 100 or more), which reduces the number of I/O operations required to find an element in the tree."
           }
         },
         {
-          "pageId": "p-MODAR02V",
-          "title": "ModEx Suite",
-          "content": "#### CPP visualizer\n\n\n#### Python visualizer",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding ModEx Suite in Fast Exponentiation is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
-          },
+          "pageId": "t02-fast-exponentiation-p2",
+          "title": "Implementation¶",
+          "content": "## Implementation\n\nFirst the recursive approach, which is a direct translation of the recursive formula:\n```cpp\nlong long binpow(long long a, long long b) {\n    if (b == 0)\n        return 1;\n    long long res = binpow(a, b / 2);\n    if (b % 2)\n        return res * res * a;\n    else\n        return res * res;\n}\n```\n\nThe second approach accomplishes the same task without recursion. It computes all the powers in a loop, and multiplies the ones with the corresponding set bit in $n$. Although the complexity of both approaches is identical, this approach will be faster in practice since we don't have the overhead of the recursive calls.\n```cpp\nlong long binpow(long long a, long long b) {\n    long long res = 1;\n    while (b > 0) {\n        if (b & 1)\n            res = res * a;\n        a = a * a;\n        b >>= 1;\n    }\n    return res;\n}\n```\n\n## Applications\n\n### Effective computation of large exponents modulo a number\n\n**Problem:** Compute $x^n \\bmod m$. This is a very common operation. For instance it is used in computing the modular multiplicative inverse.**Solution:** Since we know that the modulo operator doesn't interfere with multiplications ($a \\cdot b \\equiv (a \\bmod m) \\cdot (b \\bmod m) \\pmod m$), we can directly use the same code, and just replace every multiplication with a modular multiplication:\n```cpp\nlong long binpow(long long a, long long b, long long m) {\n    a %= m;\n    long long res = 1;\n    while (b > 0) {\n        if (b & 1)\n            res = res * a % m;\n        a = a * a % m;\n        b >>= 1;\n    }\n    return res;\n}\n```\n\n---",
           "checkpoint": {
-            "checkpointId": "cp-MODAR02V",
-            "question": "In Fast Exponentiation, what is the key consideration regarding ModEx Suite?",
+            "checkpointId": "cp-t02-fast-exponentiation-2",
+            "title": "Concept Check: Fast Exponentiation",
+            "question": "What is the time complexity of building a segment tree?",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Number theory Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": "O( n^2 )"
+              },
+              {
+                "id": "B",
+                "text": "O( n )"
+              },
+              {
+                "id": "C",
+                "text": "O(n log n)"
+              },
+              {
+                "id": "D",
+                "text": "O( log n )"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "In Number theory Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Segment Trees take O( n log n ) time to be built."
           }
+        },
+        {
+          "pageId": "t02-fast-exponentiation-p3",
+          "title": "Binary Tree",
+          "content": "## Binary Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods      View all                            Python online compiler      JavaScript online compiler      SQL online compiler      Java online compiler      HTML online compiler      C online compiler      C++ online compiler      C# online compiler      PHP online compiler      Swift online compiler      Kotlin online compiler      TypeScript online compiler      Go online compiler      Rust online compiler      Scala online compiler      Dart online compiler      R online compiler      Ruby online compiler\n\n### Related Tutorials\n\nDS & Algorithms\n\nComplete Binary Tree\n\nDS & Algorithms\n\nBalanced Binary Tree\n\nDS & Algorithms\n\nB-tree\n\nDS & Algorithms\n\nInsertion into a B-tree"
         }
       ],
       "codeExamples": [
         {
-          "exampleId": "ex-MODAR01V-java",
-          "language": "java",
-          "label": "Java",
-          "title": "Fast exponentiation (Java)",
-          "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
+          "exampleId": "ex-t02-fast-exponentiation-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Binary Exponentiation (Example 1)",
+          "code": "long long binpow(long long a, long long b) {\n    if (b == 0)\n        return 1;\n    long long res = binpow(a, b / 2);\n    if (b % 2)\n        return res * res * a;\n    else\n        return res * res;\n}"
         },
         {
-          "exampleId": "ex-MODAR02V-java",
-          "language": "java",
-          "label": "Java",
-          "title": "ModEx Suite (Java)",
-          "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
+          "exampleId": "ex-t02-fast-exponentiation-2",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Binary Exponentiation (Example 2)",
+          "code": "long long binpow(long long a, long long b) {\n    long long res = 1;\n    while (b > 0) {\n        if (b & 1)\n            res = res * a;\n        a = a * a;\n        b >>= 1;\n    }\n    return res;\n}"
         }
       ],
       "practiceProblems": [
@@ -321,7 +328,12 @@
         }
       ],
       "_sourceFile": "number-theory.json",
-      "_moduleTitle": "Modular Arithmetic"
+      "_moduleTitle": "Modular Arithmetic",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Binary Exponentiation Last update: November 11, 2026 Created: July 30, 2014 Translated From: e-maxx.ru Binary Exponentiation Binary exponentiation (also known as exponentiation by squaring) is a trick which allows to cal...",
+        "content": "## Binary Exponentiation\n\nLast update: November 11, 2026 Created: July 30, 2014    Translated   From: e-maxx.ru\n\n## Binary Exponentiation\n\nBinary exponentiation (also known as exponentiation by squaring) is a trick which allows to calculate $a^n$, where $n$ is a non-negative integer, using only $O(\\log n)$ multiplications (instead of $O(n)$ multiplications required by the naive approach).\n\nIt also has important applications in many tasks unrelated to arithmetic, since it can be used with any operations that have the property of **associativity**: $$(X \\cdot Y) \\cdot Z = X \\cdot (Y \\cdot Z)$$\n\nMost obviously this applies to modular multiplication, to multiplication of matrices and to other problems which we will discuss below.\n\n## Algorithm\n\nRaising $a$ to the power of $n$ is expressed naively as multiplication by $a$ done $n - 1$ times: $a^{n} = a \\cdot a \\cdot \\ldots \\cdot a$. However, this approach is not practical for large $a$ or $n$.\n\n$a^{b+c} = a^b \\cdot a^c$ and $a^{2b} = a^b \\cdot a^b = (a^b)^2$.\n\nThe idea of binary exponentiation is, that we split the work using the binary representation of the exponent.\n\nLet's write $n$ in base 2, for example: $$3^{13} = 3^{1101_2} = 3^8 \\cdot 3^4 \\cdot 3^1$$\n\nSince the number $n$ has exactly $\\lfloor \\log_2 n \\rfloor + 1$ digits in base 2, we only need to perform $O(\\log n)$ multiplications, if we know the powers $a^1, a^2, a^4, a^8, \\dots, a^{2^{\\lfloor \\log_2 n \\rfloor}}$.\n\nSo we only need to know a fast way to compute those. Luckily this is very easy, since an element in the sequence is just the square of the previous element. $$\\begin{align} 3^1 &= 3 \\\\ 3^2 &= \\left(3^1\\right)^2 = 3^2 = 9 \\\\ 3^4 &= \\left(3^2\\right)^2 = 9^2 = 81 \\\\ 3^8 &= \\left(3^4\\right)^2 = 81^2 = 6561 \\end{align}$$\n\nSo to get the final answer for $3^{13}$, we only need to multiply three of them (skipping $3^2$ because the corresponding bit in $n$ is not set): $3^{13} = 6561 \\cdot 81 \\cdot 3 = 1594323$\n\nThe final complexity of this algorithm is $O(\\log n)$: we have to compute $\\log n$ powers of $a$, and then have to do at most $\\log n$ multiplications to get the final answer from them.\n\nThe following recursive approach expresses the same idea: $$a^n = \\begin{cases} 1 &\\text{if } n == 0 \\\\ \\left(a^{\\frac{n}{2}}\\right)^2 &\\text{if } n > 0 \\text{ and } n \\text{ even}\\\\ \\left(a^{\\frac{n - 1}{2}}\\right)^2 \\cdot a &\\text{if } n > 0 \\text{ and } n \\text{ odd}\\\\ \\end{cases}$$\n\n---\n\n## Implementation\n\nFirst the recursive approach, which is a direct translation of the recursive formula:\n```cpp\nlong long binpow(long long a, long long b) {\n    if (b == 0)\n        return 1;\n    long long res = binpow(a, b / 2);\n    if (b % 2)\n        return res * res * a;\n    else\n        return res * res;\n}\n```\n\nThe second approach accomplishes the same task without recursion. It computes all the powers in a loop, and multiplies the ones with the corresponding set bit in $n$. Although the complexity of both approaches is identical, this approach will be faster in practice since we don't have the overhead of the recursive calls.\n```cpp\nlong long binpow(long long a, long long b) {\n    long long res = 1;\n    while (b > 0) {\n        if (b & 1)\n            res = res * a;\n        a = a * a;\n        b >>= 1;\n    }\n    return res;\n}\n```\n\n## Applications\n\n### Effective computation of large exponents modulo a number\n\n**Problem:** Compute $x^n \\bmod m$. This is a very common operation. For instance it is used in computing the modular multiplicative inverse.**Solution:** Since we know that the modulo operator doesn't interfere with multiplications ($a \\cdot b \\equiv (a \\bmod m) \\cdot (b \\bmod m) \\pmod m$), we can directly use the same code, and just replace every multiplication with a modular multiplication:\n```cpp\nlong long binpow(long long a, long long b, long long m) {\n    a %= m;\n    long long res = 1;\n    while (b > 0) {\n        if (b & 1)\n            res = res * a % m;\n        a = a * a % m;\n        b >>= 1;\n    }\n    return res;\n}\n```\n\n---\n\n---\n\n## Binary Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials"
+      }
     },
     {
       "topicId": "t03-modular-multiplicative-inverse",
@@ -344,22 +356,36 @@
             "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
           },
           "checkpoint": {
-            "checkpointId": "cp-MODAR04",
-            "question": "In Modular multiplicative inverse, what is the key consideration regarding ModInverse?",
+            "checkpointId": "cp-t03-modular-multiplicative-inverse-1",
+            "title": "Concept Check: Modular multiplicative inverse",
+            "question": "What is the time complexity of querying a range in a segment tree?",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Number theory Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": "O(1)"
+              },
+              {
+                "id": "B",
+                "text": "O(log n)"
+              },
+              {
+                "id": "C",
+                "text": "O(n log n)"
+              },
+              {
+                "id": "D",
+                "text": "O(n)"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "In Number theory Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "The time complexity of querying a range in a segment tree is O( log n )."
           }
         },
         {
           "pageId": "p-COMB41",
           "title": "Fermat little theorem",
-          "content": "It states that if p is a prime number, then for any integer a, the number $a^p – a$ is an integer multiple of p.\n\n - $a^p \\equiv a \\pmod{p}$\n\nIt can also be converted into different states that $a^{p-1}-1$ is an integer multiple of p. \n\n- $a^{p-1} ≡ 1$ (mod p) or $a^{p-1}$ % p = 1\n\nTaking example to understand how fermat's little theorem works.\n - P = an integer Prime number   \n - a = an integer which is not multiple of P  \n - Let a = 2 and P = 19 \n \n According to Fermat's little theorem \n - $2^{19 - 1}$  ≡  1 mod(19)\n We got  262144 % 19 ≡ 1   \n which means (262144-1) is a multiple of 19.\n\nWe can find inverse using fermat's little theorem\nAccording to fermat' litte theorem \n- $a^{m-1}$ = 1 (mod m)\n\nMultiplying both side by $a^{-1}$\n- $a^{-1}$ ≡ $a^{m-2}$ (mod m)",
+          "content": "It states that if p is a prime number, then for any integer a, the number $a^p – a$ is an integer multiple of p.\n\n - $a^p \\equiv a \\pmod{p}$\n\nIt can also be converted into different states that $a^{p-1}-1$ is an integer multiple of p. \n\n- $a^{p-1} ≡ 1$ (mod p) or $a^{p-1}$ % p = 1\n\nTaking example to understand how fermat's little theorem works.\n - P = an integer Prime number   \n - a = an integer which is not multiple of P  \n - Let a = 2 and P = 19 \n \n According to Fermat's little theorem \n - $2^{19 - 1}$  ≡  1 mod(19)\n We got  262144 % 19 ≡ 1   \n which means (262144-1) is a multiple of 19.\n\nWe can find inverse using fermat's little theorem\nAccording to fermat' litte theorem \n- $a^{m-1}$ = 1 (mod m)\n\nMultiplying both side by $a^{-1}$\n- $a^{-1}$ ≡ $a^{m-2}$ (mod m)\n\n#### Find modulo multiplicative inverse 2 when modulo is 5\n\nChoose the correction option\n\nA) 1 \n\nB) 2\n\nC) 3\n\nD) 4\n\nWhich of these integers have a modular multiplicative inverse modulo 18?",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Engineering Principle",
@@ -370,132 +396,47 @@
             "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
           },
           "checkpoint": {
-            "checkpointId": "cp-COMB41",
-            "question": "In Modular multiplicative inverse, what is the key consideration regarding Fermat little theorem?",
+            "checkpointId": "cp-t03-modular-multiplicative-inverse-2",
+            "title": "Concept Check: Modular multiplicative inverse",
+            "question": "Which of the following operations can be performed on a segment tree?",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Number theory Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": "Minimum value in a range"
+              },
+              {
+                "id": "B",
+                "text": "Maximum value in a range"
+              },
+              {
+                "id": "C",
+                "text": "Sum of values in a range"
+              },
+              {
+                "id": "D",
+                "text": "All of the above"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "In Number theory Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-COMB42",
-          "title": "Fermat little theorem",
-          "content": "#### Find modulo multiplicative inverse 2 when modulo is 5\n\nChoose the correction option\n\nA) 1 \n\nB) 2\n\nC) 3\n\nD) 4",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Fermat little theorem in Modular multiplicative inverse is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-COMB42",
-            "question": "In Modular multiplicative inverse, what is the key consideration regarding Fermat little theorem?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Number theory Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Number theory Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-NTMCQ5",
-          "title": "Multiple Choice Question",
-          "content": "What is the modular multiplicative inverse of 5, modulo 7?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Multiple Choice Question in Modular multiplicative inverse is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-NTMCQ5",
-            "question": "In Modular multiplicative inverse, what is the key consideration regarding Multiple Choice Question?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Number theory Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Number theory Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-NTMCQ6",
-          "title": "Multiple Choice Question",
-          "content": "Which of these integers have a modular multiplicative inverse modulo 18?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Multiple Choice Question in Modular multiplicative inverse is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-NTMCQ6",
-            "question": "In Modular multiplicative inverse, what is the key consideration regarding Multiple Choice Question?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Number theory Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Number theory Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "We can perform minimum value in a range, maximum value in a range and sum of values in a range in a segment tree."
           }
         }
       ],
       "codeExamples": [
         {
-          "exampleId": "ex-MODAR04-java",
-          "language": "java",
-          "label": "Java",
-          "title": "ModInverse (Java)",
-          "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
+          "exampleId": "ex-t03-modular-multiplicative-inverse-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Modular Multiplicative Inverse (Example 1)",
+          "code": "int x, y;\nint g = extended_euclidean(a, m, x, y);\nif (g != 1) {\n    cout << \"No solution!\";\n}\nelse {\n    x = (x % m + m) % m;\n    cout << x << endl;\n}"
         },
         {
-          "exampleId": "ex-COMB41-java",
-          "language": "java",
-          "label": "Java",
-          "title": "Fermat little theorem (Java)",
-          "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
-        },
-        {
-          "exampleId": "ex-COMB42-java",
-          "language": "java",
-          "label": "Java",
-          "title": "Fermat little theorem (Java)",
-          "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
-        },
-        {
-          "exampleId": "ex-NTMCQ5-java",
-          "language": "java",
-          "label": "Java",
-          "title": "Multiple Choice Question (Java)",
-          "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
-        },
-        {
-          "exampleId": "ex-NTMCQ6-java",
-          "language": "java",
-          "label": "Java",
-          "title": "Multiple Choice Question (Java)",
-          "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
+          "exampleId": "ex-t03-modular-multiplicative-inverse-2",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Modular Multiplicative Inverse (Example 2)",
+          "code": "int inv(int a) {\n  return a <= 1 ? a : m - (long long)(m/a) * inv(m % a) % m;\n}"
         }
       ],
       "practiceProblems": [
@@ -563,7 +504,352 @@
         }
       ],
       "_sourceFile": "number-theory.json",
-      "_moduleTitle": "Modular Arithmetic"
+      "_moduleTitle": "Modular Arithmetic",
+      "lesson": {
+        "readTime": "8 mins",
+        "summary": "Modular Multiplicative Inverse** Modular multiplicative inverse of an integer $a$ is an integer $x$ such that $a \\cdot x$ is congruent to $1$ modular some modulus $m$ . To write it in a formal way: we want to find an int...",
+        "content": "**Modular Multiplicative Inverse**\n\nModular multiplicative inverse of an integer  \n$a$  is an integer  \n$x$  such that  \n$a \\cdot x$  is congruent to  \n$1$  modular some modulus  \n$m$ . To write it in a formal way: we want to find an integer  \n$x$  so that\n\n \n$$a \\cdot x \\equiv 1 \\mod m.$$ \nWe will also denote  \n$x$  simply with  \n$a^{-1}$ .\n\nWe should note that the modular inverse does not always exist. For example, let  \n$m = 4$ ,  \n$a = 2$ .\nWe will check all possible values of $x$ modulo $4$ and see if any of them satisfy the equation $2*x ≡ 1$(mod 4)\n- $x = 0 : 2 * 0 ≡ 0 ≠ 1 (mod\\  4) $\n- $x = 1 : 2 * 1 ≡ 2 ≠ 1 (mod\\  4) $\n- $x = 2 : 2 * 2 ≡ 4 ≠ 1 (mod\\  4) $\n- $x = 3 : 2 * 3 ≡ 6 ≠ 1 (mod\\  4) $\n\nBy checking all possible values modulo  \n$m$ , it should become clear that we cannot find  \n$a^{-1}$  satisfying the above equation. It can be proven that the modular inverse exists if and only if  \n$a$  and  \n$m$  are relatively prime (i.e.  \n$\\gcd(a, m) = 1$ ).\n\nIf we know $m$ is prime, then we can also use [Fermat’s little theorem](https://mathworld.wolfram.com/FermatsLittleTheorem.html) (explained next) to find the inverse. \n\n$a^{m−1} ≡1 (mod m)$\n\nIf we multiply both sides with $a-1$, we get \n\n$a^{-1} ≅ a^ {m-2} (mod m)$\n\n---\n\nIt states that if p is a prime number, then for any integer a, the number $a^p – a$ is an integer multiple of p.\n\n - $a^p \\equiv a \\pmod{p}$\n\nIt can also be converted into different states that $a^{p-1}-1$ is an integer multiple of p. \n\n- $a^{p-1} ≡ 1$ (mod p) or $a^{p-1}$ % p = 1\n\nTaking example to understand how fermat's little theorem works.\n - P = an integer Prime number   \n - a = an integer which is not multiple of P  \n - Let a = 2 and P = 19 \n \n According to Fermat's little theorem \n - $2^{19 - 1}$  ≡  1 mod(19)\n We got  262144 % 19 ≡ 1   \n which means (262144-1) is a multiple of 19.\n\nWe can find inverse using fermat's little theorem\nAccording to fermat' litte theorem \n- $a^{m-1}$ = 1 (mod m)\n\nMultiplying both side by $a^{-1}$\n- $a^{-1}$ ≡ $a^{m-2}$ (mod m)\n\n#### Find modulo multiplicative inverse 2 when modulo is 5\n\nChoose the correction option\n\nA) 1 \n\nB) 2\n\nC) 3\n\nD) 4\n\nWhich of these integers have a modular multiplicative inverse modulo 18?"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m03-modular-arithmetic",
+    "title": "Module Assessment: Modular Arithmetic",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Algorithmic MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-competitive-programming-03-q1",
+          "question": "What is the worst-case number of arithmetic operations performed by recursive binary search on a sorted array of size n?",
+          "options": [
+            "Θ(√n)",
+            "Θ(log 2 (n))",
+            "Θ(n 2 )",
+            "Θ(n)"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Arithmetic operations performed by binary search on sorted data items means computation of mid element required arithmetic operation. So it will be computed log(n) time and Hence option (C) will be correct.",
+          "tags": [
+            "top-50-data-structures-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-competitive-programming-03-q2",
+          "question": "In a binary tree, what is the maximum number of nodes at level L (where the root is at level 0)?",
+          "options": [
+            "2^L nodes",
+            "2^(L + 1) nodes",
+            "L^2 nodes",
+            "2 * L nodes"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Level 0 has 2^0 = 1 node (root). Level 1 has at most 2^1 = 2 nodes. In general, level L has at most 2^L nodes.",
+          "tags": [
+            "Basic Tree concepts"
+          ]
+        },
+        {
+          "questionId": "msa-competitive-programming-03-q3",
+          "question": "What is the relationship between the number of leaf nodes (L) and nodes with two children (N2) in a strictly non-empty binary tree?",
+          "options": [
+            "L = N2 + 1",
+            "L = N2",
+            "L = 2 * N2",
+            "L = N2 - 1"
+          ],
+          "correctAnswer": 0,
+          "explanation": "In any binary tree, the number of leaf nodes L is always exactly one greater than the number of internal nodes with two children: L = N2 + 1.",
+          "tags": [
+            "Basic Tree concepts"
+          ]
+        },
+        {
+          "questionId": "msa-competitive-programming-03-q4",
+          "question": "B+ trees are preferred to binary trees in databases because (GATE CS 2000)",
+          "options": [
+            "Disk capacities are greater than memory capacities",
+            "Disk access is much slower than memory access",
+            "Disk data transfer rates are much less than memory data transfer rates",
+            "Disks are more reliable than memory"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Disk access is slow and B+ Tree provide search in less number of disk hits. This is primarily because unlike binary search trees, B+ trees have very high fanout (typically on the order of 100 or more), which reduces the number of I/O operations required to find an element in the tree.",
+          "tags": [
+            "b-and-b-trees-gq"
+          ]
+        },
+        {
+          "questionId": "msa-competitive-programming-03-q5",
+          "question": "What is the time complexity of building a segment tree?",
+          "options": [
+            "O( n^2 )",
+            "O( n )",
+            "O(n log n)",
+            "O( log n )"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Segment Trees take O( n log n ) time to be built.",
+          "tags": [
+            "segment-trees-and-binary-indexed-trees-quiz-cip"
+          ]
+        },
+        {
+          "questionId": "msa-competitive-programming-03-q6",
+          "question": "What is the time complexity of querying a range in a segment tree?",
+          "options": [
+            "O(1)",
+            "O(log n)",
+            "O(n log n)",
+            "O(n)"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The time complexity of querying a range in a segment tree is O( log n ).",
+          "tags": [
+            "segment-trees-and-binary-indexed-trees-quiz-cip"
+          ]
+        },
+        {
+          "questionId": "msa-competitive-programming-03-q7",
+          "question": "Which of the following operations can be performed on a segment tree?",
+          "options": [
+            "Minimum value in a range",
+            "Maximum value in a range",
+            "Sum of values in a range",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "We can perform minimum value in a range, maximum value in a range and sum of values in a range in a segment tree.",
+          "tags": [
+            "segment-trees-and-binary-indexed-trees-quiz-cip"
+          ]
+        },
+        {
+          "questionId": "msa-competitive-programming-03-q8",
+          "question": "What is the maximum number of nodes in a segment tree of size n?",
+          "options": [
+            "n",
+            "n^2",
+            "n^3",
+            "n log n"
+          ],
+          "correctAnswer": 3,
+          "explanation": "A maximum of (n log n) nodes can be present in a segment tree of size n.",
+          "tags": [
+            "segment-trees-and-binary-indexed-trees-quiz-cip"
+          ]
+        },
+        {
+          "questionId": "msa-competitive-programming-03-q9",
+          "question": "Which data structure is used to store a binary indexed tree?",
+          "options": [
+            "Array",
+            "Linked List",
+            "Heap",
+            "Stack"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The data structure used to store a binary indexed tree is Array.",
+          "tags": [
+            "segment-trees-and-binary-indexed-trees-quiz-cip"
+          ]
+        },
+        {
+          "questionId": "msa-competitive-programming-03-q10",
+          "question": "What is the space complexity of a binary indexed tree?",
+          "options": [
+            "O( n^2 )",
+            "O( n log n )",
+            "O( n )",
+            "None of these"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The space complexity of a binary indexed tree is O(n)",
+          "tags": [
+            "segment-trees-and-binary-indexed-trees-quiz-cip"
+          ]
+        },
+        {
+          "questionId": "msa-competitive-programming-03-q11",
+          "question": "What is the time complexity of updating a single element in a binary indexed tree?",
+          "options": [
+            "O(1)",
+            "O( n )",
+            "O( n log n )",
+            "O( log n )"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Time complexity of updating a single element in a binary indexed tree is O(1)",
+          "tags": [
+            "segment-trees-and-binary-indexed-trees-quiz-cip"
+          ]
+        },
+        {
+          "questionId": "msa-competitive-programming-03-q12",
+          "question": "Is a binary indexed tree a balanced tree structure?",
+          "options": [
+            "Yes",
+            "No",
+            "It depends upon the implementation",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "No, a binary indexed tree is not a balanced tree structure.",
+          "tags": [
+            "segment-trees-and-binary-indexed-trees-quiz-cip"
+          ]
+        },
+        {
+          "questionId": "msa-competitive-programming-03-q13",
+          "question": "Which of the following operations can be performed on a binary indexed tree?",
+          "options": [
+            "Minimum value in a range",
+            "Maximum value in a range",
+            "Sum of values in a range",
+            "All of the above"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The operation Sum of values in a range can be performed on a binary indexed tree.",
+          "tags": [
+            "segment-trees-and-binary-indexed-trees-quiz-cip"
+          ]
+        },
+        {
+          "questionId": "msa-competitive-programming-03-q14",
+          "question": "What is the time complexity of querying a range in a binary indexed tree?",
+          "options": [
+            "O(1)",
+            "O(log n)",
+            "O(n log n)",
+            "O(n)"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The time complexity of querying a range in a binary indexed tree is O( n log n )",
+          "tags": [
+            "segment-trees-and-binary-indexed-trees-quiz-cip"
+          ]
+        },
+        {
+          "questionId": "msa-competitive-programming-03-q15",
+          "question": "Which of the following statement is a binary string?",
+          "options": [
+            "\"ab\"",
+            "\"121212\"",
+            "\"01010101110\"",
+            "None"
+          ],
+          "correctAnswer": 2,
+          "explanation": "A Binary String is a special kind of string made up of only two types of characters, such as 0 and 1. eg: str = \"01010101110\" is a binary string. Hence Option (C) is correct.",
+          "tags": [
+            "string-data-structure-quiz-for-beginners"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Coding Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "MODAR01",
+          "questionId": "MODAR01",
+          "title": "FastExp",
+          "difficulty": "Easy",
+          "description": "Fast exponentiation (also known as exponentiation by squaring) is a trick which allows to calculate  \n$a^n$  using only  \n$O(\\log n)$  multiplications (instead of  \n$O(n)$  multiplications required by the naive approach).\n\nIt also has important applications in many tasks unrelated to arithmetic, since it can be used with any operations that have the property of associativity:\n\n \n$$(X \\cdot Y) \\cdot Z = X \\cdot (Y \\cdot Z)$$ \n\nHere is how the method works\n\nThe idea of Fast exponentiation is, that we split the work using the binary representation of the exponent.\n\nLet's write  \n$n$  in base 2, for example:\n\n \n$$3^{13} = 3^{1101_2} = 3^8 \\cdot 3^4 \\cdot 3^1$$ \nSince the number  \n$n$  has exactly  \n$\\lfloor \\log_2 n \\rfloor + 1$  digits in base 2, we only need to perform  \n$O(\\log n)$  multiplications, if we know the powers  \n$a^1, a^2, a^4, a^8, \\dots, a^{2^{\\lfloor \\log n \\rfloor}}$ .\n\nSo for representing we only need to know a fast way to compute those. Luckily this is very easy, since an element in the sequence is just the square of the previous element we can use this fact to iteratively multiply out counter to itself to obtain its next exponents as power of 2 which will reduce the number of iterations to $log_2 n$ times and hence reducing the overall time complexity .\n \nSo to get the final answer for  \n$3^{13}$ , we only need to multiply three of them (skipping  \n$3^2$  because the corresponding bit in  \n$n$  is not set):  \n$3^{13} = 6561 \\cdot 81 \\cdot 3 = 1594323$ \n\nThe final complexity of this algorithm is  \n$O(\\log n)$ : we have to compute  \n$\\log n$  powers of  \n$a$ , and then have to do at most  \n$\\log n$  multiplications to get the final answer from them.\n\nThe following iterative approach in the IDE expresses the same idea:\n\n**Explaination :** \nGiven a base $a$ and an exponent $b$, in the algorithm during each step, the code checks the lowest bit of $b$. When this bit is 1, it multiplies the current result $res$ by the current base $a$, effectively accumulating $a$ powers based on the binary representation of $b$. The base $a$ is squared in each iteration, irrespective of the bit's value. This process continues until $b$ becomes $0$. The final result, $res$, represents $a$ raised to $b$.",
+          "problemStatement": "Fast exponentiation (also known as exponentiation by squaring) is a trick which allows to calculate  \n$a^n$  using only  \n$O(\\log n)$  multiplications (instead of  \n$O(n)$  multiplications required by the naive approach).\n\nIt also has important applications in many tasks unrelated to arithmetic, since it can be used with any operations that have the property of associativity:\n\n \n$$(X \\cdot Y) \\cdot Z = X \\cdot (Y \\cdot Z)$$ \n\nHere is how the method works\n\nThe idea of Fast exponentiation is, that we split the work using the binary representation of the exponent.\n\nLet's write  \n$n$  in base 2, for example:\n\n \n$$3^{13} = 3^{1101_2} = 3^8 \\cdot 3^4 \\cdot 3^1$$ \nSince the number  \n$n$  has exactly  \n$\\lfloor \\log_2 n \\rfloor + 1$  digits in base 2, we only need to perform  \n$O(\\log n)$  multiplications, if we know the powers  \n$a^1, a^2, a^4, a^8, \\dots, a^{2^{\\lfloor \\log n \\rfloor}}$ .\n\nSo for representing we only need to know a fast way to compute those. Luckily this is very easy, since an element in the sequence is just the square of the previous element we can use this fact to iteratively multiply out counter to itself to obtain its next exponents as power of 2 which will reduce the number of iterations to $log_2 n$ times and hence reducing the overall time complexity .\n \nSo to get the final answer for  \n$3^{13}$ , we only need to multiply three of them (skipping  \n$3^2$  because the corresponding bit in  \n$n$  is not set):  \n$3^{13} = 6561 \\cdot 81 \\cdot 3 = 1594323$ \n\nThe final complexity of this algorithm is  \n$O(\\log n)$ : we have to compute  \n$\\log n$  powers of  \n$a$ , and then have to do at most  \n$\\log n$  multiplications to get the final answer from them.\n\nThe following iterative approach in the IDE expresses the same idea:\n\n**Explaination :** \nGiven a base $a$ and an exponent $b$, in the algorithm during each step, the code checks the lowest bit of $b$. When this bit is 1, it multiplies the current result $res$ by the current base $a$, effectively accumulating $a$ powers based on the binary representation of $b$. The base $a$ is squared in each iteration, irrespective of the bit's value. This process continues until $b$ becomes $0$. The final result, $res$, represents $a$ raised to $b$.",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n    - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n    - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your C++ code here\n    return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    // Write your Go code here\n}",
+            "Rust": "fn main() {\n    // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n    static void Main() {\n        // Write your C# code here\n    }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "MODAR02",
+          "questionId": "MODAR02",
+          "title": "ModEx Suite",
+          "difficulty": "Easy",
+          "description": "**Effective computation of large exponents modulo a number** \nCompute \n$x^n \\bmod m$. \n\n\n### Solution:\nSince we know that the modulo operator doesn't interfere with multiplications ( \n$a \\cdot b \\equiv (a \\bmod m) \\cdot (b \\bmod m) \\pmod m$ ), we can directly use the same code, and just replace every multiplication with a modular multiplication:\n\nThis is a very common operation. For instance it is used in computing the modular multiplicative inverse which we will be looking in the upcoming modules.\nAn iterative approach for its implementation is shown in the IDE.",
+          "problemStatement": "**Effective computation of large exponents modulo a number** \nCompute \n$x^n \\bmod m$. \n\n\n### Solution:\nSince we know that the modulo operator doesn't interfere with multiplications ( \n$a \\cdot b \\equiv (a \\bmod m) \\cdot (b \\bmod m) \\pmod m$ ), we can directly use the same code, and just replace every multiplication with a modular multiplication:\n\nThis is a very common operation. For instance it is used in computing the modular multiplicative inverse which we will be looking in the upcoming modules.\nAn iterative approach for its implementation is shown in the IDE.",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n    - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n    - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your C++ code here\n    return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    // Write your Go code here\n}",
+            "Rust": "fn main() {\n    // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n    static void Main() {\n        // Write your C# code here\n    }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "FINDEXP",
+          "questionId": "FINDEXP",
+          "title": "Find Exponent",
+          "difficulty": "Easy",
+          "description": "Given three integers $a$, $b$, and $m$, find $a^b \\mod m$.",
+          "problemStatement": "Given three integers $a$, $b$, and $m$, find $a^b \\mod m$.",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq a,b,m \\leq 10^6$"
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- The only line of each test case consists of three integers - $a, b, m$.",
+          "outputFormat": "For each test case, output on a new line the answer.",
+          "sampleTestCases": [
+            {
+              "input": "3\n2 4 100\n2 4 6\n3 2 2\n",
+              "output": "16\n4\n1\n",
+              "explanation": "**Test case 1:** $2^4$ = 16, and 16 mod 100 = 16.\n\n**Test case 2:** $2^4$ = 16, and 16 mod 10 = 6.\n\n**Test case 3:** $3^2$ = 9, and 9 mod 2 = 1."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your C++ code here\n    return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    // Write your Go code here\n}",
+            "Rust": "fn main() {\n    // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n    static void Main() {\n        // Write your C# code here\n    }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        }
+      ]
+    }
+  }
 }

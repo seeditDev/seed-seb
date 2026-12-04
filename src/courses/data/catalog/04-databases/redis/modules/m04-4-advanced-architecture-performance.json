@@ -13,9 +13,9 @@
       "order": 1,
       "seriesId": "intermediate",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 4. Advanced Architecture & Performance.",
-        "content": "### Understanding 4. Advanced Architecture & Performance\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **4. Advanced Architecture & Performance**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "8 mins",
+        "summary": "Implementation of Redis Caching Redis caching can be implemented in a Python Flask application to reduce repeated database queries and improve data retrieval performance. In this implementation, SQLite stores product inf...",
+        "content": "## Implementation of Redis Caching\n\nRedis caching can be implemented in a Python Flask application to reduce repeated database queries and improve data retrieval performance. In this implementation, SQLite stores product information, while Redis caches frequently requested data using the cache-aside pattern.\n\n- Demonstrates how to connect Flask with Redis and SQLite to implement product caching.\n- Covers cache hits, cache misses, TTL-based expiration, and cache verification through API requests.\n\n### Prerequisites\n\nBefore implementing Redis caching, make sure the following tools are available:\n\n- Python 3 installed on your system.\n- Redis Server installed and running.\n- Flask and the Redis Python client library.\n- Postman or a web browser for testing the API.\n\n## Step-by-Step Implementation of Redis Caching\n\nThe following example implements Redis caching for an e-commerce product API using Python and Flask. It uses a local SQLite database for storing product details and Redis for caching frequently requested products.\n\n### Step 1: Install the Required Libraries\n\nInstall and start a Redis server. Next, install the required Python packages:\n\n> pip install flask redis\n\nSQLite is included with Python, so no additional database package is required.\n\nVerify that Redis is running:\n\n> redis-cli ping\n\nOutput:\n\n### Step 2: Create the Flask Application\n\nCreate a file named app.py and add the following code:\n```bash\nfrom flask import Flask, jsonify\nimport redis\nimport sqlite3\nimport json\n\napp = Flask(__name__)\n\n# Connect to Redis\ncache = redis.Redis(\n    host=\"localhost\",\n    port=6379,\n    db=0,\n    decode_responses=True\n)\n\nDB_NAME = \"products.db\"\n\n# Initialize SQLite database\ndef init_db():\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.execute(\"\"\"\n            CREATE TABLE IF NOT EXISTS products (\n                id INTEGER PRIMARY KEY,\n                name TEXT NOT NULL,\n                price INTEGER NOT NULL\n            )\n        \"\"\")\n\n        # Insert sample products\n        conn.executemany(\"\"\"\n            INSERT OR IGNORE INTO products\n            (id, name, price) VALUES (?, ?, ?)\n        \"\"\", [\n            (101, \"Laptop\", 55000),\n            (102, \"Smartphone\", 25000),\n            (103, \"Headphones\", 3000)\n        ])\n\n# Retrieve product from database\ndef get_product_from_db(product_id):\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.row_factory = sqlite3.Row\n\n        row = conn.execute(\n            \"SELECT * FROM products WHERE id = ?\",\n            (product_id,)\n        ).fetchone()\n\n        return dict(row) if row else None\n\n# Product API with Redis caching\n@app.route(\"/api/products/<int:product_id>\")\ndef get_product(product_id):\n\n    cache_key = f\"product:{product_id}\"\n\n    # Check Redis cache first\n    cached_product = cache.get(cache_key)\n\n    if cached_product is not None:\n        print(\"Cache Hit\")\n        return jsonify({\n            \"source\": \"Redis Cache\",\n            \"product\": json.loads(cached_product)\n        })\n\n    # Fetch from database on cache miss\n    print(\"Cache Miss\")\n    product = get_product_from_db(product_id)\n\n    if product is None:\n        return jsonify({\"error\": \"Product not found\"}), 404\n\n    # Store product in Redis for 60 seconds\n    cache.set(cache_key, json.dumps(product), ex=60)\n\n    return jsonify({\n        \"source\": \"Database\",\n        \"product\": product\n    })\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(debug=True)\n```\n\n` [/GFGTABS]\n\nExplanation:\n\n- init_db() creates a SQLite database and adds sample products.\n- cache.get() checks whether the requested product is present in Redis.\n- get_product_from_db() retrieves the product from SQLite on a cache miss.\n- cache.set(..., ex=60) stores product information in Redis for 60 seconds.\n- The API response includes the source of the retrieved data.\n\n### Step 3: Run the Application\n\nStart the Flask server using:\n\n> python app.py\n\nOutput:\n\n### Step 4: Test Cache Miss\n\nClear the existing product cache to ensure the first request produces a cache miss:\n\n> redis-cli DEL product:101\n\nOpen the following URL in a browser or Postman:\n\n> http://127.0.0.1:5000/api/products/101\n\n---\n\n---\n\n## Redis Tutorial\n\n![Redis Tutorial](/seed-contents/db-images/tp-redis-d8a0f11bf1ba.jpg)\n\n## Redis Tutorial\n\n    **PDF Version** Quick Guide **Resources** Discussion\n\nRedis is an open source, BSD licensed, advanced key-value store. It is often referred to as a data structure server, since the keys can contain strings, hashes, lists, sets and sorted sets. Redis is written in C. This tutorial provides good understanding on Redis concepts, needed to create and deploy a highly scalable and performance-oriented system.\n\n## Audience\n\nThis tutorial is designed for Software Professionals who are willing to learn Redis in simple and easy steps. After completing this tutorial, you will be at an intermediate level of expertise from where you can take yourself to a higher level of expertise.\n\n## Prerequisites\n\nBefore proceeding with this tutorial, you should have basic knowledge of Data Structures."
       },
       "examples": [
         {
@@ -67,7 +67,80 @@
       "skillTracking": {
         "key": "REDIS.4-ADVANCED-ARCHITECTURE-PERFORMANCE",
         "competency": "intermediate"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-redis-04-01-p1",
+          "title": "Implementation of Redis Caching",
+          "content": "## Implementation of Redis Caching\n\nRedis caching can be implemented in a Python Flask application to reduce repeated database queries and improve data retrieval performance. In this implementation, SQLite stores product information, while Redis caches frequently requested data using the cache-aside pattern.\n\n- Demonstrates how to connect Flask with Redis and SQLite to implement product caching.\n- Covers cache hits, cache misses, TTL-based expiration, and cache verification through API requests.\n\n### Prerequisites\n\nBefore implementing Redis caching, make sure the following tools are available:\n\n- Python 3 installed on your system.\n- Redis Server installed and running.\n- Flask and the Redis Python client library.\n- Postman or a web browser for testing the API.\n\n## Step-by-Step Implementation of Redis Caching\n\nThe following example implements Redis caching for an e-commerce product API using Python and Flask. It uses a local SQLite database for storing product details and Redis for caching frequently requested products.\n\n### Step 1: Install the Required Libraries\n\nInstall and start a Redis server. Next, install the required Python packages:\n\n> pip install flask redis\n\nSQLite is included with Python, so no additional database package is required.\n\nVerify that Redis is running:\n\n> redis-cli ping\n\nOutput:\n\n### Step 2: Create the Flask Application\n\nCreate a file named app.py and add the following code:\n```bash\nfrom flask import Flask, jsonify\nimport redis\nimport sqlite3\nimport json\n\napp = Flask(__name__)\n\n# Connect to Redis\ncache = redis.Redis(\n    host=\"localhost\",\n    port=6379,\n    db=0,\n    decode_responses=True\n)\n\nDB_NAME = \"products.db\"\n\n# Initialize SQLite database\ndef init_db():\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.execute(\"\"\"\n            CREATE TABLE IF NOT EXISTS products (\n                id INTEGER PRIMARY KEY,\n                name TEXT NOT NULL,\n                price INTEGER NOT NULL\n            )\n        \"\"\")\n\n        # Insert sample products\n        conn.executemany(\"\"\"\n            INSERT OR IGNORE INTO products\n            (id, name, price) VALUES (?, ?, ?)\n        \"\"\", [\n            (101, \"Laptop\", 55000),\n            (102, \"Smartphone\", 25000),\n            (103, \"Headphones\", 3000)\n        ])\n\n# Retrieve product from database\ndef get_product_from_db(product_id):\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.row_factory = sqlite3.Row\n\n        row = conn.execute(\n            \"SELECT * FROM products WHERE id = ?\",\n            (product_id,)\n        ).fetchone()\n\n        return dict(row) if row else None\n\n# Product API with Redis caching\n@app.route(\"/api/products/<int:product_id>\")\ndef get_product(product_id):\n\n    cache_key = f\"product:{product_id}\"\n\n    # Check Redis cache first\n    cached_product = cache.get(cache_key)\n\n    if cached_product is not None:\n        print(\"Cache Hit\")\n        return jsonify({\n            \"source\": \"Redis Cache\",\n            \"product\": json.loads(cached_product)\n        })\n\n    # Fetch from database on cache miss\n    print(\"Cache Miss\")\n    product = get_product_from_db(product_id)\n\n    if product is None:\n        return jsonify({\"error\": \"Product not found\"}), 404\n\n    # Store product in Redis for 60 seconds\n    cache.set(cache_key, json.dumps(product), ex=60)\n\n    return jsonify({\n        \"source\": \"Database\",\n        \"product\": product\n    })\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(debug=True)\n```\n\n` [/GFGTABS]\n\nExplanation:\n\n- init_db() creates a SQLite database and adds sample products.\n- cache.get() checks whether the requested product is present in Redis.\n- get_product_from_db() retrieves the product from SQLite on a cache miss.\n- cache.set(..., ex=60) stores product information in Redis for 60 seconds.\n- The API response includes the source of the retrieved data.\n\n### Step 3: Run the Application\n\nStart the Flask server using:\n\n> python app.py\n\nOutput:\n\n### Step 4: Test Cache Miss\n\nClear the existing product cache to ensure the first request produces a cache miss:\n\n> redis-cli DEL product:101\n\nOpen the following URL in a browser or Postman:\n\n> http://127.0.0.1:5000/api/products/101\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-top-redis-04-01-1",
+            "title": "Concept Check: 4. Advanced Architecture & Performance",
+            "question": "Redis architecture contains how many processes?",
+            "options": [
+              {
+                "id": "A",
+                "text": "4"
+              },
+              {
+                "id": "B",
+                "text": "5"
+              },
+              {
+                "id": "C",
+                "text": "3"
+              },
+              {
+                "id": "D",
+                "text": "2"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Redis architecture mainly consists of two processes which are known as Redis client and Redis server."
+          }
+        },
+        {
+          "pageId": "top-redis-04-01-p2",
+          "title": "Redis Tutorial",
+          "content": "## Redis Tutorial\n\n![Redis Tutorial](/seed-contents/db-images/tp-redis-d8a0f11bf1ba.jpg)\n\n## Redis Tutorial\n\n    **PDF Version** Quick Guide **Resources** Discussion\n\nRedis is an open source, BSD licensed, advanced key-value store. It is often referred to as a data structure server, since the keys can contain strings, hashes, lists, sets and sorted sets. Redis is written in C. This tutorial provides good understanding on Redis concepts, needed to create and deploy a highly scalable and performance-oriented system.\n\n## Audience\n\nThis tutorial is designed for Software Professionals who are willing to learn Redis in simple and easy steps. After completing this tutorial, you will be at an intermediate level of expertise from where you can take yourself to a higher level of expertise.\n\n## Prerequisites\n\nBefore proceeding with this tutorial, you should have basic knowledge of Data Structures.",
+          "checkpoint": {
+            "checkpointId": "cp-top-redis-04-01-2",
+            "title": "Concept Check: 4. Advanced Architecture & Performance",
+            "question": "A ____ test is a method of assessing Redis performance by running multiple (n) commands simultaneously.",
+            "options": [
+              {
+                "id": "A",
+                "text": "Redis security"
+              },
+              {
+                "id": "B",
+                "text": "Redis performance"
+              },
+              {
+                "id": "C",
+                "text": "Redis benchmark"
+              },
+              {
+                "id": "D",
+                "text": "Redis Latency"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "A Redis benchmark test is a method of assessing Redis performance by running multiple (n) commands simultaneously."
+          }
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-redis-04-01-1",
+          "language": "sql",
+          "label": "SQL",
+          "title": "Implementation of Redis Caching (Example 1)",
+          "code": "from flask import Flask, jsonify\nimport redis\nimport sqlite3\nimport json\n\napp = Flask(__name__)\n\n# Connect to Redis\ncache = redis.Redis(\n    host=\"localhost\",\n    port=6379,\n    db=0,\n    decode_responses=True\n)\n\nDB_NAME = \"products.db\"\n\n# Initialize SQLite database\ndef init_db():\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.execute(\"\"\"\n            CREATE TABLE IF NOT EXISTS products (\n                id INTEGER PRIMARY KEY,\n                name TEXT NOT NULL,\n                price INTEGER NOT NULL\n            )\n        \"\"\")\n\n        # Insert sample products\n        conn.executemany(\"\"\"\n            INSERT OR IGNORE INTO products\n            (id, name, price) VALUES (?, ?, ?)\n        \"\"\", [\n            (101, \"Laptop\", 55000),\n            (102, \"Smartphone\", 25000),\n            (103, \"Headphones\", 3000)\n        ])\n\n# Retrieve product from database\ndef get_product_from_db(product_id):\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.row_factory = sqlite3.Row\n\n        row = conn.execute(\n            \"SELECT * FROM products WHERE id = ?\",\n            (product_id,)\n        ).fetchone()\n\n        return dict(row) if row else None\n\n# Product API with Redis caching\n@app.route(\"/api/products/<int:product_id>\")\ndef get_product(product_id):\n\n    cache_key = f\"product:{product_id}\"\n\n    # Check Redis cache first\n    cached_product = cache.get(cache_key)\n\n    if cached_product is not None:\n        print(\"Cache Hit\")\n        return jsonify({\n            \"source\": \"Redis Cache\",\n            \"product\": json.loads(cached_product)\n        })\n\n    # Fetch from database on cache miss\n    print(\"Cache Miss\")\n    product = get_product_from_db(product_id)\n\n    if product is None:\n        return jsonify({\"error\": \"Product not found\"}), 404\n\n    # Store product in Redis for 60 seconds\n    cache.set(cache_key, json.dumps(product), ex=60)\n\n    return jsonify({\n        \"source\": \"Database\",\n        \"product\": product\n    })\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(debug=True)"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +148,311 @@
     "title": "4. Advanced Architecture & Performance Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Database Concepts & Querying MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-redis-04-q1",
+          "question": "Dump.rdb file will be created in ____?",
+          "options": [
+            "Redis directory",
+            "Redis client side",
+            "Redis backup folder",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "In the Redis directory, Dump.rdb file will be created.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-04-q2",
+          "question": "You need to implement the simplest possible scalable, in-memory cache for your AWS application. Which service do you select?",
+          "options": [
+            "Elasticache using Memcached.",
+            "DynamoDB.",
+            "DynamoDB Accelerator (DAX).",
+            "Elasticache using Redis."
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: Elasticache using Redis.",
+          "tags": [
+            "mongodb"
+          ]
+        },
+        {
+          "questionId": "msa-redis-04-q3",
+          "question": "Indexes can be created to improve the performance of searches within ___.",
+          "options": [
+            "MongoDB",
+            "NoSQL",
+            "Both A. and B.",
+            "None of the mentioned above"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Indexes can be created in MongoDB to improve the performance of searches in the database. Any field in a MongoDB document can be indexed, including the document's name. When using MongoDB, indexes are used to speed up the execution of queries. Due to the lack of indexes, MongoDB is forced to perform a collection scan, which is to say it must scan each and every document in a collection, in order to select the documents that match the query statement. Whenever a query is associated with an appropriate index, MongoDB can use the index to reduce the number of documents that must be inspected by the query.",
+          "tags": [
+            "mongodb-multiple-choice-questions-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-04-q4",
+          "question": "Does the DUMP key command and DEL key command both work the same?",
+          "options": [
+            "Yes",
+            "No",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "DEL key command is used to delete the key, whereas the DUMP key command is used to return a serialized version of the value stored at the specified key.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-04-q5",
+          "question": "Which of the following commands is used when you want to retrieve the value of a key?",
+          "options": [
+            "SET",
+            "GET",
+            "GETSET",
+            "GETRANGE"
+          ],
+          "correctAnswer": 1,
+          "explanation": "GET command is used when you want to retrieve the value of a key.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-04-q6",
+          "question": "Which of the following commands is used to get the number of fields in a hash?",
+          "options": [
+            "HDEL key field2 [field2]",
+            "HKEYS key",
+            "HVALS key",
+            "HLENS key"
+          ],
+          "correctAnswer": 3,
+          "explanation": "HLENS key command is used to get the number of fields in a hash.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-04-q7",
+          "question": "Suppose you want to get the value of a hash field stored at the specified key, which of the following commands will you use?",
+          "options": [
+            "HGET key field",
+            "HKEYS key",
+            "HVALS key",
+            "GET key"
+          ],
+          "correctAnswer": 0,
+          "explanation": "HGET Key field command is used if you want to get the value of a hash field stored at the specified key.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-04-q8",
+          "question": "Which of the following commands is used to add the element to a set?",
+          "options": [
+            "ADD",
+            "SADD key member1 [member2]",
+            "SADD KEY",
+            "ADDSET KEY"
+          ],
+          "correctAnswer": 1,
+          "explanation": "SADD key member1 [member2] command is used when you want to add an element to a set.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-04-q9",
+          "question": "Which of the following commands is used to validate the server whether it is running or not?",
+          "options": [
+            "VALIDATE",
+            "PONG",
+            "PING",
+            "ECHO"
+          ],
+          "correctAnswer": 2,
+          "explanation": "PING command is used to validate the server whether it is running or not.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-04-q10",
+          "question": "Which of the following commands is used to close the connection?",
+          "options": [
+            "CLOSE",
+            "QUIT",
+            "DISCLOSE",
+            "VACATE"
+          ],
+          "correctAnswer": 1,
+          "explanation": "QUIT command is used to close the connection.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-04-q11",
+          "question": "Suppose you are asked to remove all the keys from all databases, which of the following commands will you use?",
+          "options": [
+            "FLUSHKEY",
+            "FLUSHALLKEY",
+            "FLUSHALL",
+            "FLUSHDB"
+          ],
+          "correctAnswer": 2,
+          "explanation": "FLUSHALL will remove all the keys from all databases.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-04-q12",
+          "question": "Suppose you are asked to remove all the keys from the current database, which of the following commands will you use?",
+          "options": [
+            "FLUSHKEY",
+            "FLUSHALLKEY",
+            "FLUSHALL",
+            "FLUSHDB"
+          ],
+          "correctAnswer": 3,
+          "explanation": "FLUSHALL will remove all the keys from the current databases.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-04-q13",
+          "question": "Which of the following files is created by executing the SAVE command?",
+          "options": [
+            "Backup.rdb",
+            "Backup.redis",
+            "Save.rdb",
+            "Dump.rdb"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Dump.rdb file is created when we execute the SAVE command for the backup.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-04-q14",
+          "question": "Which of the following commands is the alternative command to create a backup?",
+          "options": [
+            "BACKUP",
+            "BG",
+            "BACKUPSAVE",
+            "BGSAVE"
+          ],
+          "correctAnswer": 3,
+          "explanation": "BGSAVE command is the other alternative command which will help us to create a backup in Redis.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-04-q15",
+          "question": "Which of the following commands closes a given client connection?",
+          "options": [
+            "CLIENT CLOSE",
+            "CLOSE",
+            "CLIENT QUIT",
+            "CLIENT KILL"
+          ],
+          "correctAnswer": 3,
+          "explanation": "With the help of CLIENT KILL command the client connection is closed.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Database Query & Design Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "db-redis-m04-c1",
+          "questionId": "db-redis-m04-c1",
+          "title": "Redis: 4. Advanced Architecture & Performance Query Challenge",
+          "difficulty": "Easy",
+          "description": "Write a clean Redis query or command sequence covering **redis persistence rdb aof eviction** (4. Advanced Architecture & Performance). Handle NULL/missing keys and return ordered, deterministic output.",
+          "problemStatement": "Write a clean Redis query or command sequence covering **redis persistence rdb aof eviction** (4. Advanced Architecture & Performance). Handle NULL/missing keys and return ordered, deterministic output.",
+          "constraints": [
+            "Ensure deterministic sorting where ties exist and handle NULL or missing values safely."
+          ],
+          "inputFormat": "Sample schema/collection definition and seed records provided in the workspace.",
+          "outputFormat": "Query result set or updated record state matching expected rows/keys.",
+          "starterCode": "# Write your Redis CLI commands\nSET session:101 active EX 3600\nGET session:101\n",
+          "sampleTestCases": [
+            {
+              "input": "seed_rows=5, filter='ACTIVE'",
+              "output": "matched_rows=3",
+              "explanation": "Filters and orders matching records accurately."
+            }
+          ]
+        },
+        {
+          "problemId": "db-redis-m04-c2",
+          "questionId": "db-redis-m04-c2",
+          "title": "Redis: Filtering, Constraints & Edge Cases",
+          "difficulty": "Medium",
+          "description": "Construct a Redis solution for `redis persistence rdb aof eviction` that enforces data integrity, avoids duplicate or invalid records, and handles empty tables/collections cleanly.",
+          "problemStatement": "Construct a Redis solution for `redis persistence rdb aof eviction` that enforces data integrity, avoids duplicate or invalid records, and handles empty tables/collections cleanly.",
+          "constraints": [
+            "Ensure deterministic sorting where ties exist and handle NULL or missing values safely."
+          ],
+          "inputFormat": "Sample schema/collection definition and seed records provided in the workspace.",
+          "outputFormat": "Query result set or updated record state matching expected rows/keys.",
+          "starterCode": "# Write your Redis CLI commands\nSET session:101 active EX 3600\nGET session:101\n",
+          "sampleTestCases": [
+            {
+              "input": "seed_rows=5, filter='ACTIVE'",
+              "output": "matched_rows=3",
+              "explanation": "Filters and orders matching records accurately."
+            }
+          ]
+        },
+        {
+          "problemId": "db-redis-m04-c3",
+          "questionId": "db-redis-m04-c3",
+          "title": "Redis: Indexing & Performance Refactoring",
+          "difficulty": "Medium",
+          "description": "Optimize a slow lookup or aggregation workflow related to **4. Advanced Architecture & Performance** using appropriate indexes, keys, or query restructuring in Redis.",
+          "problemStatement": "Optimize a slow lookup or aggregation workflow related to **4. Advanced Architecture & Performance** using appropriate indexes, keys, or query restructuring in Redis.",
+          "constraints": [
+            "Ensure deterministic sorting where ties exist and handle NULL or missing values safely."
+          ],
+          "inputFormat": "Sample schema/collection definition and seed records provided in the workspace.",
+          "outputFormat": "Query result set or updated record state matching expected rows/keys.",
+          "starterCode": "# Write your Redis CLI commands\nSET session:101 active EX 3600\nGET session:101\n",
+          "sampleTestCases": [
+            {
+              "input": "seed_rows=5, filter='ACTIVE'",
+              "output": "matched_rows=3",
+              "explanation": "Filters and orders matching records accurately."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

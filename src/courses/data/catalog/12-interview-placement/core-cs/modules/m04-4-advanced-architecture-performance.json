@@ -13,16 +13,16 @@
       "order": 1,
       "seriesId": "intermediate",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 4. Advanced Architecture & Performance.",
-        "content": "### Understanding 4. Advanced Architecture & Performance\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **4. Advanced Architecture & Performance**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "16 mins",
+        "summary": "ACID Properties in DBMS Transactions are fundamental operations that allow us to modify and retrieve data. However, to ensure the integrity of a database, it is important that these transactions are executed in a way tha...",
+        "content": "## ACID Properties in DBMS\n\nTransactions are fundamental operations that allow us to modify and retrieve data. However, to ensure the integrity of a database, it is important that these transactions are executed in a way that maintains consistency, correctness, and reliability even in the case of failures/errors. This is where the ACID properties come into play.\n\n![acid_properties](/seed-contents/interview-images/gfg-core-fbfc0f1a74a4.webp)\n\n### 1. Atomicity\n\nAtomicity means a transaction is all-or-nothing either all its operations succeed, or none are applied. If any part fails, the entire transaction is rolled back to keep the database consistent.\n\n- Commit: If the transaction is successful, the changes are permanently applied.\n- Abort/Rollback: If the transaction fails, any changes made during the transaction are discarded.\n\nExample: Consider the following transaction  T  consisting of  T1  and  T2 : Transfer of $100 from account  X  to account  Y  .\n\n![atomicity](/seed-contents/interview-images/gfg-core-716c5feed584.webp)\n\nAtomicity\n\nIf the transaction fails after completion of T1 but before completion of T2, the database would be left in an inconsistent state. With Atomicity, if any part of the transaction fails, the entire process is rolled back to its original state, and no partial changes are made.\n\n---\n\n### 2. Consistency\n\nConsistency in transactions means that the database must remain in a valid state before and after a transaction.\n\n- A valid state follows all defined rules, constraints, and relationships (like primary keys, foreign keys, etc.).\n- If a transaction violates any of these rules, it is rolled back to prevent corrupt or invalid data.\n- If a transaction deducts money from one account but doesn't add it to another (in a transfer), it violates consistency.\n\nExample: Suppose the sum of all balances in a bank system should always be constant. Before a transfer, the total balance is $700. After the transaction, the total balance should remain $700. If the transaction fails in the middle (like updating one account but not the other), the system should maintain its consistency by rolling back the transaction.\n\nTotal before T occurs = 500 + 200 = 700 .\nTotal after T occurs = 400 + 300 = 700 .\n\n![isolation](/seed-contents/interview-images/gfg-core-4da7f7f66bc8.webp)\n\nConsistency\n\n---\n\n### 3. Isolation\n\nIsolation ensures that transactions run independently without affecting each other. Changes made by one transaction are not visible to others until they are committed.\n\nIt ensures that the result of concurrent transactions is the same as if they were run one after another, preventing issues like:\n\n- Dirty reads: reading uncommitted data\n- Non-repeatable reads: data changes between two reads\n- Phantom reads: new rows appear during a transaction\n\n![ACID](/seed-contents/interview-images/gfg-core-11114b0d7cd2.webp)\n\nIsolation\n\nExample: Consider two transactions T and T''.\n\n- X = 500, Y = 500\n\nExplanation:\n\n#### 1. Transaction T:\n\n- T wants to transfer $50 from X to Y.\n- T reads Y (value: 500), deducts $50 from X (new X = 450), and adds $50 to Y (new Y = 550).\n\n#### 2. Transaction T'':\n\n- T'' starts and reads X (500) and Y (500).\n- It calculates the sum: 500 + 500 = 1000.\n- Meanwhile, values of X and Y change to 450 and 550 respectively.\n- So, the correct sum should be 450 + 550 = 1000.\n- Isolation ensures that T'' does not read outdated values while another transaction (T) is still in progress.\n- Transactions should be independent, and T'' should access the final values only after T commits.\n- This avoids inconsistent results, like the incorrect sum calculated by T''.\n\n### 4. Durability:\n\nDurability ensures that once a transaction is committed, its changes are permanently saved, even if the system fails. The data is stored in non-volatile memory, so the database can recover to its last committed state without losing data.\n\n---\n\n---\n\n## Last Minute Notes - DBMS\n\nA Database Management System is an organized collection of interrelated data that helps in accessing data quickly, along with efficient insertion and deletion of data into the DBMS. DBMS organizes data in the form of tables, schemas, records, etc.\n\n## DBMS over File System\n\nThe file system has numerous issues, which were resolved with the help of DBMS. The issues with the file system are:\n\n- Physical Access Management: Users are responsible for managing the physical details required to access the database.\n- File System Suitability: File systems are effective for handling small databases but lack efficiency for larger ones.\n- Concurrency Issues: For large databases, the operating system struggles to manage concurrency effectively, leading to potential conflicts.\n- Single-User Access: In a file system, only one user can access the entire dataset at a time, limiting scalability and multi-user functionality.\n- Data access: In a file system, accessing data was difficult and insecure as well. Accessing data concurrently was not possible.\n- No Backup and Recovery: There is no backup and recovery in the file system, which can lead to data loss.\n\n## ER-Model\n\n### ER Diagram\n\nAn ER diagram is a model of a logical view of the database which is represented using the following components:\n\n![components_of_er_diagram](/seed-contents/interview-images/gfg-core-c9b52157479d.webp)\n\nEntity: The entity is a real-world object, represented using a rectangular box."
       },
       "examples": [
         {
-          "exampleId": "ex-core-cs-interview-04-1",
-          "title": "Canonical 4. Advanced Architecture & Performance Implementation",
-          "explanation": "Step-by-step walk-through of the standard pattern.",
-          "code": "// 4. Advanced Architecture & Performance Pattern Template\nfunction solvePattern() {\n  // 1. Initialize pointers & state\n  // 2. Traverse structure invariant\n  // 3. Return verified result\n  return true;\n}"
+          "exampleId": "ex-top-core-cs-interview-04-01-1",
+          "title": "LRU Page Replacement Fault Simulator (OS)",
+          "explanation": "Applied core-cs pattern for 4. Advanced Architecture & Performance.",
+          "code": "from collections import OrderedDict\n\ndef count_page_faults(pages: list[int], capacity: int) -> int:\n    cache = OrderedDict()\n    faults = 0\n    for p in pages:\n        if p in cache:\n            cache.move_to_end(p)\n        else:\n            faults += 1\n            if len(cache) == capacity:\n                cache.popitem(last=False)\n            cache[p] = True\n    return faults"
         }
       ],
       "practiceProblems": [
@@ -67,7 +67,90 @@
       "skillTracking": {
         "key": "CORE-CS-INTERVIEW.4-ADVANCED-ARCHITECTURE-PERFORMANCE",
         "competency": "intermediate"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-core-cs-interview-04-01-p1",
+          "title": "ACID Properties in DBMS",
+          "content": "## ACID Properties in DBMS\n\nTransactions are fundamental operations that allow us to modify and retrieve data. However, to ensure the integrity of a database, it is important that these transactions are executed in a way that maintains consistency, correctness, and reliability even in the case of failures/errors. This is where the ACID properties come into play.\n\n![acid_properties](/seed-contents/interview-images/gfg-core-fbfc0f1a74a4.webp)\n\n### 1. Atomicity\n\nAtomicity means a transaction is all-or-nothing either all its operations succeed, or none are applied. If any part fails, the entire transaction is rolled back to keep the database consistent.\n\n- Commit: If the transaction is successful, the changes are permanently applied.\n- Abort/Rollback: If the transaction fails, any changes made during the transaction are discarded.\n\nExample: Consider the following transaction  T  consisting of  T1  and  T2 : Transfer of $100 from account  X  to account  Y  .\n\n![atomicity](/seed-contents/interview-images/gfg-core-716c5feed584.webp)\n\nAtomicity\n\nIf the transaction fails after completion of T1 but before completion of T2, the database would be left in an inconsistent state. With Atomicity, if any part of the transaction fails, the entire process is rolled back to its original state, and no partial changes are made.",
+          "checkpoint": {
+            "checkpointId": "cp-top-core-cs-interview-04-01-1",
+            "title": "Concept Check: 4. Advanced Architecture & Performance",
+            "question": "Consider the following translation scheme. S → ER R → *E{print(\"*\");}R | ε E → F + E {print(\"+\");} | F F → (S) | id {print(id.value);} Here id is a token that represents an integer and id.value represents the corresponding integer value. For an input '2 * 3 + 4', this translation scheme prints",
+            "options": [
+              {
+                "id": "A",
+                "text": "2 * 3 + 4"
+              },
+              {
+                "id": "B",
+                "text": "2 * +3 4"
+              },
+              {
+                "id": "C",
+                "text": "2 3 * 4 +"
+              },
+              {
+                "id": "D",
+                "text": "2 3 4+*"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Background Required to solve the question - Syntax Directed Translation and Parse Tree Construction. Explanation : We are given L-Attributed Syntax Directed Translation as semantic actions like printf statements are inserted anywhere on the RHS of production (R → *E{print(“*”);}R). After constructing the parse tree as shown below from the given grammar, we will follow depth first order left to right evaluation in order to generate the final output. Parse Tree: Just follow the arrows in the picture (This is actually Depth first left to right evaluation ) and the moment we take exit from any child which is printf statement in this question, we print that symbol which can be a integer value or ‘*’ or ‘+’. Evaluation :"
+          }
+        },
+        {
+          "pageId": "top-core-cs-interview-04-01-p2",
+          "title": "2. Consistency",
+          "content": "### 2. Consistency\n\nConsistency in transactions means that the database must remain in a valid state before and after a transaction.\n\n- A valid state follows all defined rules, constraints, and relationships (like primary keys, foreign keys, etc.).\n- If a transaction violates any of these rules, it is rolled back to prevent corrupt or invalid data.\n- If a transaction deducts money from one account but doesn't add it to another (in a transfer), it violates consistency.\n\nExample: Suppose the sum of all balances in a bank system should always be constant. Before a transfer, the total balance is $700. After the transaction, the total balance should remain $700. If the transaction fails in the middle (like updating one account but not the other), the system should maintain its consistency by rolling back the transaction.\n\nTotal before T occurs = 500 + 200 = 700 .\nTotal after T occurs = 400 + 300 = 700 .\n\n![isolation](/seed-contents/interview-images/gfg-core-4da7f7f66bc8.webp)\n\nConsistency",
+          "checkpoint": {
+            "checkpointId": "cp-top-core-cs-interview-04-01-2",
+            "title": "Concept Check: 4. Advanced Architecture & Performance",
+            "question": "Consider the grammar with the following translation rules and E as the start symbol.\n\n```\nE → E1 # T { E.value = E1.value * T.value } | T{ E.value = T.value }T → T1 & F { T.value = T1.value + F.value } | F{ T.value = F.value }F → num { F.value = num.value } \n```\n\n Compute E.value for the root of the parse tree for the expression: 2 # 3 & 5 # 6 & 4.",
+            "options": [
+              {
+                "id": "A",
+                "text": "200"
+              },
+              {
+                "id": "B",
+                "text": "180"
+              },
+              {
+                "id": "C",
+                "text": "160"
+              },
+              {
+                "id": "D",
+                "text": "40"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "See question 5 of http://www.geeksforgeeks.org/compilers-set-1/"
+          }
+        },
+        {
+          "pageId": "top-core-cs-interview-04-01-p3",
+          "title": "3. Isolation",
+          "content": "### 3. Isolation\n\nIsolation ensures that transactions run independently without affecting each other. Changes made by one transaction are not visible to others until they are committed.\n\nIt ensures that the result of concurrent transactions is the same as if they were run one after another, preventing issues like:\n\n- Dirty reads: reading uncommitted data\n- Non-repeatable reads: data changes between two reads\n- Phantom reads: new rows appear during a transaction\n\n![ACID](/seed-contents/interview-images/gfg-core-11114b0d7cd2.webp)\n\nIsolation\n\nExample: Consider two transactions T and T''.\n\n- X = 500, Y = 500\n\nExplanation:\n\n#### 1. Transaction T:\n\n- T wants to transfer $50 from X to Y.\n- T reads Y (value: 500), deducts $50 from X (new X = 450), and adds $50 to Y (new Y = 550).\n\n#### 2. Transaction T'':\n\n- T'' starts and reads X (500) and Y (500).\n- It calculates the sum: 500 + 500 = 1000.\n- Meanwhile, values of X and Y change to 450 and 550 respectively.\n- So, the correct sum should be 450 + 550 = 1000.\n- Isolation ensures that T'' does not read outdated values while another transaction (T) is still in progress.\n- Transactions should be independent, and T'' should access the final values only after T commits.\n- This avoids inconsistent results, like the incorrect sum calculated by T''.\n\n### 4. Durability:\n\nDurability ensures that once a transaction is committed, its changes are permanently saved, even if the system fails. The data is stored in non-volatile memory, so the database can recover to its last committed state without losing data.\n\n---"
+        },
+        {
+          "pageId": "top-core-cs-interview-04-01-p4",
+          "title": "Last Minute Notes - DBMS",
+          "content": "## Last Minute Notes - DBMS\n\nA Database Management System is an organized collection of interrelated data that helps in accessing data quickly, along with efficient insertion and deletion of data into the DBMS. DBMS organizes data in the form of tables, schemas, records, etc.\n\n## DBMS over File System\n\nThe file system has numerous issues, which were resolved with the help of DBMS. The issues with the file system are:\n\n- Physical Access Management: Users are responsible for managing the physical details required to access the database.\n- File System Suitability: File systems are effective for handling small databases but lack efficiency for larger ones.\n- Concurrency Issues: For large databases, the operating system struggles to manage concurrency effectively, leading to potential conflicts.\n- Single-User Access: In a file system, only one user can access the entire dataset at a time, limiting scalability and multi-user functionality.\n- Data access: In a file system, accessing data was difficult and insecure as well. Accessing data concurrently was not possible.\n- No Backup and Recovery: There is no backup and recovery in the file system, which can lead to data loss.\n\n## ER-Model\n\n### ER Diagram\n\nAn ER diagram is a model of a logical view of the database which is represented using the following components:\n\n![components_of_er_diagram](/seed-contents/interview-images/gfg-core-c9b52157479d.webp)\n\nEntity: The entity is a real-world object, represented using a rectangular box.\n\n- Strong Entity: A strong entity set has a primary key and all the tuples of the set can be identified using that primary key\n- Weak entity: When an entity does not have sufficient attributes to form a primary key. Weak entities are associated with another strong entity set also known as identifying an entity. A weak entity's existence depends upon the existence of its identifying entity. The weak entity is represented using a double-lined or bold-lined rectangle.\n\nAttribute: Attribute is the properties or characteristics of the real-world object. It is represented using an oval.\n\n- Key attribute: The attribute which determines each entity uniquely is known as the Key attribute. It is represented by an oval with an underlying line.\n- Composite Attribute: An attribute that is composed of many other attributes. E.g. address is an attribute it is formed of other attributes like state, district, city, street, etc. It is represented using an oval comprises of many other ovals.\n- Multivalued Attribute: An attribute that can have multiple values, like a mobile number. It is represented using a double-lined oval.\n- Derived attribute: An attribute that can be derived from other attributes. E.g. Age is an attribute that can be derived from another attribute Data of Birth. It is represented using a dashed oval.\n\nRelationship: A relationship is an association between two or more entities. Entities are connected or related to each other and this relationship is represented using a diamond.\n\nParticipation Constraint: It specifies the maximum or a minimum number of relationship instances in which any entity can participate. In simple words, participation means how an entity is linked to a relationship.\n\n- Total Participation: Every entity in the entity set participates in at least one relationship in the relationship set.\nExample:\nIn the \"Manages\" relationship between Emp (Employee) and Dept (Department):\nIf every department must have a manager, then Dept has total participation in the \"Manages\" relationship.\n\n- Partial Participation: Some entities in the entity set participate in the relationship, but not all.\nExample:\nIn the same \"Manages\" relationship:\nIf not all employees are managers, then Emp has partial participation in the \"Manages\" relationship."
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-core-cs-interview-04-01-1",
+          "language": "python",
+          "label": "Python",
+          "title": "LRU Page Replacement Fault Simulator (OS)",
+          "code": "from collections import OrderedDict\n\ndef count_page_faults(pages: list[int], capacity: int) -> int:\n    cache = OrderedDict()\n    faults = 0\n    for p in pages:\n        if p in cache:\n            cache.move_to_end(p)\n        else:\n            faults += 1\n            if len(cache) == capacity:\n                cache.popitem(last=False)\n            cache[p] = True\n    return faults"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +158,314 @@
     "title": "4. Advanced Architecture & Performance Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Technical, CS Core & Behavioral MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-core--04-q1",
+          "question": "If ∑ = {a, b, c, d, e, f} then number of strings in ∑ of length 4 such that no symbol is used more than once in a string is",
+          "options": [
+            "35",
+            "360",
+            "49",
+            "720"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: 360",
+          "tags": [
+            "core-cs"
+          ]
+        },
+        {
+          "questionId": "msa-core--04-q2",
+          "question": "Von Neumann architecture is __________",
+          "options": [
+            "SISD",
+            "SIMD",
+            "MIMD",
+            "MISD"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: SISD",
+          "tags": [
+            "core-cs"
+          ]
+        },
+        {
+          "questionId": "msa-core--04-q3",
+          "question": "The amount of ROM needed to implement a 4 bit multiplier is",
+          "options": [
+            "64 bits",
+            "128 bits",
+            "1 Kbits",
+            "2 Kbits"
+          ],
+          "correctAnswer": 3,
+          "explanation": "For a 4 bit multiplier, there are 2 4 * 2 4 combinations, i.e., 2 8 combinations. Also, Output of a 4 bit multiplier is 8 bits. Thus, the amount of ROM needed = 2 8 * 8 = 2 11 = 2048 bits = 2Kbits",
+          "tags": [
+            "core-cs"
+          ]
+        },
+        {
+          "questionId": "msa-core--04-q4",
+          "question": "A RAM chip has a capacity of 1024 words of 8 bits each (1K × 8). The number of 2 × 4 decoders with enable line needed to construct a 16K × 16 RAM from 1K × 8 RAM is",
+          "options": [
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "correctAnswer": 1,
+          "explanation": "RAM chip size = 1k ×8[1024 words of 8 bits each] RAM to construct =16k ×16 Number of chips required = (16k x 16)/ ( 1k x 8) = (16 x 2) [16 chips vertically with each having 2 chips horizontally] So to select one chip out of 16 vertical chips, we need 4 x 16 decoder. Available decoder is 2 x 4 decoder To be constructed is 4 x 16 decoder Hence 4 + 1 = 5 decoders are required.",
+          "tags": [
+            "core-cs"
+          ]
+        },
+        {
+          "questionId": "msa-core--04-q5",
+          "question": "The following code segment is executed on a processor which allows only register operands in its instructions. Each instruction can have atmost two source operands and one destination operand. Assume that all variables are dead after this code segment. \n\n```\n c = a + b; d = c * a; e = c + a; x = c * c; if (x > a) { y = a * a; } else { d = d * d; e = e * e; }\n```\n\n Suppose the instruction set architecture of the processor has only two registers. The only allowed compiler optimization is code motion, which moves statements from one place to another while preserving correctness. What is the minimum number of spills to memory in the compiled code?",
+          "options": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
+          "correctAnswer": 1,
+          "explanation": "r1......r2 a.......b......c = a + b a.......c......x = c * c a.......x......but we will have to store c in mem as we don't know if x > a ................. or not y.......x......y = a * a choosing the best case of x > a , min spills = 1",
+          "tags": [
+            "core-cs"
+          ]
+        },
+        {
+          "questionId": "msa-core--04-q6",
+          "question": "Consider the same data as \nabove question\n. What is the minimum number of registers needed in the instruction set architecture of the processor to compile this code segment without any spill to memory? Do not apply any optimization other than optimizing register allocation.",
+          "options": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Note that for solving the above problem we are not allowed for code motion. So, we will start analyzing the code line by line and determine how many registers will be required to execute the above code snippet. Assuming the registers are numbered R1, R2, R3 and R4. The analysis has been shown in the table below So, from the above analysis we can conclude that we will need minimum 4 registers to execute the above code snippet. This explanation has been contributed by Namita Singh.",
+          "tags": [
+            "core-cs"
+          ]
+        },
+        {
+          "questionId": "msa-core--04-q7",
+          "question": "Consider an instruction pipeline with four stages (S1, S2, S3 and S4) each with combinational circuit only. The pipeline registers are required between each stage and at the end of the last stage. Delays for the stages and for the pipeline registers are as given in the figure:\nWhat is the approximate speed up of the pipeline in steady state under ideal conditions when compared to the corresponding non-pipeline implementation?",
+          "options": [
+            "4.0",
+            "2.5",
+            "1.1",
+            "3.0"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Pipeline registers overhead is not counted in normal time execution So the total count will be 5+6+11+8= 30 [without pipeline] Now, for pipeline, each stage will be of 11 n-sec (+ 1 n-sec for overhead). and, in steady state output is produced after every pipeline cycle. Here, in this case 11 n-sec. After adding 1n-sec overhead, We will get 12 n-sec of constant output producing cycle. dividing 30/12 we get 2.5",
+          "tags": [
+            "core-cs"
+          ]
+        },
+        {
+          "questionId": "msa-core--04-q8",
+          "question": "A main memory unit with a capacity of 4 megabytes is built using 1M × 1-bit DRAM chips. Each DRAM chip has 1K rows of cells with 1K cells in each row. The time taken for a single refresh operation is 100 nanoseconds. The time required to perform one refresh operation on all the cells in the memory unit is:- \nA.\n100 nanoseconds\nB.\n100×2\n10\n nanoseconds\nC.\n100×2\n20\n nanoseconds\nD.\n3200×2\n20\n nanoseconds",
+          "options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Number of chips required for 4MB MM = (4 * 2 20 * 8) / (1 * 2 20 ) = 32 chips In a refresh cycle, a whole row of a memory chip is refreshed at once. This implies the given time of 100 ns for one refresh operation refreshes one row of memory chip. Since there are 1K=2^10 such rows, time for refreshing a whole chip would be: 2^10 * 100 ns. Second question arises, how to arrange these chips as there can be many possible arrangements. There is a logical arrangement provided in the problem statement itself as \"1M x 1 bit chip\". This indicates that to make a \"1M x 32 bits\" MM, we need to arrange all 32 chips in a line. It is to be noted that a row in all chips in series can be refreshed in one refresh cycle. This makes the total time to refresh the 4MBytes of memory as same as that of one chip. Hence, time required to refresh MM = 100 * 2 10 ns. So, option (B) is correct.",
+          "tags": [
+            "core-cs"
+          ]
+        },
+        {
+          "questionId": "msa-core--04-q9",
+          "question": "A computer system has an L1 cache, an L2 cache, and a main memory unit connected as shown below. The block size in L1 cache is 4 words. The block size in L2 cache is 16 words. The memory access times are 2 nanoseconds. 20 nanoseconds and 200 nanoseconds for L1 cache, L2 cache and main memory unit respectively.\nWhen there is a miss in L1 cache and a hit in L2 cache, a block is transferred from L2 cache to L1 cache. What is the time taken for this transfer?",
+          "options": [
+            "2 nanoseconds",
+            "20 nanoseconds",
+            "22 nanoseconds",
+            "88 nanoseconds"
+          ],
+          "correctAnswer": 2,
+          "explanation": "A block to access in L2 cache requires 20 nanoseconds, and 2 seconds to place in L1-cache. The block size in L1 cache is 4 words, so total time is = time to access L2 + time to place in L1 = 20+2 = 22 ns.",
+          "tags": [
+            "core-cs"
+          ]
+        },
+        {
+          "questionId": "msa-core--04-q10",
+          "question": "Consider a 4 stage pipeline processor. The number of cycles needed by the four instructions I1, I2, I3, I4 in stages S1, S2, S3, S4 is shown below: \nS1\nS2\nS3\nS4\nI1\n2\n1\n1\n1\nI2\n1\n3\n2\n2\nI3\n2\n1\n1\n3\nI4\n1\n2\n2\n2\n What is the number of cycles needed to execute the following loop? For (i=1 to 2) {I1; I2; I3; I4;}",
+          "options": [
+            "16",
+            "23",
+            "28",
+            "30"
+          ],
+          "correctAnswer": 1,
+          "explanation": "This question is different from other questions on pipeline with respect to the no of cycles taken by each instruction in each stage, i.e. an instruction here may take different no of cycles in different stages, and also that two instructions may take different no of cycles in the same stage as well. Therefore, here we have to consider two things : 1) Eligibility 2) Availability i.e. an instruction i should be eligible to be given to stage j, and a stage j should be available(free) to handle/process instruction i. Now, let's see how both the above things can be achieved. An instruction i will be eligible to be given to stage j, if and only if, the instruction i has completed stage j-1. Similarly, a Stage j will be available for instruction i, if and only if, the Stage j has completed instruction i-1. So, by following and fulfilling above two criteria we have to determine the total no of cycles taken by these instructions in a loop of 2 iterations. Note: An instruction i will be eligible for processing in iteration 2, if and only if, it has completed its processing in iteration 1.",
+          "tags": [
+            "core-cs"
+          ]
+        },
+        {
+          "questionId": "msa-core--04-q11",
+          "question": "Which of the following is/are true of the auto-increment addressing mode? \n\n```\nI. It is useful in creating self-relocating code.II. If it is included in an Instruction Set Architecture, then an additional ALU is required for effective address calculation.III.The amount of increment depends on the size of the data item accessed.\n```",
+          "options": [
+            "I only",
+            "II only",
+            "III Only",
+            "II and III only"
+          ],
+          "correctAnswer": 2,
+          "explanation": "In auto-increment addressing mode the address where next data block to be stored is generated automatically depending upon the size of single data item required to store. Self relocating code takes always some address in memory and statement says that this mode is used for self relocating code so option 1 is incorrect and no additional ALU is required So option (C) is correct option.",
+          "tags": [
+            "core-cs"
+          ]
+        },
+        {
+          "questionId": "msa-core--04-q12",
+          "question": "A machine has a 32-bit architecture, with 1-word long instructions. It has 64 registers, each of which is 32 bits long. It needs to support 45 instructions, which have an immediate operand in addition to two register operands. Assuming that the immediate operand is an unsigned integer, the maximum value of the immediate operand is ____________.",
+          "options": [
+            "16383",
+            "16338",
+            "16388",
+            "16484"
+          ],
+          "correctAnswer": 0,
+          "explanation": "1 Word = 32 bits Each instruction has 32 bits. To support 45 instructions, opcode must contain 6-bits Register operand1 requires 6 bits, since the total registers are 64. Register operand 2 also requires 6 bits. So total 18 bits for all 45 instruction and two register operands. So 32-18 = 14 14-bits are left over for immediate Operand Using 14-bits, now 2^14 - 1 = 16383 We can give maximum 16383.",
+          "tags": [
+            "core-cs"
+          ]
+        },
+        {
+          "questionId": "msa-core--04-q13",
+          "question": "A 4-way set-associative cache memory unit with a capacity of 16 KB is built using a block size of 8 words. The word length is 32 bits. The size of the physical address space is 4 GB. The number of bits for the TAG field is _____",
+          "options": [
+            "5",
+            "15",
+            "20",
+            "25"
+          ],
+          "correctAnswer": 2,
+          "explanation": "In a k-way set associate mapping, cache memory is divided into sets, each of size k blocks. Size of Cache memory = 16 KB As it is 4-way set associative,K = 4 Block size B = 8 words The word length is 32 bits. size of Physical address space = 4 GB. --------------------------------------------------- No of blocks in Cache Memory(N) = (size of cache memory / size of a block) = (16*1024 bytes / 8*4 bytes) = 512 (as 1 word = 4 bytes) No of sets(S) = (No of blocks in cache memory/ no of blocks in a set) = N/K = 512/4 = 128 Now,size of physical address = 4GB = 4*(2^30) Bytes = 2^32 Bytes These physical addresses are divided equally among the sets. Hence, each set can access ((2^32)/128) bytes = 2^25 bytes = 2^23 words = 2^20 blocks So, each set can access total of 2^20 blocks. So to identify these 2^20 blocks, each set needs TAG bits of length 20 bits. Hence option C.",
+          "tags": [
+            "core-cs"
+          ]
+        },
+        {
+          "questionId": "msa-core--04-q14",
+          "question": "Consider the date same as \nabove \nquestion. The appropriate entries for E1, E2, and E3 are",
+          "options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "correctAnswer": 2,
+          "explanation": "As we need to find entries E1, E2 and E3 which are against Non terminals S and B, so we will deal with only those productions which have S and B on LHS. Here representing the parsing table as M[ X , Y ], where X represents rows( Non terminals) and Y represents columns(terminals). Rule 1: if P --> Q is a production, for each terminal 't' in FIRST(Q) add P-->Q to M [ P , t ] Rule 2 : if epsilon is in FIRST(Q), add P --> Q to M [ P , f ] for each f in FOLLOW(P). For the production rule S--> aAbB, it will be added to parsing table at the position M[ S , FIRST( aAbB ) ], Now FIRST(aAbB) = {a}, hence add S--> aAbB to M[ S , a ] which is E1. For the production rule S--> bAaB, it will be added to parsing table at the position M[ S , FIRST( bAaB ) ], Now FIRST(bAaB) = {b}, hence add S--> bAaB to M[ S , b ] which is E2 For the production rule S--> epsilon , it will be added to parsing table at the position M[ S , FOLLOW(S) ], Now FOLLOW(S) = { a , b , $ }, hence add S --> epsilon to M[ S , a ] and M[ S , b ] which are again E1 and E2 respectively. For the production rule B --> S, it will be added to parsing table at the position M[ B , FIRST( S ) ], Now FIRST(S) also contains epsilon, hence add B --> S to M[ S , FOLLOW(B) ], and FOLLOW(B) contains {$}, i.e. M[ S , $ ] which is E3. epsilon corresponds to empty string.",
+          "tags": [
+            "core-cs"
+          ]
+        },
+        {
+          "questionId": "msa-core--04-q15",
+          "question": "What is the maximum number of reduce moves that can be taken by a bottom-up parser for a grammar with no epsilon- and unit-production (i.e., of type A -> є and A -> a) to parse a string with n tokens?",
+          "options": [
+            "n/2",
+            "n-1",
+            "2n-1",
+            "2 n"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Given in the question, a grammar with no epsilon- and unit-production (i.e., of type A -> є and A -> a). To get maximum number of Reduce moves, we should make sure than in each sentential form only one terminal is reduced. Since there is no unit production, so last 2 tokens will take only 1 move. So To Reduce input string of n tokens, first Reduce n-2 tokens using n-2 reduce moves and then Reduce last 2 tokens using production which has . So total of n-2+1 = n-1 Reduce moves. Suppose the string is abcd. ( n = 4 ). We can write the grammar which accepts this string as follows: S->aB B->bC C->cd The Right Most Derivation for the above is: S -> aB ( Reduction 3 ) -> abC ( Reduction 2 ) -> abcd ( Reduction 1 ) We can see here that no production is for unit or epsilon. Hence 3 reductions here. We can get less number of reductions with some other grammar which also doesn't produce unit or epsilon productions, S->abA A-> cd The Right Most Derivation for the above as: S -> abA ( Reduction 2 ) -> abcd ( Reduction 1 ) Hence 2 reductions. But we are interested in knowing the maximum number of reductions which comes from the 1st grammar. Hence total 3 reductions is maximum, which is ( n - 1) as n = 4 here. Thus, Option B.",
+          "tags": [
+            "core-cs"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Interview Round Coding & Design Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "int-core--m04-c1",
+          "questionId": "int-core--m04-c1",
+          "title": "Core Cs: 4. Advanced Architecture & Perform Interview Drill",
+          "difficulty": "Easy",
+          "description": "Solve a realistic interview round problem covering **last minute notes dbms acid** (`4. Advanced Architecture & Performance`), optimizing time complexity and handling boundary inputs.",
+          "problemStatement": "Solve a realistic interview round problem covering **last minute notes dbms acid** (`4. Advanced Architecture & Performance`), optimizing time complexity and handling boundary inputs.",
+          "constraints": [
+            "Achieve optimal asymptotic time/space complexity for interview scale constraints.",
+            "Include defensive validation for empty/boundary inputs."
+          ],
+          "inputFormat": "Standard structured input or query schema matching sample test cases.",
+          "outputFormat": "Verified deterministic output matching expected interview specification.",
+          "starterCode": "from collections import OrderedDict\n\ndef count_page_faults(pages: list[int], capacity: int) -> int:\n    cache = OrderedDict()\n    faults = 0\n    for p in pages:\n        if p in cache:\n            cache.move_to_end(p)\n        else:\n            faults += 1\n            if len(cache) == capacity:\n                cache.popitem(last=False)\n            cache[p] = True\n    return faults",
+          "sampleTestCases": [
+            {
+              "input": "input=sample_1",
+              "output": "status=optimal",
+              "explanation": "Verified LRU Page Replacement Fault Simulator (OS) check for Core Cs."
+            }
+          ]
+        },
+        {
+          "problemId": "int-core--m04-c2",
+          "questionId": "int-core--m04-c2",
+          "title": "Core Cs: Edge-Case & Complexity Tradeoff",
+          "difficulty": "Medium",
+          "description": "Handle empty, duplicate, skewed, or concurrency edge cases in `last minute notes dbms acid` while maintaining strict space and latency guarantees.",
+          "problemStatement": "Handle empty, duplicate, skewed, or concurrency edge cases in `last minute notes dbms acid` while maintaining strict space and latency guarantees.",
+          "constraints": [
+            "Achieve optimal asymptotic time/space complexity for interview scale constraints.",
+            "Include defensive validation for empty/boundary inputs."
+          ],
+          "inputFormat": "Standard structured input or query schema matching sample test cases.",
+          "outputFormat": "Verified deterministic output matching expected interview specification.",
+          "starterCode": "from collections import OrderedDict\n\ndef count_page_faults(pages: list[int], capacity: int) -> int:\n    cache = OrderedDict()\n    faults = 0\n    for p in pages:\n        if p in cache:\n            cache.move_to_end(p)\n        else:\n            faults += 1\n            if len(cache) == capacity:\n                cache.popitem(last=False)\n            cache[p] = True\n    return faults",
+          "sampleTestCases": [
+            {
+              "input": "edge=empty_or_dup",
+              "output": "handled=true",
+              "explanation": "Verified LRU Page Replacement Fault Simulator (OS) check for Core Cs."
+            }
+          ]
+        },
+        {
+          "problemId": "int-core--m04-c3",
+          "questionId": "int-core--m04-c3",
+          "title": "Core Cs: Production Rubric & Verification",
+          "difficulty": "Medium",
+          "description": "Refactor and verify an interview-ready solution for **4. Advanced Architecture & Performance** with clear dry-run invariants, SQL/query tuning, or STAR explanation.",
+          "problemStatement": "Refactor and verify an interview-ready solution for **4. Advanced Architecture & Performance** with clear dry-run invariants, SQL/query tuning, or STAR explanation.",
+          "constraints": [
+            "Achieve optimal asymptotic time/space complexity for interview scale constraints.",
+            "Include defensive validation for empty/boundary inputs."
+          ],
+          "inputFormat": "Standard structured input or query schema matching sample test cases.",
+          "outputFormat": "Verified deterministic output matching expected interview specification.",
+          "starterCode": "from collections import OrderedDict\n\ndef count_page_faults(pages: list[int], capacity: int) -> int:\n    cache = OrderedDict()\n    faults = 0\n    for p in pages:\n        if p in cache:\n            cache.move_to_end(p)\n        else:\n            faults += 1\n            if len(cache) == capacity:\n                cache.popitem(last=False)\n            cache[p] = True\n    return faults",
+          "sampleTestCases": [
+            {
+              "input": "rubric=full",
+              "output": "passed=true",
+              "explanation": "Verified LRU Page Replacement Fault Simulator (OS) check for Core Cs."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

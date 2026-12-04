@@ -13,16 +13,22 @@
       "order": 1,
       "seriesId": "core",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 3. Intermediate Engineering Patterns.",
-        "content": "### Understanding 3. Intermediate Engineering Patterns\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **3. Intermediate Engineering Patterns**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "16 mins",
+        "summary": "Types of SQL Injection (SQLi) SQL Injection (SQLi) is a web security vulnerability where attackers insert malicious SQL queries into input fields to manipulate backend databases. It exploits weak input validation and ins...",
+        "content": "## Types of SQL Injection (SQLi)\n\nSQL Injection (SQLi) is a web security vulnerability where attackers insert malicious SQL queries into input fields to manipulate backend databases. It exploits weak input validation and insecure query handling, potentially allowing unauthorized access to sensitive information and critical system data.\n\n- Enables authentication bypass without valid credentials\n- Can execute unauthorized database operations (insert, update, delete)\n- May expose database structure through blind or inference-based techniques\n- Exploits dynamic query construction in poorly coded applications\n- Requires secure coding practices like parameterized queries for prevention\n\n![Type_SQL_Injection](/seed-contents/testing-images/gfg-secu-ef487c36f0eb.webp)\n\nTypes of SQL injection\n\n## Types of SQL Injection\n\n---\n\n### 1. Error-Based SQL Injections\n\nError-based SQL Injections obtain information about the database structure from error messages issued by the database server. In rare circumstances, an attacker may enumerate an entire database using only error-based SQL injection.\n\nExample:\n\nIn SQL Injections labs, if you type ?id=1 in the URL and press enter, it gives you the login name and password.\n\n![Diagram](/seed-contents/testing-images/gfg-secu-8d62d22b42a1.png)\n\nBut if we type ?id=1’ it gives an error.\n\n![Diagram](/seed-contents/testing-images/gfg-secu-eb8d6e484ab5.png)\n\nThis error will now assist us in locating the backend query. If we remove the first and last quote from “1” LIMIT 0,1', then it becomes '1” LIMIT 0,1.\n\nQuery:\n```bash\nselect * from table_name where id='1\n```\n\nwhich is syntactically incorrect. Now, we will fix this query by giving input ?id=1' --+. --+ will comment out all that comes after it.\n\nQuery:\n```bash\nselect * from table_name where id='1' --+'\n```\n\nand again we get the login name and password.\n\n![Diagram](/seed-contents/testing-images/gfg-secu-d6dfceb69f0c.png)\n\n---\n\n### 2. Union-Based SQL Injections\n\nUnion-based SQL Injections use the UNION SQL operator to aggregate the results of two or more SELECT queries into a single result, which is subsequently returned as part of the HTTP response.\n\nQuery:\n```bash\nSELECT EMP_ID, EMP_DOJ FROM EMP \nUNION SELECT dept_ID, dept_Name FROM dept;\n```\n\nProduce a single result set with two columns, including values from EMP columns EMP_ID and EMP_DOJ and dept columns dept_ID and dept_Name. Two important needs must be met for a UNION query to function:\n\n- Each query must return the same number of columns.\n- The data types must be the same, i.e., it is not changed after query execution.\n\nTo determine the no of columns required in an SQL injection UNION attack, we will Inject a sequence of ORDER BY clauses and increment the provided column index until an error is encountered.\n```bash\n?id=1' order by 1 --+      no error\n?id=1' order by 2 --+      no error\n?id=1' order by 3 --+      no error\n?id=1' order by 4 --+      we get error\n```\n\n![Diagram](/seed-contents/testing-images/gfg-secu-7a5add8035a7.png)\n\nThis demonstrates that the query lacks the fourth column. So we now know that the query in the backend has three columns. Now we will use the UNION statement in order to join two queries and to be able to discover the vulnerable columns.\n\nQuery:\n```bash\nid=1‘ UNION SELECT 1,2,3 --+\n```\n\n![Diagram](/seed-contents/testing-images/gfg-secu-25c1dadbb5d7.png)\n\nThere is no issue, but we are obtaining the result set of the first query; to receive the result of a second select query on the screen, we must make the first query's result set EMPTY. This may be accomplished by supplying an ID that does not exist (negative ID).\n\nQuery:\n```bash\n?id=-1‘ UNION SELECT 1,2,3 --+\n```\n\n![Diagram](/seed-contents/testing-images/gfg-secu-3373b51aa934.png)\n\nThis demonstrates that we are getting values from columns 2 and 3 as output. As a result, we can utilize these two columns to retrieve information about and from the database.\n\nQuery:\n```bash\n?id=-1‘ UNION SELECT 1,version(),database() --+\n```\n\n---\n\n---\n\n## Introduction to Burp Suite\n\nBurp Suite is a web application security testing tool used by penetration testers, ethical hackers and bug bounty hunters to identify vulnerabilities in websites and web applications. Developed by PortSwigger, Burp Suite provides an all-in-one platform for intercepting, analyzing, modifying and testing HTTP/HTTPS traffic between a browser and a web server.\n\n- vulnerability assessment\n- authentication testing\n- session analysis\n- API testing\n\n## System Requirements\n\nBefore installing Burp Suite, ensure your system meets these basic requirements:\n\n- Operating System: Windows, Linux, macOS.\n- RAM: Minimum 4 GB.\n- Storage: At least 500 MB free space.\n- Java: Included in modern installers.\n- Internet Connection: Required for updates and extensions.\n\n## Step-by-Step Installation of Burp Suite on Windows\n\n### Step 1: Visit the Official Website\n\nGo to the official PortSwigger Burp Suite Download Page\n\n![official_Page](/seed-contents/testing-images/gfg-secu-073df3d5c562.png)\n\nOfficial Download Page\n\n### Step 2: Download Burp Suite\n\nChoose the edition you want:\n\n![Screenshot-2026-05-13-121135](/seed-contents/testing-images/gfg-secu-245e6dc424cb.png)\n\nEdition\n\n- Community Edition: Free version.\n- Professional Edition: Paid version with advanced features.\n- Enterprise Edition: Enterprise-scale automated web vulnerability scanning\n- Click the installer for your operating system: Windows (.exe), Linux, macOS by clicking on go straight to downloads.\n\n### Step 3: Run the Installer\n\nAfter downloading:\n\n- Open the setup file.\n-  Click Next.\n-  Accept the license agreement.\n-  Choose the installation directory.\n-  Click Install.\n\n### Step 4: Launch Burp Suite\n\nOnce the Installation is complete:"
       },
       "examples": [
         {
-          "exampleId": "ex-security-testing-03-1",
-          "title": "Canonical 3. Intermediate Engineering Patterns Implementation",
-          "explanation": "Step-by-step walk-through of the standard pattern.",
-          "code": "// 3. Intermediate Engineering Patterns Pattern Template\nfunction solvePattern() {\n  // 1. Initialize pointers & state\n  // 2. Traverse structure invariant\n  // 3. Return verified result\n  return true;\n}"
+          "exampleId": "ex-top-security-testing-03-01-1",
+          "title": "Types of SQL Injection (SQLi) (Example 1)",
+          "explanation": "Applied security-testing pattern for 3. Intermediate Engineering Patterns.",
+          "code": "select * from table_name where id='1"
+        },
+        {
+          "exampleId": "ex-top-security-testing-03-01-2",
+          "title": "Types of SQL Injection (SQLi) (Example 2)",
+          "explanation": "Applied security-testing pattern for 3. Intermediate Engineering Patterns.",
+          "code": "select * from table_name where id='1' --+'"
         }
       ],
       "practiceProblems": [
@@ -67,7 +73,97 @@
       "skillTracking": {
         "key": "SECURITY-TESTING.3-INTERMEDIATE-ENGINEERING-PATTERNS",
         "competency": "core"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-security-testing-03-01-p1",
+          "title": "Types of SQL Injection (SQLi)",
+          "content": "## Types of SQL Injection (SQLi)\n\nSQL Injection (SQLi) is a web security vulnerability where attackers insert malicious SQL queries into input fields to manipulate backend databases. It exploits weak input validation and insecure query handling, potentially allowing unauthorized access to sensitive information and critical system data.\n\n- Enables authentication bypass without valid credentials\n- Can execute unauthorized database operations (insert, update, delete)\n- May expose database structure through blind or inference-based techniques\n- Exploits dynamic query construction in poorly coded applications\n- Requires secure coding practices like parameterized queries for prevention\n\n![Type_SQL_Injection](/seed-contents/testing-images/gfg-secu-ef487c36f0eb.webp)\n\nTypes of SQL injection\n\n## Types of SQL Injection",
+          "checkpoint": {
+            "checkpointId": "cp-top-security-testing-03-01-1",
+            "title": "Concept Check: 3. Intermediate Engineering Patterns",
+            "question": "You need to implement a solution to protect internet-facing applications from common attacks like XSSm CSRF, and SQL injection. Which option is best suited to the task?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Security Information Event Management (SIEM)"
+              },
+              {
+                "id": "B",
+                "text": "an Instruction Detection and Prevention System (IDPS) appliance"
+              },
+              {
+                "id": "C",
+                "text": "a web application firewall (WAF)"
+              },
+              {
+                "id": "D",
+                "text": "a stateful packet inspection firewall"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: a web application firewall (WAF)"
+          }
+        },
+        {
+          "pageId": "top-security-testing-03-01-p2",
+          "title": "1. Error-Based SQL Injections",
+          "content": "### 1. Error-Based SQL Injections\n\nError-based SQL Injections obtain information about the database structure from error messages issued by the database server. In rare circumstances, an attacker may enumerate an entire database using only error-based SQL injection.\n\nExample:\n\nIn SQL Injections labs, if you type ?id=1 in the URL and press enter, it gives you the login name and password.\n\n![Diagram](/seed-contents/testing-images/gfg-secu-8d62d22b42a1.png)\n\nBut if we type ?id=1’ it gives an error.\n\n![Diagram](/seed-contents/testing-images/gfg-secu-eb8d6e484ab5.png)\n\nThis error will now assist us in locating the backend query. If we remove the first and last quote from “1” LIMIT 0,1', then it becomes '1” LIMIT 0,1.\n\nQuery:\n```bash\nselect * from table_name where id='1\n```\n\nwhich is syntactically incorrect. Now, we will fix this query by giving input ?id=1' --+. --+ will comment out all that comes after it.\n\nQuery:\n```bash\nselect * from table_name where id='1' --+'\n```\n\nand again we get the login name and password.\n\n![Diagram](/seed-contents/testing-images/gfg-secu-d6dfceb69f0c.png)",
+          "checkpoint": {
+            "checkpointId": "cp-top-security-testing-03-01-2",
+            "title": "Concept Check: 3. Intermediate Engineering Patterns",
+            "question": "What output is expected if a class has 3 methods in the \"authentication\" group and a @BeforeGroups hook?",
+            "options": [
+              {
+                "id": "A",
+                "text": "The hook runs once before the first group method"
+              },
+              {
+                "id": "B",
+                "text": "The hook runs three times"
+              },
+              {
+                "id": "C",
+                "text": "The hook is skipped"
+              },
+              {
+                "id": "D",
+                "text": "The hook runs after all tests"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "@BeforeGroups runs once before any method of that group is executed."
+          }
+        },
+        {
+          "pageId": "top-security-testing-03-01-p3",
+          "title": "2. Union-Based SQL Injections",
+          "content": "### 2. Union-Based SQL Injections\n\nUnion-based SQL Injections use the UNION SQL operator to aggregate the results of two or more SELECT queries into a single result, which is subsequently returned as part of the HTTP response.\n\nQuery:\n```bash\nSELECT EMP_ID, EMP_DOJ FROM EMP \nUNION SELECT dept_ID, dept_Name FROM dept;\n```\n\nProduce a single result set with two columns, including values from EMP columns EMP_ID and EMP_DOJ and dept columns dept_ID and dept_Name. Two important needs must be met for a UNION query to function:\n\n- Each query must return the same number of columns.\n- The data types must be the same, i.e., it is not changed after query execution.\n\nTo determine the no of columns required in an SQL injection UNION attack, we will Inject a sequence of ORDER BY clauses and increment the provided column index until an error is encountered.\n```bash\n?id=1' order by 1 --+      no error\n?id=1' order by 2 --+      no error\n?id=1' order by 3 --+      no error\n?id=1' order by 4 --+      we get error\n```\n\n![Diagram](/seed-contents/testing-images/gfg-secu-7a5add8035a7.png)\n\nThis demonstrates that the query lacks the fourth column. So we now know that the query in the backend has three columns. Now we will use the UNION statement in order to join two queries and to be able to discover the vulnerable columns.\n\nQuery:\n```bash\nid=1‘ UNION SELECT 1,2,3 --+\n```\n\n![Diagram](/seed-contents/testing-images/gfg-secu-25c1dadbb5d7.png)\n\nThere is no issue, but we are obtaining the result set of the first query; to receive the result of a second select query on the screen, we must make the first query's result set EMPTY. This may be accomplished by supplying an ID that does not exist (negative ID).\n\nQuery:\n```bash\n?id=-1‘ UNION SELECT 1,2,3 --+\n```\n\n![Diagram](/seed-contents/testing-images/gfg-secu-3373b51aa934.png)\n\nThis demonstrates that we are getting values from columns 2 and 3 as output. As a result, we can utilize these two columns to retrieve information about and from the database.\n\nQuery:\n```bash\n?id=-1‘ UNION SELECT 1,version(),database() --+\n```\n\n---"
+        },
+        {
+          "pageId": "top-security-testing-03-01-p4",
+          "title": "Introduction to Burp Suite",
+          "content": "## Introduction to Burp Suite\n\nBurp Suite is a web application security testing tool used by penetration testers, ethical hackers and bug bounty hunters to identify vulnerabilities in websites and web applications. Developed by PortSwigger, Burp Suite provides an all-in-one platform for intercepting, analyzing, modifying and testing HTTP/HTTPS traffic between a browser and a web server.\n\n- vulnerability assessment\n- authentication testing\n- session analysis\n- API testing\n\n## System Requirements\n\nBefore installing Burp Suite, ensure your system meets these basic requirements:\n\n- Operating System: Windows, Linux, macOS.\n- RAM: Minimum 4 GB.\n- Storage: At least 500 MB free space.\n- Java: Included in modern installers.\n- Internet Connection: Required for updates and extensions.\n\n## Step-by-Step Installation of Burp Suite on Windows\n\n### Step 1: Visit the Official Website\n\nGo to the official PortSwigger Burp Suite Download Page\n\n![official_Page](/seed-contents/testing-images/gfg-secu-073df3d5c562.png)\n\nOfficial Download Page\n\n### Step 2: Download Burp Suite\n\nChoose the edition you want:\n\n![Screenshot-2026-05-13-121135](/seed-contents/testing-images/gfg-secu-245e6dc424cb.png)\n\nEdition\n\n- Community Edition: Free version.\n- Professional Edition: Paid version with advanced features.\n- Enterprise Edition: Enterprise-scale automated web vulnerability scanning\n- Click the installer for your operating system: Windows (.exe), Linux, macOS by clicking on go straight to downloads.\n\n### Step 3: Run the Installer\n\nAfter downloading:\n\n- Open the setup file.\n-  Click Next.\n-  Accept the license agreement.\n-  Choose the installation directory.\n-  Click Install.\n\n### Step 4: Launch Burp Suite\n\nOnce the Installation is complete:\n\n- Open Burp Suite from the desktop shortcut or Start Menu.\n- Select Temporary Project for quick testing or New Project on Disk for saving project data\n- Click Start Burp.\n\n## Installing Burp Suite on Linux\n\n### Using .sh Installer\n\n- Download the Linux installer from the official website.\n- Open Terminal in the download directory.\n- Follow the installation wizard.\n\nCommand:\n\n> chmod +x burpsuite_community_linux_v2025.sh\n> ./burpsuite_community_linux_v2025.sh\n\n## Installing Burp Suite on macOS\n\n- Download the .dmg installer from the official website.\n- Open the downloaded file.\n- Drag Burp Suite into the Applications folder.\n- Launch Burp Suite from Applications.\n\n## Configuring Browser Proxy with Burp Suite\n\nYou can configure these settings manually in your browser or use browser extensions like: FoxyProxy, SwitchyOmega. To intercept browser traffic Proxy IP(127.0.0.1) and Port(8080).\n\n## Installing Burp Suite CA Certificate\n\nTo inspect HTTPS traffic, install Burp Suite’s CA certificate. Without this step, HTTPS websites will show SSL/TLS errors. This allows Burp Suite to decrypt and inspect HTTPS traffic securely. Steps:\n\n- Open Burp Suite.\n- Enable proxy interception.\n- Visit http://burpsuite\n- Download the CA Certificate.\n- Import it into your browser’s certificate store.\n\n## Burp Suite Extensions\n\nBurp Suite supports multiple extensions through the BApp Store.\n\n- Logger++: Advanced logging of requests and responses.\n- Autorize: Authorization testing.\n- Turbo Intruder: High-speed attack automation.\n- Active Scan++: Enhanced vulnerability scanning.\n- JSON Beautifier: Formatting JSON responses.\n\n## Features of Burp Suite\n\n### Spider\n\nThe Spider tool automatically crawls web applications to discover pages, directories, APIs, forms and hidden endpoints. This helps security testers map the complete attack surface of a target application.\n\n- Discovering hidden pages and endpoints\n- Mapping website structure\n- Identifying attack surfaces\n- Collecting URLs for further testing\n\n### Proxy"
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-security-testing-03-01-1",
+          "language": "bash",
+          "label": "Bash",
+          "title": "Types of SQL Injection (SQLi) (Example 1)",
+          "code": "select * from table_name where id='1"
+        },
+        {
+          "exampleId": "ex-top-security-testing-03-01-2",
+          "language": "bash",
+          "label": "Bash",
+          "title": "Types of SQL Injection (SQLi) (Example 2)",
+          "code": "select * from table_name where id='1' --+'"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +171,314 @@
     "title": "3. Intermediate Engineering Patterns Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Software Testing, Automation & Security MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-secur-03-q1",
+          "question": "You need to implement a solution to protect internet-facing applications from common attacks like XSSm CSRF, and SQL injection. Which option is best suited to the task?",
+          "options": [
+            "Security Information Event Management (SIEM)",
+            "an Instruction Detection and Prevention System (IDPS) appliance",
+            "a web application firewall (WAF)",
+            "a stateful packet inspection firewall"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: a web application firewall (WAF)",
+          "tags": [
+            "security-testing"
+          ]
+        },
+        {
+          "questionId": "msa-secur-03-q2",
+          "question": "What output is expected if a class has 3 methods in the \"authentication\" group and a @BeforeGroups hook?",
+          "options": [
+            "The hook runs once before the first group method",
+            "The hook runs three times",
+            "The hook is skipped",
+            "The hook runs after all tests"
+          ],
+          "correctAnswer": 0,
+          "explanation": "@BeforeGroups runs once before any method of that group is executed.",
+          "tags": [
+            "security-testing"
+          ]
+        },
+        {
+          "questionId": "msa-secur-03-q3",
+          "question": "SQL injection is a cyber-attack that targets ____.",
+          "options": [
+            "Social media accounts of individuals",
+            "Web applications with poorly sanitized input fields",
+            "Domain Name System (DNS) servers",
+            "Internet of Things (IoT) devices"
+          ],
+          "correctAnswer": 1,
+          "explanation": "SQL injection is a type of cyber-attack that targets web applications with poorly sanitized input fields. It is a widespread and critical vulnerability that occurs when an attacker can manipulate or inject malicious SQL (Structured Query Language) code into the input fields of a web application.",
+          "tags": [
+            "security-testing"
+          ]
+        },
+        {
+          "questionId": "msa-secur-03-q4",
+          "question": "SQL injection inserts a code fragment that makes a database statement universally true, like **\\_**.",
+          "options": [
+            "`SELECT * FROM users WHERE username = \" AND 1=1--'`",
+            "`SELECT * FROM users WHERE username = \" AND 1!=1--'`",
+            "`SELECT * FROM users WHERE username = \" OR 1=1--'`",
+            "`SELECT * FROM users WHERE username = \" OR 1!=1--'`"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: `SELECT * FROM users WHERE username = \" OR 1=1--'`",
+          "tags": [
+            "security-testing"
+          ]
+        },
+        {
+          "questionId": "msa-secur-03-q5",
+          "question": "Which annotation is most suitable to set up environment once for a group of tests like \"authentication\"?",
+          "options": [
+            "@BeforeTest",
+            "@BeforeMethod",
+            "@AfterGroups",
+            "@BeforeGroups"
+          ],
+          "correctAnswer": 3,
+          "explanation": "@BeforeGroups is used for setting up before all methods in a specific group .",
+          "tags": [
+            "security-testing"
+          ]
+        },
+        {
+          "questionId": "msa-secur-03-q6",
+          "question": "The minimum positive integer p such that 3 p modulo 17 = 1 is",
+          "options": [
+            "5",
+            "8",
+            "12",
+            "16"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Either use Fermat's Little Theorem or put the value of p and get the answer. Option (D) is correct.",
+          "tags": [
+            "security-testing"
+          ]
+        },
+        {
+          "questionId": "msa-secur-03-q7",
+          "question": "If you want to create a full backup of all databases on your MySQL server and save it to a file named 'full_backup.sql', which command would you use?",
+          "options": [
+            "mysqlbackup --all-databases > full_backup.sql",
+            "mysqldump --databases * > full_backup.sql",
+            "mysqldump > full_backup.sql",
+            "mysqldump --all-databases > full_backup.sql"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: mysqldump --all-databases > full_backup.sql",
+          "tags": [
+            "security-testing"
+          ]
+        },
+        {
+          "questionId": "msa-secur-03-q8",
+          "question": "Which of the following statements is true regarding restoring a MySQL database from a '.sql' backup file created by 'mysqldump'?",
+          "options": [
+            "You can restore the backup by piping the .sql file into the 'mysql' command-line client.",
+            "Double-clicking the '.sql' file will automatically restore the database.",
+            "The 'mysqlrestore' command is the standard way to restore a '.sql' file.",
+            "You must use the 'RESTORE DATABASE' SQL command to import a '.sql' file."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: You can restore the backup by piping the .sql file into the 'mysql' command-line client.",
+          "tags": [
+            "security-testing"
+          ]
+        },
+        {
+          "questionId": "msa-secur-03-q9",
+          "question": "What is a key difference between backing up a database with 'mysqldump --databases db1 db2' and 'mysqldump db1 > backup.sql'?",
+          "options": [
+            "The '--databases' option creates a binary backup, while the other creates a text file.",
+            "There is no functional difference between the two commands.",
+            "Only the '--databases' option can back up multiple databases.",
+            "The '--databases' option includes 'CREATE DATABASE' statements in the output."
+          ],
+          "correctAnswer": 3,
+          "explanation": "This is a key feature of the '--databases' option, which makes the backup file self-contained for restoring to a new server.",
+          "tags": [
+            "security-testing"
+          ]
+        },
+        {
+          "questionId": "msa-secur-03-q10",
+          "question": "Which of the following best defines authentication in computer networks?",
+          "options": [
+            "Preventing unauthorized access to a network",
+            "Verifying the identity of a user or device",
+            "Encrypting data before transmission",
+            "Allocating IP addresses dynamically"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Authentication is the process of confirming who the user or device is (for example, using a username–password, OTP, biometrics, or certificates). It does not deal with encrypting data, allocating IP addresses, or general access control. Hence, authentication = identity verification .",
+          "tags": [
+            "security-testing"
+          ]
+        },
+        {
+          "questionId": "msa-secur-03-q11",
+          "question": "Which of the following is not a common authentication factor?",
+          "options": [
+            "Something you know",
+            "Something you have",
+            "Something you are",
+            "Something you transmit"
+          ],
+          "correctAnswer": 3,
+          "explanation": "The three classic factors are knowledge (password), possession (token), and inherence (biometric). “Something you transmit” is not considered an authentication factor.",
+          "tags": [
+            "security-testing"
+          ]
+        },
+        {
+          "questionId": "msa-secur-03-q12",
+          "question": "On a cloud-hosted database service, you notice that the database instance is listening directly on a public IP address and default port, accessible from the Internet (though authentication is required). What is the most appropriate next step among these?",
+          "options": [
+            "Change the password of the admin account immediately",
+            "Turn on database-level encryption at rest",
+            "Restrict network access so the database is only reachable from the application tier or private subnet",
+            "Enable verbose logging so every connection is recorded"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Exposing a database online increases risk; isolating it with VPCs, subnets, or firewalls is crucial. Password changes, encryption, and logging help but don’t reduce exposure.",
+          "tags": [
+            "security-testing"
+          ]
+        },
+        {
+          "questionId": "msa-secur-03-q13",
+          "question": "Which of the following SQL statements correctly grants the ability for user ‘Alice’ on host ‘localhost’ to only SELECT and INSERT on table Orders in database SalesDB?",
+          "options": [
+            "GRANT ALL ON SalesDB.Orders TO 'Alice'@'localhost';",
+            "GRANT SELECT, INSERT ON SalesDB.Orders TO 'Alice'@'localhost';",
+            "GRANT SELECT ON SalesDB.* TO 'Alice'@'localhost';",
+            "GRANT SELECT, INSERT, DELETE ON SalesDB.Orders TO 'Alice'@'localhost';"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The correct statement grants only SELECT and INSERT on SalesDB.Orders to user 'Alice'@'localhost', matching the required limited permissions.",
+          "tags": [
+            "security-testing"
+          ]
+        },
+        {
+          "questionId": "msa-secur-03-q14",
+          "question": "In a production environment, you find that the database uses the default “root” (or “admin”) account with no multi-factor authentication, and that account is used for everyday queries. What’s the most urgent correction?",
+          "options": [
+            "Enable multi-factor authentication for all accounts, including root",
+            "Remove the root account and rely only on regular users",
+            "Change the name of the root account to something non-standard",
+            "Create separate, least-privilege user accounts for every task and disable daily use of root"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Creating separate, least-privilege accounts and disabling daily use of the root account most effectively reduces risk by limiting powerful access to essential administrative tasks only.",
+          "tags": [
+            "security-testing"
+          ]
+        },
+        {
+          "questionId": "msa-secur-03-q15",
+          "question": "What does the slice expression eth.src[0:3] == 00:00:83 do in a display filter?",
+          "options": [
+            "Compares the last 3 bytes of the Ethernet source to 00:00:83",
+            "Checks if the Ethernet payload starts with 00:00:83",
+            "Compares the first 3 bytes of the Ethernet source address to 00:00:83",
+            "Counts how many frames have that source MAC"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The slice [0:3] selects the first 3 bytes of the field, useful for matching OUI/vendor portions of MAC addresses.",
+          "tags": [
+            "security-testing"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Test Design, Automation & Security Labs",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "qa-secur-m03-c1",
+          "questionId": "qa-secur-m03-c1",
+          "title": "Security Testing: 3. Intermediate Engineering Patterns Verification Suite",
+          "difficulty": "Easy",
+          "description": "Design and implement deterministic test cases, assertions, or automated checks for **owasp top 10 sql injection** (`3. Intermediate Engineering Patterns`), covering happy path and negative edge cases.",
+          "problemStatement": "Design and implement deterministic test cases, assertions, or automated checks for **owasp top 10 sql injection** (`3. Intermediate Engineering Patterns`), covering happy path and negative edge cases.",
+          "constraints": [
+            "Assertions must fail deterministically on contract or SLA violations without brittle sleep() timers.",
+            "Include clear positive, negative, and boundary validations."
+          ],
+          "inputFormat": "Structured test scenario specification or API/DOM response payload.",
+          "outputFormat": "Verified test pass/fail summary matching expected schema assertions.",
+          "starterCode": "# Non-destructive port and TLS inspection on authorized staging target\nnmap -sV --script ssl-enum-ciphers -p 80,443 staging.internal\n\n# Verify HTTP security response headers\ncurl -sI https://staging.internal | grep -iE 'strict-transport|x-frame-options|content-security-policy'",
+          "sampleTestCases": [
+            {
+              "input": "suite=smoke",
+              "output": "passed=true",
+              "explanation": "Verified Nmap Service Enumeration & OWASP Header Audit assertion for Security Testing."
+            }
+          ]
+        },
+        {
+          "problemId": "qa-secur-m03-c2",
+          "questionId": "qa-secur-m03-c2",
+          "title": "Security Testing: Boundary & Regression Validation",
+          "difficulty": "Medium",
+          "description": "Evaluate boundary values, status-code/schema invariants, or retry tolerance in `owasp top 10 sql injection` to catch regressions reliably before release.",
+          "problemStatement": "Evaluate boundary values, status-code/schema invariants, or retry tolerance in `owasp top 10 sql injection` to catch regressions reliably before release.",
+          "constraints": [
+            "Assertions must fail deterministically on contract or SLA violations without brittle sleep() timers.",
+            "Include clear positive, negative, and boundary validations."
+          ],
+          "inputFormat": "Structured test scenario specification or API/DOM response payload.",
+          "outputFormat": "Verified test pass/fail summary matching expected schema assertions.",
+          "starterCode": "# Non-destructive port and TLS inspection on authorized staging target\nnmap -sV --script ssl-enum-ciphers -p 80,443 staging.internal\n\n# Verify HTTP security response headers\ncurl -sI https://staging.internal | grep -iE 'strict-transport|x-frame-options|content-security-policy'",
+          "sampleTestCases": [
+            {
+              "input": "edge_cases=5",
+              "output": "defects_caught=2",
+              "explanation": "Verified Nmap Service Enumeration & OWASP Header Audit assertion for Security Testing."
+            }
+          ]
+        },
+        {
+          "problemId": "qa-secur-m03-c3",
+          "questionId": "qa-secur-m03-c3",
+          "title": "Security Testing: CI Quality Gate & SLA Reporting",
+          "difficulty": "Medium",
+          "description": "Integrate automated reporting, SLA threshold enforcement, or vulnerability triage checks for **3. Intermediate Engineering Patterns** suitable for CI/CD release gates.",
+          "problemStatement": "Integrate automated reporting, SLA threshold enforcement, or vulnerability triage checks for **3. Intermediate Engineering Patterns** suitable for CI/CD release gates.",
+          "constraints": [
+            "Assertions must fail deterministically on contract or SLA violations without brittle sleep() timers.",
+            "Include clear positive, negative, and boundary validations."
+          ],
+          "inputFormat": "Structured test scenario specification or API/DOM response payload.",
+          "outputFormat": "Verified test pass/fail summary matching expected schema assertions.",
+          "starterCode": "# Non-destructive port and TLS inspection on authorized staging target\nnmap -sV --script ssl-enum-ciphers -p 80,443 staging.internal\n\n# Verify HTTP security response headers\ncurl -sI https://staging.internal | grep -iE 'strict-transport|x-frame-options|content-security-policy'",
+          "sampleTestCases": [
+            {
+              "input": "threshold=strict",
+              "output": "gate=pass",
+              "explanation": "Verified Nmap Service Enumeration & OWASP Header Audit assertion for Security Testing."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

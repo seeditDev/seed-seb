@@ -12,55 +12,71 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m3-t1-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "Find the first position meeting >= target and convert it into first occurrence.",
-          "teachingGoal": "Explain why Lower Bound & First Occurrence is useful."
-        },
-        {
-          "pageId": "binary-search-new-m3-t1-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for Lower Bound & First Occurrence.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m3-t1-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Lower bound",
-          "teachingGoal": "Trace the first example of Lower Bound & First Occurrence.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={1,2,2,4}; int x=2,l=0,r=a.length; while(l<r){int m=(l+r)/2;if(a[m]<x)l=m+1;else r=m;} System.out.println(l);\n  }\n}\n"
+          "pageId": "t01-lower-bound-first-occurrence-p1",
+          "title": "Binary search",
+          "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t01-lower-bound-first-occurrence-1",
+            "title": "Concept Check: Lower Bound & First Occurrence",
+            "question": "Let G be a graph with n vertices and m edges. What is the tightest upper bound on the running time on Depth First Search of G? Assume that the graph is represented using adjacency matrix.",
+            "options": [
+              {
+                "id": "A",
+                "text": "O(n)"
+              },
+              {
+                "id": "B",
+                "text": "O(m+n)"
+              },
+              {
+                "id": "C",
+                "text": "O(n 2 )"
+              },
+              {
+                "id": "D",
+                "text": "O(mn)"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Depth First Search of a graph takes O(m+n) time when the graph is represented using adjacency list. In adjacency matrix representation, graph is represented as an \"n x n\" matrix. To do DFS, for every vertex, we traverse the row corresponding to that vertex to find all adjacent vertices (In adjacency list representation we traverse only the adjacent vertices of the vertex). Therefore time complexity becomes O(n 2 )"
           }
         },
         {
-          "pageId": "binary-search-new-m3-t1-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "First occurrence",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={1,2,2,4}; int x=2,l=0,r=a.length; while(l<r){int m=(l+r)/2;if(a[m]<x)l=m+1;else r=m;} System.out.println(l<a.length&&a[l]==x?l:-1);\n  }\n}\n"
+          "pageId": "t01-lower-bound-first-occurrence-p2",
+          "title": "Binary Search Tree",
+          "content": "## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods      View all                            Python online compiler      JavaScript online compiler      SQL online compiler      Java online compiler      HTML online compiler      C online compiler      C++ online compiler      C# online compiler      PHP online compiler      Swift online compiler      Kotlin online compiler      TypeScript online compiler      Go online compiler      Rust online compiler      Scala online compiler      Dart online compiler      R online compiler      Ruby online compiler\n\n### Related Tutorials\n\nDS & Algorithms\n\nLinked list Data Structure\n\nDS & Algorithms\n\nPrim's Algorithm\n\nDS & Algorithms\n\nHeap Data Structure\n\nDS & Algorithms\n\nDeque Data Structure",
+          "checkpoint": {
+            "checkpointId": "cp-t01-lower-bound-first-occurrence-2",
+            "title": "Concept Check: Lower Bound & First Occurrence",
+            "question": "What are the mid values (corresponding array items) produced in the first and second iterations for an array arr = [23, 45, 67, 89, 90,46 ]and key = 90?",
+            "options": [
+              {
+                "id": "A",
+                "text": "67 and 89"
+              },
+              {
+                "id": "B",
+                "text": "67 and 46"
+              },
+              {
+                "id": "C",
+                "text": "67 and 90"
+              },
+              {
+                "id": "D",
+                "text": "None"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "1st iteration: left = 0 (pointing to 23), right = 5(pointing to 46), mid = (0 + 5) / 2 = 2, arr[mid] = 67 Since arr[mid] (67) is less than the key (90), we discard the left half of the array. 2nd iteration: left = 3 (pointing to 89), right = 5(pointing to 46), mid = (3 + 5) / 2 = 4, arr[mid] = 90 We found the key (90) at index 2. So, the first and second mid values are respectively 67 and 90. Hence (C) is the correct answer."
           }
         },
         {
-          "pageId": "binary-search-new-m3-t1-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common Lower Bound & First Occurrence failures."
-        },
-        {
-          "pageId": "binary-search-new-m3-t1-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for Lower Bound & First Occurrence."
+          "pageId": "t01-lower-bound-first-occurrence-notes",
+          "title": "Lower Bound & First Occurrence — Worked Notes",
+          "content": "Find the first position meeting >= target and convert it into first occurrence.\n\nStart from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -189,7 +205,12 @@
         }
       ],
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Boundary Search & Duplicates"
+      "_moduleTitle": "Boundary Search & Duplicates",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Binary search Last update: September 19, 2026 Created: June 3, 2022 Original Binary search Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most commo...",
+        "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---\n\n---\n\n## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials"
+      }
     },
     {
       "topicId": "t02-upper-bound-last-occurrence",
@@ -199,55 +220,71 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m3-t2-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "Find the first position > target, then subtract one to get the last occurrence.",
-          "teachingGoal": "Explain why Upper Bound & Last Occurrence is useful."
-        },
-        {
-          "pageId": "binary-search-new-m3-t2-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for Upper Bound & Last Occurrence.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m3-t2-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Upper bound",
-          "teachingGoal": "Trace the first example of Upper Bound & Last Occurrence.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={1,2,2,4}; int x=2,l=0,r=a.length; while(l<r){int m=(l+r)/2;if(a[m]<=x)l=m+1;else r=m;} System.out.println(l);\n  }\n}\n"
+          "pageId": "t02-upper-bound-last-occurrence-p1",
+          "title": "Binary search",
+          "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t02-upper-bound-last-occurrence-1",
+            "title": "Concept Check: Upper Bound & Last Occurrence",
+            "question": "The following numbers are inserted into an empty binary search tree in the given order: 10, 1, 3, 5, 15, 12, 16. What is the height of the binary search tree (the height is the maximum distance of a leaf node from the root)?",
+            "options": [
+              {
+                "id": "A",
+                "text": "2"
+              },
+              {
+                "id": "B",
+                "text": "3"
+              },
+              {
+                "id": "C",
+                "text": "4"
+              },
+              {
+                "id": "D",
+                "text": "6"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "So, height of the tree is 3, option (B) is correct."
           }
         },
         {
-          "pageId": "binary-search-new-m3-t2-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Last occurrence",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={1,2,2,4}; int x=2,l=0,r=a.length; while(l<r){int m=(l+r)/2;if(a[m]<=x)l=m+1;else r=m;} System.out.println(l-1);\n  }\n}\n"
+          "pageId": "t02-upper-bound-last-occurrence-p2",
+          "title": "Binary Search Tree",
+          "content": "## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods      View all                            Python online compiler      JavaScript online compiler      SQL online compiler      Java online compiler      HTML online compiler      C online compiler      C++ online compiler      C# online compiler      PHP online compiler      Swift online compiler      Kotlin online compiler      TypeScript online compiler      Go online compiler      Rust online compiler      Scala online compiler      Dart online compiler      R online compiler      Ruby online compiler\n\n### Related Tutorials\n\nDS & Algorithms\n\nLinked list Data Structure\n\nDS & Algorithms\n\nPrim's Algorithm\n\nDS & Algorithms\n\nHeap Data Structure\n\nDS & Algorithms\n\nDeque Data Structure",
+          "checkpoint": {
+            "checkpointId": "cp-t02-upper-bound-last-occurrence-2",
+            "title": "Concept Check: Upper Bound & Last Occurrence",
+            "question": "Suppose the numbers 7, 5, 1, 8, 3, 6, 0, 9, 4, 2 are inserted in that order into an initially empty binary search tree. The binary search tree uses the usual ordering on natural numbers. What is the in-order traversal sequence of the resultant tree?",
+            "options": [
+              {
+                "id": "A",
+                "text": "7 5 1 0 3 2 4 6 8 9"
+              },
+              {
+                "id": "B",
+                "text": "0 2 4 3 1 6 5 9 8 7"
+              },
+              {
+                "id": "C",
+                "text": "0 1 2 3 4 5 6 7 8 9"
+              },
+              {
+                "id": "D",
+                "text": "9 8 6 4 2 3 0 1 5 7"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "In-order traversal of a BST gives elements in increasing order. So answer c is correct without any doubt."
           }
         },
         {
-          "pageId": "binary-search-new-m3-t2-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common Upper Bound & Last Occurrence failures."
-        },
-        {
-          "pageId": "binary-search-new-m3-t2-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for Upper Bound & Last Occurrence."
+          "pageId": "t02-upper-bound-last-occurrence-notes",
+          "title": "Upper Bound & Last Occurrence — Worked Notes",
+          "content": "Find the first position > target, then subtract one to get the last occurrence.\n\nStart from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -303,7 +340,12 @@
         "minimumPracticeSolved": 1
       },
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Boundary Search & Duplicates"
+      "_moduleTitle": "Boundary Search & Duplicates",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Binary search Last update: September 19, 2026 Created: June 3, 2022 Original Binary search Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most commo...",
+        "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---\n\n---\n\n## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials"
+      }
     },
     {
       "topicId": "t03-floor-ceil-insert-position",
@@ -313,55 +355,71 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m3-t3-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "Use one boundary to derive the first >= target and the predecessor immediately before it.",
-          "teachingGoal": "Explain why Floor, Ceil & Insert Position is useful."
-        },
-        {
-          "pageId": "binary-search-new-m3-t3-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for Floor, Ceil & Insert Position.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m3-t3-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Floor/Ceil",
-          "teachingGoal": "Trace the first example of Floor, Ceil & Insert Position.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={1,3,5,7}; int x=6,l=0,r=a.length; while(l<r){int m=(l+r)/2;if(a[m]<x)l=m+1;else r=m;} System.out.println((l<a.length?a[l]:-1)+\" \"+(l>0?a[l-1]:-1));\n  }\n}\n"
+          "pageId": "t03-floor-ceil-insert-position-p1",
+          "title": "Binary search",
+          "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t03-floor-ceil-insert-position-1",
+            "title": "Concept Check: Floor, Ceil & Insert Position",
+            "question": "What is the worst case time complexity for search, insert and delete operations in a general Binary Search Tree for a skewed tree ?",
+            "options": [
+              {
+                "id": "A",
+                "text": "O(n) for all"
+              },
+              {
+                "id": "B",
+                "text": "O(Logn) for all"
+              },
+              {
+                "id": "C",
+                "text": "O(Logn) for search and insert, and O(n) for delete"
+              },
+              {
+                "id": "D",
+                "text": "O(Logn) for search, and O(n) for insert and delete"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "In skewed Binary Search Tree (BST), all three operations can take O(n). See the following example BST and operations. 10\n /\n 20\n /\n 30\n / \n 40\n\nSearch 40. \nDelete 40\nInsert 50."
           }
         },
         {
-          "pageId": "binary-search-new-m3-t3-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Floor/Ceil",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={1,3,5,7}; int x=6,l=0,r=a.length; while(l<r){int m=(l+r)/2;if(a[m]<x)l=m+1;else r=m;} System.out.println((l<a.length?a[l]:-1)+\" \"+(l>0?a[l-1]:-1));\n  }\n}\n"
+          "pageId": "t03-floor-ceil-insert-position-p2",
+          "title": "Binary Search Tree",
+          "content": "## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods      View all                            Python online compiler      JavaScript online compiler      SQL online compiler      Java online compiler      HTML online compiler      C online compiler      C++ online compiler      C# online compiler      PHP online compiler      Swift online compiler      Kotlin online compiler      TypeScript online compiler      Go online compiler      Rust online compiler      Scala online compiler      Dart online compiler      R online compiler      Ruby online compiler\n\n### Related Tutorials\n\nDS & Algorithms\n\nLinked list Data Structure\n\nDS & Algorithms\n\nPrim's Algorithm\n\nDS & Algorithms\n\nHeap Data Structure\n\nDS & Algorithms\n\nDeque Data Structure",
+          "checkpoint": {
+            "checkpointId": "cp-t03-floor-ceil-insert-position-2",
+            "title": "Concept Check: Floor, Ceil & Insert Position",
+            "question": "what is the name of the below searching Algorithm?\n\nC++\n\n```\nint function(vector<int> arr,int x){\n int n = arr.size();\n \n if(n == 0)\n return -1;\n\n // Find range for binary search by repeatedly doubling i\n int i = 1;\n while(i < n and arr[i] < x)\n i *= 2;\n\n // Perform binary search on the range [i/2, min(i, n-1)]\n int left = i /2;\n int right = min(i, n-1);\n\n while(left <= right){\n int mid = (left + right)/2;\n \n if(arr[mid] == x) return mid;\n else if(arr[mid] < x) left = mid + 1;\n else right = mid - 1;\n }\n\n return -1;\n}\n\n```\n\nC\n\n```\n#include <stdio.h>\n#include <stddef.h>\n\nint binary_search(int arr[], int n, int x) {\n if(n == 0)\n return -1;\n\n // Find range for binary search by repeatedly doubling i\n int i = 1;\n while(i < n && arr[i] < x)\n i *= 2;\n\n // Perform binary search on the range [i/2, min(i, n-1)]\n int left = i / 2;\n int right = (i < n) ? i : n - 1;\n\n while(left <= right) {\n int mid = (left + right) / 2;\n \n if(arr[mid] == x) return mid;\n else if(arr[mid] < x) left = mid + 1;\n else right = mid - 1;\n }\n\n return -1;\n}\n\n```\n\nJava\n\n```\nimport java.util.*;\n\npublic class Main {\n public static int function(List<Integer> arr, int x) {\n int n = arr.size();\n \n if (n == 0)\n return -1;\n\n // Find range for binary search by repeatedly doubling i\n int i = 1;\n while (i < n && arr.get(i) < x)\n i *= 2;\n\n // Perform binary search on the range [i/2, min(i, n-1)]\n int left = i / 2;\n int right = Math.min(i, n - 1);\n\n while (left <= right) {\n int mid = (left + right) / 2;\n\n if (arr.get(mid) == x) return mid;\n else if (arr.get(mid) < x) left = mid + 1;\n else right = mid - 1;\n }\n\n return -1;\n }\n}\n\n```\n\nPython\n\n```\ndef function(arr, x):\n n = len(arr)\n \n if n == 0:\n return -1\n\n # Find range for binary search by repeatedly doubling i\n i = 1\n while i < n and arr[i] < x:\n i *= 2\n\n # Perform binary search on the range [i/2, min(i, n-1)]\n left = i // 2\n right = min(i, n - 1)\n\n while left <= right:\n mid = (left + right) // 2\n\n if arr[mid] == x:\n return mid\n elif arr[mid] < x:\n left = mid + 1\n else:\n right = mid - 1\n\n return -1\n\n```\n\nJavaScript\n\n```\nfunction functionSearch(arr, x) {\n let n = arr.length;\n \n if (n === 0)\n return -1;\n\n // Find range for binary search by repeatedly doubling i\n let i = 1;\n while (i < n && arr[i] < x)\n i *= 2;\n\n // Perform binary search on the range [i/2, Math.min(i, n-1)]\n let left = Math.floor(i / 2);\n let right = Math.min(i, n - 1);\n\n while (left <= right) {\n let mid = Math.floor((left + right) / 2);\n\n if (arr[mid] === x) return mid;\n else if (arr[mid] < x) left = mid + 1;\n else right = mid - 1;\n }\n\n return -1;\n}\n\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "Linear Search"
+              },
+              {
+                "id": "B",
+                "text": "Sequential Search"
+              },
+              {
+                "id": "C",
+                "text": "Jump Search"
+              },
+              {
+                "id": "D",
+                "text": "Exponential Search"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "The above code is iterative implementation of the Exponential Search. Where we start with an index i equal to 1 and repeatedly double it until either i is greater than or equal to the length of the array or the value at index i is greater than or equal to the target value x. Refer this for more reference: Exponential Search Hence Option(D) is the correct answer."
           }
         },
         {
-          "pageId": "binary-search-new-m3-t3-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common Floor, Ceil & Insert Position failures."
-        },
-        {
-          "pageId": "binary-search-new-m3-t3-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for Floor, Ceil & Insert Position."
+          "pageId": "t03-floor-ceil-insert-position-notes",
+          "title": "Floor, Ceil & Insert Position — Worked Notes",
+          "content": "Use one boundary to derive the first >= target and the predecessor immediately before it.\n\nStart from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -560,7 +618,448 @@
         }
       ],
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Boundary Search & Duplicates"
+      "_moduleTitle": "Boundary Search & Duplicates",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Binary search Last update: September 19, 2026 Created: June 3, 2022 Original Binary search Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most commo...",
+        "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---\n\n---\n\n## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m03-boundary-search-duplicates",
+    "title": "Module Assessment: Boundary Search & Duplicates",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Algorithmic MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-dsa-problem-solving-03-q1",
+          "question": "Let G be a graph with n vertices and m edges. What is the tightest upper bound on the running time on Depth First Search of G? Assume that the graph is represented using adjacency matrix.",
+          "options": [
+            "O(n)",
+            "O(m+n)",
+            "O(n 2 )",
+            "O(mn)"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Depth First Search of a graph takes O(m+n) time when the graph is represented using adjacency list. In adjacency matrix representation, graph is represented as an \"n x n\" matrix. To do DFS, for every vertex, we traverse the row corresponding to that vertex to find all adjacent vertices (In adjacency list representation we traverse only the adjacent vertices of the vertex). Therefore time complexity becomes O(n 2 )",
+          "tags": [
+            "top-mcqs-on-graph-traversals-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-03-q2",
+          "question": "What are the mid values (corresponding array items) produced in the first and second iterations for an array arr = [23, 45, 67, 89, 90,46 ]and key = 90?",
+          "options": [
+            "67 and 89",
+            "67 and 46",
+            "67 and 90",
+            "None"
+          ],
+          "correctAnswer": 2,
+          "explanation": "1st iteration: left = 0 (pointing to 23), right = 5(pointing to 46), mid = (0 + 5) / 2 = 2, arr[mid] = 67 Since arr[mid] (67) is less than the key (90), we discard the left half of the array. 2nd iteration: left = 3 (pointing to 89), right = 5(pointing to 46), mid = (3 + 5) / 2 = 4, arr[mid] = 90 We found the key (90) at index 2. So, the first and second mid values are respectively 67 and 90. Hence (C) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-binary-search-algorithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-03-q3",
+          "question": "Consider the following program that attempts to locate an element\n x\n in a sorted array a[ ] using binary search. Assume \nN>1\n. The program is erroneous. Under what conditions does the program fail?\n\nC++\n\n```\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint find(vector<int>a, int n) {\n int i = 1, j = n;\n int x;\n do {\n int k = (i + j) / 2;\n if (a[k] < x) i = k + 1;\n else j = k;\n } while (a[k] != x && i < j);\n \n if (a[k] == x)\n cout << \"x is in the array\" << endl;\n else\n cout << \"x is not in the array\" << endl;\n return 0;\n}\n\n```\n\nC\n\n```\n#include <stdio.h>\n#include <stdbool.h>\n\nint find(int a[], int n, int x) {\n int i = 1, j = n;\n int k;\n do {\n k = (i + j) / 2;\n if (a[k] < x) i = k + 1;\n else j = k;\n } while (a[k] != x && i < j);\n \n if (a[k] == x)\n printf(\"x is in the array\\n\");\n else\n printf(\"x is not in the array\\n\");\n return 0;\n}\n\n```\n\nJava\n\n```\nimport java.util.List;\n\npublic class Main {\n public static void find(int arr[], int n, int x) {\n int i = 0, j = n;\n int k;\n do {\n k = (i + j) / 2;\n if (arr[k] < x) i = k + 1;\n else j = k;\n } while (i < j && arr[k] != x);\n\n if (arr[k] == x)\n System.out.println(\"x is in the array\");\n else\n System.out.println(\"x is not in the array\");\n }\n}\n\n```\n\nPython\n\n```\ndef find(a, n, x):\n i = 0\n j = n\n while i < j:\n k = (i + j) // 2\n if a[k] < x:\n i = k + 1\n else:\n j = k\n \n if i < len(a) and a[i] == x:\n print(\"x is in the array\")\n else:\n print(\"x is not in the array\")\n\n```\n\nJavaScript\n\n```\nfunction find(a, n, x) {\n let i = 0, j = n;\n let k;\n do {\n k = Math.floor((i + j) / 2);\n if (a[k] < x) i = k + 1;\n else j = k;\n } while (a[k] !== x && i < j);\n \n if (a[k] === x)\n console.log(\"x is in the array\");\n else\n console.log(\"x is not in the array\");\n}\n\n```",
+          "options": [
+            "x is the last element of the array a[]",
+            "x is greater than all elements of the array a[]",
+            "Both of the Above",
+            "x is less than the last element of the array a[]"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The above program doesn’t work for the cases where element to be searched is the last element of a[] or greater than the last element (or maximum element) in a[]. For such cases, the program goes in an infinite loop because i is assigned a value as k in all iterations, and i never becomes equal to or greater than j. So while the condition never becomes false. Hence Option(C) is correct.",
+          "tags": [
+            "top-mcqs-on-searching-algorithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-03-q4",
+          "question": "The necessary condition for using binary search in an array is :-",
+          "options": [
+            "The array should not be too long",
+            "The array should of more size",
+            "The array should be sorted",
+            "None of these"
+          ],
+          "correctAnswer": 2,
+          "explanation": "To apply binary search on an array, the array should be sorted. Binary Search is defined as a searching algorithm used in a sorted array by repeatedly dividing the search interval in half. The idea of binary search is to use the information that the array is sorted and reduce the time complexity to O(log N). Hence Option(C) is the correct answer.",
+          "tags": [
+            "top-50-algorithms-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-03-q5",
+          "question": "The following numbers are inserted into an empty binary search tree in the given order: 10, 1, 3, 5, 15, 12, 16. What is the height of the binary search tree (the height is the maximum distance of a leaf node from the root)?",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "6"
+          ],
+          "correctAnswer": 1,
+          "explanation": "So, height of the tree is 3, option (B) is correct.",
+          "tags": [
+            "top-50-data-structures-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-03-q6",
+          "question": "Suppose the numbers 7, 5, 1, 8, 3, 6, 0, 9, 4, 2 are inserted in that order into an initially empty binary search tree. The binary search tree uses the usual ordering on natural numbers. What is the in-order traversal sequence of the resultant tree?",
+          "options": [
+            "7 5 1 0 3 2 4 6 8 9",
+            "0 2 4 3 1 6 5 9 8 7",
+            "0 1 2 3 4 5 6 7 8 9",
+            "9 8 6 4 2 3 0 1 5 7"
+          ],
+          "correctAnswer": 2,
+          "explanation": "In-order traversal of a BST gives elements in increasing order. So answer c is correct without any doubt.",
+          "tags": [
+            "top-50-data-structures-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-03-q7",
+          "question": "The average depth of a binary search tree is:",
+          "options": [
+            "O(n 0.5 )",
+            "O(n)",
+            "O(log n)",
+            "O(n log n)"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The average height of a Binary Search tree is log(n)",
+          "tags": [
+            "top-50-data-structures-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-03-q8",
+          "question": "Unlike trie(standard) data structure where each node contains 26 pointers for its children, each node in a ternary search tree contains ________ pointers:",
+          "options": [
+            "Only 2",
+            "Only 3",
+            "Only 1",
+            "None"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Representation of ternary search trees: Unlike trie(standard) data structure where each node contains 26 pointers for its children, each node in a ternary search tree contains only 3 pointers: 1. The left pointer points to the node whose value is less than the value in the current node. 2. The equal pointer points to the node whose value is equal to the value in the current node. 3. The right pointer points to the node whose value is greater than the value in the current node. Hence Option(B) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-advance-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-03-q9",
+          "question": "A self-balancing binary search tree that optimizes for insertions and deletions rather than strict balance is called:",
+          "options": [
+            "AVL tree",
+            "Red-Black tree",
+            "Splay tree",
+            "B + Tree"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Splay tree is a self-adjusting binary search tree data structure, which means that the tree structure is adjusted dynamically based on the accessed or inserted elements. In other words, the tree automatically reorganizes itself so that frequently accessed or inserted elements become closer to the root node. Hence Option(C) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-advance-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-03-q10",
+          "question": "Which of the following is the self-balancing binary search tree?",
+          "options": [
+            "AVL Tree",
+            "Red Black Tree",
+            "Splay Tree",
+            "All of the Above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Self-Balancing Binary Search Tree s are height-balanced binary search trees that automatically keep the height as small as possible when insertion and deletion operations are performed on the tree. Examples: The most common examples of self-balancing binary search trees are AVL Tree Red Black Tree and Splay Tree Hence Option(D) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-advance-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-03-q11",
+          "question": "what is the condition for applying binary search?",
+          "options": [
+            "data is not sorted",
+            "data must be sorted",
+            "Either A or B",
+            "None"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The binary search can only be applied if the array is in sorted order. Hence Option (B) is correct.",
+          "tags": [
+            "top-mcqs-on-algorithms-dsa-quiz-for-beginners"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-03-q12",
+          "question": "What is the best case for linear search?",
+          "options": [
+            "O(logn)",
+            "O(n)",
+            "O(1)",
+            "O(nlogn)"
+          ],
+          "correctAnswer": 2,
+          "explanation": "In the best case, the key might be present at the first index. So the best case complexity is O(1) Hence Option (C) is correct.",
+          "tags": [
+            "top-mcqs-on-algorithms-dsa-quiz-for-beginners"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-03-q13",
+          "question": "The recurrence relation that arises in relation with the complexity of binary search is:",
+          "options": [
+            "T(n) = 2T(n/ 2) + k , where k is constant",
+            "T(n) = T(n / 2) + k , where k is constant",
+            "T(n) = T(n / 2) + log n",
+            "T(n) = T(n / 2) + n"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Binary Search is a linear searching algorithm and takes O(log n) when array is sorted. Refer: Binary Search T(n) = T(n / 2) + k , where k is constant produces a complexity of O(log n) Hence Option(B) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-balanced-binary-search-trees-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-03-q14",
+          "question": "Is the following statement valid? \n \n\nA Red-Black Tree which is also a perfect Binary Tree can have all black nodes",
+          "options": [
+            "Yes",
+            "No",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "A perfect BST with all black nodes doesn't violate any of the Red-Black tree properties.",
+          "tags": [
+            "top-mcqs-on-balanced-binary-search-trees-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-03-q15",
+          "question": "What is the worst case possible height of Red-Black tree? \n \nAssume base of Log as 2 in all options",
+          "options": [
+            "2Log(n+1)",
+            "1.44 Logn",
+            "4Logn",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Refer Wiki Page of Red-Black Tree",
+          "tags": [
+            "top-mcqs-on-balanced-binary-search-trees-with-answers"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Coding Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "LC034-ADAPT",
+          "questionId": "LC034-ADAPT",
+          "title": "Find First and Last Position of Element in Sorted Array",
+          "difficulty": "Medium",
+          "description": "Find the first and last index of a target in a sorted array with duplicates, or -1 -1 if absent.",
+          "problemStatement": "Find the first and last index of a target in a sorted array with duplicates, or -1 -1 if absent.",
+          "constraints": [
+            "Follow the stated input size and complexity target."
+          ],
+          "inputFormat": "N, sorted array, target.",
+          "outputFormat": "First and last index.",
+          "sampleTestCases": [
+            {
+              "input": "6\n5 7 7 8 8 10\n8",
+              "output": "3 4",
+              "explanation": "The target occupies indices 3 through 4."
+            }
+          ],
+          "hiddenTestCases": [
+            {
+              "input": "5\n1 2 2 2 9\n7",
+              "output": "-1 -1",
+              "explanation": "Target absent."
+            }
+          ],
+          "boilerPlates": {
+            "Java": "import java.util.*;\npublic class Main { public static void main(String[] args) { } }"
+          },
+          "referenceSolution": {
+            "language": "Java",
+            "version": "17",
+            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Scanner s=new Scanner(System.in); int n=s.nextInt(); int[] a=new int[n]; for(int i=0;i<n;i++) a[i]=s.nextInt(); int x=s.nextInt(); int l=0,r=n; while(l<r){int m=(l+r)/2; if(a[m]<x)l=m+1; else r=m;} int first=(l<n&&a[l]==x)?l:-1; l=0;r=n; while(l<r){int m=(l+r)/2; if(a[m]<=x)l=m+1; else r=m;} int last=first==-1?-1:l-1; System.out.println(first+\" \"+last);\n  }\n}\n"
+          },
+          "editorial": "Perform two boundary searches: lower bound and upper bound.",
+          "learningSequence": [
+            "Understand",
+            "Identify search space",
+            "Write invariant",
+            "Dry run",
+            "Implement",
+            "Test boundaries",
+            "Explain complexity"
+          ],
+          "hints": [
+            "What remains possible?",
+            "Why is the predicate ordered or monotonic?",
+            "Which bound should move?"
+          ],
+          "tags": [
+            "boundary-search",
+            "duplicates"
+          ],
+          "source": {
+            "platform": "LeetCode",
+            "problemNumber": 34,
+            "problemTitle": "Find First and Last Position of Element in Sorted Array",
+            "url": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/",
+            "pattern": "boundary-search",
+            "integration": "Paraphrased practice adaptation; solve the SEED version first, then compare the approach with the original LeetCode problem.",
+            "adaptationId": "LC034-ADAPT"
+          }
+        },
+        {
+          "problemId": "LC069-ADAPT",
+          "questionId": "LC069-ADAPT",
+          "title": "Sqrt(x)",
+          "difficulty": "Easy",
+          "description": "Find the floor square root of a non-negative integer without using a square-root library.",
+          "problemStatement": "Find the floor square root of a non-negative integer without using a square-root library.",
+          "constraints": [
+            "Follow the stated input size and complexity target."
+          ],
+          "inputFormat": "One integer x.",
+          "outputFormat": "Floor square root.",
+          "sampleTestCases": [
+            {
+              "input": "8",
+              "output": "2",
+              "explanation": "2^2 <= 8 < 3^2."
+            }
+          ],
+          "hiddenTestCases": [
+            {
+              "input": "2147395600",
+              "output": "46340",
+              "explanation": "46340 is the largest integer whose square fits."
+            }
+          ],
+          "boilerPlates": {
+            "Java": "import java.util.*;\npublic class Main { public static void main(String[] args) { } }"
+          },
+          "referenceSolution": {
+            "language": "Java",
+            "version": "17",
+            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Scanner s=new Scanner(System.in); long x=s.nextLong(); long l=0,r=Math.min(x,46340)+1; while(l+1<r){long m=l+(r-l)/2; if(m*m<=x)l=m; else r=m;} System.out.println(l);\n  }\n}\n"
+          },
+          "editorial": "Search the answer range. Use long for multiplication.",
+          "learningSequence": [
+            "Understand",
+            "Identify search space",
+            "Write invariant",
+            "Dry run",
+            "Implement",
+            "Test boundaries",
+            "Explain complexity"
+          ],
+          "hints": [
+            "What remains possible?",
+            "Why is the predicate ordered or monotonic?",
+            "Which bound should move?"
+          ],
+          "tags": [
+            "answer-space",
+            "overflow"
+          ],
+          "source": {
+            "platform": "LeetCode",
+            "problemNumber": 69,
+            "problemTitle": "Sqrt(x)",
+            "url": "https://leetcode.com/problems/sqrt-x/",
+            "pattern": "answer-space",
+            "integration": "Paraphrased practice adaptation; solve the SEED version first, then compare the approach with the original LeetCode problem.",
+            "adaptationId": "LC069-ADAPT"
+          }
+        },
+        {
+          "problemId": "LC744-ADAPT",
+          "questionId": "LC744-ADAPT",
+          "title": "Find Smallest Letter Greater Than Target",
+          "difficulty": "Easy",
+          "description": "In a sorted circular letter list, find the first letter strictly greater than target and wrap to the first letter when needed.",
+          "problemStatement": "In a sorted circular letter list, find the first letter strictly greater than target and wrap to the first letter when needed.",
+          "constraints": [
+            "Follow the stated input size and complexity target."
+          ],
+          "inputFormat": "N, sorted letters, target.",
+          "outputFormat": "One letter.",
+          "sampleTestCases": [
+            {
+              "input": "3\nc f j\nf",
+              "output": "j",
+              "explanation": "j is the first letter greater than f."
+            }
+          ],
+          "hiddenTestCases": [
+            {
+              "input": "3\nc f j\nz",
+              "output": "c",
+              "explanation": "No larger letter exists, so wrap."
+            }
+          ],
+          "boilerPlates": {
+            "Java": "import java.util.*;\npublic class Main { public static void main(String[] args) { } }"
+          },
+          "referenceSolution": {
+            "language": "Java",
+            "version": "17",
+            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Scanner s=new Scanner(System.in); int n=s.nextInt(); char[] a=new char[n]; for(int i=0;i<n;i++) a[i]=s.next().charAt(0); char x=s.next().charAt(0); int l=0,r=n; while(l<r){int m=(l+r)/2; if(a[m]<=x)l=m+1; else r=m;} System.out.println(a[l%n]);\n  }\n}\n"
+          },
+          "editorial": "This is an upper-bound search with a circular fallback.",
+          "learningSequence": [
+            "Understand",
+            "Identify search space",
+            "Write invariant",
+            "Dry run",
+            "Implement",
+            "Test boundaries",
+            "Explain complexity"
+          ],
+          "hints": [
+            "What remains possible?",
+            "Why is the predicate ordered or monotonic?",
+            "Which bound should move?"
+          ],
+          "tags": [
+            "upper-bound",
+            "wrap-around"
+          ],
+          "source": {
+            "platform": "LeetCode",
+            "problemNumber": 744,
+            "problemTitle": "Find Smallest Letter Greater Than Target",
+            "url": "https://leetcode.com/problems/find-smallest-letter-greater-than-target/",
+            "pattern": "upper-bound",
+            "integration": "Paraphrased practice adaptation; solve the SEED version first, then compare the approach with the original LeetCode problem.",
+            "adaptationId": "LC744-ADAPT"
+          }
+        }
+      ]
+    }
+  }
 }

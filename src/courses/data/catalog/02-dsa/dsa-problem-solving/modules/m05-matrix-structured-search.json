@@ -12,55 +12,71 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m5-t1-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "Flatten conceptual row-major order when each row follows the previous row.",
-          "teachingGoal": "Explain why Row-Major Matrix Search is useful."
-        },
-        {
-          "pageId": "binary-search-new-m5-t1-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for Row-Major Matrix Search.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m5-t1-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Mapping",
-          "teachingGoal": "Trace the first example of Row-Major Matrix Search.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int rows=3,cols=4,k=9;System.out.println(k/cols+\" \"+k%cols);\n  }\n}\n"
+          "pageId": "t01-row-major-matrix-search-p1",
+          "title": "Binary search",
+          "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t01-row-major-matrix-search-1",
+            "title": "Concept Check: Row-Major Matrix Search",
+            "question": "Suppose the numbers 7, 5, 1, 8, 3, 6, 0, 9, 4, 2 are inserted in that order into an initially empty binary search tree. The binary search tree uses the reversal ordering on natural numbers i.e. 9 is assumed to be smallest and 0 is assumed to be largest. The in-order traversal of the resultant binary search tree is",
+            "options": [
+              {
+                "id": "A",
+                "text": "9, 8, 6, 4, 2, 3, 0, 1, 5, 7"
+              },
+              {
+                "id": "B",
+                "text": "0, 1, 2, 3, 4, 5, 6, 7, 8, 9"
+              },
+              {
+                "id": "C",
+                "text": "0, 2, 4, 3, 1, 6, 5, 9, 8, 7"
+              },
+              {
+                "id": "D",
+                "text": "9, 8, 7, 6, 5, 4, 3, 2, 1, 0"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Inorder traversal of a binary search tree always produces the keys in increasing order. In this question Reverse ordering of natural numbers are used i.e. 9 is assumed to be the smallest and 0 to be the largest. So the sequence in increasing order will be 9, 8, 7, 6, 5, 4, 3, 2, 1, 0. So, option (D) is correct."
           }
         },
         {
-          "pageId": "binary-search-new-m5-t1-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Search",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[][] a={{1,3,5,7},{10,11,16,20},{23,30,34,60}};System.out.println(a[1][2]);\n  }\n}\n"
+          "pageId": "t01-row-major-matrix-search-p2",
+          "title": "Binary Search Tree",
+          "content": "## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods      View all                            Python online compiler      JavaScript online compiler      SQL online compiler      Java online compiler      HTML online compiler      C online compiler      C++ online compiler      C# online compiler      PHP online compiler      Swift online compiler      Kotlin online compiler      TypeScript online compiler      Go online compiler      Rust online compiler      Scala online compiler      Dart online compiler      R online compiler      Ruby online compiler\n\n### Related Tutorials\n\nDS & Algorithms\n\nLinked list Data Structure\n\nDS & Algorithms\n\nPrim's Algorithm\n\nDS & Algorithms\n\nHeap Data Structure\n\nDS & Algorithms\n\nDeque Data Structure",
+          "checkpoint": {
+            "checkpointId": "cp-t01-row-major-matrix-search-2",
+            "title": "Concept Check: Row-Major Matrix Search",
+            "question": "Postorder traversal of a given binary search tree T produces following sequence of keys: \n3, 5, 7, 9, 4, 17, 16, 20, 18, 15, 14 \nWhich one of the following sequences of keys can be the result of an in-order traversal of the tree T?",
+            "options": [
+              {
+                "id": "A",
+                "text": "3, 4, 5, 7, 9, 14, 20, 18, 17, 16, 15"
+              },
+              {
+                "id": "B",
+                "text": "20, 18, 17, 16, 15, 14, 3, 4, 5, 7, 9"
+              },
+              {
+                "id": "C",
+                "text": "20, 18, 17, 16, 15, 14, 9, 7, 5, 4, 3"
+              },
+              {
+                "id": "D",
+                "text": "3, 4, 5, 7, 9, 14, 15, 16, 17, 18, 20"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Since Inorder traversal of a BST always gives elements in increasing order. For this question sorted order of keys will always be the in-order tree traversal for post-order traversal. \nSo, option (D) is correct."
           }
         },
         {
-          "pageId": "binary-search-new-m5-t1-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common Row-Major Matrix Search failures."
-        },
-        {
-          "pageId": "binary-search-new-m5-t1-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for Row-Major Matrix Search."
+          "pageId": "t01-row-major-matrix-search-notes",
+          "title": "Row-Major Matrix Search — Worked Notes",
+          "content": "Flatten conceptual row-major order when each row follows the previous row.\n\nStart from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -189,7 +205,12 @@
         }
       ],
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Matrix & Structured Search"
+      "_moduleTitle": "Matrix & Structured Search",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Binary search Last update: September 19, 2026 Created: June 3, 2022 Original Binary search Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most commo...",
+        "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---\n\n---\n\n## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials"
+      }
     },
     {
       "topicId": "t02-binary-search-within-rows",
@@ -199,55 +220,71 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m5-t2-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "When only rows are individually sorted, search each row or narrow candidate rows before searching.",
-          "teachingGoal": "Explain why Binary Search Within Rows is useful."
-        },
-        {
-          "pageId": "binary-search-new-m5-t2-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for Binary Search Within Rows.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m5-t2-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Row search",
-          "teachingGoal": "Trace the first example of Binary Search Within Rows.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] row={1,4,7,9};int x=7,l=0,r=row.length-1;while(l<=r){int m=(l+r)/2;if(row[m]==x){System.out.println(true);break;}if(row[m]<x)l=m+1;else r=m-1;}\n  }\n}\n"
+          "pageId": "t02-binary-search-within-rows-p1",
+          "title": "Binary search",
+          "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t02-binary-search-within-rows-1",
+            "title": "Concept Check: Binary Search Within Rows",
+            "question": "The preorder traversal of a binary search tree is 15, 10, 12, 11, 20, 18, 16, 19. Which one of the following is the postorder traversal of the tree ?",
+            "options": [
+              {
+                "id": "A",
+                "text": "10, 11, 12, 15, 16, 18, 19, 20"
+              },
+              {
+                "id": "B",
+                "text": "11, 12, 10, 16, 19, 18, 20, 15"
+              },
+              {
+                "id": "C",
+                "text": "20, 19, 18, 16, 15, 12, 11, 10"
+              },
+              {
+                "id": "D",
+                "text": "19, 16, 18, 20, 11, 12, 10, 15"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "The given preorder is - 15, 10, 12, 11, 20, 18, 16, 19. As we know that, the inorder traversal of a binary search tree (BST) results in a sorted list. So, the inorder traversal will be - 10, 11, 12, 15, 16, 18, 19, 20 BST By taking help of both the traversal we can design the required BST. Option (B) is correct."
           }
         },
         {
-          "pageId": "binary-search-new-m5-t2-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Row search",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] row={1,4,7,9};int x=7,l=0,r=row.length-1;while(l<=r){int m=(l+r)/2;if(row[m]==x){System.out.println(true);break;}if(row[m]<x)l=m+1;else r=m-1;}\n  }\n}\n"
+          "pageId": "t02-binary-search-within-rows-p2",
+          "title": "Binary Search Tree",
+          "content": "## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods      View all                            Python online compiler      JavaScript online compiler      SQL online compiler      Java online compiler      HTML online compiler      C online compiler      C++ online compiler      C# online compiler      PHP online compiler      Swift online compiler      Kotlin online compiler      TypeScript online compiler      Go online compiler      Rust online compiler      Scala online compiler      Dart online compiler      R online compiler      Ruby online compiler\n\n### Related Tutorials\n\nDS & Algorithms\n\nLinked list Data Structure\n\nDS & Algorithms\n\nPrim's Algorithm\n\nDS & Algorithms\n\nHeap Data Structure\n\nDS & Algorithms\n\nDeque Data Structure",
+          "checkpoint": {
+            "checkpointId": "cp-t02-binary-search-within-rows-2",
+            "title": "Concept Check: Binary Search Within Rows",
+            "question": "Which of the following traversal outputs the data in sorted order in a BST?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Preorder"
+              },
+              {
+                "id": "B",
+                "text": "Inorder"
+              },
+              {
+                "id": "C",
+                "text": "Postorder"
+              },
+              {
+                "id": "D",
+                "text": "Level order"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Inorder traversal of a BST outputs data in sorted order."
           }
         },
         {
-          "pageId": "binary-search-new-m5-t2-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common Binary Search Within Rows failures."
-        },
-        {
-          "pageId": "binary-search-new-m5-t2-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for Binary Search Within Rows."
+          "pageId": "t02-binary-search-within-rows-notes",
+          "title": "Binary Search Within Rows — Worked Notes",
+          "content": "When only rows are individually sorted, search each row or narrow candidate rows before searching.\n\nStart from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -303,7 +340,12 @@
         "minimumPracticeSolved": 1
       },
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Matrix & Structured Search"
+      "_moduleTitle": "Matrix & Structured Search",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Binary search Last update: September 19, 2026 Created: June 3, 2022 Original Binary search Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most commo...",
+        "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---\n\n---\n\n## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials"
+      }
     },
     {
       "topicId": "t03-count-x-in-a-matrix",
@@ -313,55 +355,76 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m5-t3-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "Turn kth-value queries into a monotonic count predicate.",
-          "teachingGoal": "Explain why Count <= X in a Matrix is useful."
-        },
-        {
-          "pageId": "binary-search-new-m5-t3-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for Count <= X in a Matrix.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m5-t3-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Count",
-          "teachingGoal": "Trace the first example of Count <= X in a Matrix.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] row={1,5,9};int x=5,l=0,r=row.length;while(l<r){int m=(l+r)/2;if(row[m]<=x)l=m+1;else r=m;}System.out.println(l);\n  }\n}\n"
+          "pageId": "t03-count-x-in-a-matrix-p1",
+          "title": "Count 1's in a sorted binary array",
+          "content": "## Count 1's in a sorted binary array\n\nGiven a binary array arr[] of size n, which is sorted in non-increasing order, count the number of 1's in it.\n\nExamples:\n\n> Input: arr[] = [1, 1, 0, 0, 0, 0, 0]\n> Output: 2\n> Explanation: Count of 1's in the given array is 2.\n> Input: arr[] = [1, 1, 1, 1, 1, 1, 1]\n> Output: 7\n> Explanation: All elements in the array are 1.\n> Input: arr[] = [0, 0, 0, 0, 0, 0, 0]\n> Output: 0\n> Explanation: The array contains no 1s.\n\nTable of Content\n\n- [Naive approach] Using linear Search - O(n) Time and O(1) Space\n- [Expected Approach] Using Binary Search - O(log n) Time and O(1) Space\n\n### [Naive approach] Using linear Search - O(n) Time and O(1) Space\n\n> Since all the 1s appear before the 0s, traverse the array from left to right and count each 1.\n> - If the current element is 1, increment the count.\n> - As soon as a 0 is found, stop the traversal because all remaining elements are also 0.\n> - Return the count of 1s.\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint countOnes(vector<int> &arr) {\n    int count = 0;\n    for (int num : arr) {\n        if (num == 1) count++;\n        else break;\n    }\n    return count;\n}\n\nint main() {\n    vector<int> arr = {1, 1, 1, 1, 0, 0, 0};\n    cout << countOnes(arr);\n    return 0;\n}\n```\n\n`  C  `\n```cpp\n#include <stdio.h>\n\nint countOnes(int arr[], int n) {\n    int count = 0;\n\n    for (int i = 0; i < n; i++) {\n        if (arr[i] == 1)\n            count++;\n        else\n            break;\n    }\n\n    return count;\n}\n\nint main() {\n    int arr[] = {1, 1, 1, 1, 0, 0, 0};\n    int n = sizeof(arr) / sizeof(arr[0]);\n\n    printf(\"%d\", countOnes(arr, n));\n\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nclass GfG {\n\n    static int countOnes(int[] arr) {\n        int count = 0;\n        for (int num : arr) {\n            if (num == 1) count++;\n            else break;\n        }\n        return count;\n    }\n\n    public static void main(String[] args) {\n        int[] arr = {1, 1, 1, 1, 0, 0, 0};\n        System.out.println(countOnes(arr));\n    }\n}\n```\n\n`  Python  `\n```cpp\ndef countOnes(arr):\n    count = 0\n    for num in arr:\n        if num == 1:\n            count += 1\n        else:\n            break\n    return count\n\narr = [1, 1, 1, 1, 0, 0, 0]\nprint(countOnes(arr))\n```\n\n`  C#  `\n```cpp\nusing System;\n\nclass GfG\n{\n    static int countOnes(int[] arr)\n    {\n        int count = 0;\n        foreach (int num in arr)\n        {\n            if (num == 1)\n                count++;\n            else\n                break;\n        }\n        return count;\n    }\n\n    static void Main()\n    {\n        int[] arr = { 1, 1, 1, 1, 0, 0, 0 };\n        Console.WriteLine(countOnes(arr));\n    }\n}\n```\n\n`  JavaScript  `\n```cpp\nfunction countOnes(arr) {\n    let count = 0;\n    for (let num of arr) {\n        if (num === 1) count++;\n        else break;\n    }\n    return count;\n}\n\nconst arr = [1, 1, 1, 1, 0, 0, 0];\nconsole.log(countOnes(arr));\n```\n\n` [/GFGTABS]\n**Output**\n```cpp\n4\n```\n\n### [Expected Approach] Using Binary Search - O(log n) Time and O(1) Space\n\n> Since the array contains all 1s followed by all 0s, the position of the last 1 can be found using Binary Search.\n> - If arr[mid] is 0, the last 1 must be on the left side, so move high to mid - 1.\n> - If arr[mid] is 1, check whether it is the last 1.\n> - If mid is the last index or arr[mid + 1] is 0, then mid + 1 is the count of 1s.\n> - Otherwise, the last 1 lies on the right side, so move low to mid + 1.\n\nConsider the input array: arr[] = [1, 1, 1, 1, 0, 0, 0]\n\n- Initially, low = 0 and high = 6.\n- Calculate mid = (0 + 6) / 2 = 3.\n- arr[3] is 1.\n- The next element, arr[4], is 0, so arr[3] is the last 1.\n- Therefore, return mid + 1 = 4.\n\nHence, the array contains 4 ones.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t03-count-x-in-a-matrix-1",
+            "title": "Concept Check: Count <= X in a Matrix",
+            "question": "A program takes as input a balanced binary search tree with n leaf nodes and computes the value of a function g(x) for each node x. If the cost of computing g(x) is min{no. of leaf-nodes in left-subtree of x, no. of leaf-nodes in right-subtree of x} then the worst-case time complexity of the program is",
+            "options": [
+              {
+                "id": "A",
+                "text": "Θ(n)"
+              },
+              {
+                "id": "B",
+                "text": "Θ(nLogn)"
+              },
+              {
+                "id": "C",
+                "text": "Θ(n 2 )"
+              },
+              {
+                "id": "D",
+                "text": "Θ(n 2 log n)"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "The recurrence relation for the recursive function is T(N) = 2 * T(N/2) + n/2 Where N is the total no. of nodes in the tree. T(N) = 2 * (2*T(N/2) + n/2) + n/2 = 4 * T(N/2) + 3(n/2) Solve this till T(1) i.e. till we reach the root. T(N) = c * T(N / 2^i) + (2*i - 1) * (n/2) Where i = lg(N) = lg((2n - 1) / 2) O(c * T(N / 2^i) + (2*i - 1) * (n/2)) reduces to O((2*i - 1) * (n/2)) O((2*( lg((2n - 1) / 2)) - 1) * (n/2)) ...sub the value of i. O(n * ln(n))"
           }
         },
         {
-          "pageId": "binary-search-new-m5-t3-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Count",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] row={1,5,9};int x=5,l=0,r=row.length;while(l<r){int m=(l+r)/2;if(row[m]<=x)l=m+1;else r=m;}System.out.println(l);\n  }\n}\n"
+          "pageId": "t03-count-x-in-a-matrix-p2",
+          "title": "Search for connected components in a graph",
+          "content": "## Search for connected components in a graph\n\nLast update: December 28, 2025 Created: October 4, 2016    Translated   From: e-maxx.ru\n\n## Search for connected components in a graph\n\nGiven an undirected graph $G$ with $n$ nodes and $m$ edges. We are required to find in it all the connected components, i.e, several groups of vertices such that within a group each vertex can be reached from another and no path exists between different groups.\n\n## An algorithm for solving the problem\n\n-\n\nTo solve the problem, we can use Depth First Search or Breadth First Search.\n-\n\nIn fact, we will be doing a series of rounds of DFS: The first round will start from first node and all the nodes in the first connected component will be traversed (found). Then we find the first unvisited node of the remaining nodes, and run Depth First Search on it, thus finding a second connected component. And so on, until all the nodes are visited.\n-\n\nThe total asymptotic running time of this algorithm is $O(n + m)$ : In fact, this algorithm will not run on the same vertex twice, which means that each edge will be seen exactly two times (at one end and at the other end).\n\n## Implementation\n\n```cpp\nint n;\nvector<vector<int>> adj;\nvector<bool> used;\nvector<int> comp;\n\nvoid dfs(int v) {\n    used[v] = true;\n    comp.push_back(v);\n    for (int u : adj[v]) {\n        if (!used[u])\n            dfs(u);\n    }\n}\n\nvoid find_comps() {\n    used.assign(n, false);\n    for (int v = 0; v < n; ++v) {\n        if (!used[v]) {\n            comp.clear();\n            dfs(v);\n            cout << \"Component:\" ;\n            for (int u : comp)\n                cout << ' ' << u;\n            cout << endl ;\n        }\n    }\n}\n```\n\n-\n\nThe most important function that is used is `find_comps()` which finds and displays connected components of the graph.\n-\n\nThe graph is stored in adjacency list representation, i.e `adj[v]` contains a list of vertices that have edges from the vertex `v`.\n-\n\nVector `comp` contains a list of nodes in the current connected component.",
+          "checkpoint": {
+            "checkpointId": "cp-t03-count-x-in-a-matrix-2",
+            "title": "Concept Check: Count <= X in a Matrix",
+            "question": "Consider the same code as given in above question. What does the function print() do in general? \n \nThe function print() receives root of a Binary Search Tree (BST) and a positive integer k as arguments. \n \n\nC\n\n```\n// A BST node\nstruct node {\n int data;\n struct node *left, *right;\n};\n\nint count = 0;\n\nvoid print(struct node *root, int k)\n{\n if (root != NULL && count <= k)\n {\n print(root->right, k);\n count++;\n if (count == k)\n printf(\"%d \", root->data);\n print(root->left, k);\n }\n}\n\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "Prints the kth smallest element in BST"
+              },
+              {
+                "id": "B",
+                "text": "Prints the kth largest element in BST"
+              },
+              {
+                "id": "C",
+                "text": "Prints the leftmost node at level k from root"
+              },
+              {
+                "id": "D",
+                "text": "Prints the rightmost node at level k from root"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "The function basically does reverse inorder traversal of the given Binary Search Tree. The reverse inorder traversal produces data in reverse sorted order. Whenever a nod is visited, count is incremented by 1 and data of a node is printed only when count becomes k."
           }
         },
         {
-          "pageId": "binary-search-new-m5-t3-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common Count <= X in a Matrix failures."
+          "pageId": "t03-count-x-in-a-matrix-p3",
+          "title": "Iterative implementation of the code¶",
+          "content": "## Iterative implementation of the code\n\nDeeply recursive functions are in general bad. Every single recursive call will require a little bit of memory in the stack, and per default programs only have a limited amount of stack space. So when you do a recursive DFS over a connected graph with millions of nodes, you might run into stack overflows.\n\nIt is always possible to translate a recursive program into an iterative program, by manually maintaining a stack data structure. Since this data structure is allocated on the heap, no stack overflow will occur.\n```cpp\nint n;\nvector<vector<int>> adj;\nvector<bool> used;\nvector<int> comp;\n\nvoid dfs(int v) {\n    stack<int> st;\n    st.push(v);\n\n    while (!st.empty()) {\n        int curr = st.top();\n        st.pop();\n        if (!used[curr]) {\n            used[curr] = true;\n            comp.push_back(curr);\n            for (int i = adj[curr].size() - 1; i >= 0; i--) {\n                st.push(adj[curr][i]);\n            }\n        }\n    }\n}\n\nvoid find_comps() {\n    used.assign(n, false);\n    for (int v = 0; v < n ; ++v) {\n        if (!used[v]) {\n            comp.clear();\n            dfs(v);\n            cout << \"Component:\" ;\n            for (int u : comp)\n                cout << ' ' << u;\n            cout << endl ;\n        }\n    }\n}\n```\n\n## Practice Problems\n\n- SPOJ: CT23E\n- Main: GERALD07\n- CSES : Building Roads\n\n Contributors:\n\n  - jakobkogler (29.91%)\n  - pratikkumar399 (26.17%)\n  - saurabh0402 (25.23%)\n  - adamant-pwn (5.61%)\n  - gabrielsimoes (3.74%)\n  - sunil-sangwan (2.8%)\n  - het-t (1.87%)\n  - nhuhoang0701 (1.87%)\n  - vedant-z (0.93%)\n  - aryamanjain-scifin (0.93%)\n  - RodionGork (0.93%)"
         },
         {
-          "pageId": "binary-search-new-m5-t3-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for Count <= X in a Matrix."
+          "pageId": "t03-count-x-in-a-matrix-notes",
+          "title": "Count <= X in a Matrix — Worked Notes",
+          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -417,7 +480,322 @@
         "minimumPracticeSolved": 1
       },
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Matrix & Structured Search"
+      "_moduleTitle": "Matrix & Structured Search",
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Count 1's in a sorted binary array Given a binary array arr[] of size n, which is sorted in non-increasing order, count the number of 1's in it. Examples: Input: arr[] = [1, 1, 0, 0, 0, 0, 0] Output: 2 Explanation: Count...",
+        "content": "## Count 1's in a sorted binary array\n\nGiven a binary array arr[] of size n, which is sorted in non-increasing order, count the number of 1's in it.\n\nExamples:\n\n> Input: arr[] = [1, 1, 0, 0, 0, 0, 0]\n> Output: 2\n> Explanation: Count of 1's in the given array is 2.\n> Input: arr[] = [1, 1, 1, 1, 1, 1, 1]\n> Output: 7\n> Explanation: All elements in the array are 1.\n> Input: arr[] = [0, 0, 0, 0, 0, 0, 0]\n> Output: 0\n> Explanation: The array contains no 1s.\n\nTable of Content\n\n- [Naive approach] Using linear Search - O(n) Time and O(1) Space\n- [Expected Approach] Using Binary Search - O(log n) Time and O(1) Space\n\n### [Naive approach] Using linear Search - O(n) Time and O(1) Space\n\n> Since all the 1s appear before the 0s, traverse the array from left to right and count each 1.\n> - If the current element is 1, increment the count.\n> - As soon as a 0 is found, stop the traversal because all remaining elements are also 0.\n> - Return the count of 1s.\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint countOnes(vector<int> &arr) {\n    int count = 0;\n    for (int num : arr) {\n        if (num == 1) count++;\n        else break;\n    }\n    return count;\n}\n\nint main() {\n    vector<int> arr = {1, 1, 1, 1, 0, 0, 0};\n    cout << countOnes(arr);\n    return 0;\n}\n```\n\n`  C  `\n```cpp\n#include <stdio.h>\n\nint countOnes(int arr[], int n) {\n    int count = 0;\n\n    for (int i = 0; i < n; i++) {\n        if (arr[i] == 1)\n            count++;\n        else\n            break;\n    }\n\n    return count;\n}\n\nint main() {\n    int arr[] = {1, 1, 1, 1, 0, 0, 0};\n    int n = sizeof(arr) / sizeof(arr[0]);\n\n    printf(\"%d\", countOnes(arr, n));\n\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nclass GfG {\n\n    static int countOnes(int[] arr) {\n        int count = 0;\n        for (int num : arr) {\n            if (num == 1) count++;\n            else break;\n        }\n        return count;\n    }\n\n    public static void main(String[] args) {\n        int[] arr = {1, 1, 1, 1, 0, 0, 0};\n        System.out.println(countOnes(arr));\n    }\n}\n```\n\n`  Python  `\n```cpp\ndef countOnes(arr):\n    count = 0\n    for num in arr:\n        if num == 1:\n            count += 1\n        else:\n            break\n    return count\n\narr = [1, 1, 1, 1, 0, 0, 0]\nprint(countOnes(arr))\n```\n\n`  C#  `\n```cpp\nusing System;\n\nclass GfG\n{\n    static int countOnes(int[] arr)\n    {\n        int count = 0;\n        foreach (int num in arr)\n        {\n            if (num == 1)\n                count++;\n            else\n                break;\n        }\n        return count;\n    }\n\n    static void Main()\n    {\n        int[] arr = { 1, 1, 1, 1, 0, 0, 0 };\n        Console.WriteLine(countOnes(arr));\n    }\n}\n```\n\n`  JavaScript  `\n```cpp\nfunction countOnes(arr) {\n    let count = 0;\n    for (let num of arr) {\n        if (num === 1) count++;\n        else break;\n    }\n    return count;\n}\n\nconst arr = [1, 1, 1, 1, 0, 0, 0];\nconsole.log(countOnes(arr));\n```\n\n` [/GFGTABS]\n**Output**\n```cpp\n4\n```\n\n### [Expected Approach] Using Binary Search - O(log n) Time and O(1) Space\n\n> Since the array contains all 1s followed by all 0s, the position of the last 1 can be found using Binary Search.\n> - If arr[mid] is 0, the last 1 must be on the left side, so move high to mid - 1.\n> - If arr[mid] is 1, check whether it is the last 1.\n> - If mid is the last index or arr[mid + 1] is 0, then mid + 1 is the count of 1s.\n> - Otherwise, the last 1 lies on the right side, so move low to mid + 1.\n\nConsider the input array: arr[] = [1, 1, 1, 1, 0, 0, 0]\n\n- Initially, low = 0 and high = 6.\n- Calculate mid = (0 + 6) / 2 = 3.\n- arr[3] is 1.\n- The next element, arr[4], is 0, so arr[3] is the last 1.\n- Therefore, return mid + 1 = 4.\n\nHence, the array contains 4 ones.\n\n---\n\n---\n\n## Search for connected components in a graph\n\nLast update: December 28, 2025 Created: October 4, 2016    Translated   From: e-maxx.ru\n\n## Search for connected components in a graph\n\nGiven an undirected graph $G$ with $n$ nodes and $m$ edges. We are required to find in it all the connected components, i.e, several groups of vertices such that within a group each vertex can be reached from another and no path exists between different groups.\n\n## An algorithm for solving the problem\n\n-\n\nTo solve the problem, we can use Depth First Search or Breadth First Search.\n-\n\nIn fact, we will be doing a series of rounds of DFS: The first round will start from first node and all the nodes in the first connected component will be traversed (found). Then we find the first unvisited node of the remaining nodes, and run Depth First Search on it, thus finding a second connected component. And so on, until all the nodes are visited.\n-\n\nThe total asymptotic running time of this algorithm is $O(n + m)$ : In fact, this algorithm will not run on the same vertex twice, which means that each edge will be seen exactly two times (at one end and at the other end).\n\n## Implementation\n\n```cpp\nint n;\nvector<vector<int>> adj;\nvector<bool> used;\nvector<int> comp;\n\nvoid dfs(int v) {\n    used[v] = true;\n    comp.push_back(v);\n    for (int u : adj[v]) {\n        if (!used[u])\n            dfs(u);\n    }\n}\n\nvoid find_comps() {\n    used.assign(n, false);\n    for (int v = 0; v < n; ++v) {\n        if (!used[v]) {\n            comp.clear();\n            dfs(v);\n            cout << \"Component:\" ;\n            for (int u : comp)\n                cout << ' ' << u;\n            cout << endl ;\n        }\n    }\n}\n```\n\n-"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m05-matrix-structured-search",
+    "title": "Module Assessment: Matrix & Structured Search",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Algorithmic MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-dsa-problem-solving-05-q1",
+          "question": "Consider the same code as given in above question. What does the function print() do in general? \n \nThe function print() receives root of a Binary Search Tree (BST) and a positive integer k as arguments. \n \n\nC\n\n```\n// A BST node\nstruct node {\n int data;\n struct node *left, *right;\n};\n\nint count = 0;\n\nvoid print(struct node *root, int k)\n{\n if (root != NULL && count <= k)\n {\n print(root->right, k);\n count++;\n if (count == k)\n printf(\"%d \", root->data);\n print(root->left, k);\n }\n}\n\n```",
+          "options": [
+            "Prints the kth smallest element in BST",
+            "Prints the kth largest element in BST",
+            "Prints the leftmost node at level k from root",
+            "Prints the rightmost node at level k from root"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The function basically does reverse inorder traversal of the given Binary Search Tree. The reverse inorder traversal produces data in reverse sorted order. Whenever a nod is visited, count is incremented by 1 and data of a node is printed only when count becomes k.",
+          "tags": [
+            "top-mcqs-on-binary-search-tree-bst-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-05-q2",
+          "question": "Consider the following code snippet in C. The function print() receives root of a Binary Search Tree (BST) and a positive integer k as arguments. \n \n\nC\n\n```\n// A BST node\nstruct node {\n int data;\n struct node *left, *right;\n};\n\nint count = 0;\n\nvoid print(struct node *root, int k)\n{\n if (root != NULL && count <= k)\n {\n print(root->right, k);\n count++;\n if (count == k)\n printf(\"%d \", root->data);\n print(root->left, k);\n }\n}\n\n```\n\nWhat is the output of print(root, 3) where root represent root of the following BST. \n\n```\n 15 \n / \\\\ \n 10 20 \n / \\\\ / \\\\ \n 8 12 16 25 \n\n```",
+          "options": [
+            "10",
+            "16",
+            "20",
+            "20 10"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The code mainly finds out k'th largest element in BST, see K’th Largest Element in BST for details.",
+          "tags": [
+            "top-mcqs-on-binary-search-tree-bst-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-05-q3",
+          "question": "Postorder traversal of a given binary search tree, T produces the following sequence of keys \n 10, 9, 23, 22, 27, 25, 15, 50, 95, 60, 40, 29 \nWhich one of the following sequences of keys can be the result of an in-order traversal of the tree T? (GATE CS 2005)",
+          "options": [
+            "9, 10, 15, 22, 23, 25, 27, 29, 40, 50, 60, 95",
+            "9, 10, 15, 22, 40, 50, 60, 95, 23, 25, 27, 29",
+            "29, 15, 9, 10, 25, 22, 23, 27, 40, 60, 50, 95",
+            "95, 50, 60, 40, 27, 23, 22, 25, 10, 9, 15, 29"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Inorder traversal of a BST always gives elements in increasing order. Among all four options, a) is the only increasing order sequence.",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-05-q4",
+          "question": "What is the return value of following function for arr[] = {9, 12, 2, 11, 2, 2, 10, 9, 12, 10, 9, 11, 2} and n is size of this array. \n\nC++\n\n```\nint fun(int arr[], int n) {\n int x = arr[0];\n for (int i = 1; i < n; i++)\n x = x ^ arr[i];\n return x;\n}\n\n```\n\nC\n\n```\nint fun(int arr[], int n)\n{\n int x = arr[0];\n for (int i = 1; i < n; i++)\n x = x ^ arr[i];\n return x;\n}\n\n```\n\nJava\n\n```\npublic int fun(int[] arr) {\n int x = arr[0];\n for (int i = 1; i < arr.length; i++)\n x = x ^ arr[i];\n return x;\n}\n\n```\n\nPython\n\n```\ndef fun(arr):\n x = arr[0]\n for i in range(1, len(arr)):\n x ^= arr[i]\n return x\n\n```\n\nJavaScript\n\n```\nfunction fun(arr) {\n let x = arr[0];\n for (let i = 1; i < arr.length; i++)\n x ^= arr[i];\n return x;\n}\n\n```",
+          "options": [
+            "0",
+            "9",
+            "12",
+            "2"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Note that 9 is the only element with odd occurrences, all other elements have even occurrences. If the input array has all elements with even occurrences except one, then the function returns the only element with odd occurrences. Note that XORing an element with itself results in 0 and XOR of 0 with a number x is equal to x. Hence option (B) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-bitwise-algorithms-and-bit-manipulations-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-05-q5",
+          "question": "A binary search tree contains the numbers 1, 2, 3, 4, 5, 6, 7, 8. When the tree is traversed in pre-order and the values in each node printed out, the sequence of values obtained is 5, 3, 1, 2, 4, 6, 8, 7. If the tree is traversed in post-order, the sequence obtained would be",
+          "options": [
+            "8, 7, 6, 5, 4, 3, 2, 1",
+            "1, 2, 3, 4, 8, 7, 6, 5",
+            "2, 1, 4, 3, 6, 7, 8, 5",
+            "2, 1, 4, 3, 7, 8, 6, 5"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Please see this link for more details http://www.geeksforgeeks.org/construct-tree-from-given-inorder-and-preorder-traversal/",
+          "tags": [
+            "top-mcqs-on-tree-traversal-with-interview-question-and-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-05-q6",
+          "question": "In a 2D array `int[][] matrix = {{1, 2}, {3, 4}}`, what is `matrix[1][0]`?",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Row index 1 is {3, 4}, col index 0 is 3.",
+          "tags": [
+            "elitemidtest1"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-05-q7",
+          "question": "An element in an array X is called a leader if it is greater than all elements to the right of it in X. The best algorithm to find all leaders in an array (GATE CS 2006)",
+          "options": [
+            "Solves it in linear time using a left to right pass of the array",
+            "Solves it in linear time using a right to left pass of the array",
+            "Solves it using divide and conquer in time 8(nlogn)",
+            "Solves it in time 8(n2)"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Please see this for explanation.",
+          "tags": [
+            "top-mcqs-on-algorithms-in-dsa-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-05-q8",
+          "question": "Let A be a matrix of size n x n. Consider the following program. What is the expected output? \n\nC++\n\n```\nvoid fun(int A[][N])\n{\n for (int i = 0; i < N; i++)\n for (int j = i + 1; j < N; j++)\n swap(A[i][j], A[j][i]);\n}\n\n```",
+          "options": [
+            "Matrix A",
+            "Diagonal Of matrix A",
+            "Transpose of matrix A",
+            "None"
+          ],
+          "correctAnswer": 2,
+          "explanation": "In the above program, we are just swapping(arr[i][j]) to arr[j][i]). That means row will become column and column will become row. That means the Transpose of the graph. Hence (C) is the correct output.",
+          "tags": [
+            "top-mcqs-on-array-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-05-q9",
+          "question": "We are given a set of n distinct elements and an unlabelled binary tree with n nodes. In how many ways can we populate the tree with the given set so that it becomes a binary search tree? (GATE CS 2011)",
+          "options": [
+            "0",
+            "1",
+            "n!",
+            "(1/(n+1)).2nCn"
+          ],
+          "correctAnswer": 3,
+          "explanation": "There is only one way. The minimum value has to go to the leftmost node and the maximum value to the rightmost node. Recursively, we can define for other nodes. Additionally, the number of distinct binary search trees possible for n nodes is similar to counting the number of distinct binary trees possible for n nodes assuming nodes are unlabeled. Hence, this value will also be 2nCn/(n+1).",
+          "tags": [
+            "top-mcqs-on-binary-search-tree-bst-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-05-q10",
+          "question": "The following numbers are inserted into an empty binary search tree in the given order: 10, 1, 3, 5, 15, 12, 16. What is the height of the binary search tree (the height is the maximum distance of a leaf node from the root)? (GATE CS 2004)",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "6"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Constructed binary search tree will be.",
+          "tags": [
+            "top-mcqs-on-binary-search-tree-bst-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-05-q11",
+          "question": "What are the worst-case complexities of insertion and deletion of a key in a binary search tree?",
+          "options": [
+            "Θ(logn) for both insertion and deletion",
+            "Θ(n) for both insertion and deletion",
+            "Θ(n) for insertion and Θ(logn) for deletion",
+            "Θ(logn) for insertion and Θ(n) for deletion"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The time taken by search, insert and delete on a BST is always proportional to height of BST . Height may become O(n) in worst case.",
+          "tags": [
+            "top-mcqs-on-binary-search-tree-bst-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-05-q12",
+          "question": "The number of ways in which the numbers 1, 2, 3, 4, 5, 6, 7 can be inserted in an empty binary search tree, such that the resulting tree has height 6, is _____________ Note: The height of a tree with a single node is 0. [This question was originally a Fill-in-the-Blanks question]",
+          "options": [
+            "2",
+            "4",
+            "64",
+            "32"
+          ],
+          "correctAnswer": 2,
+          "explanation": "To get height 6, we need to put either 1 or 7 at root. So count can be written as T(n) = 2*T(n-1) with T(1) = 1 7 / [1..6] 1 \\\\ [2..7] Therefore count is 2 6 = 64 Another Explanation: Consider these cases, 1 2 3 4 5 6 7 1 2 3 4 5 7 6 1 7 6 5 4 3 2 1 7 6 5 4 2 3 7 6 5 4 3 2 1 7 6 5 4 3 1 2 7 1 2 3 4 5 6 7 1 2 3 4 6 5 For height 6, we have 2 choices. Either we select the root as 1 or 7. Suppose we select 7. Now, we have 6 nodes and remaining height = 5. So, now we have 2 ways to select root for this sub-tree also. Now, we keep on repeating the same procedure till remaining height = 1 For this last case also, we have 2 ways. Therefore, total number of ways = 2 6 = 64",
+          "tags": [
+            "top-mcqs-on-binary-search-tree-bst-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-05-q13",
+          "question": "A binary search tree in which every non-leaf node has non-empty left and right subtrees is called a strictly binary tree. Such a tree with 19 leaves :",
+          "options": [
+            "cannot have more than 37 nodes",
+            "has exactly 37 nodes",
+            "has exactly 35 nodes",
+            "cannot have more than 35 nodes"
+          ],
+          "correctAnswer": 1,
+          "explanation": "2(n)-1 where n is the for the leaves nodes. So by that way we have exactly 37 nodes. \n \nOption (B) is correct.",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-05-q14",
+          "question": "The in-order and pre-order traversal of a binary tree are d b e a f c g and a b d e c f g respectively. The post order traversal of a binary tree is",
+          "options": [
+            "e d b g f c a",
+            "e d b f g c a",
+            "d e b f g c a",
+            "d e f g b c a"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: d e b f g c a",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-05-q15",
+          "question": "Consider a node X in a Binary Tree. Given that X has two children, let Y be Inorder successor of X. Which of the following is true about Y?",
+          "options": [
+            "Y has no right child",
+            "Y has no left child",
+            "Y has both children",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Since X has both children, Y must be leftmost node in right child of X.",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Coding Challenges",
+      "totalProblems": 1,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "LC074-ADAPT",
+          "questionId": "LC074-ADAPT",
+          "title": "Search a 2D Matrix",
+          "difficulty": "Medium",
+          "description": "Search a row-major sorted matrix as if it were a single sorted array.",
+          "problemStatement": "Search a row-major sorted matrix as if it were a single sorted array.",
+          "constraints": [
+            "Follow the stated input size and complexity target."
+          ],
+          "inputFormat": "Rows, columns, matrix values, target.",
+          "outputFormat": "true or false.",
+          "sampleTestCases": [
+            {
+              "input": "3 4\n1 3 5 7\n10 11 16 20\n23 30 34 60\n3",
+              "output": "true",
+              "explanation": "3 occurs in the matrix."
+            }
+          ],
+          "hiddenTestCases": [
+            {
+              "input": "3 4\n1 3 5 7\n10 11 16 20\n23 30 34 60\n13",
+              "output": "false",
+              "explanation": "13 is absent."
+            }
+          ],
+          "boilerPlates": {
+            "Java": "import java.util.*;\npublic class Main { public static void main(String[] args) { } }"
+          },
+          "referenceSolution": {
+            "language": "Java",
+            "version": "17",
+            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Scanner s=new Scanner(System.in); int rows=s.nextInt(),cols=s.nextInt(); int[] a=new int[rows*cols]; for(int i=0;i<a.length;i++)a[i]=s.nextInt(); int x=s.nextInt(); int l=0,r=a.length-1; boolean ok=false; while(l<=r){int m=(l+r)/2; if(a[m]==x){ok=true;break;} if(a[m]<x)l=m+1;else r=m-1;} System.out.println(ok);\n  }\n}\n"
+          },
+          "editorial": "Map flat index k to row k/cols and column k%cols.",
+          "learningSequence": [
+            "Understand",
+            "Identify search space",
+            "Write invariant",
+            "Dry run",
+            "Implement",
+            "Test boundaries",
+            "Explain complexity"
+          ],
+          "hints": [
+            "What remains possible?",
+            "Why is the predicate ordered or monotonic?",
+            "Which bound should move?"
+          ],
+          "tags": [
+            "matrix",
+            "index-mapping"
+          ],
+          "source": {
+            "platform": "LeetCode",
+            "problemNumber": 74,
+            "problemTitle": "Search a 2D Matrix",
+            "url": "https://leetcode.com/problems/search-a-2d-matrix/",
+            "pattern": "matrix",
+            "integration": "Paraphrased practice adaptation; solve the SEED version first, then compare the approach with the original LeetCode problem.",
+            "adaptationId": "LC074-ADAPT"
+          }
+        }
+      ]
+    }
+  }
 }

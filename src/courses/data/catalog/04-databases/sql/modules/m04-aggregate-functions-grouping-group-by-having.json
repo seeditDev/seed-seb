@@ -368,18 +368,9 @@
       "miniProjectPrompt": "Build a small report from this topic's dataset. Start with the simplest query that returns the required rows, then add only the clauses needed for filtering, relationships, aggregation, or presentation.",
       "pages": [
         {
-          "pageId": "p-sql-m3-t1-concept",
-          "title": "Concept: SQL Lesson 9: Queries with expressions",
-          "content": "### What you'll learn\n- Compute values in a SELECT list.\n- Use arithmetic operators.\n- Create readable aliases with AS.\n- Use expressions across joined tables.\n\n### Why this matters\nSQL is easiest to master when you connect each clause to a concrete change in the result set. This lesson uses the live database already attached to the exercise, so you can run the examples and inspect the result.\n\n### Rule of thumb\n`SELECT expression AS alias FROM table;`",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "The best approach starts from the requested result and uses only the SQL clauses needed to produce it."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT title, (domestic_sales + international_sales) / 1000000.0 AS gross_millions FROM movies JOIN boxoffice ON movies.id = boxoffice.movie_id;"
-          },
+          "pageId": "t01-sql-lesson-9-queries-with-expressions-p1",
+          "title": "SQL GROUP BY",
+          "content": "## SQL GROUP BY\n\nThe SQL GROUP BY clause is used to arrange identical data into groups based on one or more columns. It is commonly used with aggregate functions like COUNT(), SUM(), AVG(), MAX() and MIN() to perform calculations on each group of data.\n\nExample: First, we will create a demo SQL database and table, on which we will use the GROUP BY command.\n\nQuery:\n```sql\nSELECT department, SUM(salary) AS total_salary\nFROM employees\nGROUP BY department;\n```\n\nOutput:\n\n- Groups all employee records based on their department.\n- Calculates and returns total salary for each department.\n\n### Syntax\n\n```sql\nSELECT column1, aggregate_function(column2)\nFROM table_name\nWHERE condition\nGROUP BY column1, column2;\n```\n\n- aggregate_function: function used for aggregation, e.g., SUM(), AVG(), COUNT().\n- table_name: name of the table from which data is selected.\n- condition: Optional condition to filter rows before grouping (used with WHERE).\n- column1, column2: Columns on which the grouping is applied.\n\n## Working\n\nLet's assume we have a students table. We will use sample data to understand how GROUP BY groups rows and works with aggregate functions.\n\n### Example 1: Group By a Single Column\n\nGROUP BY combines rows with the same value. Here, we group students by subject.\n\nQuery:\n```sql\nSELECT subject, COUNT(*) AS student_count\nFROM students\nGROUP BY subject;\n```\n\nOutput:\n\n- Groups students by subject.\n- Counts students in each group.\n\n### Example 2: Group By Multiple Columns\n\nHere, we group rows by both subject and year.\n\nQuery:\n```sql\nSELECT subject, year, COUNT(*) AS student_count\nFROM students\nGROUP BY subject, year;\n```\n\nOutput:\n\n- Groups rows by subject and year.\n- Counts rows in each group.\n\n## HAVING Clause with GROUP BY\n\nHAVING filters grouped results using aggregate functions.\n\n### Example 1: Filter by Total Salary\n\nHere, we return age groups with total salary above 50,000.\n```sql\nSELECT age, SUM(salary) AS total_salary\nFROM employees\nGROUP BY age\nHAVING SUM(salary) > 50000;\n```\n\nOutput:\n\n- Groups employees by age.\n- Returns groups with total salary above 50,000.\n\n### Example 2: Filter by Average Salary\n\nHere, we return age groups with average salary above 60,000.\n```sql\nSELECT age, AVG(salary) AS average_salary\nFROM employees\nGROUP BY age\nHAVING AVG(salary) > 60000;\n```\n\nOutput:\n\n- Groups employees by age.\n- Returns groups with average salary above 60,000.\n\n---\n\n## SQL Aggregate Functions\n\n## SQL Aggregate Functions\n\n    Share",
           "checkpoint": {
             "checkpointId": "cp-sql-m3-t1-concept",
             "question": "Which approach best matches the goal of this lesson?",
@@ -394,18 +385,9 @@
           }
         },
         {
-          "pageId": "p-sql-m3-t1-trace",
-          "title": "Worked example: trace the query",
-          "content": "Let's trace this example step by step.\n\n**Task:** Convert sales into millions.\n\n**Query:**\n```sql\nSELECT title, (domestic_sales + international_sales) / 1000000.0 AS gross_millions FROM movies JOIN boxoffice ON movies.id = boxoffice.movie_id;\n```\n\n1. Identify the source.\n2. Identify the requested output columns.\n3. Apply filtering/grouping/sorting if present.\n4. Compare the returned rows with the task requirement.\n\n**Teaching point:** Arithmetic expressions can create calculated columns.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "Start from the data and output contract, then add clauses deliberately."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT title, (domestic_sales + international_sales) / 1000000.0 AS gross_millions FROM movies JOIN boxoffice ON movies.id = boxoffice.movie_id;"
-          },
+          "pageId": "t01-sql-lesson-9-queries-with-expressions-p2",
+          "title": "SQL Aggregate Functions",
+          "content": "## SQL Aggregate Functions\n\nAn aggregate function is a function that performs a calculation on a set of values, and returns a single value.\n\nAggregate functions are often used with the `GROUP BY` clause of the `SELECT` statement. The `GROUP BY` clause splits the result-set into groups of values and the aggregate function can be used to return a single value for each group.\n\nThe most commonly used SQL aggregate functions are:\n\n- `MIN()` - returns the smallest value of a column\n- `MAX()` - returns the largest value of a column\n- `COUNT()` - returns the number of rows in a set\n- `SUM()` - returns the sum of a numerical column\n- `AVG()` - returns the average value of a numerical column\n\nAggregate functions ignore null values (except for `COUNT(*)`).",
           "checkpoint": {
             "checkpointId": "cp-sql-m3-t1-trace",
             "question": "What should you identify before adding advanced clauses?",
@@ -420,30 +402,14 @@
           }
         },
         {
-          "pageId": "p-sql-m3-t1-check",
-          "title": "Common mistakes and challenge",
-          "content": "### Common mistakes\n- Integer-division surprises.\n- Forgetting aliases for calculated columns.\n- Repeating a long expression instead of giving it a name.\n\n### Try this before Submit\nRun the query with a small change and predict how the result should change. Then restore it and submit the exact task.\n\n### Self-check\nCan you explain why the query returns exactly the rows shown?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "Prediction plus result inspection builds reliable query reasoning."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT title, (domestic_sales + international_sales) / 1000000.0 AS gross_millions FROM movies JOIN boxoffice ON movies.id = boxoffice.movie_id;"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m3-t1-check",
-            "question": "What is the most useful self-check?",
-            "options": [
-              "Predict the result before running and explain any difference",
-              "Add SELECT * to every query",
-              "Ignore row counts",
-              "Only check whether the editor accepted the query"
-            ],
-            "correctAnswer": 0,
-            "explanation": "Prediction plus result inspection builds reliable query reasoning."
-          }
+          "pageId": "t01-sql-lesson-9-queries-with-expressions-notes",
+          "title": "SQL Lesson 9: Queries with expressions — Practical Walkthrough",
+          "content": "### What you'll learn\n- Compute values in a SELECT list.\n- Use arithmetic operators.\n- Create readable aliases with AS.\n- Use expressions across joined tables.\n\n### Why this matters\nSQL is easiest to master when you connect each clause to a concrete change in the result set. This lesson uses the live database already attached to the exercise, so you can run the examples and inspect the result.\n\n### Rule of thumb\n`SELECT expression AS alias FROM table;`\n\nLet's trace this example step by step.\n\n**Task:** Convert sales into millions.\n\n**Query:**\n```sql\nSELECT title, (domestic_sales + international_sales) / 1000000.0 AS gross_millions FROM movies JOIN boxoffice ON movies.id = boxoffice.movie_id;\n```\n\n1. Identify the source.\n2. Identify the requested output columns.\n3. Apply filtering/grouping/sorting if present.\n4. Compare the returned rows with the task requirement.\n\n**Teaching point:** Arithmetic expressions can create calculated columns.\n\n### Common mistakes\n- Integer-division surprises.\n- Forgetting aliases for calculated columns.\n- Repeating a long expression instead of giving it a name.\n\n### Try this before Submit\nRun the query with a small change and predict how the result should change. Then restore it and submit the exact task.\n\n### Self-check\nCan you explain why the query returns exactly the rows shown?"
+        },
+        {
+          "pageId": "t01-sql-lesson-9-queries-with-expressions-kh-ref",
+          "title": "Official Reference: Common aggregate functions",
+          "content": "## Common aggregate functions\n\nSQL Lesson 10: Queries with aggregates (Pt. 1)\n\nIn addition to the simple expressions that we introduced last lesson, SQL also supports the use of aggregate expressions (or functions) that allow you to summarize information about a group of rows of data. With the Pixar database that you've been using, aggregate functions can be used to answer questions like, \"How many movies has Pixar produced?\", or \"What is the highest grossing Pixar film each year?\".   Select query with aggregate functions over all rows `**SELECT AGG_FUNC(**column_or_expression*) AS aggregate_description**, … FROM mytable WHERE**constraint_expression*;`\n\nWithout a specified grouping, each aggregate function is going to run on the whole set of result rows and return a single value. And like normal expressions, giving your aggregate functions an alias ensures that the results will be easier to read and process.\n\n## Common aggregate functions\n\nHere are some common aggregate functions that we are going to use in our examples:\n\n| Function | Description |\n| --- | --- |\n| **COUNT(*)**,**COUNT(**column**)** | A common function used to counts the number of rows in the group if no column name is specified. Otherwise, count the number of rows in the group with non-NULL values in the specified column. |\n| **MIN(**column**)** | Finds the smallest numerical value in the specified column for all rows in the group. |\n| **MAX(**column**)** | Finds the largest numerical value in the specified column for all rows in the group. |\n| **AVG(**column) | Finds the average numerical value in the specified column for all rows in the group. |\n| **SUM(**column**)** | Finds the sum of all numerical values in the specified column for the rows in the group. |\n| Docs: MySQL, Postgres, SQLite, Microsoft SQL Server |  |\n\n## Grouped aggregate functions\n\nIn addition to aggregating across all the rows, you can instead apply the aggregate functions to individual groups of data within that group (ie. box office sales for Comedies vs Action movies).\n This would then create as many results as there are unique groups defined as by the `GROUP BY` clause.  Select query with aggregate functions over groups `SELECT AGG_FUNC(*column_or_expression*) AS aggregate_description, … FROM mytable WHERE *constraint_expression* **GROUP BY column**;`\n\nThe `GROUP BY` clause works by grouping rows that have the same value in the column specified.\n\n## Exercise\n\nFor this exercise, we are going to work with our **Employees** table. Notice how the rows in this table have shared data, which will give us an opportunity to use aggregate functions to summarize some high-level metrics about the teams. Go ahead and give it a shot.\n\n- Official Reference: [Sqlbolt — Common aggregate functions](https://sqlbolt.com/lesson/select_queries_with_aggregates)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
         }
       ],
       "codeExamples": [
@@ -485,7 +451,12 @@
       ],
       "_sourceFile": "sql-interactive.json",
       "_moduleTitle": "Module 3: Aggregates, Expressions & Execution Order",
-      "practiceProblems": []
+      "practiceProblems": [],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "SQL GROUP BY The SQL GROUP BY clause is used to arrange identical data into groups based on one or more columns. It is commonly used with aggregate functions like COUNT(), SUM(), AVG(), MAX() and MIN() to perform calcula...",
+        "content": "## SQL GROUP BY\n\nThe SQL GROUP BY clause is used to arrange identical data into groups based on one or more columns. It is commonly used with aggregate functions like COUNT(), SUM(), AVG(), MAX() and MIN() to perform calculations on each group of data.\n\nExample: First, we will create a demo SQL database and table, on which we will use the GROUP BY command.\n\nQuery:\n```sql\nSELECT department, SUM(salary) AS total_salary\nFROM employees\nGROUP BY department;\n```\n\nOutput:\n\n- Groups all employee records based on their department.\n- Calculates and returns total salary for each department.\n\n### Syntax\n\n```sql\nSELECT column1, aggregate_function(column2)\nFROM table_name\nWHERE condition\nGROUP BY column1, column2;\n```\n\n- aggregate_function: function used for aggregation, e.g., SUM(), AVG(), COUNT().\n- table_name: name of the table from which data is selected.\n- condition: Optional condition to filter rows before grouping (used with WHERE).\n- column1, column2: Columns on which the grouping is applied.\n\n## Working\n\nLet's assume we have a students table. We will use sample data to understand how GROUP BY groups rows and works with aggregate functions.\n\n### Example 1: Group By a Single Column\n\nGROUP BY combines rows with the same value. Here, we group students by subject.\n\nQuery:\n```sql\nSELECT subject, COUNT(*) AS student_count\nFROM students\nGROUP BY subject;\n```\n\nOutput:\n\n- Groups students by subject.\n- Counts students in each group.\n\n### Example 2: Group By Multiple Columns\n\nHere, we group rows by both subject and year.\n\nQuery:\n```sql\nSELECT subject, year, COUNT(*) AS student_count\nFROM students\nGROUP BY subject, year;\n```\n\nOutput:\n\n- Groups rows by subject and year.\n- Counts rows in each group.\n\n## HAVING Clause with GROUP BY\n\nHAVING filters grouped results using aggregate functions.\n\n### Example 1: Filter by Total Salary\n\nHere, we return age groups with total salary above 50,000.\n```sql\nSELECT age, SUM(salary) AS total_salary\nFROM employees\nGROUP BY age\nHAVING SUM(salary) > 50000;\n```\n\nOutput:\n\n- Groups employees by age.\n- Returns groups with total salary above 50,000.\n\n### Example 2: Filter by Average Salary\n\nHere, we return age groups with average salary above 60,000.\n```sql\nSELECT age, AVG(salary) AS average_salary\nFROM employees\nGROUP BY age\nHAVING AVG(salary) > 60000;\n```\n\nOutput:\n\n- Groups employees by age.\n- Returns groups with average salary above 60,000.\n\n---\n\n## SQL Aggregate Functions\n\n## SQL Aggregate Functions\n\n    Share\n\n---\n\n## SQL Aggregate Functions\n\nAn aggregate function is a function that performs a calculation on a set of values, and returns a single value.\n\nAggregate functions are often used with the `GROUP BY` clause of the `SELECT` statement. The `GROUP BY` clause splits the result-set into groups of values and the aggregate function can be used to return a single value for each group.\n\nThe most commonly used SQL aggregate functions are:\n\n- `MIN()` - returns the smallest value of a column\n- `MAX()` - returns the largest value of a column\n- `COUNT()` - returns the number of rows in a set\n- `SUM()` - returns the sum of a numerical column\n- `AVG()` - returns the average value of a numerical column\n\nAggregate functions ignore null values (except for `COUNT(*)`).\n\n---\n\n### What you'll learn\n- Compute values in a SELECT list.\n- Use arithmetic operators.\n- Create readable aliases with AS.\n- Use expressions across joined tables.\n\n### Why this matters\nSQL is easiest to master when you connect each clause to a concrete change in the result set. This lesson uses the live database already attached to the exercise, so you can run the examples and inspect the result.\n\n### Rule of thumb\n`SELECT expression AS alias FROM table;`\n\nLet's trace this example step by step.\n\n**Task:** Convert sales into millions.\n\n**Query:**\n```sql\nSELECT title, (domestic_sales + international_sales) / 1000000.0 AS gross_millions FROM movies JOIN boxoffice ON movies.id = boxoffice.movie_id;\n```\n\n1. Identify the source.\n2. Identify the requested output columns.\n3. Apply filtering/grouping/sorting if present.\n4. Compare the returned rows with the task requirement.\n\n**Teaching point:** Arithmetic expressions can create calculated columns.\n\n### Common mistakes\n- Integer-division surprises.\n- Forgetting aliases for calculated columns.\n- Repeating a long expression instead of giving it a name.\n\n### Try this before Submit\nRun the query with a small change and predict how the result should change. Then restore it and submit the exact task.\n\n### Self-check\nCan you explain why the query returns exactly the rows shown?\n\n---\n\n## Common aggregate functions\n\nSQL Lesson 10: Queries with aggregates (Pt. 1)\n\nIn addition to the simple expressions that we introduced last lesson, SQL also supports the use of aggregate expressions (or functions) that allow you to summarize information about a group of rows of data. With the Pixar database that you've been using, aggregate functions can be used to answer questions like, \"How many movies has Pixar produced?\", or \"What is the highest grossing Pixar film each year?\".   Select query with aggregate functions over all rows `**SELECT AGG_FUNC(**column_or_expression*) AS aggregate_description**, … FROM mytable WHERE**constraint_expression*;`\n\nWithout a specified grouping, each aggregate function is going to run on the whole set of result rows and return a single value. And like normal expressions, giving your aggregate functions an alias ensures that the results will be easier to read and process.\n\n## Common aggregate functions\n\nHere are some common aggregate functions that we are going to use in our examples:"
+      }
     },
     {
       "topicId": "t02-sql-lesson-10-queries-with-aggregates-pt-1",
@@ -715,18 +686,9 @@
       "miniProjectPrompt": "Build a small report from this topic's dataset. Start with the simplest query that returns the required rows, then add only the clauses needed for filtering, relationships, aggregation, or presentation.",
       "pages": [
         {
-          "pageId": "p-sql-m3-t2-concept",
-          "title": "Concept: SQL Lesson 10: Queries with aggregates (Pt. 1)",
-          "content": "### What you'll learn\n- Explain aggregate functions.\n- Use MAX, MIN, AVG, SUM, and COUNT.\n- Know the difference between one-row aggregates and grouped aggregates.\n\n### Why this matters\nSQL is easiest to master when you connect each clause to a concrete change in the result set. This lesson uses the live database already attached to the exercise, so you can run the examples and inspect the result.\n\n### Rule of thumb\n`SELECT COUNT(*), AVG(x), MAX(x), MIN(x), SUM(x) FROM table;`",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "The best approach starts from the requested result and uses only the SQL clauses needed to produce it."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT MAX(years_employed) AS max_years FROM employees;"
-          },
+          "pageId": "t02-sql-lesson-10-queries-with-aggregates-pt-1-p1",
+          "title": "SQL GROUP BY",
+          "content": "## SQL GROUP BY\n\nThe SQL GROUP BY clause is used to arrange identical data into groups based on one or more columns. It is commonly used with aggregate functions like COUNT(), SUM(), AVG(), MAX() and MIN() to perform calculations on each group of data.\n\nExample: First, we will create a demo SQL database and table, on which we will use the GROUP BY command.\n\nQuery:\n```sql\nSELECT department, SUM(salary) AS total_salary\nFROM employees\nGROUP BY department;\n```\n\nOutput:\n\n- Groups all employee records based on their department.\n- Calculates and returns total salary for each department.\n\n### Syntax\n\n```sql\nSELECT column1, aggregate_function(column2)\nFROM table_name\nWHERE condition\nGROUP BY column1, column2;\n```\n\n- aggregate_function: function used for aggregation, e.g., SUM(), AVG(), COUNT().\n- table_name: name of the table from which data is selected.\n- condition: Optional condition to filter rows before grouping (used with WHERE).\n- column1, column2: Columns on which the grouping is applied.\n\n## Working\n\nLet's assume we have a students table. We will use sample data to understand how GROUP BY groups rows and works with aggregate functions.\n\n### Example 1: Group By a Single Column\n\nGROUP BY combines rows with the same value. Here, we group students by subject.\n\nQuery:\n```sql\nSELECT subject, COUNT(*) AS student_count\nFROM students\nGROUP BY subject;\n```\n\nOutput:\n\n- Groups students by subject.\n- Counts students in each group.\n\n### Example 2: Group By Multiple Columns\n\nHere, we group rows by both subject and year.\n\nQuery:\n```sql\nSELECT subject, year, COUNT(*) AS student_count\nFROM students\nGROUP BY subject, year;\n```\n\nOutput:\n\n- Groups rows by subject and year.\n- Counts rows in each group.\n\n## HAVING Clause with GROUP BY\n\nHAVING filters grouped results using aggregate functions.\n\n### Example 1: Filter by Total Salary\n\nHere, we return age groups with total salary above 50,000.\n```sql\nSELECT age, SUM(salary) AS total_salary\nFROM employees\nGROUP BY age\nHAVING SUM(salary) > 50000;\n```\n\nOutput:\n\n- Groups employees by age.\n- Returns groups with total salary above 50,000.\n\n### Example 2: Filter by Average Salary\n\nHere, we return age groups with average salary above 60,000.\n```sql\nSELECT age, AVG(salary) AS average_salary\nFROM employees\nGROUP BY age\nHAVING AVG(salary) > 60000;\n```\n\nOutput:\n\n- Groups employees by age.\n- Returns groups with average salary above 60,000.\n\n---\n\n## SQL Aggregate Functions\n\n## SQL Aggregate Functions\n\n    Share",
           "checkpoint": {
             "checkpointId": "cp-sql-m3-t2-concept",
             "question": "Which approach best matches the goal of this lesson?",
@@ -741,18 +703,9 @@
           }
         },
         {
-          "pageId": "p-sql-m3-t2-trace",
-          "title": "Worked example: trace the query",
-          "content": "Let's trace this example step by step.\n\n**Task:** Find the longest employee tenure.\n\n**Query:**\n```sql\nSELECT MAX(years_employed) AS max_years FROM employees;\n```\n\n1. Identify the source.\n2. Identify the requested output columns.\n3. Apply filtering/grouping/sorting if present.\n4. Compare the returned rows with the task requirement.\n\n**Teaching point:** One scalar result summarizes the table.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "Start from the data and output contract, then add clauses deliberately."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT MAX(years_employed) AS max_years FROM employees;"
-          },
+          "pageId": "t02-sql-lesson-10-queries-with-aggregates-pt-1-p2",
+          "title": "SQL Aggregate Functions",
+          "content": "## SQL Aggregate Functions\n\nAn aggregate function is a function that performs a calculation on a set of values, and returns a single value.\n\nAggregate functions are often used with the `GROUP BY` clause of the `SELECT` statement. The `GROUP BY` clause splits the result-set into groups of values and the aggregate function can be used to return a single value for each group.\n\nThe most commonly used SQL aggregate functions are:\n\n- `MIN()` - returns the smallest value of a column\n- `MAX()` - returns the largest value of a column\n- `COUNT()` - returns the number of rows in a set\n- `SUM()` - returns the sum of a numerical column\n- `AVG()` - returns the average value of a numerical column\n\nAggregate functions ignore null values (except for `COUNT(*)`).",
           "checkpoint": {
             "checkpointId": "cp-sql-m3-t2-trace",
             "question": "What should you identify before adding advanced clauses?",
@@ -767,30 +720,14 @@
           }
         },
         {
-          "pageId": "p-sql-m3-t2-check",
-          "title": "Common mistakes and challenge",
-          "content": "### Common mistakes\n- Selecting a non-aggregated column without grouping it.\n- Confusing COUNT(*) with COUNT(column).\n- Rounding before aggregation when precision matters.\n\n### Try this before Submit\nRun the query with a small change and predict how the result should change. Then restore it and submit the exact task.\n\n### Self-check\nCan you explain why the query returns exactly the rows shown?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "Prediction plus result inspection builds reliable query reasoning."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT MAX(years_employed) AS max_years FROM employees;"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m3-t2-check",
-            "question": "What is the most useful self-check?",
-            "options": [
-              "Predict the result before running and explain any difference",
-              "Add SELECT * to every query",
-              "Ignore row counts",
-              "Only check whether the editor accepted the query"
-            ],
-            "correctAnswer": 0,
-            "explanation": "Prediction plus result inspection builds reliable query reasoning."
-          }
+          "pageId": "t02-sql-lesson-10-queries-with-aggregates-pt-1-notes",
+          "title": "SQL Lesson 10: Queries with aggregates (Pt. 1) — Practical Walkthrough",
+          "content": "### What you'll learn\n- Explain aggregate functions.\n- Use MAX, MIN, AVG, SUM, and COUNT.\n- Know the difference between one-row aggregates and grouped aggregates.\n\n### Why this matters\nSQL is easiest to master when you connect each clause to a concrete change in the result set. This lesson uses the live database already attached to the exercise, so you can run the examples and inspect the result.\n\n### Rule of thumb\n`SELECT COUNT(*), AVG(x), MAX(x), MIN(x), SUM(x) FROM table;`\n\nLet's trace this example step by step.\n\n**Task:** Find the longest employee tenure.\n\n**Query:**\n```sql\nSELECT MAX(years_employed) AS max_years FROM employees;\n```\n\n1. Identify the source.\n2. Identify the requested output columns.\n3. Apply filtering/grouping/sorting if present.\n4. Compare the returned rows with the task requirement.\n\n**Teaching point:** One scalar result summarizes the table.\n\n### Common mistakes\n- Selecting a non-aggregated column without grouping it.\n- Confusing COUNT(*) with COUNT(column).\n- Rounding before aggregation when precision matters.\n\n### Try this before Submit\nRun the query with a small change and predict how the result should change. Then restore it and submit the exact task.\n\n### Self-check\nCan you explain why the query returns exactly the rows shown?"
+        },
+        {
+          "pageId": "t02-sql-lesson-10-queries-with-aggregates-pt-1-kh-ref",
+          "title": "Official Reference: Common aggregate functions",
+          "content": "## Common aggregate functions\n\nSQL Lesson 10: Queries with aggregates (Pt. 1)\n\nIn addition to the simple expressions that we introduced last lesson, SQL also supports the use of aggregate expressions (or functions) that allow you to summarize information about a group of rows of data. With the Pixar database that you've been using, aggregate functions can be used to answer questions like, \"How many movies has Pixar produced?\", or \"What is the highest grossing Pixar film each year?\".   Select query with aggregate functions over all rows `**SELECT AGG_FUNC(**column_or_expression*) AS aggregate_description**, … FROM mytable WHERE**constraint_expression*;`\n\nWithout a specified grouping, each aggregate function is going to run on the whole set of result rows and return a single value. And like normal expressions, giving your aggregate functions an alias ensures that the results will be easier to read and process.\n\n## Common aggregate functions\n\nHere are some common aggregate functions that we are going to use in our examples:\n\n| Function | Description |\n| --- | --- |\n| **COUNT(*)**,**COUNT(**column**)** | A common function used to counts the number of rows in the group if no column name is specified. Otherwise, count the number of rows in the group with non-NULL values in the specified column. |\n| **MIN(**column**)** | Finds the smallest numerical value in the specified column for all rows in the group. |\n| **MAX(**column**)** | Finds the largest numerical value in the specified column for all rows in the group. |\n| **AVG(**column) | Finds the average numerical value in the specified column for all rows in the group. |\n| **SUM(**column**)** | Finds the sum of all numerical values in the specified column for the rows in the group. |\n| Docs: MySQL, Postgres, SQLite, Microsoft SQL Server |  |\n\n## Grouped aggregate functions\n\nIn addition to aggregating across all the rows, you can instead apply the aggregate functions to individual groups of data within that group (ie. box office sales for Comedies vs Action movies).\n This would then create as many results as there are unique groups defined as by the `GROUP BY` clause.  Select query with aggregate functions over groups `SELECT AGG_FUNC(*column_or_expression*) AS aggregate_description, … FROM mytable WHERE *constraint_expression* **GROUP BY column**;`\n\nThe `GROUP BY` clause works by grouping rows that have the same value in the column specified.\n\n## Exercise\n\nFor this exercise, we are going to work with our **Employees** table. Notice how the rows in this table have shared data, which will give us an opportunity to use aggregate functions to summarize some high-level metrics about the teams. Go ahead and give it a shot.\n\n- Official Reference: [Sqlbolt — Common aggregate functions](https://sqlbolt.com/lesson/select_queries_with_aggregates)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
         }
       ],
       "codeExamples": [
@@ -832,7 +769,12 @@
       ],
       "_sourceFile": "sql-interactive.json",
       "_moduleTitle": "Module 3: Aggregates, Expressions & Execution Order",
-      "practiceProblems": []
+      "practiceProblems": [],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "SQL GROUP BY The SQL GROUP BY clause is used to arrange identical data into groups based on one or more columns. It is commonly used with aggregate functions like COUNT(), SUM(), AVG(), MAX() and MIN() to perform calcula...",
+        "content": "## SQL GROUP BY\n\nThe SQL GROUP BY clause is used to arrange identical data into groups based on one or more columns. It is commonly used with aggregate functions like COUNT(), SUM(), AVG(), MAX() and MIN() to perform calculations on each group of data.\n\nExample: First, we will create a demo SQL database and table, on which we will use the GROUP BY command.\n\nQuery:\n```sql\nSELECT department, SUM(salary) AS total_salary\nFROM employees\nGROUP BY department;\n```\n\nOutput:\n\n- Groups all employee records based on their department.\n- Calculates and returns total salary for each department.\n\n### Syntax\n\n```sql\nSELECT column1, aggregate_function(column2)\nFROM table_name\nWHERE condition\nGROUP BY column1, column2;\n```\n\n- aggregate_function: function used for aggregation, e.g., SUM(), AVG(), COUNT().\n- table_name: name of the table from which data is selected.\n- condition: Optional condition to filter rows before grouping (used with WHERE).\n- column1, column2: Columns on which the grouping is applied.\n\n## Working\n\nLet's assume we have a students table. We will use sample data to understand how GROUP BY groups rows and works with aggregate functions.\n\n### Example 1: Group By a Single Column\n\nGROUP BY combines rows with the same value. Here, we group students by subject.\n\nQuery:\n```sql\nSELECT subject, COUNT(*) AS student_count\nFROM students\nGROUP BY subject;\n```\n\nOutput:\n\n- Groups students by subject.\n- Counts students in each group.\n\n### Example 2: Group By Multiple Columns\n\nHere, we group rows by both subject and year.\n\nQuery:\n```sql\nSELECT subject, year, COUNT(*) AS student_count\nFROM students\nGROUP BY subject, year;\n```\n\nOutput:\n\n- Groups rows by subject and year.\n- Counts rows in each group.\n\n## HAVING Clause with GROUP BY\n\nHAVING filters grouped results using aggregate functions.\n\n### Example 1: Filter by Total Salary\n\nHere, we return age groups with total salary above 50,000.\n```sql\nSELECT age, SUM(salary) AS total_salary\nFROM employees\nGROUP BY age\nHAVING SUM(salary) > 50000;\n```\n\nOutput:\n\n- Groups employees by age.\n- Returns groups with total salary above 50,000.\n\n### Example 2: Filter by Average Salary\n\nHere, we return age groups with average salary above 60,000.\n```sql\nSELECT age, AVG(salary) AS average_salary\nFROM employees\nGROUP BY age\nHAVING AVG(salary) > 60000;\n```\n\nOutput:\n\n- Groups employees by age.\n- Returns groups with average salary above 60,000.\n\n---\n\n## SQL Aggregate Functions\n\n## SQL Aggregate Functions\n\n    Share\n\n---\n\n## SQL Aggregate Functions\n\nAn aggregate function is a function that performs a calculation on a set of values, and returns a single value.\n\nAggregate functions are often used with the `GROUP BY` clause of the `SELECT` statement. The `GROUP BY` clause splits the result-set into groups of values and the aggregate function can be used to return a single value for each group.\n\nThe most commonly used SQL aggregate functions are:\n\n- `MIN()` - returns the smallest value of a column\n- `MAX()` - returns the largest value of a column\n- `COUNT()` - returns the number of rows in a set\n- `SUM()` - returns the sum of a numerical column\n- `AVG()` - returns the average value of a numerical column\n\nAggregate functions ignore null values (except for `COUNT(*)`).\n\n---\n\n### What you'll learn\n- Explain aggregate functions.\n- Use MAX, MIN, AVG, SUM, and COUNT.\n- Know the difference between one-row aggregates and grouped aggregates.\n\n### Why this matters\nSQL is easiest to master when you connect each clause to a concrete change in the result set. This lesson uses the live database already attached to the exercise, so you can run the examples and inspect the result.\n\n### Rule of thumb\n`SELECT COUNT(*), AVG(x), MAX(x), MIN(x), SUM(x) FROM table;`\n\nLet's trace this example step by step.\n\n**Task:** Find the longest employee tenure.\n\n**Query:**\n```sql\nSELECT MAX(years_employed) AS max_years FROM employees;\n```\n\n1. Identify the source.\n2. Identify the requested output columns.\n3. Apply filtering/grouping/sorting if present.\n4. Compare the returned rows with the task requirement.\n\n**Teaching point:** One scalar result summarizes the table.\n\n### Common mistakes\n- Selecting a non-aggregated column without grouping it.\n- Confusing COUNT(*) with COUNT(column).\n- Rounding before aggregation when precision matters.\n\n### Try this before Submit\nRun the query with a small change and predict how the result should change. Then restore it and submit the exact task.\n\n### Self-check\nCan you explain why the query returns exactly the rows shown?\n\n---\n\n## Common aggregate functions\n\nSQL Lesson 10: Queries with aggregates (Pt. 1)\n\nIn addition to the simple expressions that we introduced last lesson, SQL also supports the use of aggregate expressions (or functions) that allow you to summarize information about a group of rows of data. With the Pixar database that you've been using, aggregate functions can be used to answer questions like, \"How many movies has Pixar produced?\", or \"What is the highest grossing Pixar film each year?\".   Select query with aggregate functions over all rows `**SELECT AGG_FUNC(**column_or_expression*) AS aggregate_description**, … FROM mytable WHERE**constraint_expression*;`\n\nWithout a specified grouping, each aggregate function is going to run on the whole set of result rows and return a single value. And like normal expressions, giving your aggregate functions an alias ensures that the results will be easier to read and process.\n\n## Common aggregate functions\n\nHere are some common aggregate functions that we are going to use in our examples:"
+      }
     },
     {
       "topicId": "t03-sql-lesson-11-queries-with-aggregates-pt-2",
@@ -1088,18 +1030,9 @@
       "miniProjectPrompt": "Build a small report from this topic's dataset. Start with the simplest query that returns the required rows, then add only the clauses needed for filtering, relationships, aggregation, or presentation.",
       "pages": [
         {
-          "pageId": "p-sql-m3-t3-concept",
-          "title": "Concept: SQL Lesson 11: Queries with aggregates (Pt. 2)",
-          "content": "### What you'll learn\n- Count rows by category.\n- Filter groups with HAVING.\n- Distinguish WHERE from HAVING.\n- Build reports that summarize business metrics.\n\n### Why this matters\nSQL is easiest to master when you connect each clause to a concrete change in the result set. This lesson uses the live database already attached to the exercise, so you can run the examples and inspect the result.\n\n### Rule of thumb\n`SELECT group_col, COUNT(*) FROM table GROUP BY group_col HAVING COUNT(*) > n;`",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "The best approach starts from the requested result and uses only the SQL clauses needed to produce it."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT role, COUNT(*) AS employee_count FROM employees GROUP BY role;"
-          },
+          "pageId": "t03-sql-lesson-11-queries-with-aggregates-pt-2-p1",
+          "title": "SQL GROUP BY",
+          "content": "## SQL GROUP BY\n\nThe SQL GROUP BY clause is used to arrange identical data into groups based on one or more columns. It is commonly used with aggregate functions like COUNT(), SUM(), AVG(), MAX() and MIN() to perform calculations on each group of data.\n\nExample: First, we will create a demo SQL database and table, on which we will use the GROUP BY command.\n\nQuery:\n```sql\nSELECT department, SUM(salary) AS total_salary\nFROM employees\nGROUP BY department;\n```\n\nOutput:\n\n- Groups all employee records based on their department.\n- Calculates and returns total salary for each department.\n\n### Syntax\n\n```sql\nSELECT column1, aggregate_function(column2)\nFROM table_name\nWHERE condition\nGROUP BY column1, column2;\n```\n\n- aggregate_function: function used for aggregation, e.g., SUM(), AVG(), COUNT().\n- table_name: name of the table from which data is selected.\n- condition: Optional condition to filter rows before grouping (used with WHERE).\n- column1, column2: Columns on which the grouping is applied.\n\n## Working\n\nLet's assume we have a students table. We will use sample data to understand how GROUP BY groups rows and works with aggregate functions.\n\n### Example 1: Group By a Single Column\n\nGROUP BY combines rows with the same value. Here, we group students by subject.\n\nQuery:\n```sql\nSELECT subject, COUNT(*) AS student_count\nFROM students\nGROUP BY subject;\n```\n\nOutput:\n\n- Groups students by subject.\n- Counts students in each group.\n\n### Example 2: Group By Multiple Columns\n\nHere, we group rows by both subject and year.\n\nQuery:\n```sql\nSELECT subject, year, COUNT(*) AS student_count\nFROM students\nGROUP BY subject, year;\n```\n\nOutput:\n\n- Groups rows by subject and year.\n- Counts rows in each group.\n\n## HAVING Clause with GROUP BY\n\nHAVING filters grouped results using aggregate functions.\n\n### Example 1: Filter by Total Salary\n\nHere, we return age groups with total salary above 50,000.\n```sql\nSELECT age, SUM(salary) AS total_salary\nFROM employees\nGROUP BY age\nHAVING SUM(salary) > 50000;\n```\n\nOutput:\n\n- Groups employees by age.\n- Returns groups with total salary above 50,000.\n\n### Example 2: Filter by Average Salary\n\nHere, we return age groups with average salary above 60,000.\n```sql\nSELECT age, AVG(salary) AS average_salary\nFROM employees\nGROUP BY age\nHAVING AVG(salary) > 60000;\n```\n\nOutput:\n\n- Groups employees by age.\n- Returns groups with average salary above 60,000.\n\n---\n\n## SQL Aggregate Functions\n\n## SQL Aggregate Functions\n\n    Share",
           "checkpoint": {
             "checkpointId": "cp-sql-m3-t3-concept",
             "question": "Which approach best matches the goal of this lesson?",
@@ -1114,18 +1047,9 @@
           }
         },
         {
-          "pageId": "p-sql-m3-t3-trace",
-          "title": "Worked example: trace the query",
-          "content": "Let's trace this example step by step.\n\n**Task:** Count employees in each role.\n\n**Query:**\n```sql\nSELECT role, COUNT(*) AS employee_count FROM employees GROUP BY role;\n```\n\n1. Identify the source.\n2. Identify the requested output columns.\n3. Apply filtering/grouping/sorting if present.\n4. Compare the returned rows with the task requirement.\n\n**Teaching point:** Each role becomes one output group.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "Start from the data and output contract, then add clauses deliberately."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT role, COUNT(*) AS employee_count FROM employees GROUP BY role;"
-          },
+          "pageId": "t03-sql-lesson-11-queries-with-aggregates-pt-2-p2",
+          "title": "SQL Aggregate Functions",
+          "content": "## SQL Aggregate Functions\n\nAn aggregate function is a function that performs a calculation on a set of values, and returns a single value.\n\nAggregate functions are often used with the `GROUP BY` clause of the `SELECT` statement. The `GROUP BY` clause splits the result-set into groups of values and the aggregate function can be used to return a single value for each group.\n\nThe most commonly used SQL aggregate functions are:\n\n- `MIN()` - returns the smallest value of a column\n- `MAX()` - returns the largest value of a column\n- `COUNT()` - returns the number of rows in a set\n- `SUM()` - returns the sum of a numerical column\n- `AVG()` - returns the average value of a numerical column\n\nAggregate functions ignore null values (except for `COUNT(*)`).",
           "checkpoint": {
             "checkpointId": "cp-sql-m3-t3-trace",
             "question": "What should you identify before adding advanced clauses?",
@@ -1140,30 +1064,14 @@
           }
         },
         {
-          "pageId": "p-sql-m3-t3-check",
-          "title": "Common mistakes and challenge",
-          "content": "### Common mistakes\n- Using HAVING for row-level filters unnecessarily.\n- Putting aggregate conditions in WHERE.\n- Forgetting GROUP BY for grouped summaries.\n\n### Try this before Submit\nRun the query with a small change and predict how the result should change. Then restore it and submit the exact task.\n\n### Self-check\nCan you explain why the query returns exactly the rows shown?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "Prediction plus result inspection builds reliable query reasoning."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT role, COUNT(*) AS employee_count FROM employees GROUP BY role;"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m3-t3-check",
-            "question": "What is the most useful self-check?",
-            "options": [
-              "Predict the result before running and explain any difference",
-              "Add SELECT * to every query",
-              "Ignore row counts",
-              "Only check whether the editor accepted the query"
-            ],
-            "correctAnswer": 0,
-            "explanation": "Prediction plus result inspection builds reliable query reasoning."
-          }
+          "pageId": "t03-sql-lesson-11-queries-with-aggregates-pt-2-notes",
+          "title": "SQL Lesson 11: Queries with aggregates (Pt. 2) — Practical Walkthrough",
+          "content": "### What you'll learn\n- Count rows by category.\n- Filter groups with HAVING.\n- Distinguish WHERE from HAVING.\n- Build reports that summarize business metrics.\n\n### Why this matters\nSQL is easiest to master when you connect each clause to a concrete change in the result set. This lesson uses the live database already attached to the exercise, so you can run the examples and inspect the result.\n\n### Rule of thumb\n`SELECT group_col, COUNT(*) FROM table GROUP BY group_col HAVING COUNT(*) > n;`\n\nLet's trace this example step by step.\n\n**Task:** Count employees in each role.\n\n**Query:**\n```sql\nSELECT role, COUNT(*) AS employee_count FROM employees GROUP BY role;\n```\n\n1. Identify the source.\n2. Identify the requested output columns.\n3. Apply filtering/grouping/sorting if present.\n4. Compare the returned rows with the task requirement.\n\n**Teaching point:** Each role becomes one output group.\n\n### Common mistakes\n- Using HAVING for row-level filters unnecessarily.\n- Putting aggregate conditions in WHERE.\n- Forgetting GROUP BY for grouped summaries.\n\n### Try this before Submit\nRun the query with a small change and predict how the result should change. Then restore it and submit the exact task.\n\n### Self-check\nCan you explain why the query returns exactly the rows shown?"
+        },
+        {
+          "pageId": "t03-sql-lesson-11-queries-with-aggregates-pt-2-kh-ref",
+          "title": "Official Reference: PostgreSQL: Documentation: 19: 2.7. Aggregate Functions",
+          "content": "## PostgreSQL: Documentation: 19: 2.7. Aggregate Functions\n\n| 2.7. Aggregate Functions |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 2. The SQL Language | Home | Next |\n\n## 2.7. Aggregate Functions #\n\nLike most other relational database products, PostgreSQL supports *aggregate functions*. An aggregate function computes a single result from multiple input rows. For example, there are aggregates to compute the `count`, `sum`, `avg` (average), `max` (maximum) and `min` (minimum) over a set of rows.\n\nAs an example, we can find the highest low-temperature reading anywhere with:\n```sql\nSELECT max(temp_lo) FROM weather;\n```\n\n```sql\n max\n-----\n  46\n(1 row)\n```\n\n If we wanted to know what city (or cities) that reading occurred in, we might try:\n```sql\nSELECT city FROM weather WHERE temp_lo = max(temp_lo);     *-- WRONG*\n```\n\nbut this will not work since the aggregate `max` cannot be used in the `WHERE` clause. (This restriction exists because the `WHERE` clause determines which rows will be included in the aggregate calculation; so obviously it has to be evaluated before aggregate functions are computed.) However, as is often the case the query can be restated to accomplish the desired result, here by using a *subquery*:\n```sql\nSELECT city FROM weather\n    WHERE temp_lo = (SELECT max(temp_lo) FROM weather);\n```\n\n```sql\n     city\n---------------\n San Francisco\n(1 row)\n```\n\nThis is OK because the subquery is an independent computation that computes its own aggregate separately from what is happening in the outer query.\n\n Aggregates are also very useful in combination with `GROUP BY` clauses. For example, we can get the number of readings and the maximum low temperature observed in each city with:\n```sql\nSELECT city, count(*), max(temp_lo)\n    FROM weather\n    GROUP BY city;\n```\n\n```sql\n     city      | count | max\n---------------+-------+-----\n Hayward       |     1 |  37\n San Francisco |     2 |  46\n(2 rows)\n```\n\nwhich gives us one output row per city. Each aggregate result is computed over the table rows matching that city. We can filter these grouped rows using `HAVING`:\n```sql\nSELECT city, count(*), max(temp_lo)\n    FROM weather\n    GROUP BY city\n    HAVING max(temp_lo) < 40;\n```\n\n```sql\n  city   | count | max\n---------+-------+-----\n Hayward |     1 |  37\n(1 row)\n```\n\nwhich gives us the same results for only the cities that have all `temp_lo` values below 40. Finally, if we only care about cities whose names begin with “`S`”, we might do:\n```sql\nSELECT city, count(*), max(temp_lo)\n    FROM weather\n    WHERE city LIKE 'S%'            -- (1)\n    GROUP BY city;\n```\n\n```sql\n     city      | count | max\n---------------+-------+-----\n San Francisco |     2 |  46\n(1 row)\n```\n\n| (1) | The `LIKE` operator does pattern matching and is explained in Section 9.7. |\n| --- | --- |\n\n- Official Reference: [Postgresql — PostgreSQL: Documentation: 19: 2.7. Aggregate Functions](https://www.postgresql.org/docs/current/tutorial-agg.html)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
         }
       ],
       "codeExamples": [
@@ -1190,6 +1098,13 @@
           "title": "WHERE then GROUP BY",
           "code": "SELECT role, COUNT(*) FROM employees WHERE role = 'Artist' GROUP BY role;",
           "description": "WHERE filters rows before grouping."
+        },
+        {
+          "exampleId": "ex-t03-sql-lesson-11-queries-with-aggregates-pt-2-kh",
+          "language": "sql",
+          "label": "SQL",
+          "title": "Postgresql: PostgreSQL: Documentation: 19: 2.7. Aggregate",
+          "code": "SELECT max(temp_lo) FROM weather;"
         }
       ],
       "workedExampleCount": 3,
@@ -1205,7 +1120,12 @@
       ],
       "_sourceFile": "sql-interactive.json",
       "_moduleTitle": "Module 3: Aggregates, Expressions & Execution Order",
-      "practiceProblems": []
+      "practiceProblems": [],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "SQL GROUP BY The SQL GROUP BY clause is used to arrange identical data into groups based on one or more columns. It is commonly used with aggregate functions like COUNT(), SUM(), AVG(), MAX() and MIN() to perform calcula...",
+        "content": "## SQL GROUP BY\n\nThe SQL GROUP BY clause is used to arrange identical data into groups based on one or more columns. It is commonly used with aggregate functions like COUNT(), SUM(), AVG(), MAX() and MIN() to perform calculations on each group of data.\n\nExample: First, we will create a demo SQL database and table, on which we will use the GROUP BY command.\n\nQuery:\n```sql\nSELECT department, SUM(salary) AS total_salary\nFROM employees\nGROUP BY department;\n```\n\nOutput:\n\n- Groups all employee records based on their department.\n- Calculates and returns total salary for each department.\n\n### Syntax\n\n```sql\nSELECT column1, aggregate_function(column2)\nFROM table_name\nWHERE condition\nGROUP BY column1, column2;\n```\n\n- aggregate_function: function used for aggregation, e.g., SUM(), AVG(), COUNT().\n- table_name: name of the table from which data is selected.\n- condition: Optional condition to filter rows before grouping (used with WHERE).\n- column1, column2: Columns on which the grouping is applied.\n\n## Working\n\nLet's assume we have a students table. We will use sample data to understand how GROUP BY groups rows and works with aggregate functions.\n\n### Example 1: Group By a Single Column\n\nGROUP BY combines rows with the same value. Here, we group students by subject.\n\nQuery:\n```sql\nSELECT subject, COUNT(*) AS student_count\nFROM students\nGROUP BY subject;\n```\n\nOutput:\n\n- Groups students by subject.\n- Counts students in each group.\n\n### Example 2: Group By Multiple Columns\n\nHere, we group rows by both subject and year.\n\nQuery:\n```sql\nSELECT subject, year, COUNT(*) AS student_count\nFROM students\nGROUP BY subject, year;\n```\n\nOutput:\n\n- Groups rows by subject and year.\n- Counts rows in each group.\n\n## HAVING Clause with GROUP BY\n\nHAVING filters grouped results using aggregate functions.\n\n### Example 1: Filter by Total Salary\n\nHere, we return age groups with total salary above 50,000.\n```sql\nSELECT age, SUM(salary) AS total_salary\nFROM employees\nGROUP BY age\nHAVING SUM(salary) > 50000;\n```\n\nOutput:\n\n- Groups employees by age.\n- Returns groups with total salary above 50,000.\n\n### Example 2: Filter by Average Salary\n\nHere, we return age groups with average salary above 60,000.\n```sql\nSELECT age, AVG(salary) AS average_salary\nFROM employees\nGROUP BY age\nHAVING AVG(salary) > 60000;\n```\n\nOutput:\n\n- Groups employees by age.\n- Returns groups with average salary above 60,000.\n\n---\n\n## SQL Aggregate Functions\n\n## SQL Aggregate Functions\n\n    Share\n\n---\n\n## SQL Aggregate Functions\n\nAn aggregate function is a function that performs a calculation on a set of values, and returns a single value.\n\nAggregate functions are often used with the `GROUP BY` clause of the `SELECT` statement. The `GROUP BY` clause splits the result-set into groups of values and the aggregate function can be used to return a single value for each group.\n\nThe most commonly used SQL aggregate functions are:\n\n- `MIN()` - returns the smallest value of a column\n- `MAX()` - returns the largest value of a column\n- `COUNT()` - returns the number of rows in a set\n- `SUM()` - returns the sum of a numerical column\n- `AVG()` - returns the average value of a numerical column\n\nAggregate functions ignore null values (except for `COUNT(*)`).\n\n---\n\n### What you'll learn\n- Count rows by category.\n- Filter groups with HAVING.\n- Distinguish WHERE from HAVING.\n- Build reports that summarize business metrics.\n\n### Why this matters\nSQL is easiest to master when you connect each clause to a concrete change in the result set. This lesson uses the live database already attached to the exercise, so you can run the examples and inspect the result.\n\n### Rule of thumb\n`SELECT group_col, COUNT(*) FROM table GROUP BY group_col HAVING COUNT(*) > n;`\n\nLet's trace this example step by step.\n\n**Task:** Count employees in each role.\n\n**Query:**\n```sql\nSELECT role, COUNT(*) AS employee_count FROM employees GROUP BY role;\n```\n\n1. Identify the source.\n2. Identify the requested output columns.\n3. Apply filtering/grouping/sorting if present.\n4. Compare the returned rows with the task requirement.\n\n**Teaching point:** Each role becomes one output group.\n\n### Common mistakes\n- Using HAVING for row-level filters unnecessarily.\n- Putting aggregate conditions in WHERE.\n- Forgetting GROUP BY for grouped summaries.\n\n### Try this before Submit\nRun the query with a small change and predict how the result should change. Then restore it and submit the exact task.\n\n### Self-check\nCan you explain why the query returns exactly the rows shown?\n\n---\n\n## PostgreSQL: Documentation: 19: 2.7. Aggregate Functions\n\n| 2.7. Aggregate Functions |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 2. The SQL Language | Home | Next |\n\n## 2.7. Aggregate Functions #\n\nLike most other relational database products, PostgreSQL supports *aggregate functions*. An aggregate function computes a single result from multiple input rows. For example, there are aggregates to compute the `count`, `sum`, `avg` (average), `max` (maximum) and `min` (minimum) over a set of rows.\n\nAs an example, we can find the highest low-temperature reading anywhere with:\n```sql\nSELECT max(temp_lo) FROM weather;\n```\n\n```sql\n max\n-----\n  46\n(1 row)\n```\n\n If we wanted to know what city (or cities) that reading occurred in, we might try:\n```sql\nSELECT city FROM weather WHERE temp_lo = max(temp_lo);     *-- WRONG*\n```"
+      }
     },
     {
       "topicId": "t04-sql-lesson-12-order-of-execution-of-a-query",
@@ -1491,18 +1411,9 @@
       "miniProjectPrompt": "Build a small report from this topic's dataset. Start with the simplest query that returns the required rows, then add only the clauses needed for filtering, relationships, aggregation, or presentation.",
       "pages": [
         {
-          "pageId": "p-sql-m3-t4-concept",
-          "title": "Concept: SQL Lesson 12: Order of execution of a Query",
-          "content": "### What you'll learn\n- Reason about the logical order of SQL query evaluation.\n- Understand FROM/JOIN, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.\n- Use aliases and aggregates without confusing evaluation order.\n\n### Why this matters\nSQL is easiest to master when you connect each clause to a concrete change in the result set. This lesson uses the live database already attached to the exercise, so you can run the examples and inspect the result.\n\n### Rule of thumb\n`Logical model: FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT/OFFSET.`",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "The best approach starts from the requested result and uses only the SQL clauses needed to produce it."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT director, COUNT(*) AS movie_count FROM movies WHERE year > 2000 GROUP BY director;"
-          },
+          "pageId": "t04-sql-lesson-12-order-of-execution-of-a-query-p1",
+          "title": "SQL GROUP BY",
+          "content": "## SQL GROUP BY\n\nThe SQL GROUP BY clause is used to arrange identical data into groups based on one or more columns. It is commonly used with aggregate functions like COUNT(), SUM(), AVG(), MAX() and MIN() to perform calculations on each group of data.\n\nExample: First, we will create a demo SQL database and table, on which we will use the GROUP BY command.\n\nQuery:\n```sql\nSELECT department, SUM(salary) AS total_salary\nFROM employees\nGROUP BY department;\n```\n\nOutput:\n\n- Groups all employee records based on their department.\n- Calculates and returns total salary for each department.\n\n### Syntax\n\n```sql\nSELECT column1, aggregate_function(column2)\nFROM table_name\nWHERE condition\nGROUP BY column1, column2;\n```\n\n- aggregate_function: function used for aggregation, e.g., SUM(), AVG(), COUNT().\n- table_name: name of the table from which data is selected.\n- condition: Optional condition to filter rows before grouping (used with WHERE).\n- column1, column2: Columns on which the grouping is applied.\n\n## Working\n\nLet's assume we have a students table. We will use sample data to understand how GROUP BY groups rows and works with aggregate functions.\n\n### Example 1: Group By a Single Column\n\nGROUP BY combines rows with the same value. Here, we group students by subject.\n\nQuery:\n```sql\nSELECT subject, COUNT(*) AS student_count\nFROM students\nGROUP BY subject;\n```\n\nOutput:\n\n- Groups students by subject.\n- Counts students in each group.\n\n### Example 2: Group By Multiple Columns\n\nHere, we group rows by both subject and year.\n\nQuery:\n```sql\nSELECT subject, year, COUNT(*) AS student_count\nFROM students\nGROUP BY subject, year;\n```\n\nOutput:\n\n- Groups rows by subject and year.\n- Counts rows in each group.\n\n## HAVING Clause with GROUP BY\n\nHAVING filters grouped results using aggregate functions.\n\n### Example 1: Filter by Total Salary\n\nHere, we return age groups with total salary above 50,000.\n```sql\nSELECT age, SUM(salary) AS total_salary\nFROM employees\nGROUP BY age\nHAVING SUM(salary) > 50000;\n```\n\nOutput:\n\n- Groups employees by age.\n- Returns groups with total salary above 50,000.\n\n### Example 2: Filter by Average Salary\n\nHere, we return age groups with average salary above 60,000.\n```sql\nSELECT age, AVG(salary) AS average_salary\nFROM employees\nGROUP BY age\nHAVING AVG(salary) > 60000;\n```\n\nOutput:\n\n- Groups employees by age.\n- Returns groups with average salary above 60,000.\n\n---\n\n## SQL ORDER BY Keyword\n\n## SQL ORDER BY Keyword\n\n     Share\n\n## The SQL ORDER BY\n\nThe `ORDER BY` keyword is used to sort the result-set in ascending or descending order.\n\nThe `ORDER BY` keyword sorts the result-set in ascending order (ASC) by default.\n\n### Example\n\nSort the products from lowest to highest price:\n```sql\nSELECT * FROM Products\n\n ORDER BY Price;\n```\n\n## ORDER BY Syntax\n\n` SELECT *column1*,* column2, ...*\n FROM *table_name*\n ORDER BY *column1, column2, ... *ASC|DESC; `",
           "checkpoint": {
             "checkpointId": "cp-sql-m3-t4-concept",
             "question": "Which approach best matches the goal of this lesson?",
@@ -1517,18 +1428,9 @@
           }
         },
         {
-          "pageId": "p-sql-m3-t4-trace",
-          "title": "Worked example: trace the query",
-          "content": "Let's trace this example step by step.\n\n**Task:** Count movies per director after 2000.\n\n**Query:**\n```sql\nSELECT director, COUNT(*) AS movie_count FROM movies WHERE year > 2000 GROUP BY director;\n```\n\n1. Identify the source.\n2. Identify the requested output columns.\n3. Apply filtering/grouping/sorting if present.\n4. Compare the returned rows with the task requirement.\n\n**Teaching point:** WHERE removes rows before grouping.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "Start from the data and output contract, then add clauses deliberately."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT director, COUNT(*) AS movie_count FROM movies WHERE year > 2000 GROUP BY director;"
-          },
+          "pageId": "t04-sql-lesson-12-order-of-execution-of-a-query-p2",
+          "title": "Demo Database",
+          "content": "## Demo Database\n\nBelow is a selection from the **Products** table used in the examples:\n\n| ProductID | ProductName | SupplierID | CategoryID | Unit | Price |\n| --- | --- | --- | --- | --- | --- |\n| 1 | Chais | 1 | 1 | 10 boxes x 20 bags | 18 |\n| 2 | Chang | 1 | 1 | 24 - 12 oz bottles | 19 |\n| 3 | Aniseed Syrup | 1 | 2 | 12 - 550 ml bottles | 10 |\n| 4 | Chef Anton's Cajun Seasoning | 2 | 2 | 48 - 6 oz jars | 22 |\n| 5 | Chef Anton's Gumbo Mix | 2 | 2 | 36 boxes | 21.35 |\n\n## ORDER BY DESC\n\n To sort the records in descending order, use the ` DESC` keyword.\n\n### Example\n\nSort the products from highest to lowest price:\n```sql\nSELECT * FROM Products\n\n ORDER BY Price DESC;\n```\n\n## Order Alphabetically\n\nFor string values, the `ORDER BY` keyword will sort the values in the column alphabetically:\n\n### Example\n\nSort the ProductName column in alphabetically order:\n```sql\nSELECT * FROM Products\n\n ORDER BY ProductName;\n```\n\n## Alphabetically DESC\n\nTo sort the text values in a column in a descending order, use the `DESC` keyword:\n\n### Example\n\nSort the ProductName column in descending alphabetically order:\n```sql\nSELECT * FROM Products\n\n ORDER BY ProductName DESC;\n```\n\n## ORDER BY Several Columns\n\nThe following SQL statement selects all customers from the \"Customers\" table - and sorts it by the \"Country\" and the \"CustomerName\" column.\n\nThis means that it sorts it first by Country, and if some records have the same Country, it sorts them by CustomerName:\n\n### Example\n\n```sql\nSELECT * FROM Customers\n\n ORDER BY Country, CustomerName;\n```\n\n## Combine ASC and DESC\n\nThe following SQL statement selects all customers from the \"Customers\" table, and sorts it ASCENDING by the \"Country\" and DESCENDING by the \"CustomerName\" column:\n\n### Example\n\n```sql\nSELECT * FROM Customers\n\n ORDER BY Country ASC, CustomerName DESC;\n```\n\n## Video: SQL ORDER BY Keyword\n\n![SQL Tutorial on YouTube](/seed-contents/db-images/w3-sql-bfaca525253b.png)",
           "checkpoint": {
             "checkpointId": "cp-sql-m3-t4-trace",
             "question": "What should you identify before adding advanced clauses?",
@@ -1543,30 +1445,14 @@
           }
         },
         {
-          "pageId": "p-sql-m3-t4-check",
-          "title": "Common mistakes and challenge",
-          "content": "### Common mistakes\n- Trying to use SELECT aliases in WHERE.\n- Filtering aggregated results with WHERE.\n- Assuming the physical execution plan is identical to the logical query order.\n\n### Try this before Submit\nRun the query with a small change and predict how the result should change. Then restore it and submit the exact task.\n\n### Self-check\nCan you explain why the query returns exactly the rows shown?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "Prediction plus result inspection builds reliable query reasoning."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT director, COUNT(*) AS movie_count FROM movies WHERE year > 2000 GROUP BY director;"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m3-t4-check",
-            "question": "What is the most useful self-check?",
-            "options": [
-              "Predict the result before running and explain any difference",
-              "Add SELECT * to every query",
-              "Ignore row counts",
-              "Only check whether the editor accepted the query"
-            ],
-            "correctAnswer": 0,
-            "explanation": "Prediction plus result inspection builds reliable query reasoning."
-          }
+          "pageId": "t04-sql-lesson-12-order-of-execution-of-a-query-notes",
+          "title": "SQL Lesson 12: Order of execution of a Query — Practical Walkthrough",
+          "content": "### What you'll learn\n- Reason about the logical order of SQL query evaluation.\n- Understand FROM/JOIN, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.\n- Use aliases and aggregates without confusing evaluation order.\n\n### Why this matters\nSQL is easiest to master when you connect each clause to a concrete change in the result set. This lesson uses the live database already attached to the exercise, so you can run the examples and inspect the result.\n\n### Rule of thumb\n`Logical model: FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT/OFFSET.`\n\nLet's trace this example step by step.\n\n**Task:** Count movies per director after 2000.\n\n**Query:**\n```sql\nSELECT director, COUNT(*) AS movie_count FROM movies WHERE year > 2000 GROUP BY director;\n```\n\n1. Identify the source.\n2. Identify the requested output columns.\n3. Apply filtering/grouping/sorting if present.\n4. Compare the returned rows with the task requirement.\n\n**Teaching point:** WHERE removes rows before grouping.\n\n### Common mistakes\n- Trying to use SELECT aliases in WHERE.\n- Filtering aggregated results with WHERE.\n- Assuming the physical execution plan is identical to the logical query order.\n\n### Try this before Submit\nRun the query with a small change and predict how the result should change. Then restore it and submit the exact task.\n\n### Self-check\nCan you explain why the query returns exactly the rows shown?"
+        },
+        {
+          "pageId": "t04-sql-lesson-12-order-of-execution-of-a-query-kh-ref",
+          "title": "Official Reference: Common aggregate functions",
+          "content": "## Common aggregate functions\n\nSQL Lesson 10: Queries with aggregates (Pt. 1)\n\nIn addition to the simple expressions that we introduced last lesson, SQL also supports the use of aggregate expressions (or functions) that allow you to summarize information about a group of rows of data. With the Pixar database that you've been using, aggregate functions can be used to answer questions like, \"How many movies has Pixar produced?\", or \"What is the highest grossing Pixar film each year?\".   Select query with aggregate functions over all rows `**SELECT AGG_FUNC(**column_or_expression*) AS aggregate_description**, … FROM mytable WHERE**constraint_expression*;`\n\nWithout a specified grouping, each aggregate function is going to run on the whole set of result rows and return a single value. And like normal expressions, giving your aggregate functions an alias ensures that the results will be easier to read and process.\n\n## Common aggregate functions\n\nHere are some common aggregate functions that we are going to use in our examples:\n\n| Function | Description |\n| --- | --- |\n| **COUNT(*)**,**COUNT(**column**)** | A common function used to counts the number of rows in the group if no column name is specified. Otherwise, count the number of rows in the group with non-NULL values in the specified column. |\n| **MIN(**column**)** | Finds the smallest numerical value in the specified column for all rows in the group. |\n| **MAX(**column**)** | Finds the largest numerical value in the specified column for all rows in the group. |\n| **AVG(**column) | Finds the average numerical value in the specified column for all rows in the group. |\n| **SUM(**column**)** | Finds the sum of all numerical values in the specified column for the rows in the group. |\n| Docs: MySQL, Postgres, SQLite, Microsoft SQL Server |  |\n\n## Grouped aggregate functions\n\nIn addition to aggregating across all the rows, you can instead apply the aggregate functions to individual groups of data within that group (ie. box office sales for Comedies vs Action movies).\n This would then create as many results as there are unique groups defined as by the `GROUP BY` clause.  Select query with aggregate functions over groups `SELECT AGG_FUNC(*column_or_expression*) AS aggregate_description, … FROM mytable WHERE *constraint_expression* **GROUP BY column**;`\n\nThe `GROUP BY` clause works by grouping rows that have the same value in the column specified.\n\n## Exercise\n\nFor this exercise, we are going to work with our **Employees** table. Notice how the rows in this table have shared data, which will give us an opportunity to use aggregate functions to summarize some high-level metrics about the teams. Go ahead and give it a shot.\n\n- Official Reference: [Sqlbolt — Common aggregate functions](https://sqlbolt.com/lesson/select_queries_with_aggregates)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
         }
       ],
       "codeExamples": [
@@ -1608,7 +1494,352 @@
       ],
       "_sourceFile": "sql-interactive.json",
       "_moduleTitle": "Module 3: Aggregates, Expressions & Execution Order",
-      "practiceProblems": []
+      "practiceProblems": [],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "SQL GROUP BY The SQL GROUP BY clause is used to arrange identical data into groups based on one or more columns. It is commonly used with aggregate functions like COUNT(), SUM(), AVG(), MAX() and MIN() to perform calcula...",
+        "content": "## SQL GROUP BY\n\nThe SQL GROUP BY clause is used to arrange identical data into groups based on one or more columns. It is commonly used with aggregate functions like COUNT(), SUM(), AVG(), MAX() and MIN() to perform calculations on each group of data.\n\nExample: First, we will create a demo SQL database and table, on which we will use the GROUP BY command.\n\nQuery:\n```sql\nSELECT department, SUM(salary) AS total_salary\nFROM employees\nGROUP BY department;\n```\n\nOutput:\n\n- Groups all employee records based on their department.\n- Calculates and returns total salary for each department.\n\n### Syntax\n\n```sql\nSELECT column1, aggregate_function(column2)\nFROM table_name\nWHERE condition\nGROUP BY column1, column2;\n```\n\n- aggregate_function: function used for aggregation, e.g., SUM(), AVG(), COUNT().\n- table_name: name of the table from which data is selected.\n- condition: Optional condition to filter rows before grouping (used with WHERE).\n- column1, column2: Columns on which the grouping is applied.\n\n## Working\n\nLet's assume we have a students table. We will use sample data to understand how GROUP BY groups rows and works with aggregate functions.\n\n### Example 1: Group By a Single Column\n\nGROUP BY combines rows with the same value. Here, we group students by subject.\n\nQuery:\n```sql\nSELECT subject, COUNT(*) AS student_count\nFROM students\nGROUP BY subject;\n```\n\nOutput:\n\n- Groups students by subject.\n- Counts students in each group.\n\n### Example 2: Group By Multiple Columns\n\nHere, we group rows by both subject and year.\n\nQuery:\n```sql\nSELECT subject, year, COUNT(*) AS student_count\nFROM students\nGROUP BY subject, year;\n```\n\nOutput:\n\n- Groups rows by subject and year.\n- Counts rows in each group.\n\n## HAVING Clause with GROUP BY\n\nHAVING filters grouped results using aggregate functions.\n\n### Example 1: Filter by Total Salary\n\nHere, we return age groups with total salary above 50,000.\n```sql\nSELECT age, SUM(salary) AS total_salary\nFROM employees\nGROUP BY age\nHAVING SUM(salary) > 50000;\n```\n\nOutput:\n\n- Groups employees by age.\n- Returns groups with total salary above 50,000.\n\n### Example 2: Filter by Average Salary\n\nHere, we return age groups with average salary above 60,000.\n```sql\nSELECT age, AVG(salary) AS average_salary\nFROM employees\nGROUP BY age\nHAVING AVG(salary) > 60000;\n```\n\nOutput:\n\n- Groups employees by age.\n- Returns groups with average salary above 60,000.\n\n---\n\n## SQL ORDER BY Keyword\n\n## SQL ORDER BY Keyword\n\n     Share\n\n## The SQL ORDER BY\n\nThe `ORDER BY` keyword is used to sort the result-set in ascending or descending order.\n\nThe `ORDER BY` keyword sorts the result-set in ascending order (ASC) by default.\n\n### Example\n\nSort the products from lowest to highest price:\n```sql\nSELECT * FROM Products\n\n ORDER BY Price;\n```\n\n## ORDER BY Syntax\n\n` SELECT *column1*,* column2, ...*\n FROM *table_name*\n ORDER BY *column1, column2, ... *ASC|DESC; `\n\n---\n\n## Demo Database\n\nBelow is a selection from the **Products** table used in the examples:\n\n| ProductID | ProductName | SupplierID | CategoryID | Unit | Price |\n| --- | --- | --- | --- | --- | --- |\n| 1 | Chais | 1 | 1 | 10 boxes x 20 bags | 18 |\n| 2 | Chang | 1 | 1 | 24 - 12 oz bottles | 19 |\n| 3 | Aniseed Syrup | 1 | 2 | 12 - 550 ml bottles | 10 |\n| 4 | Chef Anton's Cajun Seasoning | 2 | 2 | 48 - 6 oz jars | 22 |\n| 5 | Chef Anton's Gumbo Mix | 2 | 2 | 36 boxes | 21.35 |\n\n## ORDER BY DESC\n\n To sort the records in descending order, use the ` DESC` keyword.\n\n### Example\n\nSort the products from highest to lowest price:\n```sql\nSELECT * FROM Products\n\n ORDER BY Price DESC;\n```\n\n## Order Alphabetically\n\nFor string values, the `ORDER BY` keyword will sort the values in the column alphabetically:\n\n### Example\n\nSort the ProductName column in alphabetically order:\n```sql\nSELECT * FROM Products\n\n ORDER BY ProductName;\n```\n\n## Alphabetically DESC\n\nTo sort the text values in a column in a descending order, use the `DESC` keyword:\n\n### Example\n\nSort the ProductName column in descending alphabetically order:\n```sql\nSELECT * FROM Products\n\n ORDER BY ProductName DESC;\n```\n\n## ORDER BY Several Columns\n\nThe following SQL statement selects all customers from the \"Customers\" table - and sorts it by the \"Country\" and the \"CustomerName\" column.\n\nThis means that it sorts it first by Country, and if some records have the same Country, it sorts them by CustomerName:\n\n### Example\n\n```sql\nSELECT * FROM Customers\n\n ORDER BY Country, CustomerName;\n```\n\n## Combine ASC and DESC\n\nThe following SQL statement selects all customers from the \"Customers\" table, and sorts it ASCENDING by the \"Country\" and DESCENDING by the \"CustomerName\" column:\n\n### Example\n\n```sql\nSELECT * FROM Customers\n\n ORDER BY Country ASC, CustomerName DESC;\n```\n\n## Video: SQL ORDER BY Keyword\n\n![SQL Tutorial on YouTube](/seed-contents/db-images/w3-sql-bfaca525253b.png)\n\n---\n\n### What you'll learn\n- Reason about the logical order of SQL query evaluation.\n- Understand FROM/JOIN, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.\n- Use aliases and aggregates without confusing evaluation order.\n\n### Why this matters\nSQL is easiest to master when you connect each clause to a concrete change in the result set. This lesson uses the live database already attached to the exercise, so you can run the examples and inspect the result.\n\n### Rule of thumb\n`Logical model: FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT/OFFSET.`\n\nLet's trace this example step by step.\n\n**Task:** Count movies per director after 2000.\n\n**Query:**\n```sql\nSELECT director, COUNT(*) AS movie_count FROM movies WHERE year > 2000 GROUP BY director;\n```\n\n1. Identify the source.\n2. Identify the requested output columns.\n3. Apply filtering/grouping/sorting if present.\n4. Compare the returned rows with the task requirement."
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m04-aggregate-functions-grouping-group-by-having",
+    "title": "Module Assessment: Aggregate Functions & Grouping (GROUP BY & HAVING)",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Database Concepts & Querying MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-sql-04-q1",
+          "question": "Write an SQL query to retrieve the names of employees whose names start with 'A'.",
+          "options": [
+            "SELECT name FROM employees WHERE name LIKE 'A%';",
+            "SELECT name FROM employees WHERE name = 'A%';",
+            "SELECT name FROM employees WHERE name LIKE '%A';",
+            "SELECT name FROM employees WHERE name = '%A%';"
+          ],
+          "correctAnswer": 0,
+          "explanation": "This query retrieves the names of employees whose names start with 'A' using the \"LIKE\" operator with the '%' wildcard.",
+          "tags": [
+            "sql-query-based-questions-quiz"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q2",
+          "question": "Which is the correct MariaDB query to get the list of products starting with a vowel?",
+          "options": [
+            "SELECT product_name FROM products WHERE product_name REGEXP '^[aeiou]';",
+            "SELECT product_name FROM products WHERE product_name REGEXP '^aeiou';",
+            "SELECT product_name FROM products WHERE product_name REGEXP '*[aeiou]*';",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The correct MariaDB query to get the list of products starting with a vowel is:",
+          "tags": [
+            "mariadb-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q3",
+          "question": "Which of the following is not a valid aggregate function?",
+          "options": [
+            "COUNT",
+            "COMPUTE",
+            "SUM",
+            "MAX"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Aggregate function is used to perform calculations on multiple values and return the output in a single value. It is mostly used with the SELECT statement. COUNT, SUM, and MAX are all aggregate functions. COMPUTE is not an aggregate function. It is used to generate totals as an additional column at the end of the result set.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q4",
+          "question": "Group of operations that form a single logical unit of work is known as",
+          "options": [
+            "View",
+            "Network",
+            "Unit",
+            "Transaction"
+          ],
+          "correctAnswer": 3,
+          "explanation": "A transaction is a sequential group of statements such as select, insert, update or delete to perform as one single logical unit of work that can be committed or rolled back",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q5",
+          "question": "Which of the following is the correct order of a SQL statement?",
+          "options": [
+            "SELECT, GROUP BY, WHERE, HAVING",
+            "SELECT, WHERE, GROUP BY, HAVING",
+            "SELECT, HAVING, WHERE, GROUP BY",
+            "SELECT, WHERE, HAVING, GROUP BY"
+          ],
+          "correctAnswer": 1,
+          "explanation": "In SQL statements, the WHERE clause always comes before GROUP BY, and the HAVING clause always comes after GROUP BY. Therefore, option B is the correct choice.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q6",
+          "question": "Which of the following operator can be used with a multiple-row subquery?",
+          "options": [
+            "=",
+            "BETWEEN",
+            "NOT IN",
+            "<>"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The multiple-row subqueries produces multiple rows of results. We can only use the NOT IN operator in SQL can only be used with multiple-row subqueries. And all other operators must be used with single row subquery only. Therefore, BETWEEN, '=', and '<>' operators work with single row subquery. Hence option C is the correct choice.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q7",
+          "question": "Consider the relations r\n1\n(P, Q, R) and r\n2\n(R, S, T) with primary keys P and R respectively. The relation r\n1\n contains 2000 tuples and r\n2\n contains 2500 tuples. The maximum size of the join r\n1\n⋈ r\n2\n is :",
+          "options": [
+            "2000",
+            "2500",
+            "4500",
+            "5000"
+          ],
+          "correctAnswer": 0,
+          "explanation": "r 1 ⋈ r 2 is a join operation done on the common attribute R. Further R is the primary key of R2 When we take a , the value of common attribute( R2 in this case) should match.The value of R in r2 is matched with corresponding R in r1 . So it will have 2000 tuples. So correct option is (A).",
+          "tags": [
+            "sql-gq"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q8",
+          "question": "Consider the following relation \n\n```\n Cinema (theater, address, capacity) \n```\n\n Which of the following options will be needed at the end of the SQL query \n\n```\nSELECT P1. addressFROM Cinema P1 \n```\n\n Such that it always finds the addresses of theaters with maximum capacity?",
+          "options": [
+            "WHERE P1. Capacity> = All (select P2. Capacity from Cinema P2)",
+            "WHERE P1. Capacity> = Any (select P2. Capacity from Cinema P2)",
+            "WHERE P1. Capacity > All (select max(P2. Capacity) from Cinema P2)",
+            "WHERE P1. Capacity > Any (select max (P2. Capacity) from Cinema P2)"
+          ],
+          "correctAnswer": 0,
+          "explanation": "When the ALL condition is followed by a list, the optimizer expands the initial condition to all elements of the list and strings them together with AND operators. When the ANY condition is followed by a list, the optimizer expands the initial condition to all elements of the list and strings them together with OR operators, as shown below.",
+          "tags": [
+            "sql-gq"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q9",
+          "question": "Write an SQL query to retrieve the names of employees who belong to the 'Sales' department and have a salary greater than 60000.",
+          "options": [
+            "SELECT name FROM employees WHERE department = 'Sales' AND salary > 60000;",
+            "SELECT name FROM employees WHERE department = 'Sales' OR salary > 60000;",
+            "SELECT name FROM employees WHERE department = 'Sales' HAVING salary > 60000;",
+            "SELECT name FROM employees GROUP BY department, salary HAVING department = 'Sales' AND salary > 60000;"
+          ],
+          "correctAnswer": 0,
+          "explanation": "This query retrieves the names of employees who belong to the 'Sales' department and have a salary greater than 60000 using the \"AND\" operator to combine conditions.",
+          "tags": [
+            "sql-query-based-questions-quiz"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q10",
+          "question": "Which of the following is a valid SQL query to insert a new row into the users table?",
+          "options": [
+            "`INSERT INTO users (name, email) VALUES ('John Doe', 'john.doe@example.com')`",
+            "`ADD users (name, email) VALUES ('John Doe', 'john.doe@example.com')`",
+            "`CREATE users (name, email) VALUES ('John Doe', 'john.doe@example.com')`",
+            "`UPDATE users (name, email) VALUES ('John Doe', 'john.doe@example.com')`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `INSERT INTO users (name, email) VALUES ('John Doe', 'john.doe@example.com')`",
+          "tags": [
+            "mysql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q11",
+          "question": "What is the purpose of the `HAVING` clause in a MySQL query?",
+          "options": [
+            "To filter the rows in the result set based on the values in the columns.",
+            "To sort the rows in the result set in ascending or descending order.",
+            "To filter the groups in the result set based on the values of aggregate functions.",
+            "To limit the number of rows returned in the result set."
+          ],
+          "correctAnswer": 2,
+          "explanation": "The `HAVING` clause in a MySQL query is used to filter the groups in the result set based on the values of aggregate functions, such as `SUM`, `AVG`, `COUNT`, etc. This is different from the `WHERE` clause, which is used to filter the rows in the result set based on the values in the columns.\n\nThe `HAVING` clause is typically used in conjunction with the `GROUP BY` clause, which groups the rows in the result set based on the values in one or more columns.",
+          "tags": [
+            "mysql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q12",
+          "question": "A type of query that is placed within a WHERE or HAVING clause of another query is called",
+          "options": [
+            "Super query",
+            "Sub query",
+            "Master query",
+            "Multi-query"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Sub query",
+          "tags": [
+            "database-design"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q13",
+          "question": "Which is the right query to change the name of the Philosophy Pandas team to the Philosophy Parrots?\n\n![T-SQL-Q36](images/Q36.jpg)",
+          "options": [
+            "`UPDATES Students SET team = 'Philosophy Parrots' WHERE team = 'Philosophy Pandas';`",
+            "`UPDATES Students SET team = `Philosophy Parrots`WHERE team =`Philosophy Pandas;`",
+            "`UPDATES Students SET team = \"Philosophy Parrots\" WHERE team = \"Philosophy Pandas\";`",
+            "`UPDATES Students SET team = Philosophy Parrots WHERE team = Philosophy Pandas;`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `UPDATES Students SET team = 'Philosophy Parrots' WHERE team = 'Philosophy Pandas';`",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q14",
+          "question": "What is the result of this query?\n\n```tsql\nSELECT 123+'123' AS Result;\n```",
+          "options": [
+            "error",
+            "'123''123'",
+            "123123",
+            "246"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: 246",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q15",
+          "question": "Suppose you want to have the name of a transaction called myTransaction recorded in the transaction log. Which statement represents the best way to accomplish this?",
+          "options": [
+            "`BEGIN TRAN myTransaction BEGIN LOG;`",
+            "`BEGIN TRAN myTransaction WITH LOG;`",
+            "`BEGIN TRAN myTransaction WITH MARK;`",
+            "`BEGIN TRAN WITH MARK myTransaction;`"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: `BEGIN TRAN myTransaction WITH MARK;`",
+          "tags": [
+            "sql"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Database Query & Design Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "SQW26",
+          "questionId": "SQW26",
+          "title": "Project - Aggregate Functions and GROUP BY",
+          "difficulty": "Easy",
+          "description": "You need to find the Annual Revenue and Profit_loss aggregated by Product_type.\n\n### Task\nWrite a query which does the following\n- Output the columns Product_type, Total revenue and Total Profit_loss. Group by the product_type\n- Rename the columns as 'Annual_Revenue' and 'Annual_PnL' respectively\n```\nExpected output\n┌──────────────┬────────────────┬────────────┐\n│ Product_type │ Annual_revenue │ Annual_PnL │\n├──────────────┼────────────────┼────────────┤\n│ High_Margin  │ 3029000        │ 564000     │\n│ Low_Margin   │ 1514500        │ 225600     │\n│ New_Products │ 605800         │ -139800    │\n└──────────────┴────────────────┴────────────┘\n```\n\n### Table structure\nTable name - Financials\n- Month - Text\n- Revenue - Integer\n- Profit_loss - Integer\n- Division - Text\n- Product_type - Text",
+          "problemStatement": "You need to find the Annual Revenue and Profit_loss aggregated by Product_type.\n\n### Task\nWrite a query which does the following\n- Output the columns Product_type, Total revenue and Total Profit_loss. Group by the product_type\n- Rename the columns as 'Annual_Revenue' and 'Annual_PnL' respectively\n```\nExpected output\n┌──────────────┬────────────────┬────────────┐\n│ Product_type │ Annual_revenue │ Annual_PnL │\n├──────────────┼────────────────┼────────────┤\n│ High_Margin  │ 3029000        │ 564000     │\n│ Low_Margin   │ 1514500        │ 225600     │\n│ New_Products │ 605800         │ -139800    │\n└──────────────┴────────────────┴────────────┘\n```\n\n### Table structure\nTable name - Financials\n- Month - Text\n- Revenue - Integer\n- Profit_loss - Integer\n- Division - Text\n- Product_type - Text",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n    - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n    - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your C++ code here\n    return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    // Write your Go code here\n}",
+            "Rust": "fn main() {\n    // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n    static void Main() {\n        // Write your C# code here\n    }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "SQW30",
+          "questionId": "SQW30",
+          "title": "Project - GROUP BY and Aggregate Functions",
+          "difficulty": "Easy",
+          "description": "Write a query to output the following for the 'division_product_sales' table\n- product_id, product_type, average units sold in the year\n- group by the product_id\n- rename the average units sold column as 'avg_sold'\n```\nExpected output\n┌────────────┬──────────────┬──────────┐\n│ product_id │ product_type │ avg_sold │\n├────────────┼──────────────┼──────────┤\n│ 1001       │ Tshirt       │ 475.0    │\n│ 1002       │ Tshirt       │ 675.0    │\n│ 1003       │ Tshirt       │ 275.0    │\n│ 2001       │ Jeans        │ 375.0    │\n│ 2002       │ Jeans        │ 575.0    │\n│ 3001       │ Trousers     │ 190.0    │\n│ 3002       │ Trousers     │ 285.0    │\n│ 3003       │ Trousers     │ 475.0    │\n│ 4001       │ Innerwear    │ 142.5    │\n│ 4002       │ Innerwear    │ 237.5    │\n│ 5001       │ Tshirt       │ 375.0    │\n│ 5002       │ Tshirt       │ 575.0    │\n│ 5003       │ Tshirt       │ 175.0    │\n│ 6001       │ Jeans        │ 275.0    │\n│ 6002       │ Jeans        │ 375.0    │\n└────────────┴──────────────┴──────────┘\n```\n\nSample tables as follows:\\\n**Table 1: monthly_sales** \n\n\n| **month** | **revenue**  | **profit_loss** | **division** | **type_of_product** |\n|:----:|:-----:|:-----:|:-----:|:-----:|\n|Jan| 50000 | 10000 | Menswear | Low_Margin |\n|Feb| 75000 | 15000 | Womenswear | High_Margin |\t\n|Mar| 15000 | -3000 | Kidswear | New_Product |\n\n\n\n**Table 2: division_product_sales** \n\n\n| **division** | **product_type**  | **product_id** | **units_sold** | **month** |\n|:----:|:-----:|:-----:|:-----:|:-----:|\n|Menswear| Tshirt | 1001 | 500 | Jan |\n|Womenswear| Jeans | 2002 | 700 | Feb |\t\n|Kidswear| Trousers | 4002 | 300 | Mar |\n\n\n\n**Table 3: product_catalog**\n\n\n| **product_id** | **product_type**  | **division** | **margin_type** | **selling_price** | **profit_per_product** |\n|:----:|:-----:|:-----:|:-----:|:-----:|:-----:|\n|1001| Tshirt | Menswear | Low_Margin | 20 | 5 |\n|2002| Jeans | Womenswear | High_Margin | 80 |\t40 |\n|3001| Trousers | Kidswear | New_Product | 30 | 10 |",
+          "problemStatement": "Write a query to output the following for the 'division_product_sales' table\n- product_id, product_type, average units sold in the year\n- group by the product_id\n- rename the average units sold column as 'avg_sold'\n```\nExpected output\n┌────────────┬──────────────┬──────────┐\n│ product_id │ product_type │ avg_sold │\n├────────────┼──────────────┼──────────┤\n│ 1001       │ Tshirt       │ 475.0    │\n│ 1002       │ Tshirt       │ 675.0    │\n│ 1003       │ Tshirt       │ 275.0    │\n│ 2001       │ Jeans        │ 375.0    │\n│ 2002       │ Jeans        │ 575.0    │\n│ 3001       │ Trousers     │ 190.0    │\n│ 3002       │ Trousers     │ 285.0    │\n│ 3003       │ Trousers     │ 475.0    │\n│ 4001       │ Innerwear    │ 142.5    │\n│ 4002       │ Innerwear    │ 237.5    │\n│ 5001       │ Tshirt       │ 375.0    │\n│ 5002       │ Tshirt       │ 575.0    │\n│ 5003       │ Tshirt       │ 175.0    │\n│ 6001       │ Jeans        │ 275.0    │\n│ 6002       │ Jeans        │ 375.0    │\n└────────────┴──────────────┴──────────┘\n```\n\nSample tables as follows:\\\n**Table 1: monthly_sales** \n\n\n| **month** | **revenue**  | **profit_loss** | **division** | **type_of_product** |\n|:----:|:-----:|:-----:|:-----:|:-----:|\n|Jan| 50000 | 10000 | Menswear | Low_Margin |\n|Feb| 75000 | 15000 | Womenswear | High_Margin |\t\n|Mar| 15000 | -3000 | Kidswear | New_Product |\n\n\n\n**Table 2: division_product_sales** \n\n\n| **division** | **product_type**  | **product_id** | **units_sold** | **month** |\n|:----:|:-----:|:-----:|:-----:|:-----:|\n|Menswear| Tshirt | 1001 | 500 | Jan |\n|Womenswear| Jeans | 2002 | 700 | Feb |\t\n|Kidswear| Trousers | 4002 | 300 | Mar |\n\n\n\n**Table 3: product_catalog**\n\n\n| **product_id** | **product_type**  | **division** | **margin_type** | **selling_price** | **profit_per_product** |\n|:----:|:-----:|:-----:|:-----:|:-----:|:-----:|\n|1001| Tshirt | Menswear | Low_Margin | 20 | 5 |\n|2002| Jeans | Womenswear | High_Margin | 80 |\t40 |\n|3001| Trousers | Kidswear | New_Product | 30 | 10 |",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n    - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n    - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your C++ code here\n    return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    // Write your Go code here\n}",
+            "Rust": "fn main() {\n    // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n    static void Main() {\n        // Write your C# code here\n    }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "SQW50",
+          "questionId": "SQW50",
+          "title": "Project - Group By with Distinct Count",
+          "difficulty": "Easy",
+          "description": "How many customers have purchased all 4 fashion categories - those are probably the customers to research further.\n\n### Task\nWrite a query to output the following\n- Name of customer and total items purchased\n- Customer should have purchased all 4 products - Summer Dress, Casual Wear, Shoes, Winter Wear\n- Rename the column for count of items purchased as total_purchase\n```\nExpected output\n┌───────────┬────────────────┐\n│   name    │ total_purchase │\n├───────────┼────────────────┤\n│ Jane Doe  │ 6              │\n│ John Doe  │ 6              │\n│ Sarah Lee │ 6              │\n└───────────┴────────────────┘\n```\n### Table format\nTable name - Customers\nColumns\n- customer_id Text,\n- name Text,\n- age Int,\n- gender Text,\n- location Text,\n- purchase_history Text,\n- order_date Text",
+          "problemStatement": "How many customers have purchased all 4 fashion categories - those are probably the customers to research further.\n\n### Task\nWrite a query to output the following\n- Name of customer and total items purchased\n- Customer should have purchased all 4 products - Summer Dress, Casual Wear, Shoes, Winter Wear\n- Rename the column for count of items purchased as total_purchase\n```\nExpected output\n┌───────────┬────────────────┐\n│   name    │ total_purchase │\n├───────────┼────────────────┤\n│ Jane Doe  │ 6              │\n│ John Doe  │ 6              │\n│ Sarah Lee │ 6              │\n└───────────┴────────────────┘\n```\n### Table format\nTable name - Customers\nColumns\n- customer_id Text,\n- name Text,\n- age Int,\n- gender Text,\n- location Text,\n- purchase_history Text,\n- order_date Text",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n    - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n    - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your C++ code here\n    return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    // Write your Go code here\n}",
+            "Rust": "fn main() {\n    // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n    static void Main() {\n        // Write your C# code here\n    }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        }
+      ]
+    }
+  }
 }

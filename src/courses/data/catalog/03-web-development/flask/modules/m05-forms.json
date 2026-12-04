@@ -416,7 +416,12 @@
         }
       ],
       "_sourceFile": "flask.json",
-      "_moduleTitle": "Forms"
+      "_moduleTitle": "Forms",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "This lesson focuses on the fundamental mechanism of sending data from a standard HTML form to a Flask backend route and retrieving that data on the server using Flask's built-in `request` object. Core Concepts:** To get ...",
+        "content": "This lesson focuses on the fundamental mechanism of sending data from a standard HTML form to a Flask backend route and retrieving that data on the server using Flask's built-in `request` object.\n\n**Core Concepts:**\nTo get the form to interact with our Python back-end, 2 core components are required. \\\nThe first component is defined in the HTML file where the form is created. \\\nThe other component handles the Python backend which receives the data from the form.\n\n1. **Client-Side (Browser - HTML):** The user interacts with an HTML form containing input fields. \\\nEach input relevant for submission needs a `name` attribute. \\\nThe form specifies *where* (`action` attribute) and *how* (`method` attribute - usually `POST`) to send the data.\n\n2. **Server-Side (Flask - Python):** A Flask route is set up to listen at the URL specified in the form's `action`. \\\nThis route needs to accept the HTTP method specified by the form (`POST`). \\\nInside the route, Flask's `request` object is used to access the submitted data, referencing it by the `name` attributes from the HTML form.\n\n---\n\nPreviously, we learned how to work with HTML forms and accept user inputs and store them in our Python code.\n\nWe can also perform additional simply operations like:\n1. Validate data on server side. For example \n- Check if the phone number is of a certain length.\n- Check that the name should only contain alphabets (lower case or upper case).\n\n2. Search data from the back-end and show it at the front-end. For example\n- Check if the username already exist in the database.\n- Find the recipe of the given dish.\n\nLets us review this in the form of a worked example.\n\n---\n\nPreviously, we learned how to work with HTML forms to accept user inputs and perform simple validations on that data.\n\nYou would have noticed that processed data was shown on a different URL.\n\nNow we will learn how can we dynamically display the processed output or validation error messages on the same webpage using jinja2."
+      }
     },
     {
       "topicId": "t02-forms-wtforms",
@@ -454,7 +459,7 @@
         {
           "pageId": "p-EWESCX03",
           "title": "Create a Simple Quiz Form",
-          "content": "In this practice problem, you'll create a basic user registration form using WTForms in Flask.\nYou are going to take 2 inputs.\n\n### Tasks:\n1. Update the `register.html` to take name of the user as input using jinja2 template.\n2. Update the `register.html` to take email of the user as input using jinja2 template.",
+          "content": "In this practice problem, you'll create a basic user registration form using WTForms in Flask.\nYou are going to take 2 inputs.\n\n### Tasks:\n1. Update the `register.html` to take name of the user as input using jinja2 template.\n2. Update the `register.html` to take email of the user as input using jinja2 template.\n\nIn this lesson, we'll explore how to implement validation in Flask forms using WTForms. We'll focus on using built-in validators to ensure data integrity and security.\n\n**1. Built-in Validators:**\nWTForms provides several built-in validators that you can use to validate form data. Some common validators include:\n\n- DataRequired(): Ensures the field is not empty\n- Length(min, max): Checks if the input length is within a specified range\n- Email(): Verifies if the input is a valid email address\n- NumberRange(min, max): Checks if a number is within a specified range\n\nTo use these validators, import them from wtforms.validators and add them to your form fields:\n\n```python\nfrom flask_wtf import FlaskForm\nfrom wtforms import StringField, PasswordField\nfrom wtforms.validators import DataRequired, Email, Length\n\nclass RegistrationForm(FlaskForm):\n username = StringField('Username', validators=[DataRequired(), Length(min=4, max=20)])\n email = StringField('Email', validators=[DataRequired(), Email()])\n password = PasswordField('Password', validators=[DataRequired(), Length(min=8)])\n```\n\n**2. Handling Validation Errors:**\nWhen processing form submissions in your route, you can check if the form is valid using the `validate_on_submit()` method:\n\n```python\n@app.route('/register', methods=['GET', 'POST'])\ndef register():\n form = RegistrationForm()\n if form.validate_on_submit():\n # Process valid form data\n return 'Registration successful!'\n return render_template('register.html', form=form)\n```\n\nIf validation fails, you can access error messages through `form.errors` in your template:\n\n```html\n{% for field, errors in form.errors.items() %}\n \n {{ form[field].label }}: {{ ', '.join(errors) }}\n \n{% endfor %}\n```",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Key takeaway",
@@ -463,20 +468,6 @@
           "codeCard": {
             "language": "python",
             "code": "from flask import Flask, render_template\nfrom flask_wtf import FlaskForm\nfrom wtforms import StringField, SubmitField\nfrom wtforms.validators import DataRequired\n\nclass SearchForm(FlaskForm):\n query = StringField(\"Query\", validators=[DataRequired()])\n submit = SubmitField(\"Search\")"
-          }
-        },
-        {
-          "pageId": "p-EWESCX07",
-          "title": "Implementing Built-in Validators",
-          "content": "In this lesson, we'll explore how to implement validation in Flask forms using WTForms. We'll focus on using built-in validators to ensure data integrity and security.\n\n**1. Built-in Validators:**\nWTForms provides several built-in validators that you can use to validate form data. Some common validators include:\n\n- DataRequired(): Ensures the field is not empty\n- Length(min, max): Checks if the input length is within a specified range\n- Email(): Verifies if the input is a valid email address\n- NumberRange(min, max): Checks if a number is within a specified range\n\nTo use these validators, import them from wtforms.validators and add them to your form fields:\n\n```python\nfrom flask_wtf import FlaskForm\nfrom wtforms import StringField, PasswordField\nfrom wtforms.validators import DataRequired, Email, Length\n\nclass RegistrationForm(FlaskForm):\n username = StringField('Username', validators=[DataRequired(), Length(min=4, max=20)])\n email = StringField('Email', validators=[DataRequired(), Email()])\n password = PasswordField('Password', validators=[DataRequired(), Length(min=8)])\n```\n\n**2. Handling Validation Errors:**\nWhen processing form submissions in your route, you can check if the form is valid using the `validate_on_submit()` method:\n\n```python\n@app.route('/register', methods=['GET', 'POST'])\ndef register():\n form = RegistrationForm()\n if form.validate_on_submit():\n # Process valid form data\n return 'Registration successful!'\n return render_template('register.html', form=form)\n```\n\nIf validation fails, you can access error messages through `form.errors` in your template:\n\n```html\n{% for field, errors in form.errors.items() %}\n \n {{ form[field].label }}: {{ ', '.join(errors) }}\n \n{% endfor %}\n```",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "Focus on Implementing Built-in Validators: understand the Flask/Python concept and apply it through a concrete web-development workflow."
-          },
-          "codeCard": {
-            "language": "python",
-            "code": "from flask_wtf import FlaskForm\nfrom wtforms import StringField, PasswordField\nfrom wtforms.validators import DataRequired, Email, Length\n\nclass RegistrationForm(FlaskForm):\n username = StringField('Username', validators=[DataRequired(), Length(min=4, max=20)])\n email = StringField('Email', validators=[DataRequired(), Email()])\n password = PasswordField('Password', validators=[DataRequired(), Length(min=8)])"
           }
         },
         {
@@ -797,7 +788,12 @@
         }
       ],
       "_sourceFile": "flask.json",
-      "_moduleTitle": "Forms"
+      "_moduleTitle": "Forms",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "In the previous topic, we saw how to work with HTML Forms using Flask. \\ Here - Python / Flask was used to handle changes at the back-end / server side . We can also create forms in Flask using WTForms, a powerful librar...",
+        "content": "In the previous topic, we saw how to work with HTML Forms using Flask. \\\nHere - Python / Flask was used to handle changes at the back-end / server side .\n\nWe can also create forms in Flask using WTForms, a powerful library that simplifies form handling. \\\nWTForms are useful because it helps us\n- Create and manage forms in Python classes instead of writing HTML manually.\n- Automatically handle form validation (e.g., required fields, email formats, value ranges).\n- Make it easier to show form errors and retain user inputs.\n\n### NOTE:\nTo install WTForms use `pip install flask-wtf`.\n\nLet us learn some of these concepts in this topic.\n\n---\n\nIn this practice problem, you'll create a basic user registration form using WTForms in Flask.\nYou are going to take 2 inputs.\n\n### Tasks:\n1. Update the `register.html` to take name of the user as input using jinja2 template.\n2. Update the `register.html` to take email of the user as input using jinja2 template.\n\nIn this lesson, we'll explore how to implement validation in Flask forms using WTForms. We'll focus on using built-in validators to ensure data integrity and security.\n\n**1. Built-in Validators:**\nWTForms provides several built-in validators that you can use to validate form data. Some common validators include:\n\n- DataRequired(): Ensures the field is not empty\n- Length(min, max): Checks if the input length is within a specified range\n- Email(): Verifies if the input is a valid email address\n- NumberRange(min, max): Checks if a number is within a specified range\n\nTo use these validators, import them from wtforms.validators and add them to your form fields:\n\n```python\nfrom flask_wtf import FlaskForm\nfrom wtforms import StringField, PasswordField\nfrom wtforms.validators import DataRequired, Email, Length\n\nclass RegistrationForm(FlaskForm):\n username = StringField('Username', validators=[DataRequired(), Length(min=4, max=20)])\n email = StringField('Email', validators=[DataRequired(), Email()])\n password = PasswordField('Password', validators=[DataRequired(), Length(min=8)])\n```\n\n**2. Handling Validation Errors:**\nWhen processing form submissions in your route, you can check if the form is valid using the `validate_on_submit()` method:\n\n```python\n@app.route('/register', methods=['GET', 'POST'])\ndef register():\n form = RegistrationForm()\n if form.validate_on_submit():\n # Process valid form data\n return 'Registration successful!'\n return render_template('register.html', form=form)\n```\n\nIf validation fails, you can access error messages through `form.errors` in your template:\n\n```html\n{% for field, errors in form.errors.items() %}\n \n {{ form[field].label }}: {{ ', '.join(errors) }}\n \n{% endfor %}\n```\n\n---\n\nIn this topic - we learnt the following so far\n- How do we create forms using WTForms\n- How do we setup basic validations in our Forms\n\nOnce users have provided us with data in forms, the next step is to search data from the back-end and display it at the front-end based on certain conditions / transformation as required."
+      }
     },
     {
       "topicId": "t03-project-to-do-list",
@@ -805,8 +801,55 @@
       "description": "Study concepts and solve targeted engineering problems for Practice project: To-do List.",
       "mode": "PRACTICE",
       "readingTimeMinutes": 20,
-      "pages": [],
-      "codeExamples": [],
+      "pages": [
+        {
+          "pageId": "t03-project-to-do-list-p1",
+          "title": "How To Use Web Forms in a Flask Application",
+          "content": "## How To Use Web Forms in a Flask Application\n\nWeb forms allow users to submit information such as login credentials, contact details, and feedback to a web application. In Flask, HTML forms are commonly used with the request object to retrieve submitted data and process it on the server. This article demonstrates how to create a web form and handle form submissions i n a Flask application.\n\n## Step-by-Step Implementation\n\n1. Create the project structure.\n2. Design the HTML form.\n3. Create the Flask application.\n4. Read the submitted form data.\n5. Run the application.\n6. Submit the form and view the output.\n\nFile Structure:\n\nThis is the File structure after we complete our project:\n\n### Create an HTML Form Using Bootstrap\n\nThe first step is to create an HTML page that contains the form. This form will collect information from the user and send it to the Flask application when the Submit button is clicked. Bootstrap 5 is used to quickly create a responsive and visually appealing form without writing custom CSS.\n\nCreate a file named index.html inside the templates folder and add the following code.",
+          "checkpoint": {
+            "checkpointId": "cp-t03-project-to-do-list-1",
+            "title": "Concept Check: project: To-do List",
+            "question": "The project's endpoint's canonical URL has a ____ slash?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Trailing"
+              },
+              {
+                "id": "B",
+                "text": "Backward"
+              },
+              {
+                "id": "C",
+                "text": "None of the above"
+              },
+              {
+                "id": "D",
+                "text": "None of the above"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "The project's endpoint's canonical URL has a trailing slash."
+          }
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-t03-project-to-do-list-1",
+          "language": "html",
+          "label": "HTML",
+          "title": "How To Use Web Forms in a Flask Application (Example 1)",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Flask Web Form</title>\n\n    <link href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css\"\n        rel=\"stylesheet\">\n</head>\n\n<body class=\"bg-light\">\n\n    <div class=\"container mt-5\">\n        <div class=\"row justify-content-center\">\n            <div class=\"col-md-6\">\n\n                <div class=\"card shadow\">\n                    <div class=\"card-body\">\n\n                        <h2 class=\"text-center mb-4\">User Registration Form</h2>\n\n                        <form action=\"{{ url_for('read_form') }}\" method=\"POST\">\n\n\n                            <div class=\"mb-3\">\n                                <label for=\"email\" class=\"form-label\">Email Address</label>\n                                <input\n                                    type=\"email\"\n                                    class=\"form-control\"\n                                    id=\"email\"\n                                    name=\"userEmail\"\n                                    placeholder=\"Enter your email\"\n                                    required>\n                            </div>\n\n\n                            <div class=\"mb-3\">\n                                <label for=\"password\" class=\"form-label\">Password</label>\n                                <input\n                                    type=\"password\"\n                                    class=\"form-control\"\n                                    id=\"password\"\n                                    name=\"userPassword\"\n                                    placeholder=\"Enter your password\"\n                                    minlength=\"6\"\n                                    required>\n                            </div>\n\n\n                            <div class=\"mb-3\">\n                                <label for=\"contact\" class=\"form-label\">Contact Number</label>\n                                <input\n                                    type=\"tel\"\n                                    class=\"form-control\"\n                                    id=\"contact\"\n                                    name=\"userContact\"\n                                    placeholder=\"Enter your contact number\"\n                                    required>\n                            </div>\n\n\n                            <label class=\"form-label\">Gender</label>\n\n                            <div class=\"form-check\">\n                                <input\n                                    class=\"form-check-input\"\n                                    type=\"radio\"\n                                    name=\"gender\"\n                                    id=\"male\"\n                                    value=\"Male\"\n                                    checked>\n\n                                <label class=\"form-check-label\" for=\"male\">\n                                    Male\n                                </label>\n                            </div>\n\n                            <div class=\"form-check mb-3\">\n                                <input\n                                    class=\"form-check-input\"\n                                    type=\"radio\"\n                                    name=\"gender\"\n                                    id=\"female\"\n                                    value=\"Female\">\n\n                                <label class=\"form-check-label\" for=\"female\">\n                                    Female\n                                </label>\n                            </div>\n\n  \n                            <div class=\"form-check form-switch mb-4\">\n                                <input\n                                    class=\"form-check-input\"\n                                    type=\"checkbox\"\n                                    id=\"newsletter\"\n                                    name=\"newsletter\"\n                                    value=\"Yes\">\n\n                                <label class=\"form-check-label\" for=\"newsletter\">\n                                    Subscribe to Newsletter\n                                </label>\n                            </div>\n\n                            <button\n                                type=\"submit\"\n                                class=\"btn btn-primary w-100\">\n                                Submit\n                            </button>\n\n                        </form>\n\n                    </div>\n                </div>\n\n            </div>\n        </div>\n    </div>\n\n    <script src=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js\"></script>\n\n</body>\n\n</html>"
+        },
+        {
+          "exampleId": "ex-t03-project-to-do-list-2",
+          "language": "python",
+          "label": "Python",
+          "title": "How To Use Web Forms in a Flask Application (Example 2)",
+          "code": "from flask import Flask, render_template, request\n\napp = Flask(__name__)\n\n\n@app.route(\"/\", methods=[\"GET\"])\ndef index():\n    return render_template(\"index.html\")\n\n\n@app.route(\"/read-form\", methods=[\"POST\"])\ndef read_form():\n\n    email = request.form.get(\"userEmail\")\n    password = request.form.get(\"userPassword\")\n    contact = request.form.get(\"userContact\")\n    gender = request.form.get(\"gender\")\n\n    newsletter = \"Yes\" if request.form.get(\"newsletter\") else \"No\"\n\n    return {\n        \"email\": email,\n        \"contact\": contact,\n        \"gender\": gender,\n        \"newsletter\": newsletter,\n        \"message\": \"Form submitted successfully!\"\n    }\n\n\nif __name__ == \"__main__\":\n    app.run(debug=True)"
+        }
+      ],
       "practiceProblems": [
         {
           "problemId": "FLASKPRO1",
@@ -1026,7 +1069,421 @@
         }
       ],
       "_sourceFile": "flask.json",
-      "_moduleTitle": "Forms"
+      "_moduleTitle": "Forms",
+      "lesson": {
+        "readTime": "8 mins",
+        "summary": "How To Use Web Forms in a Flask Application Web forms allow users to submit information such as login credentials, contact details, and feedback to a web application. In Flask, HTML forms are commonly used with the reque...",
+        "content": "## How To Use Web Forms in a Flask Application\n\nWeb forms allow users to submit information such as login credentials, contact details, and feedback to a web application. In Flask, HTML forms are commonly used with the request object to retrieve submitted data and process it on the server. This article demonstrates how to create a web form and handle form submissions i n a Flask application.\n\n## Step-by-Step Implementation\n\n1. Create the project structure.\n2. Design the HTML form.\n3. Create the Flask application.\n4. Read the submitted form data.\n5. Run the application.\n6. Submit the form and view the output.\n\nFile Structure:\n\nThis is the File structure after we complete our project:\n\n### Create an HTML Form Using Bootstrap\n\nThe first step is to create an HTML page that contains the form. This form will collect information from the user and send it to the Flask application when the Submit button is clicked. Bootstrap 5 is used to quickly create a responsive and visually appealing form without writing custom CSS.\n\nCreate a file named index.html inside the templates folder and add the following code."
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m05-forms",
+    "title": "Module Assessment: Forms",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Web Architecture MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-flask-05-q1",
+          "question": "Which statement best captures the main idea of Working with forms in HTML with Flask?",
+          "options": [
+            "It applies Working with HTML Forms to a Flask/Python application.",
+            "It bypasses Flask request handling.",
+            "It replaces application logic with CSS.",
+            "It disables validation and error handling."
+          ],
+          "correctAnswer": 0,
+          "explanation": "The lesson focuses on Working with HTML Forms as part of building Flask applications.",
+          "tags": [
+            "Working with HTML Forms"
+          ]
+        },
+        {
+          "questionId": "msa-flask-05-q2",
+          "question": "Which statement best captures the main idea of Form Creation: Basics of Creating Forms with WTForms?",
+          "options": [
+            "It applies Introduction to Forms & WTForms to a Flask/Python application.",
+            "It bypasses Flask request handling.",
+            "It replaces application logic with CSS.",
+            "It disables validation and error handling."
+          ],
+          "correctAnswer": 0,
+          "explanation": "The lesson focuses on Introduction to Forms & WTForms as part of building Flask applications.",
+          "tags": [
+            "Forms & WTForms"
+          ]
+        },
+        {
+          "questionId": "msa-flask-05-q3",
+          "question": "A ____is issued to each client session?",
+          "options": [
+            "Cookies",
+            "Object",
+            "Class",
+            "Session ID"
+          ],
+          "correctAnswer": 3,
+          "explanation": "A Session ID is issued to each client session.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-05-q4",
+          "question": "Session data is stored on ____?",
+          "options": [
+            "Server",
+            "Client",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Session data is stored on the client.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-05-q5",
+          "question": "Which of the following extension sends mail to the users/clients?",
+          "options": [
+            "Mail",
+            "Flask mail",
+            "Mailtower",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Flask mail extension sends mail to the users/clients.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-05-q6",
+          "question": "Which of the following adds an attachment to a message?",
+          "options": [
+            "Add()",
+            "Add_attachment()",
+            "Addon()",
+            "Attach()"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Attach() adds an attachment to the message.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-05-q7",
+          "question": "Sijax stands for ____.",
+          "options": [
+            "System Ajax",
+            "Server Ajax",
+            "Simple Ajax",
+            "None of the above"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Sijax stands for simple Ajax.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-05-q8",
+          "question": "Which of the following extension create an Admin interface in Flask?",
+          "options": [
+            "Admin",
+            "Flask-admin",
+            "AdminFlask",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The flask-admin extension creates an Admin interface in Flask.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-05-q9",
+          "question": "Which of the following returns one row from the query?",
+          "options": [
+            "One()",
+            "Fetchone()",
+            "Fetchonly()",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "fetchone() returns one row from the query.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-05-q10",
+          "question": "session is a ____that stores data across requests?",
+          "options": [
+            "Dict",
+            "Hash",
+            "List",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Session is a dict that stores data across requests.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-05-q11",
+          "question": "What is g in Flask?",
+          "options": [
+            "A global namespace for holding any data",
+            "A local namespace for holding any data",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "g in Flask is a global namespace for holding any data.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-05-q12",
+          "question": "A ____is a function that extends the functionality of another function without modifying it?",
+          "options": [
+            "Unit",
+            "Module",
+            "Decorator",
+            "Component"
+          ],
+          "correctAnswer": 2,
+          "explanation": "A decorator is a function that extends the functionality of another function without modifying it.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-05-q13",
+          "question": "In Flask, how do you return JSON??",
+          "options": [
+            "Jason()",
+            "Jasonify()",
+            "Jason_object()",
+            "Jason.flask"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Jasonify() function returns JSON.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-05-q14",
+          "question": "Which of the following is a micro framework?",
+          "options": [
+            "Django",
+            "Pyramid",
+            "Flask",
+            "None of the above"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Flask is a micro framework.",
+          "tags": [
+            "flask"
+          ]
+        },
+        {
+          "questionId": "msa-flask-05-q15",
+          "question": "How many ways are provided by flask to establish the database connection?",
+          "options": [
+            "3",
+            "4",
+            "5",
+            "2"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Three ways are provided by flask to establish the database connection:",
+          "tags": [
+            "flask"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Implementation Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "EWESCX01C",
+          "questionId": "EWESCX01C",
+          "title": "Create a Simple Registration Form",
+          "difficulty": "Easy",
+          "description": "Given a whitespace-separated list of field values, print `VALID` when every field is non-empty after stripping whitespace; otherwise print `INVALID`.",
+          "problemStatement": "Given a whitespace-separated list of field values, print `VALID` when every field is non-empty after stripping whitespace; otherwise print `INVALID`.",
+          "constraints": [
+            "1 <= number of fields <= 10",
+            "field length <= 50"
+          ],
+          "inputFormat": "One line containing space-separated field values.",
+          "outputFormat": "Print VALID or INVALID.",
+          "sampleTestCases": [
+            {
+              "input": "x",
+              "output": "VALID",
+              "explanation": "Public example for the stated input/output contract."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void){return 0;}",
+            "C++": "#include <iostream>\nint main(){return 0;}",
+            "Java": "public class Main { public static void main(String[] args) {} }",
+            "Python3": "# Flask/Python exercise\nimport sys\n\n# Implement the behavior described in the problem statement.\n"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "x",
+              "output": "VALID",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "Alice",
+              "output": "VALID",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "Alice example.com",
+              "output": "VALID",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "Alice ",
+              "output": "VALID",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": " ",
+              "output": "INVALID",
+              "explanation": "Hidden validation case."
+            }
+          ]
+        },
+        {
+          "problemId": "EWESCX01D",
+          "questionId": "EWESCX01D",
+          "title": "Create a Simple Registration Form",
+          "difficulty": "Easy",
+          "description": "Given a whitespace-separated list of field values, print `VALID` when every field is non-empty after stripping whitespace; otherwise print `INVALID`.",
+          "problemStatement": "Given a whitespace-separated list of field values, print `VALID` when every field is non-empty after stripping whitespace; otherwise print `INVALID`.",
+          "constraints": [
+            "1 <= number of fields <= 10",
+            "field length <= 50"
+          ],
+          "inputFormat": "One line containing space-separated field values.",
+          "outputFormat": "Print VALID or INVALID.",
+          "sampleTestCases": [
+            {
+              "input": "x",
+              "output": "VALID",
+              "explanation": "Public example for the stated input/output contract."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void){return 0;}",
+            "C++": "#include <iostream>\nint main(){return 0;}",
+            "Java": "public class Main { public static void main(String[] args) {} }",
+            "Python3": "# Flask/Python exercise\nimport sys\n\n# Implement the behavior described in the problem statement.\n"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "x",
+              "output": "VALID",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "Alice",
+              "output": "VALID",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "Alice example.com",
+              "output": "VALID",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "Alice ",
+              "output": "VALID",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": " ",
+              "output": "INVALID",
+              "explanation": "Hidden validation case."
+            }
+          ]
+        },
+        {
+          "problemId": "EWESCX01E",
+          "questionId": "EWESCX01E",
+          "title": "Worked example - simple validation",
+          "difficulty": "Easy",
+          "description": "Given a whitespace-separated list of field values, print `VALID` when every field is non-empty after stripping whitespace; otherwise print `INVALID`.",
+          "problemStatement": "Given a whitespace-separated list of field values, print `VALID` when every field is non-empty after stripping whitespace; otherwise print `INVALID`.",
+          "constraints": [
+            "1 <= number of fields <= 10",
+            "field length <= 50"
+          ],
+          "inputFormat": "One line containing space-separated field values.",
+          "outputFormat": "Print VALID or INVALID.",
+          "sampleTestCases": [
+            {
+              "input": "x",
+              "output": "VALID",
+              "explanation": "Public example for the stated input/output contract."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void){return 0;}",
+            "C++": "#include <iostream>\nint main(){return 0;}",
+            "Java": "public class Main { public static void main(String[] args) {} }",
+            "Python3": "# Flask/Python exercise\nimport sys\n\n# Implement the behavior described in the problem statement.\n"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "x",
+              "output": "VALID",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "Alice",
+              "output": "VALID",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "Alice example.com",
+              "output": "VALID",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": "Alice ",
+              "output": "VALID",
+              "explanation": "Hidden validation case."
+            },
+            {
+              "input": " ",
+              "output": "INVALID",
+              "explanation": "Hidden validation case."
+            }
+          ]
+        }
+      ]
+    }
+  }
 }

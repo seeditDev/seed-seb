@@ -14,7 +14,7 @@
         {
           "pageId": "p-BIVSBQ01",
           "title": "Understanding Authentication vs. Authorization",
-          "content": "Welcome to the basics of authentication in Node.js! Before we start writing code to secure our applications, it's crucial to understand two fundamental concepts that are often confused: **Authentication** and **Authorization**.\n\nLet's use a simple real-world analogy: imagine you're trying to get into a secure office building.\n\n1. **Authentication**: You walk up to the front desk and show the security guard your employee ID card. The guard looks at your picture and name on the card to verify that you are indeed the employee you claim to be. This process of verifying your identity is **Authentication**. It answers the question: \"**Who are you?**\"\n\n2. **Authorization**: Now that the guard knows who you are, you proceed to a specific lab room. You swipe your ID card on the door. The system checks if your employee profile grants you access to this particular lab. A junior developer might be denied, but a senior scientist's card would unlock the door. This process of checking your permissions is **Authorization**. It answers the question: \"**What are you allowed to do?**\"\n\n### How This Applies to Our Node.js App\n\nLet's see how these concepts translate to the Express applications we've been building.\n\n#### Authentication in Practice\n\nThink about a login form.\n* A user enters their email and password and clicks \"Login\". This sends an `HTTP POST` request to a route we define, like `/login`.\n* Our Express route handler receives the request body containing the email and password.\n* It then uses Mongoose to query our MongoDB database to find a user with that email.\n* If a user is found, our code will then check if the password they submitted matches the one we have stored for them. (We'll learn *how* to do this securely in the next lesson).\n* If the credentials are correct, the user is successfully **authenticated**. Our application now knows who this user is.\n\n\n#### Authorization in Practice\n\nAuthorization happens *after* a user is authenticated.\n* Imagine our authenticated user now tries to access a special admin page by sending a `GET` request to `/admin/dashboard`.\n* This route should be protected. We can use **Middleware**, a concept you're already familiar with, to guard it.\n* This middleware's job is to check if the currently logged-in user has the permission to view the admin dashboard. We might check a `role` field in their user document from MongoDB (e.g., `user.role === 'admin'`).\n* If they have the 'admin' role, they are **authorized**. The middleware calls `next()` and allows the request to proceed to the main route handler, which renders the dashboard.\n* If they don't have the 'admin' role, they are **not authorized**. The middleware can redirect them or send back an \"Access Denied\" (403 Forbidden) response.\n\n### Summary\n\n* **Authentication** = Identity Check. Are you who you say you are? (e.g., Logging in)\n* **Authorization** = Permission Check. Are you allowed to access this resource? (e.g., Checking if a user is an admin)\n\nRemember this sequence: a user must first be **authenticated** before the system can determine if they are **authorized** to do something.",
+          "content": "Welcome to the basics of authentication in Node.js! Before we start writing code to secure our applications, it's crucial to understand two fundamental concepts that are often confused: **Authentication** and **Authorization**.\n\nLet's use a simple real-world analogy: imagine you're trying to get into a secure office building.\n\n1. **Authentication**: You walk up to the front desk and show the security guard your employee ID card. The guard looks at your picture and name on the card to verify that you are indeed the employee you claim to be. This process of verifying your identity is **Authentication**. It answers the question: \"**Who are you?**\"\n\n2. **Authorization**: Now that the guard knows who you are, you proceed to a specific lab room. You swipe your ID card on the door. The system checks if your employee profile grants you access to this particular lab. A junior developer might be denied, but a senior scientist's card would unlock the door. This process of checking your permissions is **Authorization**. It answers the question: \"**What are you allowed to do?**\"\n\n### How This Applies to Our Node.js App\n\nLet's see how these concepts translate to the Express applications we've been building.\n\n#### Authentication in Practice\n\nThink about a login form.\n* A user enters their email and password and clicks \"Login\". This sends an `HTTP POST` request to a route we define, like `/login`.\n* Our Express route handler receives the request body containing the email and password.\n* It then uses Mongoose to query our MongoDB database to find a user with that email.\n* If a user is found, our code will then check if the password they submitted matches the one we have stored for them. (We'll learn *how* to do this securely in the next lesson).\n* If the credentials are correct, the user is successfully **authenticated**. Our application now knows who this user is.\n\n#### Authorization in Practice\n\nAuthorization happens *after* a user is authenticated.\n* Imagine our authenticated user now tries to access a special admin page by sending a `GET` request to `/admin/dashboard`.\n* This route should be protected. We can use **Middleware**, a concept you're already familiar with, to guard it.\n* This middleware's job is to check if the currently logged-in user has the permission to view the admin dashboard. We might check a `role` field in their user document from MongoDB (e.g., `user.role === 'admin'`).\n* If they have the 'admin' role, they are **authorized**. The middleware calls `next()` and allows the request to proceed to the main route handler, which renders the dashboard.\n* If they don't have the 'admin' role, they are **not authorized**. The middleware can redirect them or send back an \"Access Denied\" (403 Forbidden) response.\n\n### Summary\n\n* **Authentication** = Identity Check. Are you who you say you are? (e.g., Logging in)\n* **Authorization** = Permission Check. Are you allowed to access this resource? (e.g., Checking if a user is an admin)\n\nRemember this sequence: a user must first be **authenticated** before the system can determine if they are **authorized** to do something.",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Engineering Principle",
@@ -25,16 +25,30 @@
             "code": "// Write your JavaScript code here\n"
           },
           "checkpoint": {
-            "checkpointId": "cp-BIVSBQ01",
-            "question": "In Authentication Basics, what is the key consideration regarding Understanding Authentication vs. Authorization?",
+            "checkpointId": "cp-t01-authentication-basics-1",
+            "title": "Concept Check: Authentication Basics",
+            "question": "What is the command to silence all process warnings?",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Back-end development using Node JS Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": "node index.js --trace-warnings"
+              },
+              {
+                "id": "B",
+                "text": "node --no-warnings"
+              },
+              {
+                "id": "C",
+                "text": "node -trace-warnings"
+              },
+              {
+                "id": "D",
+                "text": "node index.js --no-warnings"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "In Back-end development using Node JS Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "From official docs: [reference](https://nodejs.org/api/cli.html#cli_no_warnings)"
           }
         },
         {
@@ -51,33 +65,52 @@
             "code": "// Write your JavaScript code here\n"
           },
           "checkpoint": {
-            "checkpointId": "cp-BIVSBQ04",
-            "question": "In Authentication Basics, what is the key consideration regarding Password hashing with bcrypt?",
+            "checkpointId": "cp-t01-authentication-basics-2",
+            "title": "Concept Check: Authentication Basics",
+            "question": "Which of the following is NOT a Node repl command?",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Back-end development using Node JS Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": ".break"
+              },
+              {
+                "id": "B",
+                "text": ".history"
+              },
+              {
+                "id": "C",
+                "text": ".editor"
+              },
+              {
+                "id": "D",
+                "text": ".save"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "In Back-end development using Node JS Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "From official docs: [reference](https://nodejs.org/api/repl.html#repl_commands_and_special_keys)"
           }
+        },
+        {
+          "pageId": "t01-authentication-basics-visual",
+          "title": "Visual Guide: Working of Node.js",
+          "content": "## Visual Architecture & Reference: Working of Node.js\n\n![Working of Node.js Diagram](/seed-contents/web-images/gfg-nodejs-ef001b6b9b58.jpeg)\n\n![Working of Node.js Diagram](/seed-contents/web-images/gfg-nodejs-724b2d1077e1.jpeg)\n\nNode.js is a JavaScript runtime that allows JavaScript to run outside the browser for server-side development. It provides access to system-level features such as the file system.\n\n- Uses an asynchronous and non-blocking architecture.\n- Handles multiple requests efficiently with minimal resource usage.\n- Commonly used for building APIs, chat applications, and streaming services.\n- NPM (Node Package Manager) is a tool that comes with Node.js and is used to manage project dependencies and configurations.\n\n## Node.js Request Handling Process\n\nNode.js handles client requests using an event-driven architecture with the Event Loop and Thread Pool to ensure efficient and scalable performance.\n\n- The client sends a request to the Node.js web server.\n- The request can be blocking (synchronous) or non-blocking (asynchronous).\n- Node.js receives the request and places it in the Event Queue.\n- The Event Loop continuously checks the queue and processes requests in FIFO (First In, First Out) order.\n\n### Request Processing\n\nRequests are handled differently based on whether they are blocking or non-blocking.\n\n- If the request is non-blocking, it is processed immediately and the response is sent back to the client.\n- If the request is blocking, it is sent to the Thread Pool.\n\n> Node.js is often described as single-threaded, but this is only partially true. While it uses a single main thread to execute your JavaScript code, the runtime as a whole is multi-threaded behind the scenes to handle background tasks\n\n### Thread Pool Handling\n\nManages blocking tasks in a web application by assigning them to available threads for execution."
         }
       ],
       "codeExamples": [
         {
-          "exampleId": "ex-BIVSBQ01-javascript",
+          "exampleId": "ex-t01-authentication-basics-1",
           "language": "javascript",
           "label": "JavaScript",
-          "title": "Understanding Authentication vs. Authorization (JavaScript)",
-          "code": "// Write your JavaScript code here\n"
+          "title": "Node.js API Authentication Guide (Example 1)",
+          "code": "const express = require('express');\n\nconst session = require('express-session');\n\nconst bodyParser = require('body-parser');\n\nconst app = express();\n\n\n\n// Parse request bodies\n\napp.use(bodyParser.json());\n\napp.use(bodyParser.urlencoded({ extended: true }));\n\n\n\n// Configure sessions\n\napp.use(session({\n\n  secret: 'your-secret-key',\n\n  resave: false,\n\n  saveUninitialized: false,\n\n  cookie: { secure: process.env.NODE_ENV === 'production', maxAge: 24 * 60 * 60 * 1000 } // 24 hours\n\n}));\n\n\n\n// Sample user database\n\nconst users = [\n\n  { id: 1, username: 'user1', password: 'password1' }\n\n];\n\n\n\n// Login route\n\napp.post('/login', (req, res) => {\n\n  const { username, password } = req.body;\n\n  \n\n  // Find user\n\n  const user = users.find(u => u.username === username && u.password === password);\n\n  \n\n  if (!user) {\n\n    return res.status(401).json({ message: 'Invalid credentials' });\n\n  }\n\n  \n\n  // Store user information in session (excluding password)\n\n  req.session.user = {\n\n    id: user.id,\n\n    username: user.username\n\n  };\n\n  \n\n  res.json({ message: 'Login successful', user: req.session.user });\n\n});\n\n\n\n// Protected route\n\napp.get('/profile', (req, res) => {\n\n  // Check if user is logged in\n\n  if (!req.session.user) {\n\n    return res.status(401).json({ message: 'Unauthorized' });\n\n  }\n\n  \n\n  res.json({ message: 'Profile accessed', user: req.session.user });\n\n});\n\n\n\n// Logout route\n\napp.post('/logout', (req, res) => {\n\n  // Destroy session\n\n  req.session.destroy((err) => {\n\n    if (err) {\n\n      return res.status(500).json({ message: 'Logout failed' });\n\n    }\n\n    res.json({ message: 'Logout successful' });\n\n  });\n\n});\n\n\n\n// Start server\n\napp.listen(8080, () => {\n\n  console.log('Server running on port 8080');\n\n});"
         },
         {
-          "exampleId": "ex-BIVSBQ04-javascript",
+          "exampleId": "ex-t01-authentication-basics-2",
           "language": "javascript",
           "label": "JavaScript",
-          "title": "Password hashing with bcrypt (JavaScript)",
-          "code": "// Write your JavaScript code here\n"
+          "title": "Node.js API Authentication Guide (Example 2)",
+          "code": "const express = require('express');\n\nconst jwt = require('jsonwebtoken');\n\nconst bodyParser = require('body-parser');\n\nconst app = express();\n\n\n\napp.use(bodyParser.json());\n\n\n\nconst JWT_SECRET = 'your-jwt-secret-key';\n\n\n\n// Sample user database\n\nconst users = [\n\n  { id: 1, username: 'user1', password: 'password1', role: 'user' }\n\n];\n\n\n\n// Login route - generate token\n\napp.post('/login', (req, res) => {\n\n  const { username, password } = req.body;\n\n\n\n  // Find user\n\n  const user = users.find(u => u.username === username && u.password === password);\n\n\n\n  if (!user) {\n\n    return res.status(401).json({ message: 'Invalid credentials' });\n\n  }\n\n\n\n  // Create payload for JWT\n\n  const payload = {\n\n    id: user.id,\n\n    username: user.username,\n\n    role: user.role\n\n  };\n\n\n\n  // Sign token\n\n  const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '1h' });\n\n\n\n  res.json({ message: 'Login successful', token });\n\n});\n\n\n\n// Middleware for JWT verification\n\nconst authenticateJWT = (req, res, next) => {\n\n  // Get auth header - The Authorization header is commonly used to send authentication tokens\n\n  const authHeader = req.headers.authorization;\n\n\n\n  if (!authHeader) {\n\n    return res.status(401).json({ message: 'Authorization header missing' });\n\n  }\n\n\n\n  // Extract token from \"Bearer <token>\"\n\n  const token = authHeader.split(' ')[1];\n\n\n\n  if (!token) {\n\n    return res.status(401).json({ message: 'Token missing' });\n\n  }\n\n\n\n  try {\n\n    // Verify token\n\n    const decoded = jwt.verify(token, JWT_SECRET);\n\n\n\n    // Attach user to request\n\n    req.user = decoded;\n\n\n\n    next();\n\n  } catch (error) {\n\n    return res.status(403).json({ message: 'Invalid or expired token' });\n\n  }\n\n};\n\n\n\n// Protected route\n\napp.get('/profile', authenticateJWT, (req, res) => {\n\n  res.json({ message: 'Profile accessed', user: req.user });\n\n});\n\n\n\n// Role-based route\n\napp.get('/admin', authenticateJWT, (req, res) => {\n\n  // Check if user has admin role\n\n  if (req.user.role !== 'admin') {\n\n    return res.status(403).json({ message: 'Access denied: admin role required' });\n\n  }\n\n\n\n  res.json({ message: 'Admin panel accessed' });\n\n});\n\n\n\n// Start server\n\napp.listen(8080, () => {\n\n  console.log('Server running on port 8080');\n\n});"
         }
       ],
       "practiceProblems": [
@@ -211,7 +244,12 @@
         }
       ],
       "_sourceFile": "nodejs.json",
-      "_moduleTitle": "User Authentication"
+      "_moduleTitle": "User Authentication",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Welcome to the basics of authentication in Node.js! Before we start writing code to secure our applications, it's crucial to understand two fundamental concepts that are often confused: **Authentication** and **Authoriza...",
+        "content": "Welcome to the basics of authentication in Node.js! Before we start writing code to secure our applications, it's crucial to understand two fundamental concepts that are often confused: **Authentication** and **Authorization**.\n\nLet's use a simple real-world analogy: imagine you're trying to get into a secure office building.\n\n1. **Authentication**: You walk up to the front desk and show the security guard your employee ID card. The guard looks at your picture and name on the card to verify that you are indeed the employee you claim to be. This process of verifying your identity is **Authentication**. It answers the question: \"**Who are you?**\"\n\n2. **Authorization**: Now that the guard knows who you are, you proceed to a specific lab room. You swipe your ID card on the door. The system checks if your employee profile grants you access to this particular lab. A junior developer might be denied, but a senior scientist's card would unlock the door. This process of checking your permissions is **Authorization**. It answers the question: \"**What are you allowed to do?**\"\n\n### How This Applies to Our Node.js App\n\nLet's see how these concepts translate to the Express applications we've been building.\n\n#### Authentication in Practice\n\nThink about a login form.\n* A user enters their email and password and clicks \"Login\". This sends an `HTTP POST` request to a route we define, like `/login`.\n* Our Express route handler receives the request body containing the email and password.\n* It then uses Mongoose to query our MongoDB database to find a user with that email.\n* If a user is found, our code will then check if the password they submitted matches the one we have stored for them. (We'll learn *how* to do this securely in the next lesson).\n* If the credentials are correct, the user is successfully **authenticated**. Our application now knows who this user is.\n\n#### Authorization in Practice\n\nAuthorization happens *after* a user is authenticated.\n* Imagine our authenticated user now tries to access a special admin page by sending a `GET` request to `/admin/dashboard`.\n* This route should be protected. We can use **Middleware**, a concept you're already familiar with, to guard it.\n* This middleware's job is to check if the currently logged-in user has the permission to view the admin dashboard. We might check a `role` field in their user document from MongoDB (e.g., `user.role === 'admin'`).\n* If they have the 'admin' role, they are **authorized**. The middleware calls `next()` and allows the request to proceed to the main route handler, which renders the dashboard.\n* If they don't have the 'admin' role, they are **not authorized**. The middleware can redirect them or send back an \"Access Denied\" (403 Forbidden) response.\n\n### Summary\n\n* **Authentication** = Identity Check. Are you who you say you are? (e.g., Logging in)\n* **Authorization** = Permission Check. Are you allowed to access this resource? (e.g., Checking if a user is an admin)\n\nRemember this sequence: a user must first be **authenticated** before the system can determine if they are **authorized** to do something.\n\n---\n\nWelcome! In our last lesson, we learned the difference between authentication and authorization. Now, let's dive into a critical part of authentication: how to handle user passwords securely.\n\n### Why Not Just Store Passwords?\n\nImagine you're building an application using Express and MongoDB. A user signs up with an email and a password. The most straightforward idea might be to save their password directly in your user document in the database, like this:\n\n```json\n// In MongoDB\n{\n \"email\": \"user@example.com\",\n \"password\": \"mySuperSecretPassword123\" \n}\n```\n\nThis is **extremely dangerous!** If a hacker ever gained access to your database, they would instantly have the plain text passwords for all of your users. Since many people reuse passwords across different websites, this could compromise their email, bank, and social media accounts. We must **never** store passwords in plain text.\n\n### The Solution: Hashing\n\nThe solution is **hashing**. Hashing is a one-way process that transforms a piece of data (like a password) into a unique, fixed-length string of characters called a \"hash\".\n\nThink of it like a blender. You can put a banana and some milk in to make a smoothie. But you can't take the smoothie and get the original banana and milk back out. It's a one-way street.\n\nA key property of a simple hash function is that the same input will always produce the same output.\n`hash(\"password123\")` -> `j2g9d8f...` (always the same)\n\nThis is better, but still has a weakness. Attackers have pre-computed lists of hashes for common passwords, called \"rainbow tables\". They can quickly look up a hash and find the original password.\n\n### A Better Solution: bcrypt\n\nThis is where a library like **bcrypt** comes in. It's a special password-hashing function designed to be slow and secure. `bcrypt` improves on simple hashing in two major ways:\n\n1. **Salting:** Before hashing a password, `bcrypt` adds a random string of data to it, called a \"salt\". This salt is then stored as part of the final hash. Because the salt is random for each user, two users with the same password will have completely different hashes stored in the database. This makes rainbow tables useless."
+      }
     },
     {
       "topicId": "t02-session-token-management",
@@ -234,48 +272,36 @@
             "code": "// Write your JavaScript code here\n"
           },
           "checkpoint": {
-            "checkpointId": "cp-CPCZFD01",
-            "question": "In Session & Token Management, what is the key consideration regarding Understanding Sessions vs. Tokens?",
+            "checkpointId": "cp-t02-session-token-management-1",
+            "title": "Concept Check: Session & Token Management",
+            "question": "Which of the following command is used to start a REPL session?",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Back-end development using Node JS Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": "$ node"
+              },
+              {
+                "id": "B",
+                "text": "$ node start"
+              },
+              {
+                "id": "C",
+                "text": "$ node repl"
+              },
+              {
+                "id": "D",
+                "text": "$ node console"
+              }
             ],
+            "correctOption": "A",
             "correctAnswer": 0,
-            "explanation": "In Back-end development using Node JS Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-CPCZFD02",
-          "title": "MCQ",
-          "content": "Why is HTTP considered stateless?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding MCQ in Session & Token Management is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "javascript",
-            "code": "// Write your JavaScript code here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-CPCZFD02",
-            "question": "In Session & Token Management, what is the key consideration regarding MCQ?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Back-end development using Node JS Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Back-end development using Node JS Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "explanation": "Correct answer: $ node"
           }
         },
         {
           "pageId": "p-CPCZFD03",
           "title": "Express Request Inspector",
-          "content": "Which approach is easier to scale for distributed systems and microservices?",
+          "content": "Which approach is easier to scale for distributed systems and microservices?\n\nIn our last lesson, we explored the difference between session-based and token-based authentication. We learned that tokens are a modern, stateless way to handle user identity, which is especially useful for the REST APIs we've been building with Express.\n\nNow, let's dive into the most popular standard for creating these tokens: **JSON Web Tokens**, or **JWTs** (pronounced \"jots\").\n\n### What is a JWT?\n\nThink of a JWT as a secure, self-contained digital ID card. When a user logs into your application, your server verifies their credentials (like username and password) from your MongoDB database. If they are correct, the server issues them a JWT. The user then includes this JWT with every future request to prove who they are.\n\nThe server can look at this \"ID card\" and trust that it's legitimate without having to re-check the database every single time.\n\n### The Structure of a JWT\n\nA JWT isn't just a random string of text. It's carefully structured and consists of three parts, separated by dots (`.`):\n\n`HEADER.PAYLOAD.SIGNATURE`\n\nLet's break down each part using our ID card analogy:\n\n1. **Header:** This is like the metadata on the ID card. It contains information about the token itself, such as the type of token (`JWT`) and the signing algorithm used to create it. It basically says, \"This is a JWT, and here's how it was secured.\"\n\n2. **Payload:** This is the main part of the ID card, containing the user's information. This is the \"JSON\" part of the name, as the data is stored in JSON format. It contains claims, which are statements about a user. For example, we could include the user's ID from our MongoDB database (`_id`) and their username. This is the data our server will use to identify the user.\n\n *Important:* The data in the Header and Payload is encoded, but **not encrypted**. This means anyone can easily read it. Therefore, you should **never** store sensitive information like passwords in the payload.\n\n3. **Signature:** This is the most critical part—it's the ID card's tamper-proof seal. The signature is created by the server using:\n * The encoded Header\n * The encoded Payload\n * A secret key that **only the server knows**.\n\nThis signature guarantees the integrity of the token. If a malicious user tries to change the user ID in the payload, the signature will no longer match. When your Express server receives a token, it will re-calculate the signature and check if it matches the one on the token. If it doesn't, the server knows the token has been tampered with and will reject the request.\n\nIn the next lesson, we'll see exactly how to use a library in our Node.js application to create and verify these powerful tokens.\n\nWhy should sensitive data like passwords NOT be stored in the JWT payload?",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Engineering Principle",
@@ -286,94 +312,30 @@
             "code": "// Write your JavaScript code here\n"
           },
           "checkpoint": {
-            "checkpointId": "cp-CPCZFD03",
-            "question": "In Session & Token Management, what is the key consideration regarding Express Request Inspector?",
+            "checkpointId": "cp-t02-session-token-management-2",
+            "title": "Concept Check: Session & Token Management",
+            "question": "What is the use of underscore variable in REPL session in Node.js?",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Back-end development using Node JS Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": "It is used to store the result."
+              },
+              {
+                "id": "B",
+                "text": "It is used to get the last command used."
+              },
+              {
+                "id": "C",
+                "text": "It is used to get the last result."
+              },
+              {
+                "id": "D",
+                "text": "None of the above."
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "In Back-end development using Node JS Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-CPCZFD04",
-          "title": "JSON Web Tokens (JWT) basics",
-          "content": "In our last lesson, we explored the difference between session-based and token-based authentication. We learned that tokens are a modern, stateless way to handle user identity, which is especially useful for the REST APIs we've been building with Express.\n\nNow, let's dive into the most popular standard for creating these tokens: **JSON Web Tokens**, or **JWTs** (pronounced \"jots\").\n\n### What is a JWT?\n\nThink of a JWT as a secure, self-contained digital ID card. When a user logs into your application, your server verifies their credentials (like username and password) from your MongoDB database. If they are correct, the server issues them a JWT. The user then includes this JWT with every future request to prove who they are.\n\nThe server can look at this \"ID card\" and trust that it's legitimate without having to re-check the database every single time.\n\n### The Structure of a JWT\n\nA JWT isn't just a random string of text. It's carefully structured and consists of three parts, separated by dots (`.`):\n\n`HEADER.PAYLOAD.SIGNATURE`\n\nLet's break down each part using our ID card analogy:\n\n1. **Header:** This is like the metadata on the ID card. It contains information about the token itself, such as the type of token (`JWT`) and the signing algorithm used to create it. It basically says, \"This is a JWT, and here's how it was secured.\"\n\n2. **Payload:** This is the main part of the ID card, containing the user's information. This is the \"JSON\" part of the name, as the data is stored in JSON format. It contains claims, which are statements about a user. For example, we could include the user's ID from our MongoDB database (`_id`) and their username. This is the data our server will use to identify the user.\n\n *Important:* The data in the Header and Payload is encoded, but **not encrypted**. This means anyone can easily read it. Therefore, you should **never** store sensitive information like passwords in the payload.\n\n3. **Signature:** This is the most critical part—it's the ID card's tamper-proof seal. The signature is created by the server using:\n * The encoded Header\n * The encoded Payload\n * A secret key that **only the server knows**.\n\nThis signature guarantees the integrity of the token. If a malicious user tries to change the user ID in the payload, the signature will no longer match. When your Express server receives a token, it will re-calculate the signature and check if it matches the one on the token. If it doesn't, the server knows the token has been tampered with and will reject the request.\n\nIn the next lesson, we'll see exactly how to use a library in our Node.js application to create and verify these powerful tokens.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding JSON Web Tokens (JWT) basics in Session & Token Management is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "javascript",
-            "code": "// Write your JavaScript code here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-CPCZFD04",
-            "question": "In Session & Token Management, what is the key consideration regarding JSON Web Tokens (JWT) basics?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Back-end development using Node JS Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Back-end development using Node JS Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-CPCZFD05",
-          "title": "JWT Component Assembly",
-          "content": "Why should sensitive data like passwords NOT be stored in the JWT payload?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding JWT Component Assembly in Session & Token Management is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "javascript",
-            "code": "// Write your JavaScript code here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-CPCZFD05",
-            "question": "In Session & Token Management, what is the key consideration regarding JWT Component Assembly?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Back-end development using Node JS Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Back-end development using Node JS Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-CPCZFD06",
-          "title": "JWT Part Encoder",
-          "content": "What does the header of a JWT contain?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding JWT Part Encoder in Session & Token Management is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "javascript",
-            "code": "// Write your JavaScript code here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-CPCZFD06",
-            "question": "In Session & Token Management, what is the key consideration regarding JWT Part Encoder?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Back-end development using Node JS Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Back-end development using Node JS Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: It is used to get the last result."
           }
         },
         {
@@ -388,18 +350,6 @@
           "codeCard": {
             "language": "javascript",
             "code": "// Write your JavaScript code here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-CPCZFD07",
-            "question": "In Session & Token Management, what is the key consideration regarding Creating and verifying JWTs?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Back-end development using Node JS Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Back-end development using Node JS Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
           }
         },
         {
@@ -414,77 +364,23 @@
           "codeCard": {
             "language": "javascript",
             "code": "// Write your JavaScript code here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-UJOEMD07",
-            "question": "In Session & Token Management, what is the key consideration regarding Basic CORS setup?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Back-end development using Node JS Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Back-end development using Node JS Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
           }
         }
       ],
       "codeExamples": [
         {
-          "exampleId": "ex-CPCZFD01-javascript",
+          "exampleId": "ex-t02-session-token-management-1",
           "language": "javascript",
           "label": "JavaScript",
-          "title": "Understanding Sessions vs. Tokens (JavaScript)",
-          "code": "// Write your JavaScript code here\n"
+          "title": "Session Variables with Node.js (Example 1)",
+          "code": "const express = require(\"express\");\nconst session = require(\"express-session\");\nconst cookieParser = require(\"cookie-parser\");\nconst PORT = 4000;\n\nconst app = express();\n\napp.use(cookieParser());\n\napp.use(session({\n    secret: \"amar\",\n    saveUninitialized: true,\n    resave: true\n}));\n\napp.get('/', (req, res) => {\n    if (req.session.view) {\n        req.session.view++;\n        res.send(\"You visited this page for \" \n            + req.session.view + \" times\");\n    }\n    else {\n        req.session.view = 1;\n        res.send(\"You have visited this page\"\n           + \" for first time ! Welcome....\");\n    }\n})\n\napp.listen(PORT, () =>\n    console.log(`Server running at ${PORT}`));"
         },
         {
-          "exampleId": "ex-CPCZFD02-javascript",
+          "exampleId": "ex-t02-session-token-management-2",
           "language": "javascript",
           "label": "JavaScript",
-          "title": "MCQ (JavaScript)",
-          "code": "// Write your JavaScript code here\n"
-        },
-        {
-          "exampleId": "ex-CPCZFD03-javascript",
-          "language": "javascript",
-          "label": "JavaScript",
-          "title": "Express Request Inspector (JavaScript)",
-          "code": "// Write your JavaScript code here\n"
-        },
-        {
-          "exampleId": "ex-CPCZFD04-javascript",
-          "language": "javascript",
-          "label": "JavaScript",
-          "title": "JSON Web Tokens (JWT) basics (JavaScript)",
-          "code": "// Write your JavaScript code here\n"
-        },
-        {
-          "exampleId": "ex-CPCZFD05-javascript",
-          "language": "javascript",
-          "label": "JavaScript",
-          "title": "JWT Component Assembly (JavaScript)",
-          "code": "// Write your JavaScript code here\n"
-        },
-        {
-          "exampleId": "ex-CPCZFD06-javascript",
-          "language": "javascript",
-          "label": "JavaScript",
-          "title": "JWT Part Encoder (JavaScript)",
-          "code": "// Write your JavaScript code here\n"
-        },
-        {
-          "exampleId": "ex-CPCZFD07-javascript",
-          "language": "javascript",
-          "label": "JavaScript",
-          "title": "Creating and verifying JWTs (JavaScript)",
-          "code": "// Write your JavaScript code here\n"
-        },
-        {
-          "exampleId": "ex-UJOEMD07-javascript",
-          "language": "javascript",
-          "label": "JavaScript",
-          "title": "Basic CORS setup (JavaScript)",
-          "code": "// Write your JavaScript code here\n"
+          "title": "Session Variables with Node.js (Example 2)",
+          "code": "const express = require(\"express\");\nconst app = express();\nconst session = require(\"express-session\");\nconst cookieParser = require(\"cookie-parser\");\nconst PORT = 4000;\n\napp.use(cookieParser());\n\napp.use(session({\n    secret: \"amar\",\n    saveUninitialized: true,\n    resave: true\n}));\n\nconst user = {\n    name: \"Amar\",\n    Roll_number: 43,\n    Address: \"Pune\"\n};\n\napp.get(\"/login\", (req, res) => {\n    req.session.user = user;\n    req.session.save();\n    return res.send(\"Your are logged in\");\n});\n\napp.get(\"/user\", (req, res) => {\n    const sessionuser = req.session.user;\n    res.send(sessionuser);\n});\n\napp.get(\"/logout\", (req, res) => {\n    req.session.destroy();\n    res.send(\"Your are logged out \");\n});\n\napp.listen(PORT, () => console.log(`Server at ${PORT}`));"
         }
       ],
       "practiceProblems": [
@@ -554,7 +450,355 @@
         }
       ],
       "_sourceFile": "nodejs.json",
-      "_moduleTitle": "User Authentication"
+      "_moduleTitle": "User Authentication",
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Hello there! In our previous lessons on **Authentication Basics** and **API Development**, we learned how to verify a user's credentials (like username and password) against our **MongoDB** database. But we ran into a fu...",
+        "content": "Hello there! In our previous lessons on **Authentication Basics** and **API Development**, we learned how to verify a user's credentials (like username and password) against our **MongoDB** database. But we ran into a fundamental challenge of the web: **HTTP is stateless**.\n\nWhat does \"stateless\" mean? It means every single request you make to a server is treated as a brand new, independent event. The server has no memory of your previous requests. So, even if you successfully log in with one request, the server will have no idea who you are on the very next request. You'd have to send your username and password every single time! That's not practical or secure.\n\nTo solve this, we need a way for our server to \"remember\" who is making a request. This is where session and token management comes in. Both are methods to keep a user logged in after their initial authentication. Let's explore the two main approaches.\n\n### 1. Sessions (The Server-Side \"Coat Check\")\n\nImagine you go to a fancy restaurant. You hand your coat to the attendant (you log in). They take your coat, store it in a numbered slot in the back room (the server's memory or database), and give you a small ticket with that number on it (a \"Session ID\").\n\nNow, you can enjoy your meal. If you need your coat for any reason (you want to access a protected route), you just show your ticket. The attendant takes the ticket, finds your coat in the back room using the number, and brings it to you. The ticket itself is just a simple reference; all the important stuff (your coat) is kept securely in the back room (the server).\n\nThis is exactly how sessions work:\n\n1. **Login:** A user sends their username and password to your Node.js server.\n2. **Create Session:** If the credentials are correct, the server creates a unique Session ID (the \"ticket\") and stores it along with the user's data (like their user ID from MongoDB) on the server itself. This can be in memory, or more permanently in a database.\n3. **Send Cookie:** The server sends this unique Session ID back to the user's browser, usually inside a cookie.\n4. **Subsequent Requests:** For every follow-up request to the server, the browser automatically includes the cookie with the Session ID.\n5. **Validation:** Your Express server (likely using **middleware**) reads the Session ID from the cookie, looks it up in its own storage, finds the associated user data, and knows \"Ah, this is a request from User X\".\n\n**Key takeaway for Sessions:** The server does the hard work of remembering. The state (who the user is) is maintained on the server.\n\n### 2. Tokens (The Self-Contained \"VIP Pass\")\n\nNow, imagine a different scenario: a music festival. To get in, you show your ID and ticket at the main gate (you log in). Instead of giving you a simple claim ticket, they give you a VIP wristband. This wristband is special. It has your name, your access level (e.g., \"All Access\"), and an un-copyable holographic seal to prove it's authentic.\n\nWith this wristband, you can enter any stage or VIP area. The security guard at each entrance doesn't need to check a master list. They just look at your wristband, see that it's valid and authentic, and let you through. The wristband itself contains all the information they need.\n\nThis is how tokens work:\n\n1. **Login:** A user sends their username and password to your server.\n2. **Create Token:** If the credentials are correct, the server creates a special, digitally signed string of characters called a token (the \"VIP Pass\"). This token contains user information (like the user ID) directly within it. The digital signature ensures the token cannot be secretly modified.\n3. **Send Token:** The server sends this token back to the client.\n4. **Subsequent Requests:** It's now the client's job to store this token (e.g., in the browser's local storage) and include it in every future request, usually in a special `Authorization` header.\n5. **Validation:** For each request, the server's middleware looks at the token. It checks the digital signature to ensure it's authentic and hasn't been tampered with. If the signature is valid, the server trusts the information inside the token and knows \"Ah, this is a request from User X\". The server doesn't need to look up anything in its own database to know who the user is.\n\n**Key takeaway for Tokens:** The server is stateless. The state (who the user is) is contained within the token and managed by the client.\n\n### Summary: Sessions vs. Tokens\n\n| Feature | Sessions | Tokens |\n| ---------------- | --------------------------------------------- | ----------------------------------------------------------------- |\n| **State** | Stateful (Server stores session data) | Stateless (Server stores nothing; token is self-contained) |\n| **Storage** | Client stores a simple ID (in a cookie) | Client stores the entire token (e.g., in local storage) |\n| **How it's sent**| Automatically via Cookies | Manually added to an `Authorization` header by the client |\n| **Scalability** | Can be complex to scale with many users | Scales very well, great for modern **REST APIs** and microservices |\n| **Analogy** | A coat check ticket | An all-access VIP pass |\n\nIn this topic, we will be focusing on the **token-based approach**, as it is the modern standard for building scalable and decoupled applications, especially for the **REST APIs** we've been building. In the next lesson, we'll dive into the most popular type of token: the **JSON Web Token (JWT)**.\n\n---"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m05-user-authentication",
+    "title": "Module Assessment: User Authentication",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Web Architecture MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-nodejs-05-q1",
+          "question": "Which of the following command is used to start a REPL session?",
+          "options": [
+            "$ node",
+            "$ node start",
+            "$ node repl",
+            "$ node console"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: $ node",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-05-q2",
+          "question": "What is the use of underscore variable in REPL session in Node.js?",
+          "options": [
+            "It is used to store the result.",
+            "It is used to get the last command used.",
+            "It is used to get the last result.",
+            "None of the above."
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: It is used to get the last result.",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-05-q3",
+          "question": "Which choice is not a valid method on event emitters?",
+          "options": [
+            "start",
+            "on",
+            "once",
+            "off"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: start",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-05-q4",
+          "question": "Which special object is an instance of EventEmitter?",
+          "options": [
+            "process",
+            "Buffer",
+            "root",
+            "require"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: process",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-05-q5",
+          "question": "When a request event is received in the HTTP module, what is the type of the first argument passed to that event, usually named req?",
+          "options": [
+            "http.IncomingMessage",
+            "http.ServerRequest",
+            "http.ClientRequest",
+            "http.ServerResponse"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: http.IncomingMessage",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-05-q6",
+          "question": "What are the arguments passed to the module wrapper function?",
+          "options": [
+            "`exports, __filename, __dirname`",
+            "`exports, process, require, module, __filename, __dirname`",
+            "`exports, module, __filename, __dirname`",
+            "`exports, require, module, __filename, __dirname`"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: `exports, require, module, __filename, __dirname`",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-05-q7",
+          "question": "What can you export with module.exports?",
+          "options": [
+            "only objects.",
+            "only functions",
+            "only variables and arrays",
+            "functions, objects, arrays, or anything you assign to the module"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: functions, objects, arrays, or anything you assign to the module",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-05-q8",
+          "question": "Which line imports a promise-based version of the readFile method?",
+          "options": [
+            "const { readFile } = require(fs).promises",
+            "const { readFile } = require(fs)",
+            "const { readFilePromises: readFile } = require(fs)",
+            "const { readFile } = require(promises)"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: const { readFile } = require(fs).promises",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-05-q9",
+          "question": "According to the rules of semantic versioning, what does a release incrementing the third number in an npm version string communicate to users about the release changes?",
+          "options": [
+            "Changes are not backwards compatible.",
+            "Changes might not be backward compatible and might break existing code.",
+            "Changes are just bug fixes and no new features were added.",
+            "Changes will add new functionality but will not break any existing code."
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: Changes are just bug fixes and no new features were added.",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-05-q10",
+          "question": "What does REPL stand for?",
+          "options": [
+            "run, examine, put, loop",
+            "read, eval, print, loop",
+            "run, edit, print, loop",
+            "read, extend, print, loop"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: read, eval, print, loop",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-05-q11",
+          "question": "Which global object acts like a bridge between a Node script and the host operating system?",
+          "options": [
+            "v8",
+            "env",
+            "process",
+            "child_process"
+          ],
+          "correctAnswer": 2,
+          "explanation": "\\_process is an global object and act like a bridge, the others aren't\n\n1. [source](https://nodejs.org/api/globals.html)\n2. [source](https://nodejs.org/api/process.html#process_process)",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-05-q12",
+          "question": "Which statement about event emitters is false?",
+          "options": [
+            "Event names must be camelCase strings.",
+            "The emit method allows a arbitrary set of arguments to be passed to the listener functions.",
+            "Any values returned by the listeners for an emitted events are ignored.",
+            "When an event emitter object emits an event, all of the functions attached to that specific event are called synchronously."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: Event names must be camelCase strings.",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-05-q13",
+          "question": "How would you determine the number of cluster instances to start when using the cluster module?",
+          "options": [
+            "const numInstances = cluster.instances().length;",
+            "const numInstances = cluster.instances();",
+            "const numInstances = require('os').cpus().length;",
+            "const numInstances = process.cpus().length;"
+          ],
+          "correctAnswer": 2,
+          "explanation": "_From official docs: [https://nodejs.org/api/cluster.html#cluster_cluster](https://nodejs.org/api/cluster.html#cluster_cluster)_",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-05-q14",
+          "question": "Which choice is `not` a Node global object?",
+          "options": [
+            "process",
+            "exports",
+            "setTimeout",
+            "Buffer"
+          ],
+          "correctAnswer": 1,
+          "explanation": "`exports` may appear to be global but is not. [Refrence](https://nodejs.org/api/globals.html#exports)",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-05-q15",
+          "question": "What is the correct way to pipe a readable stream and a writable stream?",
+          "options": [
+            "readableStream.pipe(writableStream)",
+            "readableStream.on(pipe, writableStream)",
+            "writableStream.pipe(readableStream)",
+            "writableStream.on(pipe, readableStream)"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: readableStream.pipe(writableStream)",
+          "tags": [
+            "nodejs"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Implementation Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "BIVSBQ02",
+          "questionId": "BIVSBQ02",
+          "title": "Library Access Control",
+          "difficulty": "Easy",
+          "description": "You are building a simple management system for a library. The system has two types of users: 'librarians' and 'members'.\n\nIn this code we implement the core logic for **authentication** and **authorization** based on a user's role.\n\n#### What we are doing in this code:\n\n1. **Authentication**: In the `handleLogin` function, you must verify if the provided username and password match a user in our mock `users` database. This is checking **\"Who are you?\"**.\n2. **Authorization**: In the `isLibrarian` function, you must check if a given user has the 'librarian' role. This function will be used to protect actions that only librarians can perform, like adding a new book. This is checking **\"What are you allowed to do?\"**.\n\n\n#### Task:\nComplete the blank in the code to check if the user is librarian or not.",
+          "problemStatement": "You are building a simple management system for a library. The system has two types of users: 'librarians' and 'members'.\n\nIn this code we implement the core logic for **authentication** and **authorization** based on a user's role.\n\n#### What we are doing in this code:\n\n1. **Authentication**: In the `handleLogin` function, you must verify if the provided username and password match a user in our mock `users` database. This is checking **\"Who are you?\"**.\n2. **Authorization**: In the `isLibrarian` function, you must check if a given user has the 'librarian' role. This function will be used to protect actions that only librarians can perform, like adding a new book. This is checking **\"What are you allowed to do?\"**.\n\n\n#### Task:\nComplete the blank in the code to check if the user is librarian or not.",
+          "constraints": [
+            "Time Limit: 1s",
+            "Memory Limit: 256MB"
+          ],
+          "inputFormat": "Standard input",
+          "outputFormat": "Standard output",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "BIVSBQ03",
+          "questionId": "BIVSBQ03",
+          "title": "Blog Post Creation: Auth vs. Authorization",
+          "difficulty": "Easy",
+          "description": "You are working on a new blog platform. On this platform, there are two types of users: 'authors' who can write and publish new posts, and 'readers' who can only read existing posts.\n\n#### Task:\n\n1. **Authentication**: First, you must verify that the user exists and has provided the correct password. This is answering the question: **\"Are you who you say you are?\"**\n2. **Authorization**: If the user is successfully authenticated, you must then check if they have the necessary permissions (i.e., the 'author' role) to create a post. This is answering the question: **\"Are you allowed to do this?\"**\n3. **Export**: Export the users database and createpost function.\n\n\n#### Expected output:",
+          "problemStatement": "You are working on a new blog platform. On this platform, there are two types of users: 'authors' who can write and publish new posts, and 'readers' who can only read existing posts.\n\n#### Task:\n\n1. **Authentication**: First, you must verify that the user exists and has provided the correct password. This is answering the question: **\"Are you who you say you are?\"**\n2. **Authorization**: If the user is successfully authenticated, you must then check if they have the necessary permissions (i.e., the 'author' role) to create a post. This is answering the question: **\"Are you allowed to do this?\"**\n3. **Export**: Export the users database and createpost function.\n\n\n#### Expected output:",
+          "constraints": [
+            "Time Limit: 1s",
+            "Memory Limit: 256MB"
+          ],
+          "inputFormat": "Standard input",
+          "outputFormat": "Standard output",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "BIVSBQ05",
+          "questionId": "BIVSBQ05",
+          "title": "Password Verification Helper",
+          "difficulty": "Easy",
+          "description": "Great job on learning the basics of `bcrypt`! Now it's time to put your knowledge to the test.\n\nImagine you are building the login logic for an application. You've already retrieved a user's data from your MongoDB database. This user object contains their email and, importantly, their **hashed password** that was created when they registered.\n\nYou'll be working with a pre-defined `mockUserFromDB` object to simulate data retrieved from a database.\n\n#### Task:\nComplete the code to check if the user is valid or not.",
+          "problemStatement": "Great job on learning the basics of `bcrypt`! Now it's time to put your knowledge to the test.\n\nImagine you are building the login logic for an application. You've already retrieved a user's data from your MongoDB database. This user object contains their email and, importantly, their **hashed password** that was created when they registered.\n\nYou'll be working with a pre-defined `mockUserFromDB` object to simulate data retrieved from a database.\n\n#### Task:\nComplete the code to check if the user is valid or not.",
+          "constraints": [
+            "Time Limit: 1s",
+            "Memory Limit: 256MB"
+          ],
+          "inputFormat": "Standard input",
+          "outputFormat": "Standard output",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        }
+      ]
+    }
+  }
 }

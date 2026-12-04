@@ -13,9 +13,9 @@
       "order": 1,
       "seriesId": "core",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 3. Intermediate Engineering Patterns.",
-        "content": "### Understanding 3. Intermediate Engineering Patterns\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **3. Intermediate Engineering Patterns**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "10 mins",
+        "summary": "Consistent Hashing - System Design Consistent hashing is a technique used in distributed systems to distribute data or requests across multiple servers while minimizing key reassignment when servers are added or removed....",
+        "content": "## Consistent Hashing - System Design\n\nConsistent hashing is a technique used in distributed systems to distribute data or requests across multiple servers while minimizing key reassignment when servers are added or removed. It uses a logical hash ring to manage server membership changes efficiently.\n\n- It assigns keys to servers based on their positions in a circular hash space.\n- Virtual nodes help distribute keys more evenly across physical servers.\n\n> For example, in a distributed cache, adding a new server using traditional hashing may change the assignments of many cached keys. Consistent hashing reduces this disruption by reassigning only the keys in the affected ranges.\n\n### Issues with Traditional Hashing\n\nTraditional hash-based distribution commonly uses the modulo operation to assign keys to servers.\n\n> serverIndex = hash(key) % numberOfServers\n\nThis works when the number of servers remains fixed. However, changing the server count can cause many existing keys to map to different servers.\n\n- Large-Scale Remapping: Adding or removing servers can change the assignments of many keys.\n- Increased Data Movement: Reassigned keys may require data migration between servers.\n- Cache Misses: Existing cached data may become unavailable at the newly assigned locations, reducing cache hit rates.\n\nConsistent hashing reduces these problems by limiting reassignment to affected portions of the hash space.\n\n### How Consistent Hashing Works\n\nConsistent hashing organizes servers and data keys in a circular hash space called a hash ring. A deterministic hash function maps both server identifiers and data keys to positions on this ring.\n\nThe process involves the following steps:\n\n- Create the Hash Ring: Define a circular range of possible hash values.\n- Place Servers: Hash each server identifier to determine its position on the ring.\n- Map Keys: Apply the same hash function to each data key.\n- Assign Keys: Move clockwise from a key's position and assign it to the first server encountered.\n- Handle Server Changes: Update the ring when servers join or leave, reassigning only the affected key ranges.\n\n![frame_1000002553](/seed-contents/sd-images/gfg-sd-86fd865acff9.webp)\n\n### Adding and Removing Servers\n\nConsistent hashing handles changes in server membership by transferring responsibility for specific key ranges.\n\n#### Adding a Server\n\nWhen a new server joins, it is placed at its hashed position on the ring.\n\n- The new server takes responsibility for keys between its predecessor and its own position.\n- These keys were previously assigned to the next server clockwise.\n- Keys outside the affected range retain their assignments.\n\n#### Removing a Server\n\nWhen a server is removed, its assigned keys move to the next available server clockwise.\n\n- The removed server's hash position is deleted from the ring.\n- Its assigned key range is transferred to its clockwise successor.\n- Other key ranges remain unchanged.\n\nFor configurations using virtual nodes, each virtual-node position is handled separately. Consistent hashing determines key ownership but does not itself guarantee data recovery when a server fails.\n\n![frame_1000002552](/seed-contents/sd-images/gfg-sd-4eb4ab1f0a7e.webp)\n\n### Virtual Nodes in Consistent Hashing\n\nA basic consistent-hashing ring may distribute keys unevenly because each physical server occupies only one position. Virtual nodes (vnodes) address this problem by representing each physical server at multiple positions on the ring.\n\nFor example, a physical server named Node_A can have three virtual nodes: Node_A_0, Node_A_1, and Node_A_2.\n\n- Multiple positions help distribute key ranges more evenly.\n- Different numbers of virtual nodes can support servers with different capacities.\n- Server additions and removals affect multiple smaller ranges instead of one large range.\n\nVirtual nodes improve statistical distribution, but balanced request traffic is not guaranteed because some keys may be accessed more frequently than others.\n\n### Implementation of Consistent Hashing Algorithm\n\nConsistent hashing can be implemented in C++, Java, and Python using a deterministic hash function, virtual nodes, and a sorted data structure to manage the hash ring.\n\n---\n\n---\n\n## Database Sharding - System Design\n\nDatabase sharding is a technique that distributes a large dataset across multiple database nodes to improve scalability and handle increasing workloads.\n\n- Data is divided horizontally into smaller partitions called shards.\n- Each shard stores a subset of the data based on a shard key.\n\n> Example: An e-commerce platform distributes users across multiple database servers using user_id as the shard key.\n\n![database](/seed-contents/sd-images/gfg-sd-e4683ba2a741.webp)\n\n### Methods of Database Sharding\n\nDatabase sharding methods differ based on how records are assigned to individual shards.\n\n1. Hash-Based Sharding\n\nHash-based sharding applies a hash function to the shard key to determine the target shard.\n\nExample: Consider three shards with the routing formula shard = user_id % 3.\n\n- user_id = 10 -> Shard 1\n- user_id = 11 -> Shard 2\n- user_id = 12 -> Shard 0\n\n![key_based_sharding](/seed-contents/sd-images/gfg-sd-29997e59bf69.webp)\n\nKey trade-off: Promotes uniform data distribution, but changing the number of shards can require extensive data redistribution.\n\n2. Range-Based Sharding\n\nRange-based sharding distributes records according to predefined ranges of shard key values.\n\nExample:"
       },
       "examples": [
         {
@@ -67,7 +67,87 @@
       "skillTracking": {
         "key": "SCALABILITY.3-INTERMEDIATE-ENGINEERING-PATTERNS",
         "competency": "core"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-scalability-03-01-p1",
+          "title": "Consistent Hashing - System Design",
+          "content": "## Consistent Hashing - System Design\n\nConsistent hashing is a technique used in distributed systems to distribute data or requests across multiple servers while minimizing key reassignment when servers are added or removed. It uses a logical hash ring to manage server membership changes efficiently.\n\n- It assigns keys to servers based on their positions in a circular hash space.\n- Virtual nodes help distribute keys more evenly across physical servers.\n\n> For example, in a distributed cache, adding a new server using traditional hashing may change the assignments of many cached keys. Consistent hashing reduces this disruption by reassigning only the keys in the affected ranges.\n\n### Issues with Traditional Hashing\n\nTraditional hash-based distribution commonly uses the modulo operation to assign keys to servers.\n\n> serverIndex = hash(key) % numberOfServers\n\nThis works when the number of servers remains fixed. However, changing the server count can cause many existing keys to map to different servers.\n\n- Large-Scale Remapping: Adding or removing servers can change the assignments of many keys.\n- Increased Data Movement: Reassigned keys may require data migration between servers.\n- Cache Misses: Existing cached data may become unavailable at the newly assigned locations, reducing cache hit rates.\n\nConsistent hashing reduces these problems by limiting reassignment to affected portions of the hash space.\n\n### How Consistent Hashing Works\n\nConsistent hashing organizes servers and data keys in a circular hash space called a hash ring. A deterministic hash function maps both server identifiers and data keys to positions on this ring.\n\nThe process involves the following steps:\n\n- Create the Hash Ring: Define a circular range of possible hash values.\n- Place Servers: Hash each server identifier to determine its position on the ring.\n- Map Keys: Apply the same hash function to each data key.\n- Assign Keys: Move clockwise from a key's position and assign it to the first server encountered.\n- Handle Server Changes: Update the ring when servers join or leave, reassigning only the affected key ranges.\n\n![frame_1000002553](/seed-contents/sd-images/gfg-sd-86fd865acff9.webp)\n\n### Adding and Removing Servers\n\nConsistent hashing handles changes in server membership by transferring responsibility for specific key ranges.\n\n#### Adding a Server\n\nWhen a new server joins, it is placed at its hashed position on the ring.\n\n- The new server takes responsibility for keys between its predecessor and its own position.\n- These keys were previously assigned to the next server clockwise.\n- Keys outside the affected range retain their assignments.\n\n#### Removing a Server\n\nWhen a server is removed, its assigned keys move to the next available server clockwise.\n\n- The removed server's hash position is deleted from the ring.\n- Its assigned key range is transferred to its clockwise successor.\n- Other key ranges remain unchanged.\n\nFor configurations using virtual nodes, each virtual-node position is handled separately. Consistent hashing determines key ownership but does not itself guarantee data recovery when a server fails.\n\n![frame_1000002552](/seed-contents/sd-images/gfg-sd-4eb4ab1f0a7e.webp)\n\n### Virtual Nodes in Consistent Hashing\n\nA basic consistent-hashing ring may distribute keys unevenly because each physical server occupies only one position. Virtual nodes (vnodes) address this problem by representing each physical server at multiple positions on the ring.\n\nFor example, a physical server named Node_A can have three virtual nodes: Node_A_0, Node_A_1, and Node_A_2.\n\n- Multiple positions help distribute key ranges more evenly.\n- Different numbers of virtual nodes can support servers with different capacities.\n- Server additions and removals affect multiple smaller ranges instead of one large range.\n\nVirtual nodes improve statistical distribution, but balanced request traffic is not guaranteed because some keys may be accessed more frequently than others.\n\n### Implementation of Consistent Hashing Algorithm\n\nConsistent hashing can be implemented in C++, Java, and Python using a deterministic hash function, virtual nodes, and a sorted data structure to manage the hash ring.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-top-scalability-03-01-1",
+            "title": "Architecture Check: 3. Intermediate Engineering Patterns",
+            "question": "Suppose you are asked to remove all the keys from the current database, which of the following commands will you use?",
+            "options": [
+              {
+                "id": "A",
+                "text": "FLUSHKEY"
+              },
+              {
+                "id": "B",
+                "text": "FLUSHALLKEY"
+              },
+              {
+                "id": "C",
+                "text": "FLUSHALL"
+              },
+              {
+                "id": "D",
+                "text": "FLUSHDB"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "FLUSHALL will remove all the keys from the current databases."
+          }
+        },
+        {
+          "pageId": "top-scalability-03-01-p2",
+          "title": "Database Sharding - System Design",
+          "content": "## Database Sharding - System Design\n\nDatabase sharding is a technique that distributes a large dataset across multiple database nodes to improve scalability and handle increasing workloads.\n\n- Data is divided horizontally into smaller partitions called shards.\n- Each shard stores a subset of the data based on a shard key.\n\n> Example: An e-commerce platform distributes users across multiple database servers using user_id as the shard key.\n\n![database](/seed-contents/sd-images/gfg-sd-e4683ba2a741.webp)\n\n### Methods of Database Sharding\n\nDatabase sharding methods differ based on how records are assigned to individual shards.\n\n1. Hash-Based Sharding\n\nHash-based sharding applies a hash function to the shard key to determine the target shard.\n\nExample: Consider three shards with the routing formula shard = user_id % 3.\n\n- user_id = 10 -> Shard 1\n- user_id = 11 -> Shard 2\n- user_id = 12 -> Shard 0\n\n![key_based_sharding](/seed-contents/sd-images/gfg-sd-29997e59bf69.webp)\n\nKey trade-off: Promotes uniform data distribution, but changing the number of shards can require extensive data redistribution.\n\n2. Range-Based Sharding\n\nRange-based sharding distributes records according to predefined ranges of shard key values.\n\nExample:\n\n- Shard 1: Customer IDs 1–1000\n- Shard 2: Customer IDs 1001–2000\n- Shard 3: Customer IDs 2001–3000\n\n![2056958696](/seed-contents/sd-images/gfg-sd-f0edbf3d6e3c.webp)\n\nKey trade-off: Supports efficient range queries but may create hotspots when certain ranges receive more requests.\n\n3. Directory-Based Sharding\n\nDirectory-based sharding uses a lookup service that maintains a mapping between shard keys and their corresponding shards.\n\nExample:\n\n- Customer 101 -> Shard 2\n- Customer 102 -> Shard 1\n- Customer 103 -> Shard 3\n\n![pre_sharded_table](/seed-contents/sd-images/gfg-sd-fd227a189f53.webp)\n\nKey trade-off: Provides flexible data placement but introduces an additional dependency on the lookup service.\n\n4. Geographic Sharding\n\nGeographic sharding distributes data based on geographical attributes such as countries or regions.\n\nExample:\n\n- European users -> EU database cluster\n- Asian users -> Asia database cluster\n- American users (US) -> US database cluster\n\nKey trade-off: Reduces latency for regional access and helps meet data-residency requirements, but complicates cross-region operations.\n\n### Shard Key Selection and Balancing\n\nSelecting an appropriate shard key and maintaining balanced workloads help prevent individual shards from becoming overloaded.\n\nChoosing a Good Shard Key\n\n- Distribute data and workloads evenly across shards.\n- Choose a key with sufficient cardinality.\n- Support frequently executed queries.\n- Prefer values that rarely change.\n\nKeeping Shards Balanced\n\n- Consistent Hashing: Reduces data remapping when nodes are added or removed.\n- Monitoring: Tracks storage, request rate, latency and CPU utilization.\n- Data Rebalancing: Redistributes records or partitions across shards manually or automatically to maintain balanced workloads.\n- Virtual Shards: Uses logical partitions to simplify redistribution.\n\n### Challenges of Database Sharding\n\n- Cross-Shard Queries: Joins and aggregations across multiple shards require additional coordination and processing.\n- Distributed Transactions: Maintaining atomicity and consistency across shards becomes more complex.\n- Data Movement: Migrating data between shards consumes network bandwidth and computing resources.\n- Operational Complexity: Managing backups, schema changes, monitoring and failover across multiple nodes requires additional effort.",
+          "checkpoint": {
+            "checkpointId": "cp-top-scalability-03-01-2",
+            "title": "Architecture Check: 3. Intermediate Engineering Patterns",
+            "question": "What is the best practice for creating a highly available PostgreSQL database in RDS that can sustain the loss of a single AWS region?",
+            "options": [
+              {
+                "id": "A",
+                "text": "PostgreSQL cannot be replicated across regions. Restore the database backups from an S3 bucket and repoint your database connections to the new instance."
+              },
+              {
+                "id": "B",
+                "text": "Create Read Replicas in other AWS regions. You can designate a new master database from any of the read replicas until the regional failure is resolved."
+              },
+              {
+                "id": "C",
+                "text": "Verify that your instance is configured for Multi-AZ support. Database changes will be automatically synced to another region in the event of a failure and RDS will automatically select a new master until the regional failure is resolved."
+              },
+              {
+                "id": "D",
+                "text": "Create Read Replicas in other AWS regions. Ensure read operations against the database occur on an available Read Replica, and send write operations to another region if you need to promote a Read Replica to a standalone database if the master is down."
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Correct answer: Create Read Replicas in other AWS regions. Ensure read operations against the database occur on an available Read Replica, and send write operations to another region if you need to promote a Read Replica to a standalone database if the master is down."
+          }
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-scalability-03-01-1",
+          "language": "python",
+          "label": "Python",
+          "title": "3. Intermediate Engineering Patterns — Circuit Breaker Resilience Pattern",
+          "code": "import time\n\nclass CircuitBreaker:\n    def __init__(self, failure_threshold: int = 3, recovery_sec: float = 30.0):\n        self.threshold = failure_threshold\n        self.recovery_sec = recovery_sec\n        self.failures = 0\n        self.opened_at = 0.0\n\n    def can_attempt(self) -> bool:\n        if self.failures < self.threshold:\n            return True\n        return (time.monotonic() - self.opened_at) >= self.recovery_sec\n\n    def record_failure(self):\n        self.failures += 1\n        if self.failures >= self.threshold:\n            self.opened_at = time.monotonic()\n"
+        },
+        {
+          "exampleId": "ex-top-scalability-03-01-2",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Consistent Hashing - System Design (Reference)",
+          "code": "#include <cstdint>\n#include <iostream>\n#include <map>\n#include <set>\n#include <stdexcept>\n#include <string>\n#include <utility>\nusing namespace std;\n\nclass ConsistentHashRing\n{\n  private:\n    using RingPosition = pair<uint64_t, string>;\n\n    map<RingPosition, string> ring;\n    set<string> servers;\n    int virtualNodes;\n\n    // Generate a stable 64-bit FNV-1a hash\n    static uint64_t getHash(const string &value)\n    {\n        uint64_t result = 14695981039346656037ULL;\n\n        for (unsigned char ch : value)\n        {\n            result ^= ch;\n            result *= 1099511628211ULL;\n        }\n\n        return result;\n    }\n\n    // Generate a unique identifier for each virtual node\n    static string replicaId(const string &server, int index)\n    {\n        return to_string(server.size()) + \":\" + server + \":\" + to_string(index);\n    }\n\n  public:\n    explicit ConsistentHashRing(int count = 3) : virtualNodes(count)\n    {\n        if (count <= 0)\n        {\n            throw invalid_argument(\"Virtual node count must be positive\");\n        }\n    }\n\n    // Add a server and its virtual nodes\n    void addServer(const string &server)\n    {\n        if (!servers.insert(server).second)\n            return;\n\n        for (int i = 0; i < virtualNodes; ++i)\n        {\n            string id = replicaId(server, i);\n\n            // Composite key preserves hash collisions\n            ring.emplace(RingPosition{getHash(id), id}, server);\n        }\n    }\n\n    // Remove a server and its virtual nodes\n    void removeServer(const string &server)\n    {\n        if (servers.erase(server) == 0)\n            return;\n\n        for (int i = 0; i < virtualNodes; ++i)\n        {\n            string id = replicaId(server, i);\n\n            ring.erase(RingPosition{getHash(id), id});\n        }\n    }\n\n    // Find the server responsible for a key\n    string getServer(const string &key) const\n    {\n        if (ring.empty())\n            return \"\";\n\n        auto it = ring.lower_bound(RingPosition{getHash(key), \"\"});\n\n        // Wrap around to the beginning of the ring\n        if (it == ring.end())\n            it = ring.begin();\n\n        return it->second;\n    }\n};\n\nint main()\n{\n    ConsistentHashRing hashRing(3);\n\n    // Add three servers\n    hashRing.addServer(\"Node_A\");\n    hashRing.addServer(\"Node_B\");\n    hashRing.addServer(\"Node_C\");\n\n    const string key1 = \"key_0\";\n    const string key2 = \"key_600\";\n\n    // Display assignments for both keys\n    auto printAssignments = [&]() {\n        cout << key1 << \" -> \" << hashRing.getServer(key1) << '\\n';\n        cout << key2 << \" -> \" << hashRing.getServer(key2) << '\\n';\n    };\n\n    cout << \"Initial ring:\\n\";\n    printAssignments();\n\n    // Add a new server\n    hashRing.addServer(\"Node_D\");\n\n    cout << \"After adding Node_D:\\n\";\n    printAssignments();\n\n    // Remove an existing server\n    hashRing.removeServer(\"Node_B\");\n\n    cout << \"After removing Node_B:\\n\";\n    printAssignments();\n\n    return 0;\n}"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +155,314 @@
     "title": "3. Intermediate Engineering Patterns Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Architecture & Trade-Off Analysis MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-scala-03-q1",
+          "question": "Suppose you are asked to remove all the keys from the current database, which of the following commands will you use?",
+          "options": [
+            "FLUSHKEY",
+            "FLUSHALLKEY",
+            "FLUSHALL",
+            "FLUSHDB"
+          ],
+          "correctAnswer": 3,
+          "explanation": "FLUSHALL will remove all the keys from the current databases.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-scala-03-q2",
+          "question": "Given a block can hold either 3 records or 10 key pointers. A database contains n records, then how many blocks do we need to hold the data file and the dense index",
+          "options": [
+            "13n/30",
+            "n/3",
+            "n/10",
+            "n/30"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Number of blocks needed to store data file with n records = n/3 Number of blocks needed to store dense file index = n/10 Total blocks required = n/3 + n/10 = 13n/30 blocks. Option (A) is correct.",
+          "tags": [
+            "file-structures-sequential-files-indexing-b-and-b-trees-gq"
+          ]
+        },
+        {
+          "questionId": "msa-scala-03-q3",
+          "question": "Which database is a NoSQL database type that can quickly store and retrieve key-value pairs?",
+          "options": [
+            "Aurora",
+            "Neptune",
+            "RDS for MySQL",
+            "DynamoDB"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: DynamoDB",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-scala-03-q4",
+          "question": "Which of the following is a fully-managed AWS database service?",
+          "options": [
+            "Amazon s3",
+            "Amazon RDS",
+            "Amazon MQ",
+            "Amazon VPC"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Amazon RDS",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-scala-03-q5",
+          "question": "You are configuring a release pipeline in Azure DevOps. You need to read secrets from Azure Key Vault during pipeline execution. How should you retrieve application variables?",
+          "options": [
+            "with a community-developed Key Vault task",
+            "with an ARM template",
+            "all of these answers",
+            "with an Azure CLI script in a Bash task"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: all of these answers",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-scala-03-q6",
+          "question": "You need to create a scalable database that supports immutable writes. What do you use?",
+          "options": [
+            "A ledger database",
+            "A graph database",
+            "A key-value database",
+            "A columnstore database"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: A ledger database",
+          "tags": [
+            "distributed-systems"
+          ]
+        },
+        {
+          "questionId": "msa-scala-03-q7",
+          "question": "What is a popular, open-source key-value store database?",
+          "options": [
+            "MongoDB",
+            "Redis",
+            "MySQL",
+            "Cassandra"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Redis",
+          "tags": [
+            "distributed-systems"
+          ]
+        },
+        {
+          "questionId": "msa-scala-03-q8",
+          "question": "Benefit of using NoSQL database?",
+          "options": [
+            "Strict data modeling",
+            "Limited scalability",
+            "Easy schema evolution",
+            "Limited data storage capacity [Explanation:]One of the benefits of using NoSQL databases is easy schema evolution. NoSQL databases are designed to handle flexible data models, which can be easily modified and updated as the data evolves. This makes it easier to handle changing."
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: Easy schema evolution",
+          "tags": [
+            "distributed-systems"
+          ]
+        },
+        {
+          "questionId": "msa-scala-03-q9",
+          "question": "Label keys should begin and end with a ____ letter.",
+          "options": [
+            "lower-case",
+            "upper-case",
+            "any case",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Label keys should begin and end with a lowercase letter.",
+          "tags": [
+            "microservices"
+          ]
+        },
+        {
+          "questionId": "msa-scala-03-q10",
+          "question": "Which type of storage class in GCP is commonly used for hot data?",
+          "options": [
+            "Standard storage",
+            "Nearline storage",
+            "Coldline storage",
+            "Archive storage."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Standard storage is a type of storage class in GCP which is commonly used for hot data.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-scala-03-q11",
+          "question": "Which type of storage class in GCP you will use if you are asked to store infrequently accessed data for approximately 3 months?",
+          "options": [
+            "Standard storage",
+            "Nearline storage",
+            "Coldline storage",
+            "Archive storage."
+          ],
+          "correctAnswer": 2,
+          "explanation": "Coldline storage is a type of storage class in GCP that we will use if we are asked to store infrequently accessed data for approximately 3 months.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-scala-03-q12",
+          "question": "Which of the three relational database engines supported by GCP, handles web services supporting many users at the same time?",
+          "options": [
+            "MYSQL",
+            "POSTGRESQL",
+            "SQL SERVER.",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "POSTGRESQL is one of the three relational database engines supported by GCP who is responsible for handling web services that support many users at the same time.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-scala-03-q13",
+          "question": "Which of the three relational database engines supported by GCP, which database engine is responsible for storing and extracting the data when requested by the applications?",
+          "options": [
+            "MYSQL",
+            "POSTGRESQL",
+            "SQL SERVER.",
+            "None of the above"
+          ],
+          "correctAnswer": 2,
+          "explanation": "SQLSERVER is one of the three relational database engines supported by GCP which database engine is responsible for storing and extracting the data when requested by the applications.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-scala-03-q14",
+          "question": "Is Bigtable a SQL database or a NoSQL database?",
+          "options": [
+            "SQL",
+            "NoSQL",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Bigtable is a NoSQL database.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-scala-03-q15",
+          "question": "Which of the following services in GCP is used for analyzing the data to find meaningful results without the need for any database administrator?",
+          "options": [
+            "Google Bigtable",
+            "Cloud SQL",
+            "BigQuery",
+            "Google Cloud Datastore"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Google BigQuery service in GCP is used for analyzing the data to find meaningful results without the need for any database administrator.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Architecture Implementation Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "sd-scala-m03-c1",
+          "questionId": "sd-scala-m03-c1",
+          "title": "Scalability: Core Mechanism for 3. Intermediate Engineering Patterns",
+          "difficulty": "Easy",
+          "description": "Implement a thread-safe or deterministic building block covering **database read replicas sharding keys** (`3. Intermediate Engineering Patterns`), handling scale constraints and edge cases cleanly.",
+          "problemStatement": "Implement a thread-safe or deterministic building block covering **database read replicas sharding keys** (`3. Intermediate Engineering Patterns`), handling scale constraints and edge cases cleanly.",
+          "constraints": [
+            "O(1) or O(log N) per request operation",
+            "Deterministic behavior on boundary inputs."
+          ],
+          "inputFormat": "Sequence of operations or traffic events.",
+          "outputFormat": "Operation return values or aggregated system metrics.",
+          "starterCode": "class SystemComponent:\n    def handle(self, event):\n        return event\n",
+          "sampleTestCases": [
+            {
+              "input": "requests=100, capacity=10",
+              "output": "handled=10, rejected=90",
+              "explanation": "Enforces capacity & latency invariants."
+            }
+          ]
+        },
+        {
+          "problemId": "sd-scala-m03-c2",
+          "questionId": "sd-scala-m03-c2",
+          "title": "Scalability: Capacity & Failure Handling Drill",
+          "difficulty": "Medium",
+          "description": "Design and implement state transitions, eviction/sharding logic, or retry-with-backoff handling for `database read replicas sharding keys` under node/partition failures.",
+          "problemStatement": "Design and implement state transitions, eviction/sharding logic, or retry-with-backoff handling for `database read replicas sharding keys` under node/partition failures.",
+          "constraints": [
+            "O(1) or O(log N) per request operation",
+            "Deterministic behavior on boundary inputs."
+          ],
+          "inputFormat": "Sequence of operations or traffic events.",
+          "outputFormat": "Operation return values or aggregated system metrics.",
+          "starterCode": "class SystemComponent:\n    def handle(self, event):\n        return event\n",
+          "sampleTestCases": [
+            {
+              "input": "requests=100, capacity=10",
+              "output": "handled=10, rejected=90",
+              "explanation": "Enforces capacity & latency invariants."
+            }
+          ]
+        },
+        {
+          "problemId": "sd-scala-m03-c3",
+          "questionId": "sd-scala-m03-c3",
+          "title": "Scalability: Low-Latency Optimization Challenge",
+          "difficulty": "Medium",
+          "description": "Optimize lookup and routing throughput for **3. Intermediate Engineering Patterns** to maintain P99 latency bounds under skewed traffic.",
+          "problemStatement": "Optimize lookup and routing throughput for **3. Intermediate Engineering Patterns** to maintain P99 latency bounds under skewed traffic.",
+          "constraints": [
+            "O(1) or O(log N) per request operation",
+            "Deterministic behavior on boundary inputs."
+          ],
+          "inputFormat": "Sequence of operations or traffic events.",
+          "outputFormat": "Operation return values or aggregated system metrics.",
+          "starterCode": "class SystemComponent:\n    def handle(self, event):\n        return event\n",
+          "sampleTestCases": [
+            {
+              "input": "requests=100, capacity=10",
+              "output": "handled=10, rejected=90",
+              "explanation": "Enforces capacity & latency invariants."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

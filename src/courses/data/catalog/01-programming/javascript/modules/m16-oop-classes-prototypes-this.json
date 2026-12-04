@@ -1,0 +1,696 @@
+{
+  "moduleId": "m16-oop-classes-prototypes-this",
+  "title": "OOP Concepts: Prototypes, Classes & this",
+  "description": "Deep dive into JavaScript prototype chains, ES6 class syntax, inheritance with extends/super, private class fields, and `this` binding rules (JavaScript.info & MDN).",
+  "estimatedHours": 4,
+  "topics": [
+    {
+      "topicId": "t01-js-objects-this",
+      "title": "Objects, Properties & `this` Binding Semantics",
+      "description": "Master Objects, Properties & `this` Binding Semantics using official JavaScript tutorials, reference docs, and interactive checkpoints.",
+      "mode": "TEXT",
+      "readingTimeMinutes": 32,
+      "pages": [
+        {
+          "pageId": "m16-oop-classes-prototypes-this-t01-js-objects-this-p1",
+          "title": "Objects (Javascript Info)",
+          "content": "## Objects (Javascript Info)\n\nAs we know from the chapter Data types, there are eight data types in JavaScript. Seven of them are called “primitive”, because their values contain only a single thing (be it a string or a number or whatever).\n\nIn contrast, objects are used to store keyed collections of various data and more complex entities. In JavaScript, objects penetrate almost every aspect of the language. So we must understand them first before going in-depth anywhere else.\n\nAn object can be created with curly braces `{…}` with an optional list of *properties*. A property is a “key: value” pair, where `key` is a string (also called a “property name”), and `value` can be anything.\n\nWe can imagine an object as a cabinet with signed files. Every piece of data is stored in its file by the key. It’s easy to find a file by its name or add/remove a file.\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-e8f362decfd8.svg)\n\nAn empty object (“empty cabinet”) can be created using one of two syntaxes:\n```javascript\nlet user = new Object(); // \"object constructor\" syntax\nlet user = {};  // \"object literal\" syntax\n```\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-47806b0865f7.svg)\n\nUsually, the curly braces `{...}` are used. That declaration is called an *object literal*.",
+          "checkpoint": {
+            "checkpointId": "cp-m16-oop-classes-prototypes-this-t01-js-objects-this-1",
+            "title": "Concept Check: Objects, Properties & `this` Binding Semantics",
+            "question": "Which Object method returns an iterable that can be used to iterate over the properties of an object?",
+            "options": [
+              {
+                "id": "A",
+                "text": "`Object.get()`"
+              },
+              {
+                "id": "B",
+                "text": "`Object.loop()`"
+              },
+              {
+                "id": "C",
+                "text": "`Object.each()`"
+              },
+              {
+                "id": "D",
+                "text": "`Object.keys()`"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Correct answer: `Object.keys()`"
+          }
+        },
+        {
+          "pageId": "m16-oop-classes-prototypes-this-t01-js-objects-this-p2",
+          "title": "Literals and properties",
+          "content": "## Literals and properties\n\nWe can immediately put some properties into `{...}` as “key: value” pairs:\n```javascript\nlet user = {     // an object\n  name: \"John\",  // by key \"name\" store value \"John\"\n  age: 30        // by key \"age\" store value 30\n};\n```\n\nA property has a key (also known as “name” or “identifier”) before the colon `\":\"` and a value to the right of it.\n\nIn the `user` object, there are two properties:\n\n1. The first property has the name `\"name\"` and the value `\"John\"`.\n2. The second one has the name `\"age\"` and the value `30`.\n\nThe resulting `user` object can be imagined as a cabinet with two signed files labeled “name” and “age”.\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-12c4ee91aa03.svg)\n\nWe can add, remove and read files from it at any time.\n\nProperty values are accessible using the dot notation:\n```javascript\n// get property values of the object:\nalert( user.name ); // John\nalert( user.age ); // 30\n```\n\nThe value can be of any type. Let’s add a boolean one:\n```javascript\nuser.isAdmin = true;\n```\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-ca0be479b53e.svg)\n\nTo remove a property, we can use the `delete` operator:\n```javascript\ndelete user.age;\n```\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-24efa4867d87.svg)\n\nWe can also use multiword property names, but then they must be quoted:\n```javascript\nlet user = {\n  name: \"John\",\n  age: 30,\n  \"likes birds\": true  // multiword property name must be quoted\n};\n```\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-b6095637ba4d.svg)\n\nThe last property in the list may end with a comma:\n```javascript\nlet user = {\n  name: \"John\",\n  age: 30,\n}\n```\n\nThat is called a “trailing” or “hanging” comma. Makes it easier to add/remove/move around properties, because all lines become alike.",
+          "checkpoint": {
+            "checkpointId": "cp-m16-oop-classes-prototypes-this-t01-js-objects-this-2",
+            "title": "Concept Check: Objects, Properties & `this` Binding Semantics",
+            "question": "How do you remove the property name from this object?\n\n```js\nconst foo = {\n  name: 'Albert',\n};\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "delete name from foo;"
+              },
+              {
+                "id": "B",
+                "text": "delete foo.name;"
+              },
+              {
+                "id": "C",
+                "text": "del foo.name;"
+              },
+              {
+                "id": "D",
+                "text": "remove foo.name;"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: delete foo.name;"
+          }
+        },
+        {
+          "pageId": "m16-oop-classes-prototypes-this-t01-js-objects-this-p3",
+          "title": "Square brackets",
+          "content": "## Square brackets\n\nFor multiword properties, the dot access doesn’t work:\n```javascript\n// this would give a syntax error\nuser.likes birds = true\n```\n\nJavaScript doesn’t understand that. It thinks that we address `user.likes`, and then gives a syntax error when comes across unexpected `birds`.\n\nThe dot requires the key to be a valid variable identifier. That implies: contains no spaces, doesn’t start with a digit and doesn’t include special characters (`$` and `_` are allowed).\n\nThere’s an alternative “square bracket notation” that works with any string:\n\n*Source: [Objects](https://javascript.info/object)*\n\n---\n\n## Working with objects (Mdn)\n\n## Working with objects\n\n-  Previous\n-  Next\n\nJavaScript is designed on an object-based paradigm. An object is a collection of properties, and a property is an association between a name (or *key*) and a value. A property's value can be a function, in which case the property is known as a method.\n\nObjects in JavaScript, just as in many other programming languages, can be compared to objects in real life. In JavaScript, an object is a standalone entity, with properties and type. Compare it with a cup, for example. A cup is an object with properties. A cup has a color, a design, weight, a material it is made of, etc. In the same way, JavaScript objects can have properties, which define their characteristics.\n\nIn addition to objects that are predefined in the browser, you can define your own objects. This chapter describes how to use objects, properties, and methods, and how to create your own objects."
+        },
+        {
+          "pageId": "m16-oop-classes-prototypes-this-t01-js-objects-this-p4",
+          "title": "Creating new objects",
+          "content": "## Creating new objects\n\nYou can create an object using an object initializer. Alternatively, you can first create a constructor function and then instantiate an object by invoking that function with the `new` operator.\n\n### Using object initializers\n\nObject initializers are also called *object literals*. \"Object initializer\" is consistent with the terminology used by C++.\n\nThe syntax for an object using an object initializer is: js\n```javascript\nconst obj = {\n  property1: value1, // property name may be an identifier\n  2: value2, // or a number\n  \"property n\": value3, // or a string\n};\n```\n\nEach property name before the colon is either an identifier, a number literal, or a string literal, and each `valueN` is an expression whose value is assigned to the property name. The property name can also be an expression; computed keys need to be wrapped in square brackets. The object initializer reference contains a more detailed explanation of the syntax.\n\nIn this example, the newly created object is assigned to a variable `obj` — this is optional. If you do not need to refer to this object elsewhere, you do not need to assign it to a variable. (Note that you may need to wrap the object literal in parentheses if the object appears where a statement is expected, so as not to have the literal be confused with a block statement.)\n\nObject initializers are expressions, and each object initializer results in a new object being created whenever the statement in which it appears is executed. Identical object initializers create distinct objects that do not compare to each other as equal.\n\nThe following statement creates an object and assigns it to the variable `x` if and only if the expression `cond` is true: js\n```javascript\nlet x;\nif (cond) {\n  x = { greeting: \"hi there\" };\n}\n```\n\nThe following example creates `myHonda` with three properties. Note that the `engine` property is also an object with its own properties. js\n```javascript\nconst myHonda = {\n  color: \"red\",\n  wheels: 4,\n  engine: { cylinders: 4, size: 2.2 },\n};\n```\n\nObjects created with initializers are called *plain objects*, because they are instances of `Object`, but not any other object type. Some object types have special initializer syntaxes — for example, array initializers and regex literals.\n\n### Using a constructor function\n\nAlternatively, you can create an object with these two steps:\n\n1. Define the object type by writing a constructor function. There is a strong convention, with good reason, to use a capital initial letter.\n2. Create an instance of the object with `new`.\n\n*Source: [Working with objects](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_objects)*\n\n---\n\n### Interactive Practice & Visualization\n- Trace memory frames and pointers/variables step-by-step using [Python Tutor / Interactive Visualizer](https://pythontutor.com/javascript.html)."
+        }
+      ],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Authoritative JavaScript tutorial and reference notes for Objects, Properties & `this` Binding Semantics.",
+        "content": "## Objects (Javascript Info)\n\nAs we know from the chapter Data types, there are eight data types in JavaScript. Seven of them are called “primitive”, because their values contain only a single thing (be it a string or a number or whatever).\n\nIn contrast, objects are used to store keyed collections of various data and more complex entities. In JavaScript, objects penetrate almost every aspect of the language. So we must understand them first before going in-depth anywhere else.\n\nAn object can be created with curly braces `{…}` with an optional list of *properties*. A property is a “key: value” pair, where `key` is a string (also called a “property name”), and `value` can be anything.\n\nWe can imagine an object as a cabinet with signed files. Every piece of data is stored in its file by the key. It’s easy to find a file by its name or add/remove a file.\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-e8f362decfd8.svg)\n\nAn empty object (“empty cabinet”) can be created using one of two syntaxes:\n```javascript\nlet user = new Object(); // \"object constructor\" syntax\nlet user = {};  // \"object literal\" syntax\n```\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-47806b0865f7.svg)\n\nUsually, the curly braces `{...}` are used. That declaration is called an *object literal*.\n\n---\n\n## Literals and properties\n\nWe can immediately put some properties into `{...}` as “key: value” pairs:\n```javascript\nlet user = {     // an object\n  name: \"John\",  // by key \"name\" store value \"John\"\n  age: 30        // by key \"age\" store value 30\n};\n```\n\nA property has a key (also known as “name” or “identifier”) before the colon `\":\"` and a value to the right of it.\n\nIn the `user` object, there are two properties:\n\n1. The first property has the name `\"name\"` and the value `\"John\"`.\n2. The second one has the name `\"age\"` and the value `30`.\n\nThe resulting `user` object can be imagined as a cabinet with two signed files labeled “name” and “age”.\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-12c4ee91aa03.svg)\n\nWe can add, remove and read files from it at any time.\n\nProperty values are accessible using the dot notation:\n```javascript\n// get property values of the object:\nalert( user.name ); // John\nalert( user.age ); // 30\n```\n\nThe value can be of any type. Let’s add a boolean one:\n```javascript\nuser.isAdmin = true;\n```\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-ca0be479b53e.svg)\n\nTo remove a property, we can use the `delete` operator:\n```javascript\ndelete user.age;\n```\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-24efa4867d87.svg)\n\nWe can also use multiword property names, but then they must be quoted:\n```javascript\nlet user = {\n  name: \"John\",\n  age: 30,\n  \"likes birds\": true  // multiword property name must be quoted\n};\n```\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-b6095637ba4d.svg)\n\nThe last property in the list may end with a comma:\n```javascript\nlet user = {\n  name: \"John\",\n  age: 30,\n}\n```\n\nThat is called a “trailing” or “hanging” comma. Makes it easier to add/remove/move around properties, because all lines become alike.\n\n---\n\n## Square brackets\n\nFor multiword properties, the dot access doesn’t work:\n```javascript\n// this would give a syntax error\nuser.likes birds = true\n```\n\nJavaScript doesn’t understand that. It thinks that we address `user.likes`, and then gives a syntax error when comes across unexpected `birds`.\n\nThe dot requires the key to be a valid variable identifier. That implies: contains no spaces, doesn’t start with a digit and doesn’t include special characters (`$` and `_` are allowed).\n\nThere’s an alternative “square bracket notation” that works with any string:\n\n*Source: [Objects](https://javascript.info/object)*\n\n---\n\n## Working with objects (Mdn)\n\n## Working with objects\n\n-  Previous\n-  Next\n\nJavaScript is designed on an object-based paradigm. An object is a collection of properties, and a property is an association between a name (or *key*) and a value. A property's value can be a function, in which case the property is known as a method.\n\nObjects in JavaScript, just as in many other programming languages, can be compared to objects in real life. In JavaScript, an object is a standalone entity, with properties and type. Compare it with a cup, for example. A cup is an object with properties. A cup has a color, a design, weight, a material it is made of, etc. In the same way, JavaScript objects can have properties, which define their characteristics.\n\nIn addition to objects that are predefined in the browser, you can define your own objects. This chapter describes how to use objects, properties, and methods, and how to create your own objects.\n\n---\n\n## Creating new objects\n\nYou can create an object using an object initializer. Alternatively, you can first create a constructor function and then instantiate an object by invoking that function with the `new` operator.\n\n### Using object initializers\n\nObject initializers are also called *object literals*. \"Object initializer\" is consistent with the terminology used by C++.\n\nThe syntax for an object using an object initializer is: js\n```javascript\nconst obj = {\n  property1: value1, // property name may be an identifier\n  2: value2, // or a number\n  \"property n\": value3, // or a string\n};\n```\n\nEach property name before the colon is either an identifier, a number literal, or a string literal, and each `valueN` is an expression whose value is assigned to the property name. The property name can also be an expression; computed keys need to be wrapped in square brackets. The object initializer reference contains a more detailed explanation of the syntax."
+      },
+      "codeExamples": [
+        {
+          "exampleId": "ex-m16-oop-classes-prototypes-this-t01-js-objects-this-1",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Objects (Example 1)",
+          "code": "let user = new Object(); // \"object constructor\" syntax\nlet user = {};  // \"object literal\" syntax"
+        },
+        {
+          "exampleId": "ex-m16-oop-classes-prototypes-this-t01-js-objects-this-2",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Objects (Example 2)",
+          "code": "let user = {     // an object\n  name: \"John\",  // by key \"name\" store value \"John\"\n  age: 30        // by key \"age\" store value 30\n};"
+        }
+      ],
+      "practiceProblems": [
+        {
+          "problemId": "kh-javascript-m16-oop-clas-p1",
+          "questionId": "kh-javascript-m16-oop-clas-p1",
+          "title": "JavaScript: Objects, Properties & `this` Binding Core Implementation",
+          "difficulty": "Easy",
+          "description": "Implement a clean JavaScript routine solving **Objects, Properties & `this` Binding Semantics**, validating inputs and avoiding boundary errors.",
+          "problemStatement": "Implement a clean JavaScript routine solving **Objects, Properties & `this` Binding Semantics**, validating inputs and avoiding boundary errors.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "const scores = new Map([['Alice', 92], ['Bob', 87]]);\nfor (const [name, score] of scores) {\n  console.log(`${name}: ${score}`);\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified JavaScript solution for Objects, Properties & `this` Binding Semantics."
+            }
+          ]
+        }
+      ],
+      "_moduleTitle": "OOP Concepts: Prototypes, Classes & this"
+    },
+    {
+      "topicId": "t02-js-classes-syntax",
+      "title": "ES6 Classes, Constructors & Private Fields",
+      "description": "Master ES6 Classes, Constructors & Private Fields using official JavaScript tutorials, reference docs, and interactive checkpoints.",
+      "mode": "TEXT",
+      "readingTimeMinutes": 32,
+      "pages": [
+        {
+          "pageId": "m16-oop-classes-prototypes-this-t02-js-classes-syntax-p1",
+          "title": "Using classes (Mdn)",
+          "content": "## Using classes (Mdn)\n\n## Using classes\n\n-  Previous\n-  Next\n\nJavaScript is a prototype-based language — an object's behaviors are specified by its own properties and its prototype's properties. However, with the addition of classes, the creation of hierarchies of objects and the inheritance of properties and their values are much more in line with other object-oriented languages such as Java. In this section, we will demonstrate how objects can be created from classes.\n\nIn many other languages, *classes*, or constructors, are clearly distinguished from *objects*, or instances. In JavaScript, classes are mainly an abstraction over the existing prototypical inheritance mechanism — all patterns are convertible to prototype-based inheritance. Classes themselves are normal JavaScript values as well, and have their own prototype chains. In fact, most plain JavaScript functions can be used as constructors — you use the `new` operator with a constructor function to create a new object.\n\nWe will be playing with the well-abstracted class model in this tutorial, and discuss what semantics classes offer. If you want to dive deep into the underlying prototype system, you can read the Inheritance and the prototype chain guide.\n\nThis chapter assumes that you are already somewhat familiar with JavaScript and that you have used ordinary objects.",
+          "checkpoint": {
+            "checkpointId": "cp-m16-oop-classes-prototypes-this-t02-js-classes-syntax-1",
+            "title": "Concept Check: ES6 Classes, Constructors & Private Fields",
+            "question": "Which snippet could you add to this code to print \"food\" to the console?\n\n```js\nclass Animal {\n  static belly = [];\n  eat() {\n    Animal.belly.push('food');\n  }\n}\nlet a = new Animal();\na.eat();\nconsole.log(/* Snippet Here */); //Prints food\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "`a.prototype.belly[0]`"
+              },
+              {
+                "id": "B",
+                "text": "`Object.getPrototype0f (a).belly[0]`"
+              },
+              {
+                "id": "C",
+                "text": "`Animal.belly[0]`"
+              },
+              {
+                "id": "D",
+                "text": "`a.belly[0]`"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: `Animal.belly[0]`"
+          }
+        },
+        {
+          "pageId": "m16-oop-classes-prototypes-this-t02-js-classes-syntax-p2",
+          "title": "Overview of classes",
+          "content": "## Overview of classes\n\nIf you have some hands-on experience with JavaScript, or have followed along with the guide, you probably have already used classes, even if you haven't created one. For example, this may seem familiar to you: js\n```javascript\nconst bigDay = new Date(2019, 6, 19);\nconsole.log(bigDay.toLocaleDateString());\nif (bigDay.getTime() < Date.now()) {\n  console.log(\"Once upon a time...\");\n}\n```\n\nOn the first line, we created an instance of the class `Date`, and called it `bigDay`. On the second line, we called a method `toLocaleDateString()` on the `bigDay` instance, which returns a string. Then, we compared two numbers: one returned from the `getTime()` method, the other directly called from the `Date` class *itself*, as `Date.now()`.\n\n`Date` is a built-in class of JavaScript. From this example, we can get some basic ideas of what classes do:\n\n- Classes create objects through the `new` operator.\n- Each object has some properties (data or method) added by the class.\n- The class stores some properties (data or method) itself, which are usually used to interact with instances.\n\nThese correspond to the three key features of classes:\n\n- Constructor;\n- Instance methods and instance fields;\n- Static methods and static fields.",
+          "checkpoint": {
+            "checkpointId": "cp-m16-oop-classes-prototypes-this-t02-js-classes-syntax-2",
+            "title": "Concept Check: ES6 Classes, Constructors & Private Fields",
+            "question": "For the following class, how do you get the value of 42 from an instance of X?\n\n```js\nclass X {\n  get Y() {\n    return 42;\n  }\n}\nvar x = new X();\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "`x.get('Y')`"
+              },
+              {
+                "id": "B",
+                "text": "`x.Y`"
+              },
+              {
+                "id": "C",
+                "text": "`x.Y()`"
+              },
+              {
+                "id": "D",
+                "text": "`x.get().Y`"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: `x.Y`"
+          }
+        },
+        {
+          "pageId": "m16-oop-classes-prototypes-this-t02-js-classes-syntax-p3",
+          "title": "Declaring a class",
+          "content": "## Declaring a class\n\nClasses are usually created with *class declarations*. js\n```javascript\nclass MyClass {\n  // class body...\n}\n```\n\nWithin a class body, there are a range of features available. js\n```javascript\nclass MyClass {\n  // Constructor\n  constructor() {\n    // Constructor body\n  }\n  // Instance field\n  myField = \"foo\";\n  // Instance method\n  myMethod() {\n    // myMethod body\n  }\n  // Static field\n  static myStaticField = \"bar\";\n  // Static method\n  static myStaticMethod() {\n    // myStaticMethod body\n  }\n  // Static block\n  static {\n    // Static initialization code\n  }\n  // Fields, methods, static fields, and static methods all have\n  // \"private\" forms\n  #myPrivateField = \"bar\";\n}\n```\n\nIf you came from a pre-ES6 world, you may be more familiar with using functions as constructors. The pattern above would roughly translate to the following with function constructors: js\n```javascript\nfunction MyClass() {\n  this.myField = \"foo\";\n  // Constructor body\n}\nMyClass.myStaticField = \"bar\";\nMyClass.myStaticMethod = function () {\n  // myStaticMethod body\n};\nMyClass.prototype.myMethod = function () {\n  // myMethod body\n};\n\n(function () {\n  // Static initialization code\n})();\n```\n\n*Source: [Using classes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_classes)*\n\n---"
+        },
+        {
+          "pageId": "m16-oop-classes-prototypes-this-t02-js-classes-syntax-p4",
+          "title": "Class basic syntax (Javascript Info)",
+          "content": "## Class basic syntax (Javascript Info)\n\n> In object-oriented programming, a *class* is an extensible program-code-template for creating objects, providing initial values for state (member variables) and implementations of behavior (member functions or methods).  Wikipedia\n\nIn practice, we often need to create many objects of the same kind, like users, or goods or whatever.\n\nAs we already know from the chapter Constructor, operator \"new\", `new function` can help with that.\n\nBut in the modern JavaScript, there’s a more advanced “class” construct, that introduces great new features which are useful for object-oriented programming.\n\n## The “class” syntax\n\nThe basic syntax is:\n```javascript\nclass MyClass {\n  // class methods\n  constructor() { ... }\n  method1() { ... }\n  method2() { ... }\n  method3() { ... }\n  ...\n}\n```\n\nThen use `new MyClass()` to create a new object with all the listed methods.\n\nThe `constructor()` method is called automatically by `new`, so we can initialize the object there.\n\nFor example:\n```javascript\nclass User {\n\n  constructor(name) {\n    this.name = name;\n  }\n\n  sayHi() {\n    alert(this.name);\n  }\n\n}\n\n// Usage:\nlet user = new User(\"John\");\nuser.sayHi();\n```\n\nWhen `new User(\"John\")` is called:\n\n1. A new object is created.\n2. The `constructor` runs with the given argument and assigns it to `this.name`.\n\n…Then we can call object methods, such as `user.sayHi()`.  No comma between class methods\n\nA common pitfall for novice developers is to put a comma between class methods, which would result in a syntax error.\n\nThe notation here is not to be confused with object literals. Within the class, no commas are required.\n\n## What is a class?\n\nSo, what exactly is a `class`? That’s not an entirely new language-level entity, as one might think.\n\nLet’s unveil any magic and see what a class really is. That’ll help in understanding many complex aspects.\n\nIn JavaScript, a class is a kind of function.\n\nHere, take a look:\n```javascript\nclass User {\n  constructor(name) { this.name = name; }\n  sayHi() { alert(this.name); }\n}\n\n// proof: User is a function\nalert(typeof User); // function\n```\n\nWhat `class User {...}` construct really does is:\n\n1. Creates a function named `User`, that becomes the result of the class declaration. The function code is taken from the `constructor` method (assumed empty if we don’t write such method).\n2. Stores class methods, such as `sayHi`, in `User.prototype`.\n\nAfter `new User` object is created, when we call its method, it’s taken from the prototype, just as described in the chapter F.prototype. So the object has access to class methods.\n\nWe can illustrate the result of `class User` declaration as:\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-af084f7c4f76.svg)\n\nHere’s the code to introspect it:\n```javascript\nclass User {\n  constructor(name) { this.name = name; }\n  sayHi() { alert(this.name); }\n}\n\n// class is a function\nalert(typeof User); // function\n\n// ...or, more precisely, the constructor method\nalert(User === User.prototype.constructor); // true\n\n// The methods are in User.prototype, e.g:\nalert(User.prototype.sayHi); // the code of the sayHi method\n\n// there are exactly two methods in the prototype\nalert(Object.getOwnPropertyNames(User.prototype)); // constructor, sayHi\n```\n\n## Not just a syntactic sugar\n\nSometimes people say that `class` is a “syntactic sugar” (syntax that is designed to make things easier to read, but doesn’t introduce anything new), because we could actually declare the same thing without using the `class` keyword at all:\n\n*Source: [Class basic syntax](https://javascript.info/class)*\n\n---"
+        }
+      ],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Authoritative JavaScript tutorial and reference notes for ES6 Classes, Constructors & Private Fields.",
+        "content": "## Using classes (Mdn)\n\n## Using classes\n\n-  Previous\n-  Next\n\nJavaScript is a prototype-based language — an object's behaviors are specified by its own properties and its prototype's properties. However, with the addition of classes, the creation of hierarchies of objects and the inheritance of properties and their values are much more in line with other object-oriented languages such as Java. In this section, we will demonstrate how objects can be created from classes.\n\nIn many other languages, *classes*, or constructors, are clearly distinguished from *objects*, or instances. In JavaScript, classes are mainly an abstraction over the existing prototypical inheritance mechanism — all patterns are convertible to prototype-based inheritance. Classes themselves are normal JavaScript values as well, and have their own prototype chains. In fact, most plain JavaScript functions can be used as constructors — you use the `new` operator with a constructor function to create a new object.\n\nWe will be playing with the well-abstracted class model in this tutorial, and discuss what semantics classes offer. If you want to dive deep into the underlying prototype system, you can read the Inheritance and the prototype chain guide.\n\nThis chapter assumes that you are already somewhat familiar with JavaScript and that you have used ordinary objects.\n\n---\n\n## Overview of classes\n\nIf you have some hands-on experience with JavaScript, or have followed along with the guide, you probably have already used classes, even if you haven't created one. For example, this may seem familiar to you: js\n```javascript\nconst bigDay = new Date(2019, 6, 19);\nconsole.log(bigDay.toLocaleDateString());\nif (bigDay.getTime() < Date.now()) {\n  console.log(\"Once upon a time...\");\n}\n```\n\nOn the first line, we created an instance of the class `Date`, and called it `bigDay`. On the second line, we called a method `toLocaleDateString()` on the `bigDay` instance, which returns a string. Then, we compared two numbers: one returned from the `getTime()` method, the other directly called from the `Date` class *itself*, as `Date.now()`.\n\n`Date` is a built-in class of JavaScript. From this example, we can get some basic ideas of what classes do:\n\n- Classes create objects through the `new` operator.\n- Each object has some properties (data or method) added by the class.\n- The class stores some properties (data or method) itself, which are usually used to interact with instances.\n\nThese correspond to the three key features of classes:\n\n- Constructor;\n- Instance methods and instance fields;\n- Static methods and static fields.\n\n---\n\n## Declaring a class\n\nClasses are usually created with *class declarations*. js\n```javascript\nclass MyClass {\n  // class body...\n}\n```\n\nWithin a class body, there are a range of features available. js\n```javascript\nclass MyClass {\n  // Constructor\n  constructor() {\n    // Constructor body\n  }\n  // Instance field\n  myField = \"foo\";\n  // Instance method\n  myMethod() {\n    // myMethod body\n  }\n  // Static field\n  static myStaticField = \"bar\";\n  // Static method\n  static myStaticMethod() {\n    // myStaticMethod body\n  }\n  // Static block\n  static {\n    // Static initialization code\n  }\n  // Fields, methods, static fields, and static methods all have\n  // \"private\" forms\n  #myPrivateField = \"bar\";\n}\n```\n\nIf you came from a pre-ES6 world, you may be more familiar with using functions as constructors. The pattern above would roughly translate to the following with function constructors: js\n```javascript\nfunction MyClass() {\n  this.myField = \"foo\";\n  // Constructor body\n}\nMyClass.myStaticField = \"bar\";\nMyClass.myStaticMethod = function () {\n  // myStaticMethod body\n};\nMyClass.prototype.myMethod = function () {\n  // myMethod body\n};\n\n(function () {\n  // Static initialization code\n})();\n```\n\n*Source: [Using classes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_classes)*\n\n---\n\n---\n\n## Class basic syntax (Javascript Info)\n\n> In object-oriented programming, a *class* is an extensible program-code-template for creating objects, providing initial values for state (member variables) and implementations of behavior (member functions or methods).  Wikipedia\n\nIn practice, we often need to create many objects of the same kind, like users, or goods or whatever.\n\nAs we already know from the chapter Constructor, operator \"new\", `new function` can help with that.\n\nBut in the modern JavaScript, there’s a more advanced “class” construct, that introduces great new features which are useful for object-oriented programming.\n\n## The “class” syntax\n\nThe basic syntax is:\n```javascript\nclass MyClass {\n  // class methods\n  constructor() { ... }\n  method1() { ... }\n  method2() { ... }\n  method3() { ... }\n  ...\n}\n```\n\nThen use `new MyClass()` to create a new object with all the listed methods.\n\nThe `constructor()` method is called automatically by `new`, so we can initialize the object there.\n\nFor example:\n```javascript\nclass User {\n\n  constructor(name) {\n    this.name = name;\n  }\n\n  sayHi() {\n    alert(this.name);\n  }\n\n}\n\n// Usage:\nlet user = new User(\"John\");\nuser.sayHi();\n```\n\nWhen `new User(\"John\")` is called:\n\n1. A new object is created.\n2. The `constructor` runs with the given argument and assigns it to `this.name`.\n\n…Then we can call object methods, such as `user.sayHi()`.  No comma between class methods\n\nA common pitfall for novice developers is to put a comma between class methods, which would result in a syntax error.\n\nThe notation here is not to be confused with object literals. Within the class, no commas are required.\n\n## What is a class?\n\nSo, what exactly is a `class`? That’s not an entirely new language-level entity, as one might think."
+      },
+      "codeExamples": [
+        {
+          "exampleId": "ex-m16-oop-classes-prototypes-this-t02-js-classes-syntax-1",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Using classes (Example 1)",
+          "code": "const bigDay = new Date(2019, 6, 19);\nconsole.log(bigDay.toLocaleDateString());\nif (bigDay.getTime() < Date.now()) {\n  console.log(\"Once upon a time...\");\n}"
+        },
+        {
+          "exampleId": "ex-m16-oop-classes-prototypes-this-t02-js-classes-syntax-2",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Using classes (Example 2)",
+          "code": "class MyClass {\n  // class body...\n}"
+        }
+      ],
+      "practiceProblems": [
+        {
+          "problemId": "kh-javascript-m16-oop-clas-p2",
+          "questionId": "kh-javascript-m16-oop-clas-p2",
+          "title": "JavaScript: Standard Library & Edge-Case Handling",
+          "difficulty": "Medium",
+          "description": "Use standard JavaScript library idioms for **ES6 Classes, Constructors & Private Fields** to handle empty, null, or duplicate inputs safely.",
+          "problemStatement": "Use standard JavaScript library idioms for **ES6 Classes, Constructors & Private Fields** to handle empty, null, or duplicate inputs safely.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "const scores = new Map([['Alice', 92], ['Bob', 87]]);\nfor (const [name, score] of scores) {\n  console.log(`${name}: ${score}`);\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified JavaScript solution for ES6 Classes, Constructors & Private Fields."
+            }
+          ]
+        }
+      ],
+      "_moduleTitle": "OOP Concepts: Prototypes, Classes & this"
+    },
+    {
+      "topicId": "t03-js-inheritance-prototypes",
+      "title": "Class Inheritance, super & Prototype Chain (MDN)",
+      "description": "Master Class Inheritance, super & Prototype Chain (MDN) using official JavaScript tutorials, reference docs, and interactive checkpoints.",
+      "mode": "TEXT",
+      "readingTimeMinutes": 32,
+      "pages": [
+        {
+          "pageId": "m16-oop-classes-prototypes-this-t03-js-inheritance-prototypes-p1",
+          "title": "Class inheritance (Javascript Info)",
+          "content": "## Class inheritance (Javascript Info)\n\nClass inheritance is a way for one class to extend another class.\n\nSo we can create new functionality on top of the existing.\n\n## The “extends” keyword\n\nLet’s say we have class `Animal`:\n```javascript\nclass Animal {\n  constructor(name) {\n    this.speed = 0;\n    this.name = name;\n  }\n  run(speed) {\n    this.speed = speed;\n    alert(`${this.name} runs with speed ${this.speed}.`);\n  }\n  stop() {\n    this.speed = 0;\n    alert(`${this.name} stands still.`);\n  }\n}\n\nlet animal = new Animal(\"My animal\");\n```\n\nHere’s how we can represent `animal` object and `Animal` class graphically:\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-a1f242f2a714.svg)\n\n…And we would like to create another `class Rabbit`.\n\nAs rabbits are animals, `Rabbit` class should be based on `Animal`, have access to animal methods, so that rabbits can do what “generic” animals can do.\n\nThe syntax to extend another class is: `class Child extends Parent`.\n\nLet’s create `class Rabbit` that inherits from `Animal`:\n```javascript\nclass Rabbit extends Animal {\n  hide() {\n    alert(`${this.name} hides!`);\n  }\n}\n\nlet rabbit = new Rabbit(\"White Rabbit\");\n\nrabbit.run(5); // White Rabbit runs with speed 5.\nrabbit.hide(); // White Rabbit hides!\n```\n\nObject of `Rabbit` class have access both to `Rabbit` methods, such as `rabbit.hide()`, and also to `Animal` methods, such as `rabbit.run()`.\n\nInternally, `extends` keyword works using the good old prototype mechanics. It sets `Rabbit.prototype.[[Prototype]]` to `Animal.prototype`. So, if a method is not found in `Rabbit.prototype`, JavaScript takes it from `Animal.prototype`.\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-692fd056736e.svg)\n\nFor instance, to find `rabbit.run` method, the engine checks (bottom-up on the picture):\n\n1. The `rabbit` object (has no `run`).\n2. Its prototype, that is `Rabbit.prototype` (has `hide`, but not `run`).\n3. Its prototype, that is (due to `extends`) `Animal.prototype`, that finally has the `run` method.\n\nAs we can recall from the chapter Native prototypes, JavaScript itself uses prototypal inheritance for built-in objects. E.g. `Date.prototype.[[Prototype]]` is `Object.prototype`. That’s why dates have access to generic object methods.  Any expression is allowed after `extends`\n\nClass syntax allows to specify not just a class, but any expression after `extends`.\n\nFor instance, a function call that generates the parent class:\n```javascript\nfunction f(phrase) {\n  return class {\n    sayHi() { alert(phrase); }\n  };\n}\n\nclass User extends f(\"Hello\") {}\n\nnew User().sayHi(); // Hello\n```\n\nHere `class User` inherits from the result of `f(\"Hello\")`.\n\nThat may be useful for advanced programming patterns when we use functions to generate classes depending on many conditions and can inherit from them.",
+          "checkpoint": {
+            "checkpointId": "cp-m16-oop-classes-prototypes-this-t03-js-inheritance-prototypes-1",
+            "title": "Concept Check: Class Inheritance, super & Prototype Chain (MDN)",
+            "question": "Which statement sets the Person constructor as the parent of the Student constructor in the prototype chain?",
+            "options": [
+              {
+                "id": "A",
+                "text": "`Student.parent = Person;`"
+              },
+              {
+                "id": "B",
+                "text": "`Student.prototype = new Person();`"
+              },
+              {
+                "id": "C",
+                "text": "`Student.prototype = Person;`"
+              },
+              {
+                "id": "D",
+                "text": "`Student.prototype = Person();`"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: `Student.prototype = new Person();`"
+          }
+        },
+        {
+          "pageId": "m16-oop-classes-prototypes-this-t03-js-inheritance-prototypes-p2",
+          "title": "Overriding a method",
+          "content": "## Overriding a method\n\nNow let’s move forward and override a method. By default, all methods that are not specified in `class Rabbit` are taken directly “as is” from `class Animal`.\n\nBut if we specify our own method in `Rabbit`, such as `stop()` then it will be used instead:\n```javascript\nclass Rabbit extends Animal {\n  stop() {\n    // ...now this will be used for rabbit.stop()\n    // instead of stop() from class Animal\n  }\n}\n```\n\nUsually, however, we don’t want to totally replace a parent method, but rather to build on top of it to tweak or extend its functionality. We do something in our method, but call the parent method before/after it or in the process.\n\nClasses provide `\"super\"` keyword for that.\n\n- `super.method(...)` to call a parent method.\n- `super(...)` to call a parent constructor (inside our constructor only).\n\nFor instance, let our rabbit autohide when stopped:\n\n*Source: [Class inheritance](https://javascript.info/class-inheritance)*\n\n---\n\n## Grammar and types (Mdn)\n\n## Grammar and types\n\n-  Previous\n-  Next\n\nThis chapter discusses JavaScript's basic grammar, variable declarations, data types and literals.",
+          "checkpoint": {
+            "checkpointId": "cp-m16-oop-classes-prototypes-this-t03-js-inheritance-prototypes-2",
+            "title": "Concept Check: Class Inheritance, super & Prototype Chain (MDN)",
+            "question": "How many prototype objects are in the chain for the following array?\n\n`let arr = [];`",
+            "options": [
+              {
+                "id": "A",
+                "text": "3"
+              },
+              {
+                "id": "B",
+                "text": "2"
+              },
+              {
+                "id": "C",
+                "text": "0"
+              },
+              {
+                "id": "D",
+                "text": "1"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: 2"
+          }
+        },
+        {
+          "pageId": "m16-oop-classes-prototypes-this-t03-js-inheritance-prototypes-p3",
+          "title": "Basics",
+          "content": "## Basics\n\nJavaScript borrows most of its syntax from Java, C, and C++, but it has also been influenced by Awk, Perl, and Python.\n\nJavaScript is **case-sensitive**and uses the**Unicode** character set. For example, the word Früh (which means \"early\" in German) could be used as a variable name. js\n```javascript\nconst Früh = \"foobar\";\n```\n\nBut, the variable `früh` is not the same as `Früh` because JavaScript is case sensitive.\n\nIn JavaScript, instructions are called statements and are separated by semicolons (;).\n\nA semicolon is not necessary after a statement if it is written on its own line. But if more than one statement on a line is desired, then they *must* be separated by semicolons.\n\n**Note:** ECMAScript also has rules for automatic insertion of semicolons (ASI) to end statements. (For more information, see the detailed reference about JavaScript's lexical grammar.)\n\nIt is considered best practice, however, to always write a semicolon after a statement, even when it is not strictly needed. This practice reduces the chances of bugs getting into the code.\n\nThe source text of JavaScript script gets scanned from left to right, and is converted into a sequence of input elements which are *tokens*, *control characters*, *line terminators*, *comments*, or whitespace. (Spaces, tabs, and newline characters are considered whitespace.)"
+        },
+        {
+          "pageId": "m16-oop-classes-prototypes-this-t03-js-inheritance-prototypes-p4",
+          "title": "Comments",
+          "content": "## Comments\n\nThe syntax of **comments** is the same as in C++ and in many other languages: js\n```javascript\n// a one line comment\n\n/* this is a longer,\n * multi-line comment\n */\n```\n\nYou can't nest block comments. This often happens when you accidentally include a `*/` sequence in your comment, which will terminate the comment. js\n```javascript\n/* You can't, however, /* nest comments */ SyntaxError */\n```\n\nIn this case, you need to break up the `*/` pattern. For example, by inserting a backslash: js\n```javascript\n/* You can /* nest comments *\\/ by escaping slashes */\n```\n\nComments behave like whitespace, and are discarded during script execution.\n\n**Note:** You might also see a third type of comment syntax at the start of some JavaScript files, which looks something like this: `#!/usr/bin/env node`.\n\nThis is called **hashbang comment** syntax, and is a special comment used to specify the path to a particular JavaScript engine that should execute the script. See Hashbang comments for more details.\n\n## Declarations\n\nJavaScript has five kinds of variable declarations.  `var`\n\nDeclares a variable, optionally initializing it to a value.  `let`\n\nDeclares a block-scoped variable, optionally initializing it to a value.  `const`\n\nDeclares a block-scoped variable that cannot be re-assigned, which must be initialized at declaration.  `using`\n\nDeclares a variable like `const` that is *synchronously disposed*.  `await using`\n\nDeclares a variable like `const` that is *asynchronously disposed*.\n\nWe will only talk about the first three: `var`, `let`, and `const`, in this article. The `using` and `await using` declarations will be introduced in Resource management.\n\n### Variables\n\nYou use variables as symbolic names for values in your application. The names of variables, called identifiers, conform to certain rules.\n\nA JavaScript identifier usually starts with a letter, underscore (`_`), or dollar sign (`$`). Subsequent characters can also be digits (`0` – `9`). Because JavaScript is case sensitive, letters include the characters `A` through `Z` (uppercase) as well as `a` through `z` (lowercase).\n\n*Source: [Grammar and types](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Grammar_and_types)*\n\n---\n\n### Interactive Practice & Visualization\n- Trace memory frames and pointers/variables step-by-step using [Python Tutor / Interactive Visualizer](https://pythontutor.com/javascript.html)."
+        }
+      ],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Authoritative JavaScript tutorial and reference notes for Class Inheritance, super & Prototype Chain (MDN).",
+        "content": "## Class inheritance (Javascript Info)\n\nClass inheritance is a way for one class to extend another class.\n\nSo we can create new functionality on top of the existing.\n\n## The “extends” keyword\n\nLet’s say we have class `Animal`:\n```javascript\nclass Animal {\n  constructor(name) {\n    this.speed = 0;\n    this.name = name;\n  }\n  run(speed) {\n    this.speed = speed;\n    alert(`${this.name} runs with speed ${this.speed}.`);\n  }\n  stop() {\n    this.speed = 0;\n    alert(`${this.name} stands still.`);\n  }\n}\n\nlet animal = new Animal(\"My animal\");\n```\n\nHere’s how we can represent `animal` object and `Animal` class graphically:\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-a1f242f2a714.svg)\n\n…And we would like to create another `class Rabbit`.\n\nAs rabbits are animals, `Rabbit` class should be based on `Animal`, have access to animal methods, so that rabbits can do what “generic” animals can do.\n\nThe syntax to extend another class is: `class Child extends Parent`.\n\nLet’s create `class Rabbit` that inherits from `Animal`:\n```javascript\nclass Rabbit extends Animal {\n  hide() {\n    alert(`${this.name} hides!`);\n  }\n}\n\nlet rabbit = new Rabbit(\"White Rabbit\");\n\nrabbit.run(5); // White Rabbit runs with speed 5.\nrabbit.hide(); // White Rabbit hides!\n```\n\nObject of `Rabbit` class have access both to `Rabbit` methods, such as `rabbit.hide()`, and also to `Animal` methods, such as `rabbit.run()`.\n\nInternally, `extends` keyword works using the good old prototype mechanics. It sets `Rabbit.prototype.[[Prototype]]` to `Animal.prototype`. So, if a method is not found in `Rabbit.prototype`, JavaScript takes it from `Animal.prototype`.\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-692fd056736e.svg)\n\nFor instance, to find `rabbit.run` method, the engine checks (bottom-up on the picture):\n\n1. The `rabbit` object (has no `run`).\n2. Its prototype, that is `Rabbit.prototype` (has `hide`, but not `run`).\n3. Its prototype, that is (due to `extends`) `Animal.prototype`, that finally has the `run` method.\n\nAs we can recall from the chapter Native prototypes, JavaScript itself uses prototypal inheritance for built-in objects. E.g. `Date.prototype.[[Prototype]]` is `Object.prototype`. That’s why dates have access to generic object methods.  Any expression is allowed after `extends`\n\nClass syntax allows to specify not just a class, but any expression after `extends`.\n\nFor instance, a function call that generates the parent class:\n```javascript\nfunction f(phrase) {\n  return class {\n    sayHi() { alert(phrase); }\n  };\n}\n\nclass User extends f(\"Hello\") {}\n\nnew User().sayHi(); // Hello\n```\n\nHere `class User` inherits from the result of `f(\"Hello\")`.\n\nThat may be useful for advanced programming patterns when we use functions to generate classes depending on many conditions and can inherit from them.\n\n---\n\n## Overriding a method\n\nNow let’s move forward and override a method. By default, all methods that are not specified in `class Rabbit` are taken directly “as is” from `class Animal`.\n\nBut if we specify our own method in `Rabbit`, such as `stop()` then it will be used instead:\n```javascript\nclass Rabbit extends Animal {\n  stop() {\n    // ...now this will be used for rabbit.stop()\n    // instead of stop() from class Animal\n  }\n}\n```\n\nUsually, however, we don’t want to totally replace a parent method, but rather to build on top of it to tweak or extend its functionality. We do something in our method, but call the parent method before/after it or in the process.\n\nClasses provide `\"super\"` keyword for that.\n\n- `super.method(...)` to call a parent method.\n- `super(...)` to call a parent constructor (inside our constructor only).\n\nFor instance, let our rabbit autohide when stopped:\n\n*Source: [Class inheritance](https://javascript.info/class-inheritance)*\n\n---\n\n## Grammar and types (Mdn)\n\n## Grammar and types\n\n-  Previous\n-  Next\n\nThis chapter discusses JavaScript's basic grammar, variable declarations, data types and literals.\n\n---\n\n## Basics\n\nJavaScript borrows most of its syntax from Java, C, and C++, but it has also been influenced by Awk, Perl, and Python.\n\nJavaScript is **case-sensitive**and uses the**Unicode** character set. For example, the word Früh (which means \"early\" in German) could be used as a variable name. js\n```javascript\nconst Früh = \"foobar\";\n```\n\nBut, the variable `früh` is not the same as `Früh` because JavaScript is case sensitive.\n\nIn JavaScript, instructions are called statements and are separated by semicolons (;).\n\nA semicolon is not necessary after a statement if it is written on its own line. But if more than one statement on a line is desired, then they *must* be separated by semicolons.\n\n**Note:** ECMAScript also has rules for automatic insertion of semicolons (ASI) to end statements. (For more information, see the detailed reference about JavaScript's lexical grammar.)\n\nIt is considered best practice, however, to always write a semicolon after a statement, even when it is not strictly needed. This practice reduces the chances of bugs getting into the code.\n\nThe source text of JavaScript script gets scanned from left to right, and is converted into a sequence of input elements which are *tokens*, *control characters*, *line terminators*, *comments*, or whitespace. (Spaces, tabs, and newline characters are considered whitespace.)\n\n---\n\n## Comments\n\nThe syntax of **comments** is the same as in C++ and in many other languages: js\n```javascript\n// a one line comment\n\n/* this is a longer,\n * multi-line comment\n */\n```\n\nYou can't nest block comments. This often happens when you accidentally include a `*/` sequence in your comment, which will terminate the comment. js\n```javascript\n/* You can't, however, /* nest comments */ SyntaxError */\n```"
+      },
+      "codeExamples": [
+        {
+          "exampleId": "ex-m16-oop-classes-prototypes-this-t03-js-inheritance-prototypes-1",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Class inheritance (Example 1)",
+          "code": "class Animal {\n  constructor(name) {\n    this.speed = 0;\n    this.name = name;\n  }\n  run(speed) {\n    this.speed = speed;\n    alert(`${this.name} runs with speed ${this.speed}.`);\n  }\n  stop() {\n    this.speed = 0;\n    alert(`${this.name} stands still.`);\n  }\n}\n\nlet animal = new Animal(\"My animal\");"
+        },
+        {
+          "exampleId": "ex-m16-oop-classes-prototypes-this-t03-js-inheritance-prototypes-2",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Class inheritance (Example 2)",
+          "code": "class Rabbit extends Animal {\n  hide() {\n    alert(`${this.name} hides!`);\n  }\n}\n\nlet rabbit = new Rabbit(\"White Rabbit\");\n\nrabbit.run(5); // White Rabbit runs with speed 5.\nrabbit.hide(); // White Rabbit hides!"
+        }
+      ],
+      "practiceProblems": [
+        {
+          "problemId": "kh-javascript-m16-oop-clas-p3",
+          "questionId": "kh-javascript-m16-oop-clas-p3",
+          "title": "JavaScript: Refactoring & Complexity Optimization",
+          "difficulty": "Medium",
+          "description": "Optimize memory usage and execution clarity for **Class Inheritance, super & Prototype Chain (MDN)**, suitable for step-by-step trace inspection.",
+          "problemStatement": "Optimize memory usage and execution clarity for **Class Inheritance, super & Prototype Chain (MDN)**, suitable for step-by-step trace inspection.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "const scores = new Map([['Alice', 92], ['Bob', 87]]);\nfor (const [name, score] of scores) {\n  console.log(`${name}: ${score}`);\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified JavaScript solution for Class Inheritance, super & Prototype Chain (MDN)."
+            }
+          ]
+        }
+      ],
+      "_moduleTitle": "OOP Concepts: Prototypes, Classes & this"
+    }
+  ],
+  "msa": {
+    "assessmentId": "msa-m16-oop-classes-prototypes-this",
+    "title": "Module Assessment: OOP Concepts: Prototypes, Classes & this",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: JavaScript Conceptual & Standard Library MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-javascript-m16-oo-q1",
+          "question": "Which snippet could you add to this code to print \"food\" to the console?\n\n```js\nclass Animal {\n  static belly = [];\n  eat() {\n    Animal.belly.push('food');\n  }\n}\nlet a = new Animal();\na.eat();\nconsole.log(/* Snippet Here */); //Prints food\n```",
+          "options": [
+            "`a.prototype.belly[0]`",
+            "`Object.getPrototype0f (a).belly[0]`",
+            "`Animal.belly[0]`",
+            "`a.belly[0]`"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: `Animal.belly[0]`",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m16-oo-q2",
+          "question": "What is one difference between collections created with Map and collections created with Object?",
+          "options": [
+            "You can iterate over values in a Map in their insertion order.",
+            "You can count the records in a Map with a single method call.",
+            "Keys in Maps can be strings.",
+            "You can access values in a Map without iterating over the whole collection."
+          ],
+          "correctAnswer": 1,
+          "explanation": "`Map.prototype.size returns the number of elements in a Map, whereas Object does not have a built-in method to return its size.`",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m16-oo-q3",
+          "question": "What will this code log in the console?\n\n```js\nfunction sayHello() {\n  console.log('hello');\n}\n\nconsole.log(sayHello.prototype);\n```",
+          "options": [
+            "undefined",
+            "\"hello\"",
+            "an object with a constructor property",
+            "an error message"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: an object with a constructor property",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m16-oo-q4",
+          "question": "What is wrong with this code?\n\n```js\nconst foo = {\n  bar() {\n    console.log('Hello, world!');\n  },\n  name: 'Albert',\n  age: 26,\n};\n```",
+          "options": [
+            "The function bar needs to be defined as a key/value pair.",
+            "Trailing commas are not allowed in JavaScript.",
+            "Functions cannot be declared as properties of objects.",
+            "Nothing, there are no errors. 1. [Reference functions in javascript](https://www.w3schools.com/js/js_functions.asp) 2. [Reference working with objects](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_Objects)"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: Nothing, there are no errors. 1. [Reference functions in javascript](https://www.w3schools.com/js/js_functions.asp) 2. [Reference working with objects](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_Objects)",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m16-oo-q5",
+          "question": "What is the difference between the `map()` and the `forEach()` methods on the Array prototype?",
+          "options": [
+            "There is no difference.",
+            "The `forEach()` method returns a single output value, whereas the `map()` method performs operation on each value in the array.",
+            "The map() method returns a new array with a transformation applied on each item in the original array, whereas the `forEach()` method iterates through an array with no return value.",
+            "The `forEach()` method returns a new array with a transformation applied on each item in the original array, whereas the `map()` method iterates through an array with no return value. 1. [Reference map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map) 2. [Reference Differences between forEach and for loop](https"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: The map() method returns a new array with a transformation applied on each item in the original array, whereas the `forEach()` method iterates through an array with no return value.",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m16-oo-q6",
+          "question": "Which statement can be used to select the element from the DOM containing the text \"The LinkedIn Learning library has great JavaScript courses\" from this markup?\n\n```html\n<h1 class=\"content\">LinkedIn Learning</h1>\n<div class=\"content\">\n  <span class=\"content\">The LinkedIn Learning library has great JavaScript courses!</span>\n</div>\n```",
+          "options": [
+            "document.querySelector(\"div.content\")",
+            "document.querySelector(\"span.content\")",
+            "document.querySelector(\".content\")",
+            "document.querySelector(\"div.span\")"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: document.querySelector(\"span.content\")",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m16-oo-q7",
+          "question": "What is the output of this code?\n\n```js\nclass RainForest {\n  static minimumRainFall = 60;\n}\n\nlet congo = new RainForest();\nRainForest.minimumRainFall = 80;\nconsole.log(congo.minimumRainFall);\n```",
+          "options": [
+            "`undefined`",
+            "`60`",
+            "`80`",
+            "`None of the above, as static is not a feature in Javascript.`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `undefined`",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m16-oo-q8",
+          "question": "Which method creates a new array with all sub-array elements concatenated into it recursively up to the specified depth?",
+          "options": [
+            "`concat()`",
+            "`flat()`",
+            "`join()`",
+            "`merge()` const arr = [1, [2, 3], [4, [5, 6]]]; console.log(arr.flat(2)); // [1, 2, 3, 4, 5, 6]"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `flat()`",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m16-oo-q9",
+          "question": "Which method creates a new array with the results of calling a function for every array element and flattens the result?",
+          "options": [
+            "`map()`",
+            "`flatMap()`",
+            "`flat()`",
+            "`concat()`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `flatMap()`",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m16-oo-q10",
+          "question": "In JavaScript, multi-line comments start with __ and end with ___.",
+          "options": [
+            "/* and */",
+            "<!—and -->",
+            "## and ##",
+            "// and //"
+          ],
+          "correctAnswer": 0,
+          "explanation": "In JavaScript, multi-line comments start with /* and end with */ .",
+          "tags": [
+            "javascript-multiple-choice-questions-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m16-oo-q11",
+          "question": "Review the code below. Which statement calls the addTax function and passes 50 as an argument?\n\n```js\nfunction addTax(total) {\n  return total * 1.05;\n}\n```",
+          "options": [
+            "`addTax = 50;`",
+            "`return addTax 50;`",
+            "`addTax(50);`",
+            "`addTax 50;`"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: `addTax(50);`",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m16-oo-q12",
+          "question": "Which statement is the correct way to create a variable called rate and assign it the value 100?",
+          "options": [
+            "`let rate = 100;`",
+            "`let 100 = rate;`",
+            "`100 = let rate;`",
+            "`rate = 100;`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `let rate = 100;`",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m16-oo-q13",
+          "question": "You've written the code shown to log a set of consecutive values, but it instead results in the value 5, 5, 5, and 5 being logged to the console. Which revised version of the code would result in the value 1, 2, 3 and 4 being logged?",
+          "options": [
+            "`A` for (var i = 1; i <= 4; i++) { setTimeout(function () { console.log(i); }, i * 10000); }",
+            "`B` for (var i = 1; i <= 4; i++) { (function (i) { setTimeout(function () { console.log(j); }, j * 1000); })(j); }",
+            "`C` for (var i = 1; i <= 4; i++) { setTimeout(function () { console.log(i); }, i * 1000); }",
+            "`D` for (var i = 1; i <= 4; i++) { (function (j) { setTimeout(function () { console.log(j); }, j * 1000); })(i); }"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: `D` for (var i = 1; i <= 4; i++) { (function (j) { setTimeout(function () { console.log(j); }, j * 1000); })(i); }",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m16-oo-q14",
+          "question": "What is the result in the console of running the code shown?\n\n```js\nvar Storm = function () {};\nStorm.prototype.precip = 'rain';\nvar WinterStorm = function () {};\nWinterStorm.prototype = new Storm();\nWinterStorm.prototype.precip = 'snow';\nvar bob = new WinterStorm();\nconsole.log(bob.precip);\n```",
+          "options": [
+            "Storm()",
+            "undefined",
+            "'rain'",
+            "'snow'"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: 'snow'",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m16-oo-q15",
+          "question": "What is the result in the console of running this code?\n\n```js\n'use strict';\nfunction logThis() {\n  this.desc = 'logger';\n  console.log(this);\n}\nnew logThis();\n```",
+          "options": [
+            "`undefined`",
+            "`window`",
+            "`{desc: \"logger\"}`",
+            "`function`"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: `{desc: \"logger\"}`",
+          "tags": [
+            "javascript"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: JavaScript Hands-On Implementation Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "kh-javascript-m16-oop-clas-p1",
+          "questionId": "kh-javascript-m16-oop-clas-p1",
+          "title": "JavaScript: Objects, Properties & `this` Binding Core Implementation",
+          "difficulty": "Easy",
+          "description": "Implement a clean JavaScript routine solving **Objects, Properties & `this` Binding Semantics**, validating inputs and avoiding boundary errors.",
+          "problemStatement": "Implement a clean JavaScript routine solving **Objects, Properties & `this` Binding Semantics**, validating inputs and avoiding boundary errors.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "const scores = new Map([['Alice', 92], ['Bob', 87]]);\nfor (const [name, score] of scores) {\n  console.log(`${name}: ${score}`);\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified JavaScript solution for Objects, Properties & `this` Binding Semantics."
+            }
+          ]
+        },
+        {
+          "problemId": "kh-javascript-m16-oop-clas-p2",
+          "questionId": "kh-javascript-m16-oop-clas-p2",
+          "title": "JavaScript: Standard Library & Edge-Case Handling",
+          "difficulty": "Medium",
+          "description": "Use standard JavaScript library idioms for **ES6 Classes, Constructors & Private Fields** to handle empty, null, or duplicate inputs safely.",
+          "problemStatement": "Use standard JavaScript library idioms for **ES6 Classes, Constructors & Private Fields** to handle empty, null, or duplicate inputs safely.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "const scores = new Map([['Alice', 92], ['Bob', 87]]);\nfor (const [name, score] of scores) {\n  console.log(`${name}: ${score}`);\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified JavaScript solution for ES6 Classes, Constructors & Private Fields."
+            }
+          ]
+        },
+        {
+          "problemId": "kh-javascript-m16-oop-clas-p3",
+          "questionId": "kh-javascript-m16-oop-clas-p3",
+          "title": "JavaScript: Refactoring & Complexity Optimization",
+          "difficulty": "Medium",
+          "description": "Optimize memory usage and execution clarity for **Class Inheritance, super & Prototype Chain (MDN)**, suitable for step-by-step trace inspection.",
+          "problemStatement": "Optimize memory usage and execution clarity for **Class Inheritance, super & Prototype Chain (MDN)**, suitable for step-by-step trace inspection.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "const scores = new Map([['Alice', 92], ['Bob', 87]]);\nfor (const [name, score] of scores) {\n  console.log(`${name}: ${score}`);\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified JavaScript solution for Class Inheritance, super & Prototype Chain (MDN)."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -13,9 +13,9 @@
       "order": 1,
       "seriesId": "core",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 3. Intermediate Engineering Patterns.",
-        "content": "### Understanding 3. Intermediate Engineering Patterns\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **3. Intermediate Engineering Patterns**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "10 mins",
+        "summary": "Event Sourcing Vs Event Streaming in System Design Event Sourcing and Event Streaming are two architectural concepts used in distributed systems to manage application state and event-driven communication. They serve diff...",
+        "content": "## Event Sourcing Vs Event Streaming in System Design\n\nEvent Sourcing and Event Streaming are two architectural concepts used in distributed systems to manage application state and event-driven communication. They serve different purposes but can be combined within the same architecture.\n\n- Event Sourcing supports historical state reconstruction and auditing.\n- Event Streaming enables independent services to consume and process events continuously.\n\n### Event Sourcing\n\nEvent Sourcing is a data persistence pattern that records application state changes as a sequence of immutable events instead of storing only the current state.\n\n- Stored events act as the authoritative source of application state.\n- Events are replayed in sequence to reconstruct application state.\n- Snapshots can reduce the number of events required during reconstruction.\n\n> Example: In a banking application, account transactions are stored as individual events.\n\n| Event | Amount | Account Balance |\n| --- | --- | --- |\n| AccountOpened | ₹0 | ₹0 |\n| MoneyDeposited | ₹5,000 | ₹5,000 |\n| MoneyWithdrawn | ₹2,000 | ₹3,000 |\n| MoneyDeposited | ₹1,000 | ₹4,000 |\n\nThe current account balance is reconstructed by applying the stored events in order.\n\n### Event Streaming\n\nEvent Streaming is an architectural approach in which producers continuously publish events to a streaming platform, where consumers process them independently.\n\n- Multiple consumers can subscribe to the same event stream.\n- Events can be retained and reprocessed according to retention policies.\n\n> Example: In a ride-sharing application, events such as RideRequested, DriverAssigned and RideCompleted are published to a streaming platform. Different services consume these events to update ride status, calculate fares and send notifications.\n\n![frame_1000002638](/seed-contents/sd-images/gfg-sd-fec8ba8c8ac7.webp)\n\n### Relationship Between Event Sourcing and Event Streaming\n\nBoth concepts can work together in an event-driven architecture. Event Sourcing maintains the authoritative history of application changes, while Event Streaming distributes selected events to other services.\n\n![frame_1000002639](/seed-contents/sd-images/gfg-sd-537f6014fa95.webp)\n\nExample: In an e-commerce application:\n\n- The Order Service stores an OrderCreated event in the event store.\n- A reliable event publisher publishes the event to Apache Kafka.\n- Inventory, Notification and Analytics services consume the event independently.\n- The Order Service can reconstruct its order state by replaying stored events.\n\nReliable publishing mechanisms help prevent inconsistencies between event persistence and event delivery.\n\n### Event Sourcing Vs Event Streaming\n\n| Feature | Event Sourcing | Event Streaming |\n| --- | --- | --- |\n| Primary Purpose | Persist application state changes. | Distribute and process continuous event streams. |\n| Source of Truth | Stored events represent authoritative application state. | Depends on the system architecture. |\n| Event Retention | Events are generally retained as application history. | Retention depends on configured policies. |\n| State Reconstruction | A core capability of the pattern. | Not a mandatory requirement. |\n| Event Replay | Rebuilds application state or projections. | Reprocesses previously retained events. |\n| Common Technologies | EventStoreDB and custom relational event stores. | Apache Kafka, Apache Pulsar and Amazon Kinesis. |\n\n---\n\n---\n\n## Event Sourcing Pattern\n\nEvent Sourcing is a data persistence pattern that stores application state changes as a sequence of immutable events instead of storing only the latest state. The current state is reconstructed by replaying these events.\n\n- New events are appended without modifying existing events.\n- Snapshots can reduce the time required to reconstruct state.\n\n> Example: In a banking system, events such as MoneyDeposited and MoneyWithdrawn are stored instead of updating only the account balance. Applying these events in sequence determines the current balance.\n\n### Components of Event Sourcing\n\n- Event: An immutable record of an accepted state change.\n- Event Store: Durable storage that maintains event streams and acts as the source of truth.\n- Aggregate: A domain entity or group of related entities that validates commands and generates events.\n- Command: A request to perform an action, such as creating or cancelling an order.\n- Projection: A read model generated by processing events for efficient querying and reporting.\n- Event Bus: An optional messaging mechanism that distributes events to interested services.\n\n#### Working of Event Sourcing\n\n![command_client](/seed-contents/sd-images/gfg-sd-7d69c58cacb9.webp)\n\n- The client sends a command to perform an operation.\n- The aggregate validates the command against business rules and generates an event if accepted.\n- The event is appended to the event store with an aggregate identifier and a sequential version number.\n- Stored events are replayed in version order to reconstruct the aggregate's state.\n- Projections can process these events to update read models for queries and reporting.\n\n### Implementation of Event Sourcing\n\nConsider an event registration system where users can register for an event and cancel their registration.\n\n#### Traditional Registration System:\n\nIn a CRUD-based system, registration and cancellation operations directly update the registration record. The database maintains the latest status unless a separate history mechanism is implemented."
       },
       "examples": [
         {
@@ -67,7 +67,87 @@
       "skillTracking": {
         "key": "MICROSERVICES.3-INTERMEDIATE-ENGINEERING-PATTERNS",
         "competency": "core"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-microservices-03-01-p1",
+          "title": "Event Sourcing Vs Event Streaming in System Design",
+          "content": "## Event Sourcing Vs Event Streaming in System Design\n\nEvent Sourcing and Event Streaming are two architectural concepts used in distributed systems to manage application state and event-driven communication. They serve different purposes but can be combined within the same architecture.\n\n- Event Sourcing supports historical state reconstruction and auditing.\n- Event Streaming enables independent services to consume and process events continuously.\n\n### Event Sourcing\n\nEvent Sourcing is a data persistence pattern that records application state changes as a sequence of immutable events instead of storing only the current state.\n\n- Stored events act as the authoritative source of application state.\n- Events are replayed in sequence to reconstruct application state.\n- Snapshots can reduce the number of events required during reconstruction.\n\n> Example: In a banking application, account transactions are stored as individual events.\n\n| Event | Amount | Account Balance |\n| --- | --- | --- |\n| AccountOpened | ₹0 | ₹0 |\n| MoneyDeposited | ₹5,000 | ₹5,000 |\n| MoneyWithdrawn | ₹2,000 | ₹3,000 |\n| MoneyDeposited | ₹1,000 | ₹4,000 |\n\nThe current account balance is reconstructed by applying the stored events in order.\n\n### Event Streaming\n\nEvent Streaming is an architectural approach in which producers continuously publish events to a streaming platform, where consumers process them independently.\n\n- Multiple consumers can subscribe to the same event stream.\n- Events can be retained and reprocessed according to retention policies.\n\n> Example: In a ride-sharing application, events such as RideRequested, DriverAssigned and RideCompleted are published to a streaming platform. Different services consume these events to update ride status, calculate fares and send notifications.\n\n![frame_1000002638](/seed-contents/sd-images/gfg-sd-fec8ba8c8ac7.webp)\n\n### Relationship Between Event Sourcing and Event Streaming\n\nBoth concepts can work together in an event-driven architecture. Event Sourcing maintains the authoritative history of application changes, while Event Streaming distributes selected events to other services.\n\n![frame_1000002639](/seed-contents/sd-images/gfg-sd-537f6014fa95.webp)\n\nExample: In an e-commerce application:\n\n- The Order Service stores an OrderCreated event in the event store.\n- A reliable event publisher publishes the event to Apache Kafka.\n- Inventory, Notification and Analytics services consume the event independently.\n- The Order Service can reconstruct its order state by replaying stored events.\n\nReliable publishing mechanisms help prevent inconsistencies between event persistence and event delivery.\n\n### Event Sourcing Vs Event Streaming\n\n| Feature | Event Sourcing | Event Streaming |\n| --- | --- | --- |\n| Primary Purpose | Persist application state changes. | Distribute and process continuous event streams. |\n| Source of Truth | Stored events represent authoritative application state. | Depends on the system architecture. |\n| Event Retention | Events are generally retained as application history. | Retention depends on configured policies. |\n| State Reconstruction | A core capability of the pattern. | Not a mandatory requirement. |\n| Event Replay | Rebuilds application state or projections. | Reprocesses previously retained events. |\n| Common Technologies | EventStoreDB and custom relational event stores. | Apache Kafka, Apache Pulsar and Amazon Kinesis. |\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-top-microservices-03-01-1",
+            "title": "Architecture Check: 3. Intermediate Engineering Patterns",
+            "question": "Which of the following architecture does Docker uses?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Client-server"
+              },
+              {
+                "id": "B",
+                "text": "Master-slave"
+              },
+              {
+                "id": "C",
+                "text": "Layered"
+              },
+              {
+                "id": "D",
+                "text": "None of the above"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Docker uses a client-server architecture."
+          }
+        },
+        {
+          "pageId": "top-microservices-03-01-p2",
+          "title": "Event Sourcing Pattern",
+          "content": "## Event Sourcing Pattern\n\nEvent Sourcing is a data persistence pattern that stores application state changes as a sequence of immutable events instead of storing only the latest state. The current state is reconstructed by replaying these events.\n\n- New events are appended without modifying existing events.\n- Snapshots can reduce the time required to reconstruct state.\n\n> Example: In a banking system, events such as MoneyDeposited and MoneyWithdrawn are stored instead of updating only the account balance. Applying these events in sequence determines the current balance.\n\n### Components of Event Sourcing\n\n- Event: An immutable record of an accepted state change.\n- Event Store: Durable storage that maintains event streams and acts as the source of truth.\n- Aggregate: A domain entity or group of related entities that validates commands and generates events.\n- Command: A request to perform an action, such as creating or cancelling an order.\n- Projection: A read model generated by processing events for efficient querying and reporting.\n- Event Bus: An optional messaging mechanism that distributes events to interested services.\n\n#### Working of Event Sourcing\n\n![command_client](/seed-contents/sd-images/gfg-sd-7d69c58cacb9.webp)\n\n- The client sends a command to perform an operation.\n- The aggregate validates the command against business rules and generates an event if accepted.\n- The event is appended to the event store with an aggregate identifier and a sequential version number.\n- Stored events are replayed in version order to reconstruct the aggregate's state.\n- Projections can process these events to update read models for queries and reporting.\n\n### Implementation of Event Sourcing\n\nConsider an event registration system where users can register for an event and cancel their registration.\n\n#### Traditional Registration System:\n\nIn a CRUD-based system, registration and cancellation operations directly update the registration record. The database maintains the latest status unless a separate history mechanism is implemented.\n\n![command_client3](/seed-contents/sd-images/gfg-sd-b017c4335bee.webp)\n\n#### Registration System Using Event Sourcing:\n\nEach registration change is stored as an immutable event. Every registration has a unique aggregate identifier, and version numbers maintain the order of events within its stream.\n\n![command_client2](/seed-contents/sd-images/gfg-sd-9081bc2385e0.webp)",
+          "checkpoint": {
+            "checkpointId": "cp-top-microservices-03-01-2",
+            "title": "Architecture Check: 3. Intermediate Engineering Patterns",
+            "question": "Consider evaluating the following expression tree on a machine with load-store architecture in which memory can be accessed only through load and store instructions. The variables a, b, c, d and e initially stored in memory. The binary operators used in this expression tree can be evaluate by the machine only when the operands are in registers. The instructions produce results only in a register. If no intermediate results can be stored in memory, what is the minimum number of registers needed to evaluate this expression?",
+            "options": [
+              {
+                "id": "A",
+                "text": "2"
+              },
+              {
+                "id": "B",
+                "text": "9"
+              },
+              {
+                "id": "C",
+                "text": "5"
+              },
+              {
+                "id": "D",
+                "text": "3"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "R1←c, R2←d, R2←R1+R2, R1←e, R2←R1-R2 Now to calculate the rest of the expression we must load a and b into the registers but we need the content of R2 later. So we must use another Register. R1←a, R3←b, R1←R1-R3, R1←R1+R2"
+          }
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-microservices-03-01-1",
+          "language": "python",
+          "label": "Python",
+          "title": "3. Intermediate Engineering Patterns — Circuit Breaker Resilience Pattern",
+          "code": "import time\n\nclass CircuitBreaker:\n    def __init__(self, failure_threshold: int = 3, recovery_sec: float = 30.0):\n        self.threshold = failure_threshold\n        self.recovery_sec = recovery_sec\n        self.failures = 0\n        self.opened_at = 0.0\n\n    def can_attempt(self) -> bool:\n        if self.failures < self.threshold:\n            return True\n        return (time.monotonic() - self.opened_at) >= self.recovery_sec\n\n    def record_failure(self):\n        self.failures += 1\n        if self.failures >= self.threshold:\n            self.opened_at = time.monotonic()\n"
+        },
+        {
+          "exampleId": "ex-top-microservices-03-01-2",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Event Sourcing Pattern (Reference)",
+          "code": "#include <iostream>\n#include <stdexcept>\n#include <string>\n#include <unordered_map>\n#include <vector>\nusing namespace std;\n\n// Immutable event\nstruct Event\n{\n    const string aggregateId;\n    const int version;\n    const string type;\n\n    Event(string id, int v, string t) : aggregateId(id), version(v), type(t)\n    {\n    }\n};\n\n// In-memory event store\nclass EventStore\n{\n    unordered_map<string, vector<Event>> streams;\n\n  public:\n    void append(string id, string type, int expectedVersion)\n    {\n        auto &events = streams[id];\n\n        // Prevent conflicting event versions\n        if (expectedVersion != static_cast<int>(events.size()))\n            throw runtime_error(\"Version conflict\");\n\n        events.emplace_back(id, expectedVersion + 1, type);\n    }\n\n    const vector<Event> &getEvents(const string &id) const\n    {\n        return streams.at(id);\n    }\n};\n\n// Reconstruct registration state\nstring replay(const vector<Event> &events)\n{\n    string state = \"NOT_REGISTERED\";\n\n    for (const auto &event : events)\n    {\n        if (event.type == \"RegistrationCreated\")\n            state = \"REGISTERED\";\n        else if (event.type == \"RegistrationCancelled\")\n            state = \"CANCELLED\";\n    }\n\n    return state;\n}\n\nint main()\n{\n    EventStore store;\n    string id = \"U101:E201\";\n\n    // Register user\n    store.append(id, \"RegistrationCreated\", 0);\n    cout << \"After Registration: \" << replay(store.getEvents(id)) << endl;\n\n    // Cancel registration\n    store.append(id, \"RegistrationCancelled\", 1);\n    cout << \"After Cancellation: \" << replay(store.getEvents(id)) << endl;\n\n    // Display event history\n    cout << \"\\nEvent History:\\n\";\n\n    for (const auto &event : store.getEvents(id))\n    {\n        cout << \"Version \" << event.version << \": \" << event.type << endl;\n    }\n\n    // Reconstruct current state\n    cout << \"\\nReconstructed State: \" << replay(store.getEvents(id)) << endl;\n\n    return 0;\n}"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +155,314 @@
     "title": "3. Intermediate Engineering Patterns Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Architecture & Trade-Off Analysis MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-micro-03-q1",
+          "question": "Which of the following architecture does Docker uses?",
+          "options": [
+            "Client-server",
+            "Master-slave",
+            "Layered",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Docker uses a client-server architecture.",
+          "tags": [
+            "microservices"
+          ]
+        },
+        {
+          "questionId": "msa-micro-03-q2",
+          "question": "Consider evaluating the following expression tree on a machine with load-store architecture in which memory can be accessed only through load and store instructions. The variables a, b, c, d and e initially stored in memory. The binary operators used in this expression tree can be evaluate by the machine only when the operands are in registers. The instructions produce results only in a register. If no intermediate results can be stored in memory, what is the minimum number of registers needed to evaluate this expression?",
+          "options": [
+            "2",
+            "9",
+            "5",
+            "3"
+          ],
+          "correctAnswer": 3,
+          "explanation": "R1←c, R2←d, R2←R1+R2, R1←e, R2←R1-R2 Now to calculate the rest of the expression we must load a and b into the registers but we need the content of R2 later. So we must use another Register. R1←a, R3←b, R1←R1-R3, R1←R1+R2",
+          "tags": [
+            "computer-organization-and-architecture-gq"
+          ]
+        },
+        {
+          "questionId": "msa-micro-03-q3",
+          "question": "In the Azure Service Bus, what is the purpose of the dead letter queue?",
+          "options": [
+            "It is used to ensure that the Azure Bus Service queue can deliver messages in a First-In-First-Out manner.",
+            "It can be used for load balancing queues.",
+            "It is a duplicate queue used as a backup queue.",
+            "It is used to store messages which could not be delivered."
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: It is used to store messages which could not be delivered.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-micro-03-q4",
+          "question": "If you were to add versioning by using the Accept and Content-Type header, what would be the correct format of the header value?",
+          "options": [
+            "`application/json`",
+            "`application/json_version2`",
+            "`text/html`",
+            "`application/vnd.myapp.v2+json`"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: `application/vnd.myapp.v2+json`",
+          "tags": [
+            "microservices"
+          ]
+        },
+        {
+          "questionId": "msa-micro-03-q5",
+          "question": "What OAuth term is used to represent permissions?",
+          "options": [
+            "`token`",
+            "`scope`",
+            "`claim`",
+            "`back channel`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `scope`",
+          "tags": [
+            "microservices"
+          ]
+        },
+        {
+          "questionId": "msa-micro-03-q6",
+          "question": "What additional type of token would you see when using OpenID Connect?",
+          "options": [
+            "`ID token`",
+            "`refresh token`",
+            "`access token`",
+            "`auth code token`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `ID token`",
+          "tags": [
+            "microservices"
+          ]
+        },
+        {
+          "questionId": "msa-micro-03-q7",
+          "question": "Which OAuth grant type can support a refresh token?",
+          "options": [
+            "`Authorization Code Grant`",
+            "`Client Credentials Grant`",
+            "`Implicit Grant`",
+            "`Authentication Grant`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `Authorization Code Grant`",
+          "tags": [
+            "microservices"
+          ]
+        },
+        {
+          "questionId": "msa-micro-03-q8",
+          "question": "Which property would you use to include subresources directly into a JSON document?",
+          "options": [
+            "`_embedded`",
+            "`resources`",
+            "`subresources`",
+            "`_links`"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: `subresources`",
+          "tags": [
+            "microservices"
+          ]
+        },
+        {
+          "questionId": "msa-micro-03-q9",
+          "question": "What is the best way to track SDK and version usage?",
+          "options": [
+            "`tracking downloads`",
+            "`Accept headers`",
+            "`user agents`",
+            "`polling users`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `tracking downloads`",
+          "tags": [
+            "microservices"
+          ]
+        },
+        {
+          "questionId": "msa-micro-03-q10",
+          "question": "Which content is best to include in your documentation?",
+          "options": [
+            "`your tech stack`",
+            "`reasoning for your naming schema`",
+            "`your mission statement`",
+            "`sample code`"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: `sample code`",
+          "tags": [
+            "microservices"
+          ]
+        },
+        {
+          "questionId": "msa-micro-03-q11",
+          "question": "What is the recommended method and URL pattern for retrieving a specific user?",
+          "options": [
+            "`GET /user/{id}`",
+            "`GET /users/{id}`",
+            "`GET /user?id={id}`",
+            "`GET /users?id={id}`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `GET /users/{id}`",
+          "tags": [
+            "microservices"
+          ]
+        },
+        {
+          "questionId": "msa-micro-03-q12",
+          "question": "What is the purpose of a link relation?",
+          "options": [
+            "`to describe relationships between resources or actions`",
+            "`to describe subresources related to the current one`",
+            "`to link two resources together`",
+            "`to describe a resource and its purpose`"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: `to link two resources together`",
+          "tags": [
+            "microservices"
+          ]
+        },
+        {
+          "questionId": "msa-micro-03-q13",
+          "question": "When building SDKs, which languages should you support?",
+          "options": [
+            "Java, Javascript, and .NET",
+            "and you can support",
+            "PHP, Python, and Go",
+            "the languages that your target users use"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: the languages that your target users use",
+          "tags": [
+            "microservices"
+          ]
+        },
+        {
+          "questionId": "msa-micro-03-q14",
+          "question": "Which property would you use to include references to other resources in a JSON document?",
+          "options": [
+            "`resources`",
+            "`_embedded`",
+            "`subresources`",
+            "`_links`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `resources`",
+          "tags": [
+            "microservices"
+          ]
+        },
+        {
+          "questionId": "msa-micro-03-q15",
+          "question": "What is OAuth?",
+          "options": [
+            "an authorization framework for granted delegated access",
+            "an approach to single sign-on for APIs",
+            "a method for API authentication",
+            "HTTP Basic Authentication 2.0"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: an authorization framework for granted delegated access",
+          "tags": [
+            "microservices"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Architecture Implementation Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "sd-micro-m03-c1",
+          "questionId": "sd-micro-m03-c1",
+          "title": "Microservices: Core Mechanism for 3. Intermediate Engineering Patterns",
+          "difficulty": "Easy",
+          "description": "Implement a thread-safe or deterministic building block covering **event driven architecture message broker** (`3. Intermediate Engineering Patterns`), handling scale constraints and edge cases cleanly.",
+          "problemStatement": "Implement a thread-safe or deterministic building block covering **event driven architecture message broker** (`3. Intermediate Engineering Patterns`), handling scale constraints and edge cases cleanly.",
+          "constraints": [
+            "O(1) or O(log N) per request operation",
+            "Deterministic behavior on boundary inputs."
+          ],
+          "inputFormat": "Sequence of operations or traffic events.",
+          "outputFormat": "Operation return values or aggregated system metrics.",
+          "starterCode": "class SystemComponent:\n    def handle(self, event):\n        return event\n",
+          "sampleTestCases": [
+            {
+              "input": "requests=100, capacity=10",
+              "output": "handled=10, rejected=90",
+              "explanation": "Enforces capacity & latency invariants."
+            }
+          ]
+        },
+        {
+          "problemId": "sd-micro-m03-c2",
+          "questionId": "sd-micro-m03-c2",
+          "title": "Microservices: Capacity & Failure Handling Drill",
+          "difficulty": "Medium",
+          "description": "Design and implement state transitions, eviction/sharding logic, or retry-with-backoff handling for `event driven architecture message broker` under node/partition failures.",
+          "problemStatement": "Design and implement state transitions, eviction/sharding logic, or retry-with-backoff handling for `event driven architecture message broker` under node/partition failures.",
+          "constraints": [
+            "O(1) or O(log N) per request operation",
+            "Deterministic behavior on boundary inputs."
+          ],
+          "inputFormat": "Sequence of operations or traffic events.",
+          "outputFormat": "Operation return values or aggregated system metrics.",
+          "starterCode": "class SystemComponent:\n    def handle(self, event):\n        return event\n",
+          "sampleTestCases": [
+            {
+              "input": "requests=100, capacity=10",
+              "output": "handled=10, rejected=90",
+              "explanation": "Enforces capacity & latency invariants."
+            }
+          ]
+        },
+        {
+          "problemId": "sd-micro-m03-c3",
+          "questionId": "sd-micro-m03-c3",
+          "title": "Microservices: Low-Latency Optimization Challenge",
+          "difficulty": "Medium",
+          "description": "Optimize lookup and routing throughput for **3. Intermediate Engineering Patterns** to maintain P99 latency bounds under skewed traffic.",
+          "problemStatement": "Optimize lookup and routing throughput for **3. Intermediate Engineering Patterns** to maintain P99 latency bounds under skewed traffic.",
+          "constraints": [
+            "O(1) or O(log N) per request operation",
+            "Deterministic behavior on boundary inputs."
+          ],
+          "inputFormat": "Sequence of operations or traffic events.",
+          "outputFormat": "Operation return values or aggregated system metrics.",
+          "starterCode": "class SystemComponent:\n    def handle(self, event):\n        return event\n",
+          "sampleTestCases": [
+            {
+              "input": "requests=100, capacity=10",
+              "output": "handled=10, rejected=90",
+              "explanation": "Enforces capacity & latency invariants."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

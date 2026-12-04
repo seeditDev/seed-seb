@@ -14,8 +14,8 @@
       "seriesId": "intermediate",
       "lesson": {
         "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 4. Advanced Architecture & Performance.",
-        "content": "### Understanding 4. Advanced Architecture & Performance\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **4. Advanced Architecture & Performance**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "summary": "Consistent Hashing - System Design Consistent hashing is a technique used in distributed systems to distribute data or requests across multiple servers while minimizing key reassignment when servers are added or removed....",
+        "content": "## Consistent Hashing - System Design\n\nConsistent hashing is a technique used in distributed systems to distribute data or requests across multiple servers while minimizing key reassignment when servers are added or removed. It uses a logical hash ring to manage server membership changes efficiently.\n\n- It assigns keys to servers based on their positions in a circular hash space.\n- Virtual nodes help distribute keys more evenly across physical servers.\n\n> For example, in a distributed cache, adding a new server using traditional hashing may change the assignments of many cached keys. Consistent hashing reduces this disruption by reassigning only the keys in the affected ranges.\n\n### Issues with Traditional Hashing\n\nTraditional hash-based distribution commonly uses the modulo operation to assign keys to servers.\n\n> serverIndex = hash(key) % numberOfServers\n\nThis works when the number of servers remains fixed. However, changing the server count can cause many existing keys to map to different servers.\n\n- Large-Scale Remapping: Adding or removing servers can change the assignments of many keys.\n- Increased Data Movement: Reassigned keys may require data migration between servers.\n- Cache Misses: Existing cached data may become unavailable at the newly assigned locations, reducing cache hit rates.\n\nConsistent hashing reduces these problems by limiting reassignment to affected portions of the hash space.\n\n### How Consistent Hashing Works\n\nConsistent hashing organizes servers and data keys in a circular hash space called a hash ring. A deterministic hash function maps both server identifiers and data keys to positions on this ring.\n\nThe process involves the following steps:\n\n- Create the Hash Ring: Define a circular range of possible hash values.\n- Place Servers: Hash each server identifier to determine its position on the ring.\n- Map Keys: Apply the same hash function to each data key.\n- Assign Keys: Move clockwise from a key's position and assign it to the first server encountered.\n- Handle Server Changes: Update the ring when servers join or leave, reassigning only the affected key ranges.\n\n![frame_1000002553](/seed-contents/sd-images/gfg-sd-86fd865acff9.webp)\n\n### Adding and Removing Servers\n\nConsistent hashing handles changes in server membership by transferring responsibility for specific key ranges.\n\n#### Adding a Server\n\nWhen a new server joins, it is placed at its hashed position on the ring.\n\n- The new server takes responsibility for keys between its predecessor and its own position.\n- These keys were previously assigned to the next server clockwise.\n- Keys outside the affected range retain their assignments.\n\n#### Removing a Server\n\nWhen a server is removed, its assigned keys move to the next available server clockwise.\n\n- The removed server's hash position is deleted from the ring.\n- Its assigned key range is transferred to its clockwise successor.\n- Other key ranges remain unchanged.\n\nFor configurations using virtual nodes, each virtual-node position is handled separately. Consistent hashing determines key ownership but does not itself guarantee data recovery when a server fails.\n\n![frame_1000002552](/seed-contents/sd-images/gfg-sd-4eb4ab1f0a7e.webp)\n\n### Virtual Nodes in Consistent Hashing\n\nA basic consistent-hashing ring may distribute keys unevenly because each physical server occupies only one position. Virtual nodes (vnodes) address this problem by representing each physical server at multiple positions on the ring.\n\nFor example, a physical server named Node_A can have three virtual nodes: Node_A_0, Node_A_1, and Node_A_2.\n\n- Multiple positions help distribute key ranges more evenly.\n- Different numbers of virtual nodes can support servers with different capacities.\n- Server additions and removals affect multiple smaller ranges instead of one large range.\n\nVirtual nodes improve statistical distribution, but balanced request traffic is not guaranteed because some keys may be accessed more frequently than others.\n\n### Implementation of Consistent Hashing Algorithm\n\nConsistent hashing can be implemented in C++, Java, and Python using a deterministic hash function, virtual nodes, and a sorted data structure to manage the hash ring.\n\n---\n\n---\n\n## Analysis of Monolithic and Distributed Systems - Learn System Design\n\nSystem Analysis and Design is the process of understanding business requirements and creating a structured solution to meet those needs. System analysis focuses on identifying problems and gathering requirements, while system design focuses on building the architecture and components of the system.\n\n- Helps identify system requirements and problems before development.\n- Improves system structure, performance, and component interaction.\n- Converts requirements into an efficient and scalable system design.\n\n## Types of Systems in System Analysis and Design\n\nNow that we understand system analysis and how it differs from system design, it is important to explore the major types of systems used in system design. These systems define how applications are structured and deployed in real-world scenarios.\n\nGenerally, systems can be categorized into two main types:\n\n- Monolithic Systems\n- Distributed Systems\n\n---\n\n## Monolithic Systems\n\nA monolithic application is a software system where all functionalities exist within a single codebase. It is built as one large, unified block, with tightly integrated components that are developed and deployed together."
       },
       "examples": [
         {
@@ -67,7 +67,92 @@
       "skillTracking": {
         "key": "DISTRIBUTED-SYSTEMS.4-ADVANCED-ARCHITECTURE-PERFORMANCE",
         "competency": "intermediate"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-distributed-systems-04-01-p1",
+          "title": "Consistent Hashing - System Design",
+          "content": "## Consistent Hashing - System Design\n\nConsistent hashing is a technique used in distributed systems to distribute data or requests across multiple servers while minimizing key reassignment when servers are added or removed. It uses a logical hash ring to manage server membership changes efficiently.\n\n- It assigns keys to servers based on their positions in a circular hash space.\n- Virtual nodes help distribute keys more evenly across physical servers.\n\n> For example, in a distributed cache, adding a new server using traditional hashing may change the assignments of many cached keys. Consistent hashing reduces this disruption by reassigning only the keys in the affected ranges.\n\n### Issues with Traditional Hashing\n\nTraditional hash-based distribution commonly uses the modulo operation to assign keys to servers.\n\n> serverIndex = hash(key) % numberOfServers\n\nThis works when the number of servers remains fixed. However, changing the server count can cause many existing keys to map to different servers.\n\n- Large-Scale Remapping: Adding or removing servers can change the assignments of many keys.\n- Increased Data Movement: Reassigned keys may require data migration between servers.\n- Cache Misses: Existing cached data may become unavailable at the newly assigned locations, reducing cache hit rates.\n\nConsistent hashing reduces these problems by limiting reassignment to affected portions of the hash space.\n\n### How Consistent Hashing Works\n\nConsistent hashing organizes servers and data keys in a circular hash space called a hash ring. A deterministic hash function maps both server identifiers and data keys to positions on this ring.\n\nThe process involves the following steps:\n\n- Create the Hash Ring: Define a circular range of possible hash values.\n- Place Servers: Hash each server identifier to determine its position on the ring.\n- Map Keys: Apply the same hash function to each data key.\n- Assign Keys: Move clockwise from a key's position and assign it to the first server encountered.\n- Handle Server Changes: Update the ring when servers join or leave, reassigning only the affected key ranges.\n\n![frame_1000002553](/seed-contents/sd-images/gfg-sd-86fd865acff9.webp)\n\n### Adding and Removing Servers\n\nConsistent hashing handles changes in server membership by transferring responsibility for specific key ranges.\n\n#### Adding a Server\n\nWhen a new server joins, it is placed at its hashed position on the ring.\n\n- The new server takes responsibility for keys between its predecessor and its own position.\n- These keys were previously assigned to the next server clockwise.\n- Keys outside the affected range retain their assignments.\n\n#### Removing a Server\n\nWhen a server is removed, its assigned keys move to the next available server clockwise.\n\n- The removed server's hash position is deleted from the ring.\n- Its assigned key range is transferred to its clockwise successor.\n- Other key ranges remain unchanged.\n\nFor configurations using virtual nodes, each virtual-node position is handled separately. Consistent hashing determines key ownership but does not itself guarantee data recovery when a server fails.\n\n![frame_1000002552](/seed-contents/sd-images/gfg-sd-4eb4ab1f0a7e.webp)\n\n### Virtual Nodes in Consistent Hashing\n\nA basic consistent-hashing ring may distribute keys unevenly because each physical server occupies only one position. Virtual nodes (vnodes) address this problem by representing each physical server at multiple positions on the ring.\n\nFor example, a physical server named Node_A can have three virtual nodes: Node_A_0, Node_A_1, and Node_A_2.\n\n- Multiple positions help distribute key ranges more evenly.\n- Different numbers of virtual nodes can support servers with different capacities.\n- Server additions and removals affect multiple smaller ranges instead of one large range.\n\nVirtual nodes improve statistical distribution, but balanced request traffic is not guaranteed because some keys may be accessed more frequently than others.\n\n### Implementation of Consistent Hashing Algorithm\n\nConsistent hashing can be implemented in C++, Java, and Python using a deterministic hash function, virtual nodes, and a sorted data structure to manage the hash ring.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-top-distributed-systems-04-01-1",
+            "title": "Architecture Check: 4. Advanced Architecture & Performance",
+            "question": "Your startup is building a prototype that has an evolving schema. Your data will be eventually consistent. Your application is hosted in AWS. Which database do you choose?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Neptune"
+              },
+              {
+                "id": "B",
+                "text": "DocumentDB"
+              },
+              {
+                "id": "C",
+                "text": "DynamoDB"
+              },
+              {
+                "id": "D",
+                "text": "Amazon Aurora"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: DynamoDB"
+          }
+        },
+        {
+          "pageId": "top-distributed-systems-04-01-p2",
+          "title": "Analysis of Monolithic and Distributed Systems - Learn System Design",
+          "content": "## Analysis of Monolithic and Distributed Systems - Learn System Design\n\nSystem Analysis and Design is the process of understanding business requirements and creating a structured solution to meet those needs. System analysis focuses on identifying problems and gathering requirements, while system design focuses on building the architecture and components of the system.\n\n- Helps identify system requirements and problems before development.\n- Improves system structure, performance, and component interaction.\n- Converts requirements into an efficient and scalable system design.\n\n## Types of Systems in System Analysis and Design\n\nNow that we understand system analysis and how it differs from system design, it is important to explore the major types of systems used in system design. These systems define how applications are structured and deployed in real-world scenarios.\n\nGenerally, systems can be categorized into two main types:\n\n- Monolithic Systems\n- Distributed Systems",
+          "checkpoint": {
+            "checkpointId": "cp-top-distributed-systems-04-01-2",
+            "title": "Architecture Check: 4. Advanced Architecture & Performance",
+            "question": "You need to select a columnstore database that enforce built-in data types. You want to add indexes to improve performance for known workloads. Which do you choose?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Cassandra"
+              },
+              {
+                "id": "B",
+                "text": "Bigtable"
+              },
+              {
+                "id": "C",
+                "text": "Redis"
+              },
+              {
+                "id": "D",
+                "text": "HBase"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: Redis"
+          }
+        },
+        {
+          "pageId": "top-distributed-systems-04-01-p3",
+          "title": "Monolithic Systems",
+          "content": "## Monolithic Systems\n\nA monolithic application is a software system where all functionalities exist within a single codebase. It is built as one large, unified block, with tightly integrated components that are developed and deployed together.\n\n- Single Deployment: All features are packaged and deployed as one unit.\n- Tightly Coupled Components: Changes in one part can affect the entire system.\n\n### Monolithic Architecture\n\nThe Monolithic system architecture can be visualized by considering three sections or three layers:\n\n- Client Tier or User Layer or Presentation Layer: It is the closest layer to the user and hence it can be either a webpage or a web application where the user gets things done. It takes input lead from the user, interacts with the server, and displays the user result. Hence we call it a front-end layer.\n- Middle Tier or Service Layer: It compromises all the logic behind the application and is there in the application server. The application server includes the business logic, receives requests from the client, acts on them, and correspondingly stores the data.\n- Data Tier or Persistence Layer: It includes a data persistence mechanism(DB) and communication with other applications. It includes databases, message queues, etc. Database server will be used by application server for the persistence of data.\n\n![monolithic_archietecture](/seed-contents/sd-images/gfg-sd-31aaddb5c311.webp)\n\nMonolithic\n\n### Advantages\n\nMonolithic architecture is simple to build and manage, making it suitable for small to medium-sized applications.\n\n- It follows a traditional approach and is easier to develop initially since all components are part of a single codebase.\n- All components exist in one repository, so the entire application can be deployed as a single unit.\n- Due to tight integration, end-to-end testing is straightforward and easier to perform using testing tools.\n\n> Tip: Monolithic architecture is commonly used by organizations in the early stages because it has fewer cross-cutting concerns such as caching, logging, and handling. Since everything is managed in a single system, it becomes easier to develop, debug, and maintain initially.\n\n### Disadvantages\n\nMonolithic architecture can become difficult to manage and scale as the application grows in size and complexity.\n\n- The codebase is stored in a single repository, which can make it difficult to understand and maintain over time.\n- Any changes in the codebase require complete redeployment of the entire application.\n- Less reusable, as components are tightly coupled within the system.\n- Less scalable because different components may have different scalability requirements, but must be scaled together.\n\n## Microservices\n\nMicroservices is an architectural style in which an application is built as a collection of small, independent services. Each service handles a specific functionality and communicates with other services using lightweight protocols such as HTTP.\n\n### Microservices Architecture\n\nThe Microservice architecture has a significant impact on the relationship between the application and the database."
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-distributed-systems-04-01-1",
+          "language": "python",
+          "label": "Python",
+          "title": "4. Advanced Architecture & Performance — Circuit Breaker Resilience Pattern",
+          "code": "import time\n\nclass CircuitBreaker:\n    def __init__(self, failure_threshold: int = 3, recovery_sec: float = 30.0):\n        self.threshold = failure_threshold\n        self.recovery_sec = recovery_sec\n        self.failures = 0\n        self.opened_at = 0.0\n\n    def can_attempt(self) -> bool:\n        if self.failures < self.threshold:\n            return True\n        return (time.monotonic() - self.opened_at) >= self.recovery_sec\n\n    def record_failure(self):\n        self.failures += 1\n        if self.failures >= self.threshold:\n            self.opened_at = time.monotonic()\n"
+        },
+        {
+          "exampleId": "ex-top-distributed-systems-04-01-2",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Consistent Hashing - System Design (Reference)",
+          "code": "#include <cstdint>\n#include <iostream>\n#include <map>\n#include <set>\n#include <stdexcept>\n#include <string>\n#include <utility>\nusing namespace std;\n\nclass ConsistentHashRing\n{\n  private:\n    using RingPosition = pair<uint64_t, string>;\n\n    map<RingPosition, string> ring;\n    set<string> servers;\n    int virtualNodes;\n\n    // Generate a stable 64-bit FNV-1a hash\n    static uint64_t getHash(const string &value)\n    {\n        uint64_t result = 14695981039346656037ULL;\n\n        for (unsigned char ch : value)\n        {\n            result ^= ch;\n            result *= 1099511628211ULL;\n        }\n\n        return result;\n    }\n\n    // Generate a unique identifier for each virtual node\n    static string replicaId(const string &server, int index)\n    {\n        return to_string(server.size()) + \":\" + server + \":\" + to_string(index);\n    }\n\n  public:\n    explicit ConsistentHashRing(int count = 3) : virtualNodes(count)\n    {\n        if (count <= 0)\n        {\n            throw invalid_argument(\"Virtual node count must be positive\");\n        }\n    }\n\n    // Add a server and its virtual nodes\n    void addServer(const string &server)\n    {\n        if (!servers.insert(server).second)\n            return;\n\n        for (int i = 0; i < virtualNodes; ++i)\n        {\n            string id = replicaId(server, i);\n\n            // Composite key preserves hash collisions\n            ring.emplace(RingPosition{getHash(id), id}, server);\n        }\n    }\n\n    // Remove a server and its virtual nodes\n    void removeServer(const string &server)\n    {\n        if (servers.erase(server) == 0)\n            return;\n\n        for (int i = 0; i < virtualNodes; ++i)\n        {\n            string id = replicaId(server, i);\n\n            ring.erase(RingPosition{getHash(id), id});\n        }\n    }\n\n    // Find the server responsible for a key\n    string getServer(const string &key) const\n    {\n        if (ring.empty())\n            return \"\";\n\n        auto it = ring.lower_bound(RingPosition{getHash(key), \"\"});\n\n        // Wrap around to the beginning of the ring\n        if (it == ring.end())\n            it = ring.begin();\n\n        return it->second;\n    }\n};\n\nint main()\n{\n    ConsistentHashRing hashRing(3);\n\n    // Add three servers\n    hashRing.addServer(\"Node_A\");\n    hashRing.addServer(\"Node_B\");\n    hashRing.addServer(\"Node_C\");\n\n    const string key1 = \"key_0\";\n    const string key2 = \"key_600\";\n\n    // Display assignments for both keys\n    auto printAssignments = [&]() {\n        cout << key1 << \" -> \" << hashRing.getServer(key1) << '\\n';\n        cout << key2 << \" -> \" << hashRing.getServer(key2) << '\\n';\n    };\n\n    cout << \"Initial ring:\\n\";\n    printAssignments();\n\n    // Add a new server\n    hashRing.addServer(\"Node_D\");\n\n    cout << \"After adding Node_D:\\n\";\n    printAssignments();\n\n    // Remove an existing server\n    hashRing.removeServer(\"Node_B\");\n\n    cout << \"After removing Node_B:\\n\";\n    printAssignments();\n\n    return 0;\n}"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +160,314 @@
     "title": "4. Advanced Architecture & Performance Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Architecture & Trade-Off Analysis MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-distr-04-q1",
+          "question": "A device with data transfer rate 10 KB/sec is connected to a CPU. Data is transferred byte-wise. Let the interrupt overhead be 4 microsec. The byte transfer time between the device interface register and CPU or memory is negligible. What is the minimum performance gain of operating the device under interrupt mode over operating it under program controlled mode?",
+          "options": [
+            "15",
+            "25",
+            "35",
+            "45"
+          ],
+          "correctAnswer": 1,
+          "explanation": "In programmed I/O, CPU does continuous polling, To transfer 1B CPU polls for 10^-4 sec = 10^2 micro-sec of processing In interrupt mode CPU is interrupted on completion of i/o, To transfer 1B CPU does 4 micro-sec of processing(since transfer time between other components is negligible). Gain = 10^2 / 4 = 25",
+          "tags": [
+            "iinput-output-systems-gq"
+          ]
+        },
+        {
+          "questionId": "msa-distr-04-q2",
+          "question": "The Kineteco Inventory App uses an Azure SQL Database instance to store application and store inventory data. Store employees report occasional periods where queries in the web interface never return data. You suspect a database issue and need to identify the performance issue as soon as possible. The resource health dashboard reports \"No health related issues found.\" What should you do?",
+          "options": [
+            "Run the troubleshooting wizards under Resource and solve problems.",
+            "Enable Intelligent Insights.",
+            "Configure App Insights to alert admins when web interface experiences latency.",
+            "Configure an alert rule to email DBAs when DTU usage hits 100%."
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Enable Intelligent Insights.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-distr-04-q3",
+          "question": "Which hybrid connection option to Azure Virtual Desktop offers the highest bandwidth and best performance?",
+          "options": [
+            "Azure ExpressRoute",
+            "RDP Shortpath",
+            "Site-to-Site VPN",
+            "Point-to-Site VPN"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: Azure ExpressRoute",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-distr-04-q4",
+          "question": "To index a field that holds an array value in MongoDB, which index type do you create?",
+          "options": [
+            "partial",
+            "sparse",
+            "compound",
+            "multikey"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: multikey",
+          "tags": [
+            "distributed-systems"
+          ]
+        },
+        {
+          "questionId": "msa-distr-04-q5",
+          "question": "You want to test HBASE on your laptop using the fewest number of steps. What do you do?",
+          "options": [
+            "Set up Hadoop in pseudo-distributed mode.",
+            "Set up HBASE in local mode.",
+            "Set up HBASE in pseudo-distributed mode.",
+            "Set up Hadoop in local mode."
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Set up HBASE in local mode.",
+          "tags": [
+            "distributed-systems"
+          ]
+        },
+        {
+          "questionId": "msa-distr-04-q6",
+          "question": "You need to create a document database that supports database triggers. Which NoSQL database should you use?",
+          "options": [
+            "DynamoDB",
+            "BigTable",
+            "Redis",
+            "MongoDB"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: DynamoDB",
+          "tags": [
+            "distributed-systems"
+          ]
+        },
+        {
+          "questionId": "msa-distr-04-q7",
+          "question": "What is recommended size for Redis keys?",
+          "options": [
+            "medium",
+            "short",
+            "single bit",
+            "long"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: short",
+          "tags": [
+            "distributed-systems"
+          ]
+        },
+        {
+          "questionId": "msa-distr-04-q8",
+          "question": "What does Redis use to sort the elements of a sorted set?",
+          "options": [
+            "Scores",
+            "Ids",
+            "Values",
+            "Keys"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: Scores",
+          "tags": [
+            "distributed-systems"
+          ]
+        },
+        {
+          "questionId": "msa-distr-04-q9",
+          "question": "You need to change the shard key of an existing MongoDB collection. What do you do?",
+          "options": [
+            "Dump the collection data, drop the collection, create a new collection and shard key, import the data.",
+            "Add second shard key and drop the first shard key.",
+            "Dump the collection data, drop the collection, presplit the data, create a new collection and shard key, import the data.",
+            "Drop and recreate the shard key."
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: Dump the collection data, drop the collection, presplit the data, create a new collection and shard key, import the data.",
+          "tags": [
+            "distributed-systems"
+          ]
+        },
+        {
+          "questionId": "msa-distr-04-q10",
+          "question": "Polyglot storage means using multiple types of what in the same application?",
+          "options": [
+            "Security systems",
+            "Database systems",
+            "Storage systems",
+            "Query systems"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: Storage systems",
+          "tags": [
+            "distributed-systems"
+          ]
+        },
+        {
+          "questionId": "msa-distr-04-q11",
+          "question": "You need to implement the simplest possible scalable, in-memory cache for your AWS application. Which service do you select?",
+          "options": [
+            "Elasticache using Memcached.",
+            "DynamoDB.",
+            "DynamoDB Accelerator (DAX).",
+            "Elasticache using Redis."
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: Elasticache using Redis.",
+          "tags": [
+            "distributed-systems"
+          ]
+        },
+        {
+          "questionId": "msa-distr-04-q12",
+          "question": "You need to design the primary key for DynamoDB based on three attributes. What do you do?",
+          "options": [
+            "Designate all three fields as the primary key.",
+            "Concatenate all three fields into one new field, then designate that new field as the primary key.",
+            "Designate two fields of the three fields as the primary key.",
+            "Concatenate two fields into one new field, then designate that new field and the remaining field as the primary key."
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Concatenate all three fields into one new field, then designate that new field as the primary key.",
+          "tags": [
+            "distributed-systems"
+          ]
+        },
+        {
+          "questionId": "msa-distr-04-q13",
+          "question": "You need to create a scalable database that allows you to share documents across authorized mobile clients in real time. What Google NoSQL database should you use?",
+          "options": [
+            "Memorystore",
+            "Datastore",
+            "Firebase",
+            "Bigtable"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: Firebase",
+          "tags": [
+            "distributed-systems"
+          ]
+        },
+        {
+          "questionId": "msa-distr-04-q14",
+          "question": "You need to design security for DynamoDB to allow users read-only access to certain items and attributes in a table. What do you do?",
+          "options": [
+            "Use IAM roles.",
+            "Use IAM policy conditions.",
+            "Use a VPC endpoint.",
+            "Use IAM policies."
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Use IAM policy conditions.",
+          "tags": [
+            "distributed-systems"
+          ]
+        },
+        {
+          "questionId": "msa-distr-04-q15",
+          "question": "Which statement is preferred Cypher code for Neo4j?",
+          "options": [
+            "MATCH (:Person)-->(:Card)-->(:Company) RETURN count(vehicle)",
+            "Match (:Person)-->(:Car):(vehicle:Car)-->(:Company) RETURN count(vehicle)",
+            "MATCH (:Person)-->(vehicle:Car)-->(:Company) RETURN count(vehicle)",
+            "MATCH (:Person)-->(:Card), (vehicle:Car)-->(:Company) RETURN count(vehicle)"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: MATCH (:Person)-->(vehicle:Car)-->(:Company) RETURN count(vehicle)",
+          "tags": [
+            "distributed-systems"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Architecture Implementation Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "sd-distr-m04-c1",
+          "questionId": "sd-distr-m04-c1",
+          "title": "Distributed Systems: Core Mechanism for 4. Advanced Architecture & Performan",
+          "difficulty": "Easy",
+          "description": "Implement a thread-safe or deterministic building block covering **consistent hashing distributed lock vector** (`4. Advanced Architecture & Performance`), handling scale constraints and edge cases cleanly.",
+          "problemStatement": "Implement a thread-safe or deterministic building block covering **consistent hashing distributed lock vector** (`4. Advanced Architecture & Performance`), handling scale constraints and edge cases cleanly.",
+          "constraints": [
+            "O(1) or O(log N) per request operation",
+            "Deterministic behavior on boundary inputs."
+          ],
+          "inputFormat": "Sequence of operations or traffic events.",
+          "outputFormat": "Operation return values or aggregated system metrics.",
+          "starterCode": "class SystemComponent:\n    def handle(self, event):\n        return event\n",
+          "sampleTestCases": [
+            {
+              "input": "requests=100, capacity=10",
+              "output": "handled=10, rejected=90",
+              "explanation": "Enforces capacity & latency invariants."
+            }
+          ]
+        },
+        {
+          "problemId": "sd-distr-m04-c2",
+          "questionId": "sd-distr-m04-c2",
+          "title": "Distributed Systems: Capacity & Failure Handling Drill",
+          "difficulty": "Medium",
+          "description": "Design and implement state transitions, eviction/sharding logic, or retry-with-backoff handling for `consistent hashing distributed lock vector` under node/partition failures.",
+          "problemStatement": "Design and implement state transitions, eviction/sharding logic, or retry-with-backoff handling for `consistent hashing distributed lock vector` under node/partition failures.",
+          "constraints": [
+            "O(1) or O(log N) per request operation",
+            "Deterministic behavior on boundary inputs."
+          ],
+          "inputFormat": "Sequence of operations or traffic events.",
+          "outputFormat": "Operation return values or aggregated system metrics.",
+          "starterCode": "class SystemComponent:\n    def handle(self, event):\n        return event\n",
+          "sampleTestCases": [
+            {
+              "input": "requests=100, capacity=10",
+              "output": "handled=10, rejected=90",
+              "explanation": "Enforces capacity & latency invariants."
+            }
+          ]
+        },
+        {
+          "problemId": "sd-distr-m04-c3",
+          "questionId": "sd-distr-m04-c3",
+          "title": "Distributed Systems: Low-Latency Optimization Challenge",
+          "difficulty": "Medium",
+          "description": "Optimize lookup and routing throughput for **4. Advanced Architecture & Performance** to maintain P99 latency bounds under skewed traffic.",
+          "problemStatement": "Optimize lookup and routing throughput for **4. Advanced Architecture & Performance** to maintain P99 latency bounds under skewed traffic.",
+          "constraints": [
+            "O(1) or O(log N) per request operation",
+            "Deterministic behavior on boundary inputs."
+          ],
+          "inputFormat": "Sequence of operations or traffic events.",
+          "outputFormat": "Operation return values or aggregated system metrics.",
+          "starterCode": "class SystemComponent:\n    def handle(self, event):\n        return event\n",
+          "sampleTestCases": [
+            {
+              "input": "requests=100, capacity=10",
+              "output": "handled=10, rejected=90",
+              "explanation": "Enforces capacity & latency invariants."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

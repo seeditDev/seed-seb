@@ -252,18 +252,9 @@
       "miniProjectPrompt": "Compare indexed and non-indexed access patterns on a reporting table.",
       "pages": [
         {
-          "pageId": "sql-m10-t1-p1",
-          "title": "Understand the idea",
-          "content": "Indexes are data structures that can help a database find rows more efficiently. They are not magic: indexes add storage and write overhead, and the optimizer decides whether an index is useful.\n\nSQLite's `EXPLAIN QUERY PLAN` can help you inspect whether a query is scanning or using an index.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "CREATE INDEX defines an index object."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT * FROM products ORDER BY product_id;"
-          },
+          "pageId": "t01-indexes-explain-query-plan-p1",
+          "title": "DROP View in SQL",
+          "content": "## DROP View in SQL\n\nDropping a view removes only the view definition, not the actual data stored in the base tables. This makes it safe to delete views without affecting the original tables or their contents. The DROP VIEW command is commonly used when:\n\n- Remove unnecessary views to improve performance.\n- Delete unused views to prevent unwanted data exposure.\n- Maintain only required views for easier database management.\n\n### Syntax\n\n```sql\nDROP VIEW view_name ;\n```\n\n- DROP VIEW: Removes an existing view from the database.\n- view_name : The name of the view that you want to delete.\n\n## Example: Implementation of DROP VIEW\n\nThis example shows creating a view first and then deleting it using the DROP VIEW command to remove the view definition from the database.\n\n### Creating Views\n\nThe employees table stores employee details. CREATE VIEW helps display specific data in a simplified format.\n\n### View for High salary employees\n\nThe high_salary_employees view filters the employees table to show only employees with a salary above 50,000, returning id, name , position, salary, and department.\n\nQuery:\n```sql\nCREATE VIEW high_salary_employees AS \nSELECT * FROM employees WHERE salary > 50000;\n```\n\nOutput:\n\n### View for Developers\n\nThe developers view displays employees whose Position contains the word \"Developer\". It returns the name , position, and department of employees working in development-related roles.\n\nQuery:\n```sql\nCREATE VIEW developers AS\nSELECT name , position, department FROM employees WHERE Position LIKE '%Developer%';\n```\n\nOutput:\n\n### View for employees in IT Department\n\nThe IT employees view displays employees who belong to the IT department. It retrieves all employee details, making it easier to access and manage IT-related employee data.\n\nQuery:\n```sql\nCREATE VIEW it_employees AS\nSELECT * FROM employees WHERE department = 'IT';\n```\n\nOutput:\n\nQuery: To check the Created Views\n```sql\nSELECT table_schema,\n       table_name AS available_views\nFROM information_schema.views\nWHERE table_schema = 'gfg';\n```\n\nTo confirm that our views are created we can use the query mentioned above it will show us so our the views that we have created in form of table something like this:\n\n## Deleting a View\n\nWhen a view is no longer required, it can be removed using the DROP VIEW statement. For example, the high_salary_employees and it_employees views can be deleted using the DROP VIEW command.\n\nQuery:\n```sql\nDROP VIEW high_salary_employees;\nDROP VIEW it_employees;\n```\n\n### Verifying the Deletion\n\nTo confirm the views have been successfully deleted, we can run the following query again. The high_salary_employees and it_employees views should no longer appear in the result.\n```sql\nSELECT table_schema,\n       table_name AS available_views\nFROM information_schema.views\nWHERE table_schema = 'gfg';\n```\n\nOutput:\n\n---",
           "checkpoint": {
             "checkpointId": "cp-sql-m10-t1-p1",
             "question": "Which statement creates an index?",
@@ -278,80 +269,19 @@
           }
         },
         {
-          "pageId": "sql-m10-t1-p2",
-          "title": "Worked reasoning",
-          "content": "Choose the column that is frequently filtered or joined.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "CREATE INDEX defines an index object."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "CREATE INDEX idx_products_category ON products(category); EXPLAIN QUERY PLAN SELECT * FROM products WHERE category = 'Electronics';"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m10-t1-p2",
-            "question": "What should you inspect with EXPLAIN QUERY PLAN?",
-            "options": [
-              "How SQLite plans to access data",
-              "The exact final rows only",
-              "The database password",
-              "Table formatting"
-            ],
-            "correctAnswer": 0,
-            "explanation": "CREATE INDEX defines an index object."
-          }
+          "pageId": "t01-indexes-explain-query-plan-p2",
+          "title": "Rename View in SQL",
+          "content": "## Rename View in SQL\n\nThe RENAME VIEW operation is used to change the name of an existing view without affecting its structure or data. It helps assign a more meaningful name to the view while keeping its contents unchanged.\n\nSyntax:\n```sql\nEXEC sp_rename 'old_view_name', 'new_view_name';\n```\n\nExplanation:\n\n- sp_rename: Renames an existing view.\n- old_view_name: Current name of the view.\n- new_view_name: New name assigned to the view.\n\n## Example: Renaming a View in SQL Server\n\nConsider the Sales table containing product_id and quantity columns. We will first create a view based on this table and then rename it. Here, product_id identifies the product, while quantity represents the number of units sold.Sales Table\n\n### Create the sales_report View\n\nThe view sales_report aggregates the total quantity of each product from the Sales table.\n\nQuery:\n```sql\nCREATE VIEW sales_report AS\nSELECT product_id, SUM(quantity) AS total_quantity\nFROM Sales\nGROUP BY product_id;\n\nSELECT * FROM sales_report;\n```\n\nOutput:sales_report\n\n### Rename the sales_report View\n\nWe rename the sales_report view to monthly_sales_report using the sp_rename stored procedure in SQL Server.\n\nQuery:\n```sql\nEXEC sp_rename 'sales_report', 'monthly_sales_report';\n```\n\n### Verification\n\nTo verify that the view was successfully renamed, we query the newly named view.\n\nQuery:\n```sql\nselect * from monthly_sales_report;\n```\n\nOutput:monthly_sales_report\n\n### Advantages of Renaming Views\n\n- Adaptability: Update view names to reflect changing business logic.\n- Consistency: Aligns object names with naming standards.\n- Clarity: Improves schema readability and understanding.\n- Dependency Safety: Keeps stored procedures and permissions intact.\n- Efficiency: Saves time compared to dropping and recreating views."
         },
         {
-          "pageId": "sql-m10-t1-p3",
-          "title": "Predict before you run",
-          "content": "The plan describes access strategies such as scans and index searches.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "CREATE INDEX defines an index object."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "What is a trade-off of indexes?"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m10-t1-p3",
-            "question": [
-              "They can increase write/storage cost",
-              "They always slow reads",
-              "They remove constraints",
-              "They replace tables"
-            ],
-            "options": 0,
-            "correctAnswer": "Indexes consume resources and must be chosen intentionally.",
-            "explanation": "CREATE INDEX defines an index object."
-          }
+          "pageId": "t01-indexes-explain-query-plan-notes",
+          "title": "Indexes & EXPLAIN QUERY PLAN — Practical Walkthrough",
+          "content": "Indexes are data structures that can help a database find rows more efficiently. They are not magic: indexes add storage and write overhead, and the optimizer decides whether an index is useful.\n\nSQLite's `EXPLAIN QUERY PLAN` can help you inspect whether a query is scanning or using an index.\n\nThe plan describes access strategies such as scans and index searches.\n\nAvoid teaching “add an index to every column”; indexing strategy depends on workload."
         },
         {
-          "pageId": "sql-m10-t1-p4",
-          "title": "Debugging checklist",
-          "content": "Avoid teaching “add an index to every column”; indexing strategy depends on workload.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "CREATE INDEX defines an index object."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "CREATE INDEX name ON table(column);\nEXPLAIN QUERY PLAN SELECT ..."
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m10-t1-p4",
-            "question": [
-              "Which filter is frequent?",
-              "What is the cost of extra indexes?"
-            ],
-            "options": "Think of an index as a lookup structure, not as a universal performance switch.",
-            "correctAnswer": "## Indexes and query plans\n\nCreate a small index and inspect the planner.\n\n```sql\nCREATE INDEX idx_products_category ON products(category);\nEXPLAIN QUERY PLAN\nSELECT * FROM products WHERE category = 'Electronics';\n```\n\nThe goal is not to memorize planner wording. Learn to ask: “What access path is the database using, and why?”",
-            "explanation": "CREATE INDEX defines an index object."
-          }
+          "pageId": "t01-indexes-explain-query-plan-kh-ref",
+          "title": "Official Reference: What is SQL?",
+          "content": "## What is SQL?\n\nIntroduction to SQL\n\nWelcome to SQLBolt, a series of interactive lessons and exercises designed to help you quickly learn SQL right in your browser.\n\n## What is SQL?\n\nSQL, or Structured Query Language, is a language designed to allow both technical and non-technical users to query, manipulate, and transform data from a relational database. And due to its simplicity, SQL databases provide safe and scalable storage for millions of websites and mobile applications.  Did you know?\n\n There are many popular SQL databases including SQLite, MySQL, Postgres, Oracle and Microsoft SQL Server. All of them support the common SQL language standard, which is what this site will be teaching, but each implementation can differ in the additional features and storage types it supports.\n\n## Relational databases\n\nBefore learning the SQL syntax, it's important to have a model for what a relational database actually is. A relational database represents a collection of related (two-dimensional) tables. Each of the tables are similar to an Excel spreadsheet, with a fixed number of named columns (the attributes or properties of the table) and any number of rows of data.\n\nFor example, if the Department of Motor Vehicles had a database, you might find a table containing all the known vehicles that people in the state are driving. This table might need to store the model name, type, number of wheels, and number of doors of each vehicle for example.  Table: Vehicles\n\n| Id | Make/Model | # Wheels | # Doors | Type |\n| --- | --- | --- | --- | --- |\n| 1 | Ford Focus | 4 | 4 | Sedan |\n| 2 | Tesla Roadster | 4 | 2 | Sports |\n| 3 | Kawakasi Ninja | 2 | 0 | Motorcycle |\n| 4 | McLaren Formula 1 | 4 | 0 | Race |\n| 5 | Tesla S | 4 | 4 | Sedan |\n\nIn such a database, you might find additional related tables containing information such as a list of all registered drivers in the state, the types of driving licenses that can be granted, or even driving violations for each driver.\n\nBy learning SQL, the goal is to learn how to answer specific questions about this data, like *\"What types of vehicles are on the road have less than four wheels?\"*, or *\"How many models of cars does Tesla produce?\"*, to help us make better decisions down the road.\n\n## About the lessons\n\nSince most users will be learning SQL to interact with an existing database, the lessons begin by introducing you to the various parts of an SQL query. The later lessons will then show you how to alter a table (or schema) and create new tables from scratch.\n\n- Official Reference: [Sqlbolt — What is SQL?](https://sqlbolt.com/lesson/introduction)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
         }
       ],
       "codeExamples": [
@@ -392,7 +322,12 @@
       "scenario": "Performance lab",
       "_sourceFile": "sql-interactive.json",
       "_moduleTitle": "Module 10: SQL Engineering, Reliability & Projects",
-      "practiceProblems": []
+      "practiceProblems": [],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "DROP View in SQL Dropping a view removes only the view definition, not the actual data stored in the base tables. This makes it safe to delete views without affecting the original tables or their contents. The DROP VIEW ...",
+        "content": "## DROP View in SQL\n\nDropping a view removes only the view definition, not the actual data stored in the base tables. This makes it safe to delete views without affecting the original tables or their contents. The DROP VIEW command is commonly used when:\n\n- Remove unnecessary views to improve performance.\n- Delete unused views to prevent unwanted data exposure.\n- Maintain only required views for easier database management.\n\n### Syntax\n\n```sql\nDROP VIEW view_name ;\n```\n\n- DROP VIEW: Removes an existing view from the database.\n- view_name : The name of the view that you want to delete.\n\n## Example: Implementation of DROP VIEW\n\nThis example shows creating a view first and then deleting it using the DROP VIEW command to remove the view definition from the database.\n\n### Creating Views\n\nThe employees table stores employee details. CREATE VIEW helps display specific data in a simplified format.\n\n### View for High salary employees\n\nThe high_salary_employees view filters the employees table to show only employees with a salary above 50,000, returning id, name , position, salary, and department.\n\nQuery:\n```sql\nCREATE VIEW high_salary_employees AS \nSELECT * FROM employees WHERE salary > 50000;\n```\n\nOutput:\n\n### View for Developers\n\nThe developers view displays employees whose Position contains the word \"Developer\". It returns the name , position, and department of employees working in development-related roles.\n\nQuery:\n```sql\nCREATE VIEW developers AS\nSELECT name , position, department FROM employees WHERE Position LIKE '%Developer%';\n```\n\nOutput:\n\n### View for employees in IT Department\n\nThe IT employees view displays employees who belong to the IT department. It retrieves all employee details, making it easier to access and manage IT-related employee data.\n\nQuery:\n```sql\nCREATE VIEW it_employees AS\nSELECT * FROM employees WHERE department = 'IT';\n```\n\nOutput:\n\nQuery: To check the Created Views\n```sql\nSELECT table_schema,\n       table_name AS available_views\nFROM information_schema.views\nWHERE table_schema = 'gfg';\n```\n\nTo confirm that our views are created we can use the query mentioned above it will show us so our the views that we have created in form of table something like this:\n\n## Deleting a View\n\nWhen a view is no longer required, it can be removed using the DROP VIEW statement. For example, the high_salary_employees and it_employees views can be deleted using the DROP VIEW command.\n\nQuery:\n```sql\nDROP VIEW high_salary_employees;\nDROP VIEW it_employees;\n```\n\n### Verifying the Deletion\n\nTo confirm the views have been successfully deleted, we can run the following query again. The high_salary_employees and it_employees views should no longer appear in the result.\n```sql\nSELECT table_schema,\n       table_name AS available_views\nFROM information_schema.views\nWHERE table_schema = 'gfg';\n```\n\nOutput:\n\n---\n\n---\n\n## Rename View in SQL\n\nThe RENAME VIEW operation is used to change the name of an existing view without affecting its structure or data. It helps assign a more meaningful name to the view while keeping its contents unchanged.\n\nSyntax:\n```sql\nEXEC sp_rename 'old_view_name', 'new_view_name';\n```\n\nExplanation:\n\n- sp_rename: Renames an existing view.\n- old_view_name: Current name of the view.\n- new_view_name: New name assigned to the view.\n\n## Example: Renaming a View in SQL Server\n\nConsider the Sales table containing product_id and quantity columns. We will first create a view based on this table and then rename it. Here, product_id identifies the product, while quantity represents the number of units sold.Sales Table\n\n### Create the sales_report View\n\nThe view sales_report aggregates the total quantity of each product from the Sales table.\n\nQuery:\n```sql\nCREATE VIEW sales_report AS\nSELECT product_id, SUM(quantity) AS total_quantity\nFROM Sales\nGROUP BY product_id;\n\nSELECT * FROM sales_report;\n```\n\nOutput:sales_report\n\n### Rename the sales_report View\n\nWe rename the sales_report view to monthly_sales_report using the sp_rename stored procedure in SQL Server.\n\nQuery:\n```sql\nEXEC sp_rename 'sales_report', 'monthly_sales_report';\n```\n\n### Verification\n\nTo verify that the view was successfully renamed, we query the newly named view.\n\nQuery:\n```sql\nselect * from monthly_sales_report;\n```\n\nOutput:monthly_sales_report\n\n### Advantages of Renaming Views\n\n- Adaptability: Update view names to reflect changing business logic.\n- Consistency: Aligns object names with naming standards.\n- Clarity: Improves schema readability and understanding.\n- Dependency Safety: Keeps stored procedures and permissions intact.\n- Efficiency: Saves time compared to dropping and recreating views.\n\n---\n\nIndexes are data structures that can help a database find rows more efficiently. They are not magic: indexes add storage and write overhead, and the optimizer decides whether an index is useful.\n\nSQLite's `EXPLAIN QUERY PLAN` can help you inspect whether a query is scanning or using an index.\n\nThe plan describes access strategies such as scans and index searches.\n\nAvoid teaching “add an index to every column”; indexing strategy depends on workload.\n\n---\n\n## What is SQL?\n\nIntroduction to SQL\n\nWelcome to SQLBolt, a series of interactive lessons and exercises designed to help you quickly learn SQL right in your browser.\n\n## What is SQL?\n\nSQL, or Structured Query Language, is a language designed to allow both technical and non-technical users to query, manipulate, and transform data from a relational database. And due to its simplicity, SQL databases provide safe and scalable storage for millions of websites and mobile applications.  Did you know?"
+      }
     },
     {
       "topicId": "t02-views-triggers",
@@ -681,18 +616,9 @@
       "miniProjectPrompt": "Design a reporting view plus audit trigger for an order system.",
       "pages": [
         {
-          "pageId": "sql-m10-t2-p1",
-          "title": "Understand the idea",
-          "content": "A view is a named query stored in the database schema. It can present a stable reporting interface without copying the underlying rows. Triggers are stored programs that run automatically when specified INSERT, UPDATE, or DELETE events occur.\n\nSQLite supports both views and triggers.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "CREATE VIEW stores a named SELECT definition."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT * FROM customers ORDER BY customer_id;"
-          },
+          "pageId": "t02-views-triggers-p1",
+          "title": "DROP View in SQL",
+          "content": "## DROP View in SQL\n\nDropping a view removes only the view definition, not the actual data stored in the base tables. This makes it safe to delete views without affecting the original tables or their contents. The DROP VIEW command is commonly used when:\n\n- Remove unnecessary views to improve performance.\n- Delete unused views to prevent unwanted data exposure.\n- Maintain only required views for easier database management.\n\n### Syntax\n\n```sql\nDROP VIEW view_name ;\n```\n\n- DROP VIEW: Removes an existing view from the database.\n- view_name : The name of the view that you want to delete.\n\n## Example: Implementation of DROP VIEW\n\nThis example shows creating a view first and then deleting it using the DROP VIEW command to remove the view definition from the database.\n\n### Creating Views\n\nThe employees table stores employee details. CREATE VIEW helps display specific data in a simplified format.\n\n### View for High salary employees\n\nThe high_salary_employees view filters the employees table to show only employees with a salary above 50,000, returning id, name , position, salary, and department.\n\nQuery:\n```sql\nCREATE VIEW high_salary_employees AS \nSELECT * FROM employees WHERE salary > 50000;\n```\n\nOutput:\n\n### View for Developers\n\nThe developers view displays employees whose Position contains the word \"Developer\". It returns the name , position, and department of employees working in development-related roles.\n\nQuery:\n```sql\nCREATE VIEW developers AS\nSELECT name , position, department FROM employees WHERE Position LIKE '%Developer%';\n```\n\nOutput:\n\n### View for employees in IT Department\n\nThe IT employees view displays employees who belong to the IT department. It retrieves all employee details, making it easier to access and manage IT-related employee data.\n\nQuery:\n```sql\nCREATE VIEW it_employees AS\nSELECT * FROM employees WHERE department = 'IT';\n```\n\nOutput:\n\nQuery: To check the Created Views\n```sql\nSELECT table_schema,\n       table_name AS available_views\nFROM information_schema.views\nWHERE table_schema = 'gfg';\n```\n\nTo confirm that our views are created we can use the query mentioned above it will show us so our the views that we have created in form of table something like this:\n\n## Deleting a View\n\nWhen a view is no longer required, it can be removed using the DROP VIEW statement. For example, the high_salary_employees and it_employees views can be deleted using the DROP VIEW command.\n\nQuery:\n```sql\nDROP VIEW high_salary_employees;\nDROP VIEW it_employees;\n```\n\n### Verifying the Deletion\n\nTo confirm the views have been successfully deleted, we can run the following query again. The high_salary_employees and it_employees views should no longer appear in the result.\n```sql\nSELECT table_schema,\n       table_name AS available_views\nFROM information_schema.views\nWHERE table_schema = 'gfg';\n```\n\nOutput:\n\n---",
           "checkpoint": {
             "checkpointId": "cp-sql-m10-t2-p1",
             "question": "Which statement creates a view?",
@@ -707,80 +633,19 @@
           }
         },
         {
-          "pageId": "sql-m10-t2-p2",
-          "title": "Worked reasoning",
-          "content": "A view normally exposes query results, not a separate copy of the data.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "CREATE VIEW stores a named SELECT definition."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "CREATE VIEW customer_totals AS SELECT c.customer_name, COALESCE(SUM(o.amount),0) AS total_spend FROM customers c LEFT JOIN orders o ON c.customer_id=o.customer_id GROUP BY c.customer_id,c.customer_name; SELECT * FROM customer_totals ORDER BY customer_id;"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m10-t2-p2",
-            "question": "What event can fire an AFTER INSERT trigger?",
-            "options": [
-              "An insert operation",
-              "A SELECT only",
-              "A database restart",
-              "A comment"
-            ],
-            "correctAnswer": 0,
-            "explanation": "CREATE VIEW stores a named SELECT definition."
-          }
+          "pageId": "t02-views-triggers-p2",
+          "title": "Rename View in SQL",
+          "content": "## Rename View in SQL\n\nThe RENAME VIEW operation is used to change the name of an existing view without affecting its structure or data. It helps assign a more meaningful name to the view while keeping its contents unchanged.\n\nSyntax:\n```sql\nEXEC sp_rename 'old_view_name', 'new_view_name';\n```\n\nExplanation:\n\n- sp_rename: Renames an existing view.\n- old_view_name: Current name of the view.\n- new_view_name: New name assigned to the view.\n\n## Example: Renaming a View in SQL Server\n\nConsider the Sales table containing product_id and quantity columns. We will first create a view based on this table and then rename it. Here, product_id identifies the product, while quantity represents the number of units sold.Sales Table\n\n### Create the sales_report View\n\nThe view sales_report aggregates the total quantity of each product from the Sales table.\n\nQuery:\n```sql\nCREATE VIEW sales_report AS\nSELECT product_id, SUM(quantity) AS total_quantity\nFROM Sales\nGROUP BY product_id;\n\nSELECT * FROM sales_report;\n```\n\nOutput:sales_report\n\n### Rename the sales_report View\n\nWe rename the sales_report view to monthly_sales_report using the sp_rename stored procedure in SQL Server.\n\nQuery:\n```sql\nEXEC sp_rename 'sales_report', 'monthly_sales_report';\n```\n\n### Verification\n\nTo verify that the view was successfully renamed, we query the newly named view.\n\nQuery:\n```sql\nselect * from monthly_sales_report;\n```\n\nOutput:monthly_sales_report\n\n### Advantages of Renaming Views\n\n- Adaptability: Update view names to reflect changing business logic.\n- Consistency: Aligns object names with naming standards.\n- Clarity: Improves schema readability and understanding.\n- Dependency Safety: Keeps stored procedures and permissions intact.\n- Efficiency: Saves time compared to dropping and recreating views."
         },
         {
-          "pageId": "sql-m10-t2-p3",
-          "title": "Predict before you run",
-          "content": "Triggers execute on defined table events.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "CREATE VIEW stores a named SELECT definition."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "Why can a view simplify application queries?"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m10-t2-p3",
-            "question": [
-              "It provides a reusable query interface",
-              "It removes tables",
-              "It disables constraints",
-              "It stores SQL passwords"
-            ],
-            "options": 0,
-            "correctAnswer": "Views can encapsulate joins and calculations.",
-            "explanation": "CREATE VIEW stores a named SELECT definition."
-          }
+          "pageId": "t02-views-triggers-notes",
+          "title": "Views & Triggers — Practical Walkthrough",
+          "content": "A view is a named query stored in the database schema. It can present a stable reporting interface without copying the underlying rows. Triggers are stored programs that run automatically when specified INSERT, UPDATE, or DELETE events occur.\n\nSQLite supports both views and triggers.\n\nA view normally exposes query results, not a separate copy of the data.\n\nDo not assume every DBMS handles updatable views or trigger syntax identically."
         },
         {
-          "pageId": "sql-m10-t2-p4",
-          "title": "Debugging checklist",
-          "content": "Do not assume every DBMS handles updatable views or trigger syntax identically.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "CREATE VIEW stores a named SELECT definition."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "CREATE VIEW name AS SELECT ...\nCREATE TRIGGER name AFTER INSERT ON table BEGIN ... END;"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m10-t2-p4",
-            "question": [
-              "Where would a view help?",
-              "What event should a trigger respond to?"
-            ],
-            "options": "Use views for reusable read models and triggers only when database-level event logic is appropriate.",
-            "correctAnswer": "## Views and triggers\n\nA reporting view can hide repetitive joins:\n\n```sql\nCREATE VIEW customer_totals AS\nSELECT c.customer_name, COALESCE(SUM(o.amount),0) AS total_spend\nFROM customers c\nLEFT JOIN orders o ON c.customer_id=o.customer_id\nGROUP BY c.customer_id, c.customer_name;\n```\n\nTriggers can automate side effects such as audit logging. Use them deliberately because hidden side effects make debugging harder.",
-            "explanation": "CREATE VIEW stores a named SELECT definition."
-          }
+          "pageId": "t02-views-triggers-kh-ref",
+          "title": "Official Reference: What is SQL?",
+          "content": "## What is SQL?\n\nIntroduction to SQL\n\nWelcome to SQLBolt, a series of interactive lessons and exercises designed to help you quickly learn SQL right in your browser.\n\n## What is SQL?\n\nSQL, or Structured Query Language, is a language designed to allow both technical and non-technical users to query, manipulate, and transform data from a relational database. And due to its simplicity, SQL databases provide safe and scalable storage for millions of websites and mobile applications.  Did you know?\n\n There are many popular SQL databases including SQLite, MySQL, Postgres, Oracle and Microsoft SQL Server. All of them support the common SQL language standard, which is what this site will be teaching, but each implementation can differ in the additional features and storage types it supports.\n\n## Relational databases\n\nBefore learning the SQL syntax, it's important to have a model for what a relational database actually is. A relational database represents a collection of related (two-dimensional) tables. Each of the tables are similar to an Excel spreadsheet, with a fixed number of named columns (the attributes or properties of the table) and any number of rows of data.\n\nFor example, if the Department of Motor Vehicles had a database, you might find a table containing all the known vehicles that people in the state are driving. This table might need to store the model name, type, number of wheels, and number of doors of each vehicle for example.  Table: Vehicles\n\n| Id | Make/Model | # Wheels | # Doors | Type |\n| --- | --- | --- | --- | --- |\n| 1 | Ford Focus | 4 | 4 | Sedan |\n| 2 | Tesla Roadster | 4 | 2 | Sports |\n| 3 | Kawakasi Ninja | 2 | 0 | Motorcycle |\n| 4 | McLaren Formula 1 | 4 | 0 | Race |\n| 5 | Tesla S | 4 | 4 | Sedan |\n\nIn such a database, you might find additional related tables containing information such as a list of all registered drivers in the state, the types of driving licenses that can be granted, or even driving violations for each driver.\n\nBy learning SQL, the goal is to learn how to answer specific questions about this data, like *\"What types of vehicles are on the road have less than four wheels?\"*, or *\"How many models of cars does Tesla produce?\"*, to help us make better decisions down the road.\n\n## About the lessons\n\nSince most users will be learning SQL to interact with an existing database, the lessons begin by introducing you to the various parts of an SQL query. The later lessons will then show you how to alter a table (or schema) and create new tables from scratch.\n\n- Official Reference: [Sqlbolt — What is SQL?](https://sqlbolt.com/lesson/introduction)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
         }
       ],
       "codeExamples": [
@@ -821,7 +686,352 @@
       "scenario": "Database automation",
       "_sourceFile": "sql-interactive.json",
       "_moduleTitle": "Module 10: SQL Engineering, Reliability & Projects",
-      "practiceProblems": []
+      "practiceProblems": [],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "DROP View in SQL Dropping a view removes only the view definition, not the actual data stored in the base tables. This makes it safe to delete views without affecting the original tables or their contents. The DROP VIEW ...",
+        "content": "## DROP View in SQL\n\nDropping a view removes only the view definition, not the actual data stored in the base tables. This makes it safe to delete views without affecting the original tables or their contents. The DROP VIEW command is commonly used when:\n\n- Remove unnecessary views to improve performance.\n- Delete unused views to prevent unwanted data exposure.\n- Maintain only required views for easier database management.\n\n### Syntax\n\n```sql\nDROP VIEW view_name ;\n```\n\n- DROP VIEW: Removes an existing view from the database.\n- view_name : The name of the view that you want to delete.\n\n## Example: Implementation of DROP VIEW\n\nThis example shows creating a view first and then deleting it using the DROP VIEW command to remove the view definition from the database.\n\n### Creating Views\n\nThe employees table stores employee details. CREATE VIEW helps display specific data in a simplified format.\n\n### View for High salary employees\n\nThe high_salary_employees view filters the employees table to show only employees with a salary above 50,000, returning id, name , position, salary, and department.\n\nQuery:\n```sql\nCREATE VIEW high_salary_employees AS \nSELECT * FROM employees WHERE salary > 50000;\n```\n\nOutput:\n\n### View for Developers\n\nThe developers view displays employees whose Position contains the word \"Developer\". It returns the name , position, and department of employees working in development-related roles.\n\nQuery:\n```sql\nCREATE VIEW developers AS\nSELECT name , position, department FROM employees WHERE Position LIKE '%Developer%';\n```\n\nOutput:\n\n### View for employees in IT Department\n\nThe IT employees view displays employees who belong to the IT department. It retrieves all employee details, making it easier to access and manage IT-related employee data.\n\nQuery:\n```sql\nCREATE VIEW it_employees AS\nSELECT * FROM employees WHERE department = 'IT';\n```\n\nOutput:\n\nQuery: To check the Created Views\n```sql\nSELECT table_schema,\n       table_name AS available_views\nFROM information_schema.views\nWHERE table_schema = 'gfg';\n```\n\nTo confirm that our views are created we can use the query mentioned above it will show us so our the views that we have created in form of table something like this:\n\n## Deleting a View\n\nWhen a view is no longer required, it can be removed using the DROP VIEW statement. For example, the high_salary_employees and it_employees views can be deleted using the DROP VIEW command.\n\nQuery:\n```sql\nDROP VIEW high_salary_employees;\nDROP VIEW it_employees;\n```\n\n### Verifying the Deletion\n\nTo confirm the views have been successfully deleted, we can run the following query again. The high_salary_employees and it_employees views should no longer appear in the result.\n```sql\nSELECT table_schema,\n       table_name AS available_views\nFROM information_schema.views\nWHERE table_schema = 'gfg';\n```\n\nOutput:\n\n---\n\n---\n\n## Rename View in SQL\n\nThe RENAME VIEW operation is used to change the name of an existing view without affecting its structure or data. It helps assign a more meaningful name to the view while keeping its contents unchanged.\n\nSyntax:\n```sql\nEXEC sp_rename 'old_view_name', 'new_view_name';\n```\n\nExplanation:\n\n- sp_rename: Renames an existing view.\n- old_view_name: Current name of the view.\n- new_view_name: New name assigned to the view.\n\n## Example: Renaming a View in SQL Server\n\nConsider the Sales table containing product_id and quantity columns. We will first create a view based on this table and then rename it. Here, product_id identifies the product, while quantity represents the number of units sold.Sales Table\n\n### Create the sales_report View\n\nThe view sales_report aggregates the total quantity of each product from the Sales table.\n\nQuery:\n```sql\nCREATE VIEW sales_report AS\nSELECT product_id, SUM(quantity) AS total_quantity\nFROM Sales\nGROUP BY product_id;\n\nSELECT * FROM sales_report;\n```\n\nOutput:sales_report\n\n### Rename the sales_report View\n\nWe rename the sales_report view to monthly_sales_report using the sp_rename stored procedure in SQL Server.\n\nQuery:\n```sql\nEXEC sp_rename 'sales_report', 'monthly_sales_report';\n```\n\n### Verification\n\nTo verify that the view was successfully renamed, we query the newly named view.\n\nQuery:\n```sql\nselect * from monthly_sales_report;\n```\n\nOutput:monthly_sales_report\n\n### Advantages of Renaming Views\n\n- Adaptability: Update view names to reflect changing business logic.\n- Consistency: Aligns object names with naming standards.\n- Clarity: Improves schema readability and understanding.\n- Dependency Safety: Keeps stored procedures and permissions intact.\n- Efficiency: Saves time compared to dropping and recreating views.\n\n---\n\nA view is a named query stored in the database schema. It can present a stable reporting interface without copying the underlying rows. Triggers are stored programs that run automatically when specified INSERT, UPDATE, or DELETE events occur.\n\nSQLite supports both views and triggers.\n\nA view normally exposes query results, not a separate copy of the data.\n\nDo not assume every DBMS handles updatable views or trigger syntax identically.\n\n---\n\n## What is SQL?\n\nIntroduction to SQL\n\nWelcome to SQLBolt, a series of interactive lessons and exercises designed to help you quickly learn SQL right in your browser.\n\n## What is SQL?\n\nSQL, or Structured Query Language, is a language designed to allow both technical and non-technical users to query, manipulate, and transform data from a relational database. And due to its simplicity, SQL databases provide safe and scalable storage for millions of websites and mobile applications.  Did you know?"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m10-views-indexes-query-optimization",
+    "title": "Module Assessment: Views, Indexes & Query Optimization",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Database Concepts & Querying MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-sql-08-q1",
+          "question": "Which statement creates an index?",
+          "options": [
+            "CREATE INDEX",
+            "CREATE KEY",
+            "ADD INDEX TO",
+            "INDEX TABLE"
+          ],
+          "correctAnswer": 0,
+          "explanation": "CREATE INDEX defines an index object.",
+          "tags": [
+            "Indexes & EXPLAIN QUERY PLAN"
+          ]
+        },
+        {
+          "questionId": "msa-sql-08-q2",
+          "question": "What should you inspect with EXPLAIN QUERY PLAN?",
+          "options": [
+            "How SQLite plans to access data",
+            "The exact final rows only",
+            "The database password",
+            "Table formatting"
+          ],
+          "correctAnswer": 0,
+          "explanation": "CREATE INDEX defines an index object.",
+          "tags": [
+            "Indexes & EXPLAIN QUERY PLAN"
+          ]
+        },
+        {
+          "questionId": "msa-sql-08-q3",
+          "question": "What is the need for our query to execute successfully on an existing view?",
+          "options": [
+            "The specified table must contain data.",
+            "We must have a SELECT privilege on the view.",
+            "We should have a SELECT privilege only on the specified table.",
+            "The specified table must be in the same database or schema."
+          ],
+          "correctAnswer": 1,
+          "explanation": "It is required to have a SELECT privilege to query on the existing view. Hence option B is the right choice.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-08-q4",
+          "question": "Which statement creates a view?",
+          "options": [
+            "CREATE VIEW",
+            "SAVE VIEW",
+            "CREATE QUERY",
+            "CREATE REPORT"
+          ],
+          "correctAnswer": 0,
+          "explanation": "CREATE VIEW stores a named SELECT definition.",
+          "tags": [
+            "Views & Triggers"
+          ]
+        },
+        {
+          "questionId": "msa-sql-08-q5",
+          "question": "What event can fire an AFTER INSERT trigger?",
+          "options": [
+            "An insert operation",
+            "A SELECT only",
+            "A database restart",
+            "A comment"
+          ],
+          "correctAnswer": 0,
+          "explanation": "CREATE VIEW stores a named SELECT definition.",
+          "tags": [
+            "Views & Triggers"
+          ]
+        },
+        {
+          "questionId": "msa-sql-08-q6",
+          "question": "What is the result of this query?\n\n```sql\nSELECT 123+'abc' AS Result;\n```",
+          "options": [
+            "123abc",
+            "123'abc'",
+            "'123abc'",
+            "error > Conversion failed when converting the varchar value 'abc' to data type int."
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: error > Conversion failed when converting the varchar value 'abc' to data type int.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-08-q7",
+          "question": "Given the table below , which query shows How many students are in each department ?\n\n![T-SQL-Q55](images/Q55.jpg)",
+          "options": [
+            "Select Department, COUNT(\\*) FROM Students GROUP BY Department;",
+            "SELECT COUNT(\\*) FROM Students;",
+            "SELECT Student BY Department;",
+            "SELECT COUNT(\\*) FROM Students ORDER BY Department;"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: Select Department, COUNT(\\*) FROM Students GROUP BY Department;",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-08-q8",
+          "question": "How many types of parameters are there in the stored procedure?",
+          "options": [
+            "3",
+            "2",
+            "4",
+            "5"
+          ],
+          "correctAnswer": 0,
+          "explanation": "There are three types of parameters in the stored procedure: IN, OUT, IN OUT.",
+          "tags": [
+            "transact-sql-t-sql-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-sql-08-q9",
+          "question": "How many types of indexes does SQL provide?",
+          "options": [
+            "3",
+            "4",
+            "2",
+            "5"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Two types of indexing are there in SQL: Clustered and Non-clustered.",
+          "tags": [
+            "transact-sql-t-sql-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-sql-08-q10",
+          "question": "Which type of index is kept in one place and table data is stored in another place?",
+          "options": [
+            "Clustered",
+            "Non-clustered.",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Non-Clustered type of index is kept in one place and table data is stored in another place.",
+          "tags": [
+            "transact-sql-t-sql-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-sql-08-q11",
+          "question": "Typically, a single disk file contains the entire SQL database, including ____ and views.",
+          "options": [
+            "Tables",
+            "Indices",
+            "Triggers",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Typically, a single disk file contains the entire SQL database, including tables, indices, triggers, and views.",
+          "tags": [
+            "sqlite-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-sql-08-q12",
+          "question": "SQL Views are also known as",
+          "options": [
+            "Simple tables",
+            "Virtual tables",
+            "Complex tables",
+            "Actual Tables"
+          ],
+          "correctAnswer": 1,
+          "explanation": "A view is also known as a virtual table because it contains rows and columns similar to a real table. It shows the table interface but cannot be stored in a database.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-08-q13",
+          "question": "_______ clause creates temporary relation for the query on which it is defined.",
+          "options": [
+            "WITH",
+            "FROM",
+            "WHERE",
+            "SELECT"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The WITH clause in SQL allows us to provide a sub-query block, a name that can be referenced in several places within the main query. It is used for defining a temporary relation whose definition is available by the query in which the WITH clause is associated.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-08-q14",
+          "question": "Which statement is true regarding routines and triggers?",
+          "options": [
+            "Both run automatically.",
+            "Both are stored in the database.",
+            "Both consist of procedural code.",
+            "Both have to be called to operate."
+          ],
+          "correctAnswer": 2,
+          "explanation": "Routines, also known as subroutines, are the group of multiple commands that can be called whenever required. Triggers are a special type of stored procedure containing a set of SQL statements that will be fired automatically whenever any database event occurs. It always resides in the system catalog. So option C is the correct choice.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-08-q15",
+          "question": "What is the advantage of the clustered index?",
+          "options": [
+            "It is fast to update the records.",
+            "It does not need extra work for SQL queries.",
+            "It minimizes the page transfer and maximizes the cache hits.",
+            "None of the above is correct."
+          ],
+          "correctAnswer": 2,
+          "explanation": "A clustered index is actually a table where the data is stored in rows. It stores data in only one way based on the key values. It helps us to store data and indexes simultaneously but takes a long time to update the records. They are scan and index seek that minimizes the page transfer and maximizes the cache hits. Hence option C is the correct choice.",
+          "tags": [
+            "sql"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Database Query & Design Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "PLSQL38",
+          "questionId": "PLSQL38",
+          "title": "Trigger events",
+          "difficulty": "Easy",
+          "description": "Trigger events define the specific database operations that can cause a trigger to fire (i.e., execute). \\\nIn PL/SQL, triggers can be associated with three main types of events: `INSERT`, `UPDATE`, and `DELETE`. \n\nUse cases for each event\n- `UPDATE`\n   - Validating or enforcing constraints on updated data.\n   - Logging changes made to records.\n   - Triggering additional actions based on updates.\n- `INSERT` / `DELETE`\n   - Cascading deletions to related tables.\n   - Auditing or logging activities\n   - Enforcing business rules for new data / data to be deleted\n\nCheck some such rules built in in the triggers populated in the IDE.",
+          "problemStatement": "Trigger events define the specific database operations that can cause a trigger to fire (i.e., execute). \\\nIn PL/SQL, triggers can be associated with three main types of events: `INSERT`, `UPDATE`, and `DELETE`. \n\nUse cases for each event\n- `UPDATE`\n   - Validating or enforcing constraints on updated data.\n   - Logging changes made to records.\n   - Triggering additional actions based on updates.\n- `INSERT` / `DELETE`\n   - Cascading deletions to related tables.\n   - Auditing or logging activities\n   - Enforcing business rules for new data / data to be deleted\n\nCheck some such rules built in in the triggers populated in the IDE.",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n    - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n    - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your C++ code here\n    return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    // Write your Go code here\n}",
+            "Rust": "fn main() {\n    // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n    static void Main() {\n        // Write your C# code here\n    }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "PLSQL39",
+          "questionId": "PLSQL39",
+          "title": "Practice problem - Trigger to prevent updates",
+          "difficulty": "Easy",
+          "description": "We have an `employees` table with columns `emp_id`, `emp_name` and `salary`.\n\nWe have create a trigger `prevent_update_admin_102`, we're using a `BEFORE UPDATE` trigger that fires for each row being updated in the `employees` table. \\\nIt checks if the old `emp_id` (i.e., the employee id before the update) is `102`, and if so, raises an application error with the specified message, preventing the update. \n\n### Task\nWrite an `Update` query which tries to update the `emp_id` 102 with the following values\n- Set emp_name = 'Hrishi'\n- Set salary = 65000",
+          "problemStatement": "We have an `employees` table with columns `emp_id`, `emp_name` and `salary`.\n\nWe have create a trigger `prevent_update_admin_102`, we're using a `BEFORE UPDATE` trigger that fires for each row being updated in the `employees` table. \\\nIt checks if the old `emp_id` (i.e., the employee id before the update) is `102`, and if so, raises an application error with the specified message, preventing the update. \n\n### Task\nWrite an `Update` query which tries to update the `emp_id` 102 with the following values\n- Set emp_name = 'Hrishi'\n- Set salary = 65000",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n    - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n    - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your C++ code here\n    return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    // Write your Go code here\n}",
+            "Rust": "fn main() {\n    // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n    static void Main() {\n        // Write your C# code here\n    }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "PLSQL40",
+          "questionId": "PLSQL40",
+          "title": "Practice problem - Trigger to Null values",
+          "difficulty": "Easy",
+          "description": "We have an `employees` table with columns `emp_id`, `emp_name`, `department` and `salary`.\n\n### Task\nWrite a trigger `ensure_department_not_null` to ensure that department column does not contain null values.\n- If the `department` value is NULL, then you should `RAISE_APPLICATION_ERROR(-20001, 'Department cannot be NULL')`\n\nUpdate the code in the IDE.",
+          "problemStatement": "We have an `employees` table with columns `emp_id`, `emp_name`, `department` and `salary`.\n\n### Task\nWrite a trigger `ensure_department_not_null` to ensure that department column does not contain null values.\n- If the `department` value is NULL, then you should `RAISE_APPLICATION_ERROR(-20001, 'Department cannot be NULL')`\n\nUpdate the code in the IDE.",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n    - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n    - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your C++ code here\n    return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    // Write your Go code here\n}",
+            "Rust": "fn main() {\n    // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n    static void Main() {\n        // Write your C# code here\n    }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        }
+      ]
+    }
+  }
 }

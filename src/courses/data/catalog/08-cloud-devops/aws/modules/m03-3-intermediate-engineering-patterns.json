@@ -13,16 +13,22 @@
       "order": 1,
       "seriesId": "core",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 3. Intermediate Engineering Patterns.",
-        "content": "### Understanding 3. Intermediate Engineering Patterns\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **3. Intermediate Engineering Patterns**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "16 mins",
+        "summary": "AWS EBS (Elastic Block Store) Snapshot EBS Snapshots are point-in-time, incremental backups of Amazon EBS volumes. While EBS volumes are locked to a specific Availability Zone, their snapshots are stored redundantly on A...",
+        "content": "## AWS EBS (Elastic Block Store) Snapshot\n\nEBS Snapshots are point-in-time, incremental backups of Amazon EBS volumes. While EBS volumes are locked to a specific Availability Zone, their snapshots are stored redundantly on Amazon S3 across an entire AWS Region, making them highly available and key to disaster recovery.\n\n### Incremental Snapshot Backup Model\n\nEBS Snapshots utilize an incremental block storage model to save costs and reduce backup time:\n\n- Initial Backup: The first snapshot of a volume is a full copy of all data blocks currently written on the volume.\n- Subsequent Backups: Any subsequent snapshot of the same volume only copies data blocks that have changed since the preceding backup.\n- Self-Managing Chains: When you delete a snapshot, only the data blocks unique to that specific snapshot are removed. Blocks referenced by newer or older snapshots in the chain are preserved automatically.\n\n![volume_1_15_gib_](/seed-contents/devops-images/gfg-aws-cb4c10c706fc.webp)\n\n### EBS Snapshot Storage Tiers and Performance\n\nAWS offers three snapshot storage tiers to balance restore speed against cost-efficiency:\n\n- Standard Tier: The default tier for all snapshots. Restores and boots volumes in minutes, designed for active, short-term backups.\n- EBS Snapshot Archive: A low-cost archival tier offering up to 75% savings for compliance snapshots. It requires a minimum retention of 90 days, and retrieval back to the standard tier takes up to 24 hours.\n- Fast Snapshot Restore (FSR): Eliminates the initial S3 block-pull latency (\"warming up\") of newly restored volumes. FSR-enabled snapshots deliver maximum provisioned volume performance instantly.\n\n---\n\n### AWS Data Lifecycle Manager (DLM)\n\nAWS Data Lifecycle Manager (DLM) automates the scheduling, creation, retention, and deletion of EBS snapshots:\n\n- Targeting: Targets specific resources using resource tags (e.g., Backup=True).\n- Automated Retention: Retains snapshots on precise hourly, daily, or weekly schedules and deletes expired ones automatically.\n- Cross-Region Automation: Copies snapshots to distant AWS Regions automatically to safeguard workloads during region-wide outages.\n\n### Snapshot Sharing and Security\n\nEBS snapshots can be shared securely across different AWS accounts under strict security guardrails:\n\n- Direct Mounting: Authorized accounts can directly create an EBS volume from an unencrypted shared snapshot.\n- Encrypted Snapshot Sharing: To share an encrypted snapshot, the owner must share the custom AWS KMS key used to encrypt the snapshot alongside the snapshot itself.\n- Copy Requirement: Before modifying or re-encrypting a shared snapshot, the recipient must first copy it locally into their own AWS account.\n\n---\n\n## Creating an Amazon EBS Snapshot\n\nFollow these steps to manually capture and verify point-in-time snapshots of an EBS volume within the AWS Management Console:\n\nStep 1:\n\n- Go to the EC2 Dashboard and select Volumes under the Elastic Block Store section.\n- Select the EBS volume for which you want to create a snapshot.\n\n![Screenshot-2026-06-05-162406](/seed-contents/devops-images/gfg-aws-92c0210e5405.png)\n\nStep 2:\n\n- Click on the Actions button and select Create Snapshot.\n\n![Screenshot-2026-06-05-162521](/seed-contents/devops-images/gfg-aws-5018b8bc99c8.png)\n\nStep 3:\n\n- Enter a snapshot name or description. You can also add tags if required.\n- Then click on Create Snapshot.\n\n![Screenshot-2026-06-05-162703](/seed-contents/devops-images/gfg-aws-1794f32c4c67.png)\n\nStep 4:\n\n- Go to the Snapshots section under Elastic Block Store to check the snapshot status.\n- The status changes from Pending to Completed once the snapshot is ready.\n\n![Screenshot-2026-06-05-162949](/seed-contents/devops-images/gfg-aws-7c54de99d440.png)\n\n---\n\n---\n\n## How to Create Cloudfront Distribution in AWS for S3 Bucket ?\n\nAWS CloudFront is a highly secure and fast Content Delivery Network (CDN) service that delivers data, videos, applications, and APIs globally with low latency. Serving static assets directly from Amazon S3 through CloudFront improves application loading speeds and reduces hosting costs.\n\n- Accelerates asset delivery by serving content from edge locations physically closer to users.\n- Restricts direct S3 bucket access, ensuring assets are accessed securely only through CloudFront.\n- Easily handles sudden traffic spikes by caching static web content across AWS edge servers.\n- Supports secure HTTPS connections with custom domain names using AWS Certificate Manager (ACM).\n- Lowers AWS data transfer out (DTO) egress costs compared to serving assets directly from Amazon S3.\n\n## Key Terminologies\n\n- CloudFront: A global web service that speeds up the distribution of static and dynamic web content to end-users using a network of edge locations.\n- Distribution: A link between an origin server (like S3 or an EC2 instance) and a domain name that CloudFront uses to identify how content is routed.\n- S3 Bucket: An object storage service in AWS used to store web files, documents, images, and videos in container-like directories.\n- Origin Access Control (OAC): A secure connection mechanism that allows CloudFront to read private S3 bucket objects without exposing them to the public.\n\n## Create a CloudFront Distribution in AWS for S3 Bucket\n\nStep 1: Create an S3 Bucket\n\n- Open the AWS Management Console.\n- Go to the S3 service.\n- Click Create Bucket.\n\n![Screenshot-2026-06-08-091623](/seed-contents/devops-images/gfg-aws-e3a18f083a60.png)\n\nStep 2: Configure the Bucket\n\n- Enter a globally unique bucket name\n- Keep Block All Public Access enabled to secure your files.\n- Click Create bucket\n\n![Screenshot-2026-06-08-091942](/seed-contents/devops-images/gfg-aws-3b95f84dfe01.png)\n\nStep 3: Upload Static Files"
       },
       "examples": [
         {
-          "exampleId": "ex-aws-03-1",
-          "title": "Canonical 3. Intermediate Engineering Patterns Implementation",
-          "explanation": "Step-by-step walk-through of the standard pattern.",
-          "code": "// 3. Intermediate Engineering Patterns Pattern Template\nfunction solvePattern() {\n  // 1. Initialize pointers & state\n  // 2. Traverse structure invariant\n  // 3. Return verified result\n  return true;\n}"
+          "exampleId": "ex-top-aws-03-01-1",
+          "title": "How to Create Cloudfront Distribution in AWS for S3  (Example 1)",
+          "explanation": "Applied aws engineering pattern for 3. Intermediate Engineering Patterns.",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n    <head>\n        <meta charset=\"UTF-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n        <title>AWS Page</title>\n        <style>\n            .container {\n                display: flex;\n                justify-content: center;\n                align-items: center;\n                flex-direction: column;\n                font-family: Arial, sans-serif;\n            }\n        </style>\n    </head>\n    <body>\n        <main class=\"container\">\n            <div>\n                <h1>Hello, GeeksforGeeks</h1>\n            </div>\n            <div>\n                <p>I am learning AWS</p>\n            </div>\n        </main>\n    </body>\n</html>"
+        },
+        {
+          "exampleId": "ex-top-aws-03-01-2",
+          "title": "How to Create Cloudfront Distribution in AWS for S3  (Example 2)",
+          "explanation": "Applied aws engineering pattern for 3. Intermediate Engineering Patterns.",
+          "code": "{\n    \"Version\": \"2012-10-17\",\n    \"Statement\": [\n        {\n            \"Sid\": \"AllowCloudFrontServicePrincipalReadOnly\",\n            \"Effect\": \"Allow\",\n            \"Principal\": {\n                \"Service\": \"cloudfront.amazonaws.com\"\n            },\n            \"Action\": \"s3:GetObject\",\n            \"Resource\": \"arn:aws:s3:::YOUR-BUCKET-NAME/*\",\n            \"Condition\": {\n                \"StringEquals\": {\n                    \"AWS:SourceArn\": \"arn:aws:cloudfront::YOUR-ACCOUNT-ID:distribution/YOUR-DISTRIBUTION-ID\"\n                }\n            }\n        }\n    ]\n}"
         }
       ],
       "practiceProblems": [
@@ -67,7 +73,97 @@
       "skillTracking": {
         "key": "AWS.3-INTERMEDIATE-ENGINEERING-PATTERNS",
         "competency": "core"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-aws-03-01-p1",
+          "title": "AWS EBS (Elastic Block Store) Snapshot",
+          "content": "## AWS EBS (Elastic Block Store) Snapshot\n\nEBS Snapshots are point-in-time, incremental backups of Amazon EBS volumes. While EBS volumes are locked to a specific Availability Zone, their snapshots are stored redundantly on Amazon S3 across an entire AWS Region, making them highly available and key to disaster recovery.\n\n### Incremental Snapshot Backup Model\n\nEBS Snapshots utilize an incremental block storage model to save costs and reduce backup time:\n\n- Initial Backup: The first snapshot of a volume is a full copy of all data blocks currently written on the volume.\n- Subsequent Backups: Any subsequent snapshot of the same volume only copies data blocks that have changed since the preceding backup.\n- Self-Managing Chains: When you delete a snapshot, only the data blocks unique to that specific snapshot are removed. Blocks referenced by newer or older snapshots in the chain are preserved automatically.\n\n![volume_1_15_gib_](/seed-contents/devops-images/gfg-aws-cb4c10c706fc.webp)\n\n### EBS Snapshot Storage Tiers and Performance\n\nAWS offers three snapshot storage tiers to balance restore speed against cost-efficiency:\n\n- Standard Tier: The default tier for all snapshots. Restores and boots volumes in minutes, designed for active, short-term backups.\n- EBS Snapshot Archive: A low-cost archival tier offering up to 75% savings for compliance snapshots. It requires a minimum retention of 90 days, and retrieval back to the standard tier takes up to 24 hours.\n- Fast Snapshot Restore (FSR): Eliminates the initial S3 block-pull latency (\"warming up\") of newly restored volumes. FSR-enabled snapshots deliver maximum provisioned volume performance instantly.",
+          "checkpoint": {
+            "checkpointId": "cp-top-aws-03-01-1",
+            "title": "Concept Check: 3. Intermediate Engineering Patterns",
+            "question": "Your company has on-premise servers with an existing onsite backup solution that also replicates backups to another campus on the other side of the country with its own on-site backup solution. You have been asked to create a third level of redundancy by also storing these backups in the cloud. In the event of a primary and secondary backup failure, your boss wants to know that the cloud backups can be accessible as fast as possible to reduce downtime during the recovery. What S3 storage class do you recommend for cost and performance?",
+            "options": [
+              {
+                "id": "A",
+                "text": "S3 Standard"
+              },
+              {
+                "id": "B",
+                "text": "S3 Intelligent-Tiering"
+              },
+              {
+                "id": "C",
+                "text": "S3 Glacier"
+              },
+              {
+                "id": "D",
+                "text": "S3 One Zone-Infrequent Access"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Correct answer: S3 One Zone-Infrequent Access"
+          }
+        },
+        {
+          "pageId": "top-aws-03-01-p2",
+          "title": "AWS Data Lifecycle Manager (DLM)",
+          "content": "### AWS Data Lifecycle Manager (DLM)\n\nAWS Data Lifecycle Manager (DLM) automates the scheduling, creation, retention, and deletion of EBS snapshots:\n\n- Targeting: Targets specific resources using resource tags (e.g., Backup=True).\n- Automated Retention: Retains snapshots on precise hourly, daily, or weekly schedules and deletes expired ones automatically.\n- Cross-Region Automation: Copies snapshots to distant AWS Regions automatically to safeguard workloads during region-wide outages.\n\n### Snapshot Sharing and Security\n\nEBS snapshots can be shared securely across different AWS accounts under strict security guardrails:\n\n- Direct Mounting: Authorized accounts can directly create an EBS volume from an unencrypted shared snapshot.\n- Encrypted Snapshot Sharing: To share an encrypted snapshot, the owner must share the custom AWS KMS key used to encrypt the snapshot alongside the snapshot itself.\n- Copy Requirement: Before modifying or re-encrypting a shared snapshot, the recipient must first copy it locally into their own AWS account.",
+          "checkpoint": {
+            "checkpointId": "cp-top-aws-03-01-2",
+            "title": "Concept Check: 3. Intermediate Engineering Patterns",
+            "question": "What is the benefits of using S3 Glacier for storage?",
+            "options": [
+              {
+                "id": "A",
+                "text": "granual fetching"
+              },
+              {
+                "id": "B",
+                "text": "cross-region caching"
+              },
+              {
+                "id": "C",
+                "text": "speed of access"
+              },
+              {
+                "id": "D",
+                "text": "cost"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Correct answer: cost"
+          }
+        },
+        {
+          "pageId": "top-aws-03-01-p3",
+          "title": "Creating an Amazon EBS Snapshot",
+          "content": "## Creating an Amazon EBS Snapshot\n\nFollow these steps to manually capture and verify point-in-time snapshots of an EBS volume within the AWS Management Console:\n\nStep 1:\n\n- Go to the EC2 Dashboard and select Volumes under the Elastic Block Store section.\n- Select the EBS volume for which you want to create a snapshot.\n\n![Screenshot-2026-06-05-162406](/seed-contents/devops-images/gfg-aws-92c0210e5405.png)\n\nStep 2:\n\n- Click on the Actions button and select Create Snapshot.\n\n![Screenshot-2026-06-05-162521](/seed-contents/devops-images/gfg-aws-5018b8bc99c8.png)\n\nStep 3:\n\n- Enter a snapshot name or description. You can also add tags if required.\n- Then click on Create Snapshot.\n\n![Screenshot-2026-06-05-162703](/seed-contents/devops-images/gfg-aws-1794f32c4c67.png)\n\nStep 4:\n\n- Go to the Snapshots section under Elastic Block Store to check the snapshot status.\n- The status changes from Pending to Completed once the snapshot is ready.\n\n![Screenshot-2026-06-05-162949](/seed-contents/devops-images/gfg-aws-7c54de99d440.png)\n\n---"
+        },
+        {
+          "pageId": "top-aws-03-01-p4",
+          "title": "How to Create Cloudfront Distribution in AWS for S3 Bucket ?",
+          "content": "## How to Create Cloudfront Distribution in AWS for S3 Bucket ?\n\nAWS CloudFront is a highly secure and fast Content Delivery Network (CDN) service that delivers data, videos, applications, and APIs globally with low latency. Serving static assets directly from Amazon S3 through CloudFront improves application loading speeds and reduces hosting costs.\n\n- Accelerates asset delivery by serving content from edge locations physically closer to users.\n- Restricts direct S3 bucket access, ensuring assets are accessed securely only through CloudFront.\n- Easily handles sudden traffic spikes by caching static web content across AWS edge servers.\n- Supports secure HTTPS connections with custom domain names using AWS Certificate Manager (ACM).\n- Lowers AWS data transfer out (DTO) egress costs compared to serving assets directly from Amazon S3.\n\n## Key Terminologies\n\n- CloudFront: A global web service that speeds up the distribution of static and dynamic web content to end-users using a network of edge locations.\n- Distribution: A link between an origin server (like S3 or an EC2 instance) and a domain name that CloudFront uses to identify how content is routed.\n- S3 Bucket: An object storage service in AWS used to store web files, documents, images, and videos in container-like directories.\n- Origin Access Control (OAC): A secure connection mechanism that allows CloudFront to read private S3 bucket objects without exposing them to the public.\n\n## Create a CloudFront Distribution in AWS for S3 Bucket\n\nStep 1: Create an S3 Bucket\n\n- Open the AWS Management Console.\n- Go to the S3 service.\n- Click Create Bucket.\n\n![Screenshot-2026-06-08-091623](/seed-contents/devops-images/gfg-aws-e3a18f083a60.png)\n\nStep 2: Configure the Bucket\n\n- Enter a globally unique bucket name\n- Keep Block All Public Access enabled to secure your files.\n- Click Create bucket\n\n![Screenshot-2026-06-08-091942](/seed-contents/devops-images/gfg-aws-3b95f84dfe01.png)\n\nStep 3: Upload Static Files\n\n- Upload this index.html file\n```bash\n<!DOCTYPE html>\n<html lang=\"en\">\n    <head>\n        <meta charset=\"UTF-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n        <title>AWS Page</title>\n        <style>\n            .container {\n                display: flex;\n                justify-content: center;\n                align-items: center;\n                flex-direction: column;\n                font-family: Arial, sans-serif;\n            }\n        </style>\n    </head>\n    <body>\n        <main class=\"container\">\n            <div>\n                <h1>Hello, GeeksforGeeks</h1>\n            </div>\n            <div>\n                <p>I am learning AWS</p>\n            </div>\n        </main>\n    </body>\n</html>\n```\n\n` [/GFGTABS]\n\n- Once you drag and drop files and complete the upload process, the status page will show a successful confirmation.\n\n![Screenshot-2026-06-08-092854](/seed-contents/devops-images/gfg-aws-c114130f5702.png)\n\n Step 4: Create Origin Access Control\n\n- Go to AWS Management Console\n- Search for CloudFront\n- Open the CloudFront dashboard\n- Click Create Distribution\n\n![Screenshot-2026-06-08-093908](/seed-contents/devops-images/gfg-aws-c20303ee8ac6.png)\n\n- Enable Allow private S3 bucket access to CloudFront - Recommended\n- AWS automatically creates and configures Origin Access Control (OAC)\n- Select Use recommended origin settings\n- Select Use recommended cache settings\n- Enable Use monitor mode in the Security section\n- Review all settings\n- Click Create Distribution to deploy CloudFront\n\n![Screenshot-2026-06-08-094615](/seed-contents/devops-images/gfg-aws-682e5181607a.png)\n\nStep 5: Add the CloudFront Bucket Policy to S3"
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-aws-03-01-1",
+          "language": "bash",
+          "label": "Bash",
+          "title": "How to Create Cloudfront Distribution in AWS for S3  (Example 1)",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n    <head>\n        <meta charset=\"UTF-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n        <title>AWS Page</title>\n        <style>\n            .container {\n                display: flex;\n                justify-content: center;\n                align-items: center;\n                flex-direction: column;\n                font-family: Arial, sans-serif;\n            }\n        </style>\n    </head>\n    <body>\n        <main class=\"container\">\n            <div>\n                <h1>Hello, GeeksforGeeks</h1>\n            </div>\n            <div>\n                <p>I am learning AWS</p>\n            </div>\n        </main>\n    </body>\n</html>"
+        },
+        {
+          "exampleId": "ex-top-aws-03-01-2",
+          "language": "json",
+          "label": "JSON",
+          "title": "How to Create Cloudfront Distribution in AWS for S3  (Example 2)",
+          "code": "{\n    \"Version\": \"2012-10-17\",\n    \"Statement\": [\n        {\n            \"Sid\": \"AllowCloudFrontServicePrincipalReadOnly\",\n            \"Effect\": \"Allow\",\n            \"Principal\": {\n                \"Service\": \"cloudfront.amazonaws.com\"\n            },\n            \"Action\": \"s3:GetObject\",\n            \"Resource\": \"arn:aws:s3:::YOUR-BUCKET-NAME/*\",\n            \"Condition\": {\n                \"StringEquals\": {\n                    \"AWS:SourceArn\": \"arn:aws:cloudfront::YOUR-ACCOUNT-ID:distribution/YOUR-DISTRIBUTION-ID\"\n                }\n            }\n        }\n    ]\n}"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +171,314 @@
     "title": "3. Intermediate Engineering Patterns Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Cloud, Containers & DevOps MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-aws-03-q1",
+          "question": "Your company has on-premise servers with an existing onsite backup solution that also replicates backups to another campus on the other side of the country with its own on-site backup solution. You have been asked to create a third level of redundancy by also storing these backups in the cloud. In the event of a primary and secondary backup failure, your boss wants to know that the cloud backups can be accessible as fast as possible to reduce downtime during the recovery. What S3 storage class do you recommend for cost and performance?",
+          "options": [
+            "S3 Standard",
+            "S3 Intelligent-Tiering",
+            "S3 Glacier",
+            "S3 One Zone-Infrequent Access"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: S3 One Zone-Infrequent Access",
+          "tags": [
+            "aws"
+          ]
+        },
+        {
+          "questionId": "msa-aws-03-q2",
+          "question": "What is the benefits of using S3 Glacier for storage?",
+          "options": [
+            "granual fetching",
+            "cross-region caching",
+            "speed of access",
+            "cost"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: cost",
+          "tags": [
+            "aws"
+          ]
+        },
+        {
+          "questionId": "msa-aws-03-q3",
+          "question": "What capacity of files can you store in S3?",
+          "options": [
+            "0 bytes- 100 TB",
+            "0 bytes -50 TB",
+            "0 bytes -5 TB",
+            "0 bytes -25 TB"
+          ],
+          "correctAnswer": 2,
+          "explanation": "In S3, the individual size of the file should be from 0 bytes to 5 TB.",
+          "tags": [
+            "aws"
+          ]
+        },
+        {
+          "questionId": "msa-aws-03-q4",
+          "question": "Does s3 have unlimited data storage?",
+          "options": [
+            "Yes",
+            "No",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Yes, S3 has unlimited data storage.",
+          "tags": [
+            "aws"
+          ]
+        },
+        {
+          "questionId": "msa-aws-03-q5",
+          "question": "How many types of storage classes does the S3 contain?",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "correctAnswer": 3,
+          "explanation": "S3 contains four storage classes. They are as follows:",
+          "tags": [
+            "aws"
+          ]
+        },
+        {
+          "questionId": "msa-aws-03-q6",
+          "question": "Among the four s3 storage classes, which storage class stores the data redundantly across multiple devices?",
+          "options": [
+            "S3 standard",
+            "S3 standard IA",
+            "S3 one zone-infrequent access",
+            "S3 glacier"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Among the four s3 storage classes S3 standard storage class stores the data redundantly across multiple devices.",
+          "tags": [
+            "aws"
+          ]
+        },
+        {
+          "questionId": "msa-aws-03-q7",
+          "question": "Among the four s3 storage classes, which storage class is used for the data that is need to be accessed rarely Nevertheless, a rapid response is required when needed.",
+          "options": [
+            "S3 standard",
+            "S3 standard IA",
+            "S3 one zone-infrequent access",
+            "S3 glacier"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Among the four S3 storage classes S3 standard IA storage class is used for the data that need to be accessed rarely Nevertheless, a rapid response is required when needed.",
+          "tags": [
+            "aws"
+          ]
+        },
+        {
+          "questionId": "msa-aws-03-q8",
+          "question": "Which of the following is the cheapest s3 storage class?",
+          "options": [
+            "S3 standard",
+            "S3 standard IA",
+            "S3 one zone-infrequent access",
+            "S3 glacier"
+          ],
+          "correctAnswer": 3,
+          "explanation": "S3 glacier is the cheapest s3 storage class.",
+          "tags": [
+            "aws"
+          ]
+        },
+        {
+          "questionId": "msa-aws-03-q9",
+          "question": "Which type of storage gateway is used to store flat files like videos, pictures, and pdf?",
+          "options": [
+            "File Gateway",
+            "Volume Gateway",
+            "Tape Gateway",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "File gateway is used to store flat files like videos, pictures, pdf, etc.",
+          "tags": [
+            "aws"
+          ]
+        },
+        {
+          "questionId": "msa-aws-03-q10",
+          "question": "Which type of storage gateway presents your on-premise application with the iSCSI block storage instead?",
+          "options": [
+            "File Gateway",
+            "Volume Gateway",
+            "Tape Gateway",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Volume Gateways present your on-premise application with the iSCSI block storage instead.",
+          "tags": [
+            "aws"
+          ]
+        },
+        {
+          "questionId": "msa-aws-03-q11",
+          "question": "Among EBS - backed Instances and Instance Store - backed Instances that take lesser boot time?",
+          "options": [
+            "EBS - backed Instances",
+            "Instance Store - backed Instances",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "EBS - backed Instances take 1 minute or less to boot whereas instance Store - backed Instances take 5 minutes or less.",
+          "tags": [
+            "aws"
+          ]
+        },
+        {
+          "questionId": "msa-aws-03-q12",
+          "question": "You have an application using a 100 GB MySQL database that you are migrating into AWS. What should you consider when deciding between whether to host the database on RDS for MySQL or Aurora?",
+          "options": [
+            "cost",
+            "ease of maintenance vs. granularity of control",
+            "the current storage engine used by the application, such as InnoDB or MyISAM",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "aws"
+          ]
+        },
+        {
+          "questionId": "msa-aws-03-q13",
+          "question": "Which database is a NoSQL database type that can quickly store and retrieve key-value pairs?",
+          "options": [
+            "Aurora",
+            "Neptune",
+            "RDS for MySQL",
+            "DynamoDB"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: DynamoDB",
+          "tags": [
+            "aws"
+          ]
+        },
+        {
+          "questionId": "msa-aws-03-q14",
+          "question": "Your database is an RDS instance running SQL Server with Multi-AZ replication and you have several older .NET console utilities that perform database operations every 15 seconds. When the cluster has to switch the primary database server to the secondary AZ, the .NET utilities start to report connection failures to the database although other applications are able to access the database. How do you correct this problem?",
+          "options": [
+            "Use the RDS console to force a reboot of the database instance so that the primary server becomes the master server again.",
+            "The server running the .NET utilities is caching the DNS lookup on the database cluster address. Flush the DNS cache of the server and force the C# utilities to open new connections to the database.",
+            "A.NET application will retain the IP address of a connection string until the host machine is rebooted.",
+            "The NET utilities need to change the SQL Server endpoint in the connection strings to read from the secondary database server using a try/catch."
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: The NET utilities need to change the SQL Server endpoint in the connection strings to read from the secondary database server using a try/catch.",
+          "tags": [
+            "aws"
+          ]
+        },
+        {
+          "questionId": "msa-aws-03-q15",
+          "question": "You have a large amount of files on your network-attached storage array that must be archived and maintained for a period of 10 years due to industry regulations. This data will be infrequently accessed but must be kept. What is the best AWS service for storing this data?",
+          "options": [
+            "EFS",
+            "Snowball",
+            "OEBS",
+            "S3 Glacier"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: S3 Glacier",
+          "tags": [
+            "aws"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On CLI, IaC & Pipeline Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "devops-aws-m03-c1",
+          "questionId": "devops-aws-m03-c1",
+          "title": "AWS: 3. Intermediate Engineering Patterns Configuration Challenge",
+          "difficulty": "Easy",
+          "description": "Author a clean, idempotent configuration or CLI script for **aws s3 elastic block store** (`3. Intermediate Engineering Patterns`) using least-privilege defaults and zero hardcoded secrets.",
+          "problemStatement": "Author a clean, idempotent configuration or CLI script for **aws s3 elastic block store** (`3. Intermediate Engineering Patterns`) using least-privilege defaults and zero hardcoded secrets.",
+          "constraints": [
+            "Must avoid plain-text secrets, root execution where unnecessary, and unpinned mutable tags.",
+            "Commands/manifests must be idempotent when re-applied."
+          ],
+          "inputFormat": "Structured CLI flags or environment key=value configuration matching sample scenarios.",
+          "outputFormat": "Verified resource status or deterministic CLI/YAML validation output.",
+          "starterCode": "aws sts get-caller-identity\naws ec2 describe-instances --filters Name=instance-state-name,Values=running\naws s3 mb s3://seed-production-artifacts --region ap-south-1\naws s3 sync ./dist s3://seed-production-artifacts/ --delete",
+          "sampleTestCases": [
+            {
+              "input": "env=staging",
+              "output": "status=verified",
+              "explanation": "Verified AWS CLI S3 & EC2 Inspection output for AWS."
+            }
+          ]
+        },
+        {
+          "problemId": "devops-aws-m03-c2",
+          "questionId": "devops-aws-m03-c2",
+          "title": "AWS: Troubleshooting & Health Validation",
+          "difficulty": "Medium",
+          "description": "Diagnose and repair misconfigured endpoints, permissions, or container probes in `aws s3 elastic block store` and output deterministic status verification.",
+          "problemStatement": "Diagnose and repair misconfigured endpoints, permissions, or container probes in `aws s3 elastic block store` and output deterministic status verification.",
+          "constraints": [
+            "Must avoid plain-text secrets, root execution where unnecessary, and unpinned mutable tags.",
+            "Commands/manifests must be idempotent when re-applied."
+          ],
+          "inputFormat": "Structured CLI flags or environment key=value configuration matching sample scenarios.",
+          "outputFormat": "Verified resource status or deterministic CLI/YAML validation output.",
+          "starterCode": "aws sts get-caller-identity\naws ec2 describe-instances --filters Name=instance-state-name,Values=running\naws s3 mb s3://seed-production-artifacts --region ap-south-1\naws s3 sync ./dist s3://seed-production-artifacts/ --delete",
+          "sampleTestCases": [
+            {
+              "input": "check=readiness",
+              "output": "healthy=true",
+              "explanation": "Verified AWS CLI S3 & EC2 Inspection output for AWS."
+            }
+          ]
+        },
+        {
+          "problemId": "devops-aws-m03-c3",
+          "questionId": "devops-aws-m03-c3",
+          "title": "AWS: Production Hardening & Rollout Scenario",
+          "difficulty": "Medium",
+          "description": "Implement automated rollback, scaling bounds, or backup verification for **3. Intermediate Engineering Patterns** meeting production reliability SLA targets.",
+          "problemStatement": "Implement automated rollback, scaling bounds, or backup verification for **3. Intermediate Engineering Patterns** meeting production reliability SLA targets.",
+          "constraints": [
+            "Must avoid plain-text secrets, root execution where unnecessary, and unpinned mutable tags.",
+            "Commands/manifests must be idempotent when re-applied."
+          ],
+          "inputFormat": "Structured CLI flags or environment key=value configuration matching sample scenarios.",
+          "outputFormat": "Verified resource status or deterministic CLI/YAML validation output.",
+          "starterCode": "aws sts get-caller-identity\naws ec2 describe-instances --filters Name=instance-state-name,Values=running\naws s3 mb s3://seed-production-artifacts --region ap-south-1\naws s3 sync ./dist s3://seed-production-artifacts/ --delete",
+          "sampleTestCases": [
+            {
+              "input": "rollout=canary",
+              "output": "promoted=true",
+              "explanation": "Verified AWS CLI S3 & EC2 Inspection output for AWS."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

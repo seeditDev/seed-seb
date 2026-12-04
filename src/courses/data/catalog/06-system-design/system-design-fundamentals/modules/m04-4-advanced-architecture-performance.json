@@ -13,9 +13,9 @@
       "order": 1,
       "seriesId": "intermediate",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 4. Advanced Architecture & Performance.",
-        "content": "### Understanding 4. Advanced Architecture & Performance\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **4. Advanced Architecture & Performance**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "10 mins",
+        "summary": "Consistent Hashing - System Design Consistent hashing is a technique used in distributed systems to distribute data or requests across multiple servers while minimizing key reassignment when servers are added or removed....",
+        "content": "## Consistent Hashing - System Design\n\nConsistent hashing is a technique used in distributed systems to distribute data or requests across multiple servers while minimizing key reassignment when servers are added or removed. It uses a logical hash ring to manage server membership changes efficiently.\n\n- It assigns keys to servers based on their positions in a circular hash space.\n- Virtual nodes help distribute keys more evenly across physical servers.\n\n> For example, in a distributed cache, adding a new server using traditional hashing may change the assignments of many cached keys. Consistent hashing reduces this disruption by reassigning only the keys in the affected ranges.\n\n### Issues with Traditional Hashing\n\nTraditional hash-based distribution commonly uses the modulo operation to assign keys to servers.\n\n> serverIndex = hash(key) % numberOfServers\n\nThis works when the number of servers remains fixed. However, changing the server count can cause many existing keys to map to different servers.\n\n- Large-Scale Remapping: Adding or removing servers can change the assignments of many keys.\n- Increased Data Movement: Reassigned keys may require data migration between servers.\n- Cache Misses: Existing cached data may become unavailable at the newly assigned locations, reducing cache hit rates.\n\nConsistent hashing reduces these problems by limiting reassignment to affected portions of the hash space.\n\n### How Consistent Hashing Works\n\nConsistent hashing organizes servers and data keys in a circular hash space called a hash ring. A deterministic hash function maps both server identifiers and data keys to positions on this ring.\n\nThe process involves the following steps:\n\n- Create the Hash Ring: Define a circular range of possible hash values.\n- Place Servers: Hash each server identifier to determine its position on the ring.\n- Map Keys: Apply the same hash function to each data key.\n- Assign Keys: Move clockwise from a key's position and assign it to the first server encountered.\n- Handle Server Changes: Update the ring when servers join or leave, reassigning only the affected key ranges.\n\n![frame_1000002553](/seed-contents/sd-images/gfg-sd-86fd865acff9.webp)\n\n### Adding and Removing Servers\n\nConsistent hashing handles changes in server membership by transferring responsibility for specific key ranges.\n\n#### Adding a Server\n\nWhen a new server joins, it is placed at its hashed position on the ring.\n\n- The new server takes responsibility for keys between its predecessor and its own position.\n- These keys were previously assigned to the next server clockwise.\n- Keys outside the affected range retain their assignments.\n\n#### Removing a Server\n\nWhen a server is removed, its assigned keys move to the next available server clockwise.\n\n- The removed server's hash position is deleted from the ring.\n- Its assigned key range is transferred to its clockwise successor.\n- Other key ranges remain unchanged.\n\nFor configurations using virtual nodes, each virtual-node position is handled separately. Consistent hashing determines key ownership but does not itself guarantee data recovery when a server fails.\n\n![frame_1000002552](/seed-contents/sd-images/gfg-sd-4eb4ab1f0a7e.webp)\n\n### Virtual Nodes in Consistent Hashing\n\nA basic consistent-hashing ring may distribute keys unevenly because each physical server occupies only one position. Virtual nodes (vnodes) address this problem by representing each physical server at multiple positions on the ring.\n\nFor example, a physical server named Node_A can have three virtual nodes: Node_A_0, Node_A_1, and Node_A_2.\n\n- Multiple positions help distribute key ranges more evenly.\n- Different numbers of virtual nodes can support servers with different capacities.\n- Server additions and removals affect multiple smaller ranges instead of one large range.\n\nVirtual nodes improve statistical distribution, but balanced request traffic is not guaranteed because some keys may be accessed more frequently than others.\n\n### Implementation of Consistent Hashing Algorithm\n\nConsistent hashing can be implemented in C++, Java, and Python using a deterministic hash function, virtual nodes, and a sorted data structure to manage the hash ring.\n\n---\n\n---\n\n## Database Replication in System Design\n\nDatabase replication is the process of creating and maintaining copies of a database across multiple servers. It improves data availability, reliability, and system performance.\n\n- Allows replicas to take over if the primary database fails when failover is configured.\n- Distributes read requests across multiple database servers to reduce the load on the primary database.\n\n> Example: An e-commerce website uses a primary database to update product details and replica databases to handle product browsing requests.\n\n### Working of Database Replication\n\nIn a primary-replica configuration, data changes are transferred from the primary database to replica databases to keep them synchronized.\n\n![server](/seed-contents/sd-images/gfg-sd-e5180f0e8781.webp)\n\nWorking of Database Replication\n\n- Users send database requests to the application server.\n- The server communicates with the primary database to perform read and write operations.\n- Data changes made in the primary database are transferred to the replica database.\n- The replica database applies the received changes to keep its data synchronized.\n\n### Types of Database Replication"
       },
       "examples": [
         {
@@ -67,7 +67,87 @@
       "skillTracking": {
         "key": "SYSTEM-DESIGN-FUNDAMENTALS.4-ADVANCED-ARCHITECTURE-PERFORMANCE",
         "competency": "intermediate"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-system-design-fundamentals-04-01-p1",
+          "title": "Consistent Hashing - System Design",
+          "content": "## Consistent Hashing - System Design\n\nConsistent hashing is a technique used in distributed systems to distribute data or requests across multiple servers while minimizing key reassignment when servers are added or removed. It uses a logical hash ring to manage server membership changes efficiently.\n\n- It assigns keys to servers based on their positions in a circular hash space.\n- Virtual nodes help distribute keys more evenly across physical servers.\n\n> For example, in a distributed cache, adding a new server using traditional hashing may change the assignments of many cached keys. Consistent hashing reduces this disruption by reassigning only the keys in the affected ranges.\n\n### Issues with Traditional Hashing\n\nTraditional hash-based distribution commonly uses the modulo operation to assign keys to servers.\n\n> serverIndex = hash(key) % numberOfServers\n\nThis works when the number of servers remains fixed. However, changing the server count can cause many existing keys to map to different servers.\n\n- Large-Scale Remapping: Adding or removing servers can change the assignments of many keys.\n- Increased Data Movement: Reassigned keys may require data migration between servers.\n- Cache Misses: Existing cached data may become unavailable at the newly assigned locations, reducing cache hit rates.\n\nConsistent hashing reduces these problems by limiting reassignment to affected portions of the hash space.\n\n### How Consistent Hashing Works\n\nConsistent hashing organizes servers and data keys in a circular hash space called a hash ring. A deterministic hash function maps both server identifiers and data keys to positions on this ring.\n\nThe process involves the following steps:\n\n- Create the Hash Ring: Define a circular range of possible hash values.\n- Place Servers: Hash each server identifier to determine its position on the ring.\n- Map Keys: Apply the same hash function to each data key.\n- Assign Keys: Move clockwise from a key's position and assign it to the first server encountered.\n- Handle Server Changes: Update the ring when servers join or leave, reassigning only the affected key ranges.\n\n![frame_1000002553](/seed-contents/sd-images/gfg-sd-86fd865acff9.webp)\n\n### Adding and Removing Servers\n\nConsistent hashing handles changes in server membership by transferring responsibility for specific key ranges.\n\n#### Adding a Server\n\nWhen a new server joins, it is placed at its hashed position on the ring.\n\n- The new server takes responsibility for keys between its predecessor and its own position.\n- These keys were previously assigned to the next server clockwise.\n- Keys outside the affected range retain their assignments.\n\n#### Removing a Server\n\nWhen a server is removed, its assigned keys move to the next available server clockwise.\n\n- The removed server's hash position is deleted from the ring.\n- Its assigned key range is transferred to its clockwise successor.\n- Other key ranges remain unchanged.\n\nFor configurations using virtual nodes, each virtual-node position is handled separately. Consistent hashing determines key ownership but does not itself guarantee data recovery when a server fails.\n\n![frame_1000002552](/seed-contents/sd-images/gfg-sd-4eb4ab1f0a7e.webp)\n\n### Virtual Nodes in Consistent Hashing\n\nA basic consistent-hashing ring may distribute keys unevenly because each physical server occupies only one position. Virtual nodes (vnodes) address this problem by representing each physical server at multiple positions on the ring.\n\nFor example, a physical server named Node_A can have three virtual nodes: Node_A_0, Node_A_1, and Node_A_2.\n\n- Multiple positions help distribute key ranges more evenly.\n- Different numbers of virtual nodes can support servers with different capacities.\n- Server additions and removals affect multiple smaller ranges instead of one large range.\n\nVirtual nodes improve statistical distribution, but balanced request traffic is not guaranteed because some keys may be accessed more frequently than others.\n\n### Implementation of Consistent Hashing Algorithm\n\nConsistent hashing can be implemented in C++, Java, and Python using a deterministic hash function, virtual nodes, and a sorted data structure to manage the hash ring.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-top-system-design-fundamentals-04-01-1",
+            "title": "Architecture Check: 4. Advanced Architecture & Performance",
+            "question": "Where is the best place to store database backups on an EC2 instance that is configured as a database server?",
+            "options": [
+              {
+                "id": "A",
+                "text": "an S3 bucket, synced with the database backups via a script that calls the AWS CLI"
+              },
+              {
+                "id": "B",
+                "text": "EBS volume attached to the instance"
+              },
+              {
+                "id": "C",
+                "text": "instance attached to the instance"
+              },
+              {
+                "id": "D",
+                "text": "instance storage, with a script that replicates the database backups to another instance in a different availability zone."
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: EBS volume attached to the instance"
+          }
+        },
+        {
+          "pageId": "top-system-design-fundamentals-04-01-p2",
+          "title": "Database Replication in System Design",
+          "content": "## Database Replication in System Design\n\nDatabase replication is the process of creating and maintaining copies of a database across multiple servers. It improves data availability, reliability, and system performance.\n\n- Allows replicas to take over if the primary database fails when failover is configured.\n- Distributes read requests across multiple database servers to reduce the load on the primary database.\n\n> Example: An e-commerce website uses a primary database to update product details and replica databases to handle product browsing requests.\n\n### Working of Database Replication\n\nIn a primary-replica configuration, data changes are transferred from the primary database to replica databases to keep them synchronized.\n\n![server](/seed-contents/sd-images/gfg-sd-e5180f0e8781.webp)\n\nWorking of Database Replication\n\n- Users send database requests to the application server.\n- The server communicates with the primary database to perform read and write operations.\n- Data changes made in the primary database are transferred to the replica database.\n- The replica database applies the received changes to keep its data synchronized.\n\n### Types of Database Replication\n\nDatabase replication can be classified based on node arrangement and data synchronization methods.\n\n1. Based on Replication Topology:\n\n- Primary-Replica Replication: A single primary node handles write operations, while replicas maintain copies of its data.\n- Multi-Leader Replication: Multiple nodes accept write operations and synchronize changes with each other.\n- Leaderless Replication: Clients can send read and write requests to multiple nodes without relying on a dedicated leader.\n\n2. Based on Data Synchronization:\n\n- Synchronous Replication: Waits for the required replica acknowledgments before confirming transaction success.\n- Asynchronous Replication: Confirms transactions without waiting for replica acknowledgments.\n- Semi-synchronous Replication: Waits for the required replicas to acknowledge receipt of changes without necessarily waiting for them to apply those changes.\n\nTo learn more, refer to Types of database replication.\n\n### Database Replication Strategies\n\nReplication strategies determine which data is replicated, where copies are maintained, and how changes are distributed across database nodes. The choice of strategy depends on data consistency, availability, performance, and infrastructure requirements.\n\nTo learn more, refer to Database Replication Strategies.\n\n### Importance of Database Replication\n\n- Ensures high availability through data redundancy and failover mechanisms.\n- Supports disaster recovery by maintaining data copies across different locations.\n- Improves read scalability by distributing requests across multiple replicas.\n- Reduces read latency by placing replicas closer to users.\n\n### Challenges of Database Replication\n\n- Replication delays may cause replicas to return outdated data.\n- Waiting for replica acknowledgments can increase write latency.\n- Concurrent updates in multi-master configurations may cause data conflicts.\n- Requires additional monitoring, synchronization, and failover management.\n- Increases infrastructure costs due to additional servers, storage, and network resources.\n\n> Note: Database replication is not a replacement for backups because accidental deletions and data corruption can also be replicated.",
+          "checkpoint": {
+            "checkpointId": "cp-top-system-design-fundamentals-04-01-2",
+            "title": "Architecture Check: 4. Advanced Architecture & Performance",
+            "question": "Which of the following is a fully-managed AWS database service?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Amazon s3"
+              },
+              {
+                "id": "B",
+                "text": "Amazon RDS"
+              },
+              {
+                "id": "C",
+                "text": "Amazon MQ"
+              },
+              {
+                "id": "D",
+                "text": "Amazon VPC"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: Amazon RDS"
+          }
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-system-design-fundamentals-04-01-1",
+          "language": "python",
+          "label": "Python",
+          "title": "4. Advanced Architecture & Performance — Circuit Breaker Resilience Pattern",
+          "code": "import time\n\nclass CircuitBreaker:\n    def __init__(self, failure_threshold: int = 3, recovery_sec: float = 30.0):\n        self.threshold = failure_threshold\n        self.recovery_sec = recovery_sec\n        self.failures = 0\n        self.opened_at = 0.0\n\n    def can_attempt(self) -> bool:\n        if self.failures < self.threshold:\n            return True\n        return (time.monotonic() - self.opened_at) >= self.recovery_sec\n\n    def record_failure(self):\n        self.failures += 1\n        if self.failures >= self.threshold:\n            self.opened_at = time.monotonic()\n"
+        },
+        {
+          "exampleId": "ex-top-system-design-fundamentals-04-01-2",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Consistent Hashing - System Design (Reference)",
+          "code": "#include <cstdint>\n#include <iostream>\n#include <map>\n#include <set>\n#include <stdexcept>\n#include <string>\n#include <utility>\nusing namespace std;\n\nclass ConsistentHashRing\n{\n  private:\n    using RingPosition = pair<uint64_t, string>;\n\n    map<RingPosition, string> ring;\n    set<string> servers;\n    int virtualNodes;\n\n    // Generate a stable 64-bit FNV-1a hash\n    static uint64_t getHash(const string &value)\n    {\n        uint64_t result = 14695981039346656037ULL;\n\n        for (unsigned char ch : value)\n        {\n            result ^= ch;\n            result *= 1099511628211ULL;\n        }\n\n        return result;\n    }\n\n    // Generate a unique identifier for each virtual node\n    static string replicaId(const string &server, int index)\n    {\n        return to_string(server.size()) + \":\" + server + \":\" + to_string(index);\n    }\n\n  public:\n    explicit ConsistentHashRing(int count = 3) : virtualNodes(count)\n    {\n        if (count <= 0)\n        {\n            throw invalid_argument(\"Virtual node count must be positive\");\n        }\n    }\n\n    // Add a server and its virtual nodes\n    void addServer(const string &server)\n    {\n        if (!servers.insert(server).second)\n            return;\n\n        for (int i = 0; i < virtualNodes; ++i)\n        {\n            string id = replicaId(server, i);\n\n            // Composite key preserves hash collisions\n            ring.emplace(RingPosition{getHash(id), id}, server);\n        }\n    }\n\n    // Remove a server and its virtual nodes\n    void removeServer(const string &server)\n    {\n        if (servers.erase(server) == 0)\n            return;\n\n        for (int i = 0; i < virtualNodes; ++i)\n        {\n            string id = replicaId(server, i);\n\n            ring.erase(RingPosition{getHash(id), id});\n        }\n    }\n\n    // Find the server responsible for a key\n    string getServer(const string &key) const\n    {\n        if (ring.empty())\n            return \"\";\n\n        auto it = ring.lower_bound(RingPosition{getHash(key), \"\"});\n\n        // Wrap around to the beginning of the ring\n        if (it == ring.end())\n            it = ring.begin();\n\n        return it->second;\n    }\n};\n\nint main()\n{\n    ConsistentHashRing hashRing(3);\n\n    // Add three servers\n    hashRing.addServer(\"Node_A\");\n    hashRing.addServer(\"Node_B\");\n    hashRing.addServer(\"Node_C\");\n\n    const string key1 = \"key_0\";\n    const string key2 = \"key_600\";\n\n    // Display assignments for both keys\n    auto printAssignments = [&]() {\n        cout << key1 << \" -> \" << hashRing.getServer(key1) << '\\n';\n        cout << key2 << \" -> \" << hashRing.getServer(key2) << '\\n';\n    };\n\n    cout << \"Initial ring:\\n\";\n    printAssignments();\n\n    // Add a new server\n    hashRing.addServer(\"Node_D\");\n\n    cout << \"After adding Node_D:\\n\";\n    printAssignments();\n\n    // Remove an existing server\n    hashRing.removeServer(\"Node_B\");\n\n    cout << \"After removing Node_B:\\n\";\n    printAssignments();\n\n    return 0;\n}"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +155,314 @@
     "title": "4. Advanced Architecture & Performance Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Architecture & Trade-Off Analysis MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-syste-04-q1",
+          "question": "Which database is used for mobile app development in GCP?",
+          "options": [
+            "Cloud SQL",
+            "Firebase",
+            "Cloud Bigtable",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Firebase is a kind of database in GCP which is used for mobile app development.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-syste-04-q2",
+          "question": "Among Cloud firestore, Realtime database which one is faster?",
+          "options": [
+            "Cloud firestore",
+            "Realtime database",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Cloud Firestore is faster than Realtime database.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-syste-04-q3",
+          "question": "Which type of database would you choose, if you want to create many databases?",
+          "options": [
+            "Cloud firestore",
+            "Realtime database",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Realtime database is a type of database we will choose if we are asked to create many databases.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-syste-04-q4",
+          "question": "Which one of the following given programs provides the isolation (abstraction) and partitioning?",
+          "options": [
+            "System hypervisor",
+            "Software hypervisor",
+            "Hardware hypervisor",
+            "Virtualization hypervisor"
+          ],
+          "correctAnswer": 3,
+          "explanation": "The virtualization hypervisor program provides the isolation (abstraction) and partitioning",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-syste-04-q5",
+          "question": "Which of the following commands is used to save any transaction permanently into the database?",
+          "options": [
+            "Commit",
+            "Rollback",
+            "Savepoint",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The Transaction Control Language is used while working with the transactions. To save any transaction permanently into the database generally, the \"commit\" command is used, by which any changes get reflected permanently into the database, and they become irreversible.",
+          "tags": [
+            "database-design"
+          ]
+        },
+        {
+          "questionId": "msa-syste-04-q6",
+          "question": "Which command is used to remove an index from the database in SQL?",
+          "options": [
+            "DELETE INDEX",
+            "DROP INDEX",
+            "REMOVE INDEX",
+            "ROLL BACK INDEX"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: DROP INDEX",
+          "tags": [
+            "database-design"
+          ]
+        },
+        {
+          "questionId": "msa-syste-04-q7",
+          "question": "What is sharding in MongoDB?",
+          "options": [
+            "The process of dividing a database into multiple collections",
+            "The process of dividing a collection into multiple documents",
+            "The process of dividing a database into multiple smaller databases",
+            "The process of distributing data across multiple servers"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: The process of distributing data across multiple servers",
+          "tags": [
+            "mongodb"
+          ]
+        },
+        {
+          "questionId": "msa-syste-04-q8",
+          "question": "To build the index in the background creates an index which does not block other database activities.",
+          "options": [
+            "True",
+            "False",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Builds the index in the background, so that it does not interfere with other database activities while it is being built. True means that the build will take place in the background. The default value for this parameter is false.",
+          "tags": [
+            "mongodb-multiple-choice-questions-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-syste-04-q9",
+          "question": "In MongoDB, Sharding is the process of ___ across multiple machines.",
+          "options": [
+            "Drop data records",
+            "Storing data records",
+            "Truncate data records",
+            "All of the mentioned above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "In MongoDB, sharding is the process of storing data records across multiple machines in a distributed fashion. Data storage is accomplished through the use of shards. They ensure high availability and consistency of data in a distributed environment. In a production environment, each shard corresponds to a separate replica set of the database. Sharding is the method by which MongoDB achieves horizontal scaling. Large databases are divided into smaller, more manageable chunks by using a partitioning technique. A carefully chosen key (shard key) is used to accomplish this separation, and then the partitions are distributed across multiple servers, typically based on ranges of the shard key values.",
+          "tags": [
+            "mongodb-multiple-choice-questions-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-syste-04-q10",
+          "question": "Which of the following ACID properties states that upon committing a transaction, the database will change state properly?",
+          "options": [
+            "Atomicity",
+            "Consistency",
+            "Isolation",
+            "Durability."
+          ],
+          "correctAnswer": 1,
+          "explanation": "The consistency property states that upon committing a transaction, the database will change state properly.",
+          "tags": [
+            "transact-sql-t-sql-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-syste-04-q11",
+          "question": "_________ command makes the updates performed by the transaction permanent in the database?",
+          "options": [
+            "ROLLBACK",
+            "COMMIT",
+            "TRUNCATE",
+            "DELETE"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The COMMIT statement is a transactional command used to end the current transaction and make all changes performed in the transaction permanent. The ROLLBACK statement is a transactional command used to back out or cancels the current transaction changes and restores changed data in its previous state. TRUNCATE and DELETE are not transactional commands.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-syste-04-q12",
+          "question": "A database table T1 has 2000 records and occupies 80 disk blocks. Another table T2 has 400 records and occupies 20 disk blocks. These two tables have to be joined as per a specified join condition that needs to be evaluated for every pair of records from these two tables. The memory buffer space available can hold exactly one block of records for T1 and one block of records for T2 simultaneously at any point in time. No index is available on either table. If Nested-loop join algorithm is employed to perform the join, with the most appropriate choice of table to be used in outer loop, the number of block accesses required for reading the data are",
+          "options": [
+            "800000",
+            "40080",
+            "32020",
+            "100"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Number of block access = n r * b s + b r where b r and b s are number of blocks in relations R and S respectively, and n r is the number of tuples in relation R. We select the relation with small number of tuples as outer relation R. So, R is T2. Number of block access = 400 * 80 + 20 = 32020 Thus, option (C) is correct.",
+          "tags": [
+            "50-dbms-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-syste-04-q13",
+          "question": "A database table T1 has 2000 records and occupies 80 disk blocks. Another table T2 has 400 records and occupies 20 disk blocks. These two tables have to be joined as per a specified join condition that needs to be evaluated for every pair of records from these two tables. The memory buffer space available can hold exactly one block of records for T1 and one block of records for T2 simultaneously at any point in time. No index is available on either table. If, instead of Nested-loop join, Block nested-loop join is used, again with the most appropriate choice of table in the outer loop, the reduction in number of block accesses required for reading the data will be",
+          "options": [
+            "0",
+            "30400",
+            "38400",
+            "798400"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Number of block access = n r * b s + b r where b r and b s are number of blocks in relations R and S respectively, and n r is the number of tuples in relation R. We select the relation with small number of tuples as outer relation R. So, R is T2. Number of block access = 400 * 80 + 20 = 32020 The memory buffer space holds one block of records for T1 and one block of records for T2 simultaneously. So, number of block accesses is 80 * 20 + 20 = 1620 So, Total number of block access = 32020 - 1620 = 30400 Thus, option (B) is correct.",
+          "tags": [
+            "file-structures-sequential-files-indexing-b-and-b-trees-gq"
+          ]
+        },
+        {
+          "questionId": "msa-syste-04-q14",
+          "question": "A 32 bit adder is formed by cascading 4 bit CLA adder. The gate delays (latency) for getting the sum bits is",
+          "options": [
+            "16",
+            "18",
+            "17",
+            "19"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: 18",
+          "tags": [
+            "combinational-circuits"
+          ]
+        },
+        {
+          "questionId": "msa-syste-04-q15",
+          "question": "A processor uses 36 bit physical addresses and 32 bit virtual addresses, with a page frame size of 4 Kbytes. Each page table entry is of size 4 bytes. A three level page table is used for virtual to physical address translation, where the virtual address is used as follows \n• Bits 30-31 are used to index into the first level page table \n• Bits 21-29 are used to index into the second level page table \n• Bits 12-20 are used to index into the third level page table, and \n• Bits 0-11 are used as offset within the page \nThe number of bits required for addressing the next level page table (or page frame) in the page table entry of the first, second and third level page tables are respectively.",
+          "options": [
+            "20, 20 and 20",
+            "24, 24 and 24",
+            "24, 24 and 20",
+            "25, 25 and 24"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Virtual address size = 32 bits Physical address size = 36 bits Physical memory size = 2^36 bytes Page frame size = 4K bytes = 2^12 bytes No. of bits for offset (or number of bits required for accessing location within a page frame) = 12. No. of bits required to access physical memory frame = 36 - 12 = 24 So in third level of page table, 24 bits are required to access an entry. 9 bits of virtual address are used to access second level page table entry and size of page table entry in second level is 4 bytes. So size of second level page table is (2^9)*4 = 2^11 bytes. It means there are (2^36)/(2^11) possible locations to store this page table. Therefore the second page table requires 25 bits to address it. Similarly, the first page table needs 25 bits to address it.",
+          "tags": [
+            "memory-management-gq"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Architecture Implementation Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "sd-syste-m04-c1",
+          "questionId": "sd-syste-m04-c1",
+          "title": "System Design Fundamentals: Core Mechanism for 4. Advanced Architecture & Performan",
+          "difficulty": "Easy",
+          "description": "Implement a thread-safe or deterministic building block covering **database scaling replication partitioning sharding** (`4. Advanced Architecture & Performance`), handling scale constraints and edge cases cleanly.",
+          "problemStatement": "Implement a thread-safe or deterministic building block covering **database scaling replication partitioning sharding** (`4. Advanced Architecture & Performance`), handling scale constraints and edge cases cleanly.",
+          "constraints": [
+            "O(1) or O(log N) per request operation",
+            "Deterministic behavior on boundary inputs."
+          ],
+          "inputFormat": "Sequence of operations or traffic events.",
+          "outputFormat": "Operation return values or aggregated system metrics.",
+          "starterCode": "class SystemComponent:\n    def handle(self, event):\n        return event\n",
+          "sampleTestCases": [
+            {
+              "input": "requests=100, capacity=10",
+              "output": "handled=10, rejected=90",
+              "explanation": "Enforces capacity & latency invariants."
+            }
+          ]
+        },
+        {
+          "problemId": "sd-syste-m04-c2",
+          "questionId": "sd-syste-m04-c2",
+          "title": "System Design Fundamentals: Capacity & Failure Handling Drill",
+          "difficulty": "Medium",
+          "description": "Design and implement state transitions, eviction/sharding logic, or retry-with-backoff handling for `database scaling replication partitioning sharding` under node/partition failures.",
+          "problemStatement": "Design and implement state transitions, eviction/sharding logic, or retry-with-backoff handling for `database scaling replication partitioning sharding` under node/partition failures.",
+          "constraints": [
+            "O(1) or O(log N) per request operation",
+            "Deterministic behavior on boundary inputs."
+          ],
+          "inputFormat": "Sequence of operations or traffic events.",
+          "outputFormat": "Operation return values or aggregated system metrics.",
+          "starterCode": "class SystemComponent:\n    def handle(self, event):\n        return event\n",
+          "sampleTestCases": [
+            {
+              "input": "requests=100, capacity=10",
+              "output": "handled=10, rejected=90",
+              "explanation": "Enforces capacity & latency invariants."
+            }
+          ]
+        },
+        {
+          "problemId": "sd-syste-m04-c3",
+          "questionId": "sd-syste-m04-c3",
+          "title": "System Design Fundamentals: Low-Latency Optimization Challenge",
+          "difficulty": "Medium",
+          "description": "Optimize lookup and routing throughput for **4. Advanced Architecture & Performance** to maintain P99 latency bounds under skewed traffic.",
+          "problemStatement": "Optimize lookup and routing throughput for **4. Advanced Architecture & Performance** to maintain P99 latency bounds under skewed traffic.",
+          "constraints": [
+            "O(1) or O(log N) per request operation",
+            "Deterministic behavior on boundary inputs."
+          ],
+          "inputFormat": "Sequence of operations or traffic events.",
+          "outputFormat": "Operation return values or aggregated system metrics.",
+          "starterCode": "class SystemComponent:\n    def handle(self, event):\n        return event\n",
+          "sampleTestCases": [
+            {
+              "input": "requests=100, capacity=10",
+              "output": "handled=10, rejected=90",
+              "explanation": "Enforces capacity & latency invariants."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

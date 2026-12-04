@@ -303,18 +303,9 @@
       "miniProjectPrompt": "Create a sales-performance report using multiple analytical stages.",
       "pages": [
         {
-          "pageId": "sql-m8-t2-p1",
-          "title": "Understand the idea",
-          "content": "A Common Table Expression (CTE) gives a name to an intermediate query result for the duration of one statement. It can make multi-step analytics easier to read and reuse.\n\n```sql\nWITH regional_sales AS (\n  SELECT region, SUM(amount) AS revenue\n  FROM sales\n  GROUP BY region\n)\nSELECT * FROM regional_sales\nWHERE revenue > 1500;\n```",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "WITH introduces one or more named CTEs."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT * FROM sales ORDER BY sale_id;"
-          },
+          "pageId": "t01-common-table-expressions-ctes-p1",
+          "title": "Common Table Expression (CTE) in SQL",
+          "content": "## Common Table Expression (CTE) in SQL\n\nA Common Table Expression (CTE) is a temporary result set in SQL that you can reference within a single query. CTEs simplify complex queries, make them easier to read and can be reused multiple times within the same query. It is used for:\n\n- Performing recursive operations, such as traversing hierarchical data.\n- Breaking down multi-step calculations into manageable parts.\n- Replacing nested subqueries in complex data retrieval tasks.\n\nConsider an employees table containing employee details such as employee_id, name, department, salary and manager_id. We will use this table to demonstrate Common Table Expression (CTE) examples.\n\nThis table represents the hierarchical structure of employees within an organization, based on a recursive CTE query.\n\n### Example: Calculate Average salary by department\n\nThis example uses a CTE to find the average salary of each department, making the query simpler and easier to read.\n\nQuery:\n```sql\nWITH avg_salary_by_dept AS (\n    SELECT department, AVG(salary) AS avg_salary\n    FROM employees\n    GROUP BY department\n)\nSELECT *\nFROM avg_salary_by_dept;\n```\n\nOutput:\n\n- The WITH clause defines a CTE named avg_salary_by_dept.\n- The main query references this CTE to retrieve the average salary for each department.\n\n### Syntax\n\n```sql\nWITH cte_name AS (\n    SELECT query\n)\nSELECT *\nFROM cte_name;\n```\n\n- cte_name: A unique name for the CTE expression.\n- query: A valid SQL query that returns a result set, which will be treated as a virtual table within the main query.\n- SELECT: The main query that can reference the CTE by its name.",
           "checkpoint": {
             "checkpointId": "cp-sql-m8-t2-p1",
             "question": "Which keyword starts a common table expression?",
@@ -329,80 +320,24 @@
           }
         },
         {
-          "pageId": "sql-m8-t2-p2",
-          "title": "Worked reasoning",
-          "content": "A CTE is part of one SQL statement; it is not automatically a permanent table.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "WITH introduces one or more named CTEs."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "WITH regional_sales AS (SELECT region, SUM(amount) revenue FROM sales GROUP BY region) SELECT * FROM regional_sales ORDER BY region;"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m8-t2-p2",
-            "question": "Can a CTE be referenced later in the same statement?",
-            "options": [
-              "Yes",
-              "No",
-              "Only in INSERT",
-              "Only in SQLite 2"
-            ],
-            "correctAnswer": 0,
-            "explanation": "WITH introduces one or more named CTEs."
-          }
+          "pageId": "t01-common-table-expressions-ctes-p2",
+          "title": "Recursive Common Table Expression",
+          "content": "## Recursive Common Table Expression\n\nA recursive CTE references itself to retrieve hierarchical data, such as employee-manager relationships. Use `MAXRECURSION` to prevent infinite loops. It consist of two parts:\n\n- Anchor member: The initial query that selects the base case (e.g., top-level managers).\n- Recursive member: The query that references the CTE itself, pulling the next level of data.\n\n### Example: Hierarchical Employee Data\n\nThe recursive CTE can be used to represent employees according to their reporting hierarchy. The following steps show how to identify top-level employees, find their reporting employees and display the hierarchy.\n\nStep 1: Select Top-Level Employees\n```sql\nSELECT employee_id,\n       first_name,\n       last_name,\n       manager_id,\n       1 AS emp_level\nFROM employees\nWHERE manager_id IS NULL;\n```\n\n- This selects employees who do not have a manager and assigns them Level 1.\n\nStep 2: Find Employees Reporting to Them\n```sql\nUNION ALL\n\nSELECT e.employee_id,\n       e.first_name,\n       e.last_name,\n       e.manager_id,\n       r.emp_level + 1\nFROM employees e\nINNER JOIN cte_reports r\n    ON e.manager_id = r.employee_id;\n```\n\n- This finds employees who report to the selected managers and increases their hierarchy level by `1`.\n\nStep 3: Display the Hierarchy\n```sql\nSELECT first_name || ' ' || last_name AS full_name,\n       emp_level,\n       (\n           SELECT first_name || ' ' || last_name\n           FROM employees\n           WHERE employee_id = cte_reports.manager_id\n       ) AS manager\nFROM cte_reports\nORDER BY emp_level, manager_id;\n```\n\n- This displays the employee's full name, hierarchy level and manager name.\n\n### Complete Query\n\n```sql\nWITH RECURSIVE cte_reports(\n    employee_id,\n    first_name,\n    last_name,\n    manager_id,\n    emp_level\n) AS (\n    SELECT employee_id,\n           first_name,\n           last_name,\n           manager_id,\n           1\n    FROM employees\n    WHERE manager_id IS NULL\n\n    UNION ALL\n\n    SELECT e.employee_id,\n           e.first_name,\n           e.last_name,\n           e.manager_id,\n           r.emp_level + 1\n    FROM employees e\n    INNER JOIN cte_reports r\n        ON e.manager_id = r.employee_id\n)\nSELECT first_name || ' ' || last_name AS full_name,\n       emp_level,\n       (\n           SELECT first_name || ' ' || last_name\n           FROM employees\n           WHERE employee_id = cte_reports.manager_id\n       ) AS manager\nFROM cte_reports\nORDER BY emp_level, manager_id;\n```\n\nOutput:\n\n---"
         },
         {
-          "pageId": "sql-m8-t2-p3",
-          "title": "Predict before you run",
-          "content": "A CTE can be referenced by the statement sections that follow it.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "WITH introduces one or more named CTEs."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "Why use a CTE instead of nesting everything in one huge subquery?"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m8-t2-p3",
-            "question": [
-              "To improve readability and structure",
-              "To permanently store data",
-              "To replace a database",
-              "To create an index automatically"
-            ],
-            "options": 0,
-            "correctAnswer": "CTEs are primarily a query-organization tool.",
-            "explanation": "WITH introduces one or more named CTEs."
-          }
+          "pageId": "t01-common-table-expressions-ctes-p3",
+          "title": "Bookstore Analytics with SQL",
+          "content": "## Bookstore Analytics with SQL\n\nBookstore Analytics is a SQL-based project designed to analyze bookstore data and generate meaningful insights from sales, books and customer records. It helps identify popular books, customer purchasing patterns, sales trends and overall bookstore performance.\n\n### Tools & Technologies\n\n- SQL (SQLite/PostgreSQL/MySQL)\n- Subqueries, Joins, Aggregations\n- Common Table Expressions (CTEs)\n\n### Dataset Overview\n\nThe bookstore database includes four key tables that represents books, customers, orders and marketing efforts. Each table connects through primary and foreign keys to form a robust relational database.\n\n| Table | Description |\n| --- | --- |\n| books | Contains book details and stock |\n| customers | Customer info with city and signup date |\n| orders | Purchase data linking books and customers |\n| marketing_spend | Cost to acquire each customer |\n\nBelow are the steps that you can follow for implementing this project:\n\n### Step 1: Creating tables\n\nWe begin by creating the tables using SQL CREATE TABLE statements. These include foreign key relationships for orders and marketing spend.\n```sql\nCREATE TABLE books (\n    book_id INT PRIMARY KEY,\n    title VARCHAR(200),\n    genre VARCHAR(100),\n    price DECIMAL(6,2),\n    stock INT\n);\n\nCREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    name VARCHAR(150),\n    city VARCHAR(100),\n    signup_date DATE\n);\n\nCREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    customer_id INT,\n    book_id INT,\n    quantity INT,\n    order_date DATE,\n    FOREIGN KEY (customer_id) REFERENCES customers(customer_id),\n    FOREIGN KEY (book_id) REFERENCES books(book_id)\n);\n\nCREATE TABLE marketing_spend (\n    spend_id INT PRIMARY KEY,\n    customer_id INT,\n    spend_amount DECIMAL(7,2),\n    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)\n);\n```\n\nOutput:\n\nTable: books\n\nTable: customers\n\nTable: orders\n\nTable: marketing_spend\n\n### Step 2: Inserting Sample Data\n\nIn this step we will insert sample data into all four tables: Books, Customers, Orders and MarketingSpend\n```sql\nINSERT INTO books VALUES\n(1, 'Data Science 101', 'Education', 29.99, 100),\n(2, 'The Art of SQL', 'Technology', 34.50, 50),\n(3, 'Mystery at the Bookstore', 'Fiction', 15.00, 20),\n(4, 'Learn Python the Hard Way', 'Education', 40.00, 30),\n(5, 'Fantasy World Chronicles', 'Fantasy', 22.50, 10);\n\nINSERT INTO customers VALUES\n(1, 'Alice', 'New York', '2023-01-10'),\n(2, 'Bob', 'San Francisco', '2023-03-15'),\n(3, 'Charlie', 'Austin', '2023-06-20'),\n(4, 'Diana', 'New York', '2024-01-10'),\n(5, 'Evan', 'Chicago', '2024-04-05');\n\nINSERT INTO orders VALUES\n(1, 1, 1, 2, '2024-06-01'),\n(2, 2, 2, 1, '2024-06-02'),\n(3, 1, 3, 1, '2024-06-03'),\n(4, 3, 1, 3, '2024-06-04'),\n(5, 4, 5, 2, '2024-06-04'),\n(6, 5, 2, 2, '2024-06-05'),\n(7, 2, 4, 1, '2024-06-05'),\n(8, 1, 1, 1, '2024-06-06');\n\nINSERT INTO marketing_spend VALUES\n(1, 1, 50.00),\n(2, 2, 75.00),\n(3, 3, 40.00),\n(4, 4, 60.00),\n(5, 5, 35.00);\n```\n\nOutput:\n\nTable: books\n\nTable: customers\n\nTable: orders\n\nTable: marketing_spend\n\n### Step 3: Analyzing Book Performance\n\nHere we will use SQL Joins and aggregations to calculate total units sold and total revenue per book.\n```sql\nSELECT \n    b.title,\n    SUM(o.quantity) AS total_units_sold,\n    SUM(o.quantity * b.price) AS total_revenue\nFROM orders o\nJOIN books b ON o.book_id = b.book_id\nGROUP BY b.title\nORDER BY total_revenue DESC;\n```\n\nOutput:book_performance\n\n### Step 4: Inventory Alerts\n\nIn this step we will trigger alerts for books running low on stock. We need to maintain healthy stock levels to prevent lost sales\n```sql\nSELECT \n    title, stock\nFROM books\nWHERE stock < 15;\n```\n\nOutput:\n\n### Step 5: Segmenting Customers Using RFM Analysis\n\nUse a Common Table Expression (CTE) to understand top customers and create segments.\n\n- Recency: Time since last purchase\n- Frequency: Number of orders\n- Monetary: Total spent"
         },
         {
-          "pageId": "sql-m8-t2-p4",
-          "title": "Debugging checklist",
-          "content": "Avoid using a CTE when a simple expression is clearer.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "WITH introduces one or more named CTEs."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "WITH name AS (SELECT ...) SELECT ...\nMultiple CTEs: WITH a AS (...), b AS (...) SELECT ..."
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m8-t2-p4",
-            "question": [
-              "When does a CTE improve readability?",
-              "How could two CTEs represent two analytical steps?"
-            ],
-            "options": "Name each transformation step after what it represents.",
-            "correctAnswer": "## CTEs as query-building blocks\n\nCTEs let you write a query as a sequence of named transformations.\n\n```sql\nWITH regional_sales AS (\n  SELECT region, SUM(amount) AS revenue\n  FROM sales\n  GROUP BY region\n)\nSELECT region, revenue\nFROM regional_sales\nWHERE revenue > 1500;\n```\n\nFor advanced tasks, think of each CTE as a small, testable intermediate result.",
-            "explanation": "WITH introduces one or more named CTEs."
-          }
+          "pageId": "t01-common-table-expressions-ctes-notes",
+          "title": "Common Table Expressions (CTEs) — Practical Walkthrough",
+          "content": "A Common Table Expression (CTE) gives a name to an intermediate query result for the duration of one statement. It can make multi-step analytics easier to read and reuse.\n\n```sql\nWITH regional_sales AS (\n  SELECT region, SUM(amount) AS revenue\n  FROM sales\n  GROUP BY region\n)\nSELECT * FROM regional_sales\nWHERE revenue > 1500;\n```\n\nA CTE is part of one SQL statement; it is not automatically a permanent table.\n\nA CTE can be referenced by the statement sections that follow it."
+        },
+        {
+          "pageId": "t01-common-table-expressions-ctes-kh-ref",
+          "title": "Official Reference: Common aggregate functions",
+          "content": "## Common aggregate functions\n\nSQL Lesson 10: Queries with aggregates (Pt. 1)\n\nIn addition to the simple expressions that we introduced last lesson, SQL also supports the use of aggregate expressions (or functions) that allow you to summarize information about a group of rows of data. With the Pixar database that you've been using, aggregate functions can be used to answer questions like, \"How many movies has Pixar produced?\", or \"What is the highest grossing Pixar film each year?\".   Select query with aggregate functions over all rows `**SELECT AGG_FUNC(**column_or_expression*) AS aggregate_description**, … FROM mytable WHERE**constraint_expression*;`\n\nWithout a specified grouping, each aggregate function is going to run on the whole set of result rows and return a single value. And like normal expressions, giving your aggregate functions an alias ensures that the results will be easier to read and process.\n\n## Common aggregate functions\n\nHere are some common aggregate functions that we are going to use in our examples:\n\n| Function | Description |\n| --- | --- |\n| **COUNT(*)**,**COUNT(**column**)** | A common function used to counts the number of rows in the group if no column name is specified. Otherwise, count the number of rows in the group with non-NULL values in the specified column. |\n| **MIN(**column**)** | Finds the smallest numerical value in the specified column for all rows in the group. |\n| **MAX(**column**)** | Finds the largest numerical value in the specified column for all rows in the group. |\n| **AVG(**column) | Finds the average numerical value in the specified column for all rows in the group. |\n| **SUM(**column**)** | Finds the sum of all numerical values in the specified column for the rows in the group. |\n| Docs: MySQL, Postgres, SQLite, Microsoft SQL Server |  |\n\n## Grouped aggregate functions\n\nIn addition to aggregating across all the rows, you can instead apply the aggregate functions to individual groups of data within that group (ie. box office sales for Comedies vs Action movies).\n This would then create as many results as there are unique groups defined as by the `GROUP BY` clause.  Select query with aggregate functions over groups `SELECT AGG_FUNC(*column_or_expression*) AS aggregate_description, … FROM mytable WHERE *constraint_expression* **GROUP BY column**;`\n\nThe `GROUP BY` clause works by grouping rows that have the same value in the column specified.\n\n## Exercise\n\nFor this exercise, we are going to work with our **Employees** table. Notice how the rows in this table have shared data, which will give us an opportunity to use aggregate functions to summarize some high-level metrics about the teams. Go ahead and give it a shot.\n\n- Official Reference: [Sqlbolt — Common aggregate functions](https://sqlbolt.com/lesson/select_queries_with_aggregates)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
         }
       ],
       "codeExamples": [
@@ -443,7 +378,352 @@
       "scenario": "Sales analytics",
       "_sourceFile": "sql-interactive.json",
       "_moduleTitle": "Module 8: Advanced Querying & Set Logic",
-      "practiceProblems": []
+      "practiceProblems": [],
+      "lesson": {
+        "readTime": "20 mins",
+        "summary": "Common Table Expression (CTE) in SQL A Common Table Expression (CTE) is a temporary result set in SQL that you can reference within a single query. CTEs simplify complex queries, make them easier to read and can be reuse...",
+        "content": "## Common Table Expression (CTE) in SQL\n\nA Common Table Expression (CTE) is a temporary result set in SQL that you can reference within a single query. CTEs simplify complex queries, make them easier to read and can be reused multiple times within the same query. It is used for:\n\n- Performing recursive operations, such as traversing hierarchical data.\n- Breaking down multi-step calculations into manageable parts.\n- Replacing nested subqueries in complex data retrieval tasks.\n\nConsider an employees table containing employee details such as employee_id, name, department, salary and manager_id. We will use this table to demonstrate Common Table Expression (CTE) examples.\n\nThis table represents the hierarchical structure of employees within an organization, based on a recursive CTE query.\n\n### Example: Calculate Average salary by department\n\nThis example uses a CTE to find the average salary of each department, making the query simpler and easier to read.\n\nQuery:\n```sql\nWITH avg_salary_by_dept AS (\n    SELECT department, AVG(salary) AS avg_salary\n    FROM employees\n    GROUP BY department\n)\nSELECT *\nFROM avg_salary_by_dept;\n```\n\nOutput:\n\n- The WITH clause defines a CTE named avg_salary_by_dept.\n- The main query references this CTE to retrieve the average salary for each department.\n\n### Syntax\n\n```sql\nWITH cte_name AS (\n    SELECT query\n)\nSELECT *\nFROM cte_name;\n```\n\n- cte_name: A unique name for the CTE expression.\n- query: A valid SQL query that returns a result set, which will be treated as a virtual table within the main query.\n- SELECT: The main query that can reference the CTE by its name.\n\n---\n\n## Recursive Common Table Expression\n\nA recursive CTE references itself to retrieve hierarchical data, such as employee-manager relationships. Use `MAXRECURSION` to prevent infinite loops. It consist of two parts:\n\n- Anchor member: The initial query that selects the base case (e.g., top-level managers).\n- Recursive member: The query that references the CTE itself, pulling the next level of data.\n\n### Example: Hierarchical Employee Data\n\nThe recursive CTE can be used to represent employees according to their reporting hierarchy. The following steps show how to identify top-level employees, find their reporting employees and display the hierarchy.\n\nStep 1: Select Top-Level Employees\n```sql\nSELECT employee_id,\n       first_name,\n       last_name,\n       manager_id,\n       1 AS emp_level\nFROM employees\nWHERE manager_id IS NULL;\n```\n\n- This selects employees who do not have a manager and assigns them Level 1.\n\nStep 2: Find Employees Reporting to Them\n```sql\nUNION ALL\n\nSELECT e.employee_id,\n       e.first_name,\n       e.last_name,\n       e.manager_id,\n       r.emp_level + 1\nFROM employees e\nINNER JOIN cte_reports r\n    ON e.manager_id = r.employee_id;\n```\n\n- This finds employees who report to the selected managers and increases their hierarchy level by `1`.\n\nStep 3: Display the Hierarchy\n```sql\nSELECT first_name || ' ' || last_name AS full_name,\n       emp_level,\n       (\n           SELECT first_name || ' ' || last_name\n           FROM employees\n           WHERE employee_id = cte_reports.manager_id\n       ) AS manager\nFROM cte_reports\nORDER BY emp_level, manager_id;\n```\n\n- This displays the employee's full name, hierarchy level and manager name.\n\n### Complete Query\n\n```sql\nWITH RECURSIVE cte_reports(\n    employee_id,\n    first_name,\n    last_name,\n    manager_id,\n    emp_level\n) AS (\n    SELECT employee_id,\n           first_name,\n           last_name,\n           manager_id,\n           1\n    FROM employees\n    WHERE manager_id IS NULL\n\n    UNION ALL\n\n    SELECT e.employee_id,\n           e.first_name,\n           e.last_name,\n           e.manager_id,\n           r.emp_level + 1\n    FROM employees e\n    INNER JOIN cte_reports r\n        ON e.manager_id = r.employee_id\n)\nSELECT first_name || ' ' || last_name AS full_name,\n       emp_level,\n       (\n           SELECT first_name || ' ' || last_name\n           FROM employees\n           WHERE employee_id = cte_reports.manager_id\n       ) AS manager\nFROM cte_reports\nORDER BY emp_level, manager_id;\n```\n\nOutput:\n\n---\n\n---\n\n## Bookstore Analytics with SQL\n\nBookstore Analytics is a SQL-based project designed to analyze bookstore data and generate meaningful insights from sales, books and customer records. It helps identify popular books, customer purchasing patterns, sales trends and overall bookstore performance.\n\n### Tools & Technologies\n\n- SQL (SQLite/PostgreSQL/MySQL)\n- Subqueries, Joins, Aggregations\n- Common Table Expressions (CTEs)\n\n### Dataset Overview\n\nThe bookstore database includes four key tables that represents books, customers, orders and marketing efforts. Each table connects through primary and foreign keys to form a robust relational database.\n\n| Table | Description |\n| --- | --- |\n| books | Contains book details and stock |\n| customers | Customer info with city and signup date |\n| orders | Purchase data linking books and customers |\n| marketing_spend | Cost to acquire each customer |\n\nBelow are the steps that you can follow for implementing this project:\n\n### Step 1: Creating tables\n\nWe begin by creating the tables using SQL CREATE TABLE statements. These include foreign key relationships for orders and marketing spend."
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m12-common-table-expressions-cte-recursion",
+    "title": "Module Assessment: Common Table Expressions (CTE) & Recursion",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Database Concepts & Querying MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-sql-10-q1",
+          "question": "Which keyword starts a common table expression?",
+          "options": [
+            "WITH",
+            "TEMP",
+            "VIEW",
+            "USING"
+          ],
+          "correctAnswer": 0,
+          "explanation": "WITH introduces one or more named CTEs.",
+          "tags": [
+            "Common Table Expressions (CTEs)"
+          ]
+        },
+        {
+          "questionId": "msa-sql-10-q2",
+          "question": "Can a CTE be referenced later in the same statement?",
+          "options": [
+            "Yes",
+            "No",
+            "Only in INSERT",
+            "Only in SQLite 2"
+          ],
+          "correctAnswer": 0,
+          "explanation": "WITH introduces one or more named CTEs.",
+          "tags": [
+            "Common Table Expressions (CTEs)"
+          ]
+        },
+        {
+          "questionId": "msa-sql-10-q3",
+          "question": "Which statement could you use to select a random student from this table?\n\n![T-SQL-Q36](images/Q36.jpg)",
+          "options": [
+            "`SELECT TOP(1) first_name, last_name FROM Students ORDER BY NEWID();`",
+            "`SELECT TOP(1) RAND(first_name, last_name) FROM Student;`",
+            "`SELECT TOP(1) first_name, last_name FROM Student;`",
+            "`SELECT TOP(1) first_name, last_name FROM RAND(Student);`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `SELECT TOP(1) first_name, last_name FROM Students ORDER BY NEWID();`",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-10-q4",
+          "question": "Which statement deletes a table named Inventory from the Products database?",
+          "options": [
+            ": DROP TABLE Products.Inventory;",
+            ": USE Products; DROP TABLE Inventory;",
+            ": USE Products; DELETE Inventory;",
+            ": USE Products.Inventory; DROP TABLE Inventory; > This statement first switches to the Products database using the `USE` command and then drops the Inventory table using the `DROP TABLE` command."
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: : USE Products; DROP TABLE Inventory;",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-10-q5",
+          "question": "How many Primary keys can have in a table?",
+          "options": [
+            "Only 1",
+            "Only 2",
+            "Depends on no of Columns",
+            "Depends on DBA"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The primary key can consist of a single or combination of the field that uniquely identifies each record in a table. It cannot be null or empty. A table may have duplicate columns, but it can contain only one primary key.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-10-q6",
+          "question": "A command that lets you change one or more field in a table is:",
+          "options": [
+            "INSERT",
+            "MODIFY",
+            "LOOK-UP",
+            "All of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The modify command is used to change one or more columns in the existing table. It is generally used with ALTER TABLE statement as follows. LTER TABLE table_name MODIFY column_name column_type;",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-10-q7",
+          "question": "How can you change \"Thomas\" into \"Michel\" in the \"LastName\" column in the Users table?",
+          "options": [
+            "UPDATE User SET LastName = 'Thomas' INTO LastName = 'Michel'",
+            "MODIFY Users SET LastName = 'Michel' WHERE LastName = 'Thomas'",
+            "MODIFY Users SET LastName = 'Thomas' INTO LastName = 'Michel'",
+            "UPDATE Users SET LastName = 'Michel' WHERE LastName = 'Thomas'"
+          ],
+          "correctAnswer": 3,
+          "explanation": "The UPDATE statement is used for modifying the table data by using the SET and WHERE clause. The SET clause is used to change the values of the column specified in the WHERE clause. See the below syntax: UPDATE table SET column1 = expression1, column2 = expression2,... WHERE conditions",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-10-q8",
+          "question": "Which command is used to change the definition of a table in SQL?",
+          "options": [
+            "CREATE",
+            "UPDATE",
+            "ALTER",
+            "SELECT"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The ALTER statement is used to change our table's definition, such as table name, column name, column constraint, etc. It also allows us to add or delete an existing column in a table. This statement must be used with ADD, DROP, and MODIFY clauses according to the situation.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-10-q9",
+          "question": "Which of the following are the synonyms for Column and ROW of a table?",
+          "options": [
+            "Row = [Tuple, Record]",
+            "Column = [Field, Attribute]",
+            "Row = [Tuple, Attribute]",
+            "Columns = [Field, Record]"
+          ],
+          "correctAnswer": 0,
+          "explanation": "In Database Management System (DBMS), we can say that each record is also called a tuple and rows. And each column is called fields and attributes.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-10-q10",
+          "question": "Which of the following command is used to delete a table in SQL?",
+          "options": [
+            "delete",
+            "truncate",
+            "remove",
+            "drop"
+          ],
+          "correctAnswer": 3,
+          "explanation": "drop is used to delete a table completely",
+          "tags": [
+            "sql-gq"
+          ]
+        },
+        {
+          "questionId": "msa-sql-10-q11",
+          "question": "Which SQL statement is used to add a new column to an existing table?",
+          "options": [
+            "MODIFY",
+            "INSERT",
+            "ALTER",
+            "ADD"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The ALTER TABLE statement is used to modify the structure of an existing table, including adding new columns.",
+          "tags": [
+            "sql-basics-quiz-questions"
+          ]
+        },
+        {
+          "questionId": "msa-sql-10-q12",
+          "question": "Which SQL statement is used to create a new table?",
+          "options": [
+            "INSERT",
+            "CREATE",
+            "ADD",
+            "MAKE"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The CREATE TABLE statement is used to create a new table in a database.",
+          "tags": [
+            "sql-crud-operations-quiz"
+          ]
+        },
+        {
+          "questionId": "msa-sql-10-q13",
+          "question": "Which SQL statement is used to delete a table from a database?",
+          "options": [
+            "REMOVE",
+            "DROP",
+            "DELETE",
+            "DESTROY"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The DROP TABLE statement is used to delete a table from a database.",
+          "tags": [
+            "sql-crud-operations-quiz"
+          ]
+        },
+        {
+          "questionId": "msa-sql-10-q14",
+          "question": "Which SQL statement is used to modify the structure of an existing table?",
+          "options": [
+            "MODIFY",
+            "CHANGE",
+            "ALTER",
+            "UPDATE"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The ALTER TABLE statement is used to modify the structure of an existing table, including adding, modifying, or deleting columns.",
+          "tags": [
+            "sql-crud-operations-quiz"
+          ]
+        },
+        {
+          "questionId": "msa-sql-10-q15",
+          "question": "Write an SQL query to retrieve distinct values from the \"department\" column of the \"employees\" table.",
+          "options": [
+            "SELECT DISTINCT department FROM employees;",
+            "SELECT UNIQUE department FROM employees;",
+            "SELECT department FROM employees DISTINCT;",
+            "SELECT department DISTINCT FROM employees;"
+          ],
+          "correctAnswer": 0,
+          "explanation": "This query retrieves distinct values from the \"department\" column of the \"employees\" table.",
+          "tags": [
+            "sql-query-based-questions-quiz"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Database Query & Design Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "GSQ68F",
+          "questionId": "GSQ68F",
+          "title": "Project - Temporary table with Join",
+          "difficulty": "Easy",
+          "description": "Let us try and identify our 3 most revenue generating customers.\n\n### Task\nWrite a query which does the following\n- Identify the 3 highest value purchases from 'Purchase' using **WITH** and store them as 'top_purchase'\n- Join 'Customer' and 'Top_purchase' on the column 'Customer_id'\n- Output all entries in the joined table\n```sql\nExpected output\n┌─────────────┬───────────────┬─────────────┬─────────────┬──────────────┐\n│ Customer_id │ Customer_Name │ Purchase_id │ Customer_id │ Purchase_Amt │\n├─────────────┼───────────────┼─────────────┼─────────────┼──────────────┤\n│ 5 │ Michael Kim │ 175 │ 5 │ 300 │\n│ 2 │ Mary Johnson │ 142 │ 2 │ 200 │\n│ 1 │ John Smith │ 121 │ 1 │ 100 │\n└─────────────┴───────────────┴─────────────┴─────────────┴──────────────┘\n```\n\nYour database 'Customer' has the following columns\n- Customer_id (INT)\n- Customer_Name (VARCHAR)\n\nYour database 'Purchase' has the following columns\n- Purchase_id (INT)\n- Customer_id (INT)\n- Purchase_Amt (INT)",
+          "problemStatement": "Let us try and identify our 3 most revenue generating customers.\n\n### Task\nWrite a query which does the following\n- Identify the 3 highest value purchases from 'Purchase' using **WITH** and store them as 'top_purchase'\n- Join 'Customer' and 'Top_purchase' on the column 'Customer_id'\n- Output all entries in the joined table\n```sql\nExpected output\n┌─────────────┬───────────────┬─────────────┬─────────────┬──────────────┐\n│ Customer_id │ Customer_Name │ Purchase_id │ Customer_id │ Purchase_Amt │\n├─────────────┼───────────────┼─────────────┼─────────────┼──────────────┤\n│ 5 │ Michael Kim │ 175 │ 5 │ 300 │\n│ 2 │ Mary Johnson │ 142 │ 2 │ 200 │\n│ 1 │ John Smith │ 121 │ 1 │ 100 │\n└─────────────┴───────────────┴─────────────┴─────────────┴──────────────┘\n```\n\nYour database 'Customer' has the following columns\n- Customer_id (INT)\n- Customer_Name (VARCHAR)\n\nYour database 'Purchase' has the following columns\n- Purchase_id (INT)\n- Customer_id (INT)\n- Purchase_Amt (INT)",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "GSQ61",
+          "questionId": "GSQ61",
+          "title": "Combining tables with SQL",
+          "difficulty": "Easy",
+          "description": "In the previous problem our task was to find name of David Lee's Mathematics professor. \n- We were able to do that manually because the number of tables and data in them were few. \n- Combining tables manually takes a lot of effort and is not practical.\n\nIn SQL, we use the concept of **JOIN** to achieve this.\\\nBelow is the query to join two tables 'employee' and 'department' in an organisation database.\n\n```sql\n SELECT *\n FROM employee\n JOIN department\n ON employee.employee_id = department.employee_id;\n```\n\nThe above query does the following\n- Joins two tables and outputs a single table. \n- The column 'employee_id' is used to match rows of the tables. i.e. Rows of the tables 'employee' are matched with the rows of the table 'department' which has the same employee_id by applying the condition **employee.employee_id = department.employee_id**.\n- Many a times multiple tables will have similar column names, thus to identify a particular column of a table we use the syntax **table_name.column_name**. \n\nBelow mentioned are the tables 'employee' and 'department' \n\nTable employee: \n\n\n| **employee_id** | **employee_Name** | **Desination**\n|:----:|:-----:|:-----:|\n|1001|\tJohn Smith|\tSales Manager|\n|1002|\tEmily Brown|\tOperations Executive|\t\n|1003|\tDavid Lee\t|HR Executive\t|\n\n\n\nTable department: \n\n\n|**employee_id**|**department_id** |**department_Name**\n|:----:|:-----:|:-----:|\n|1001|SL01|Sales|\n|1002|OP01|Operations|\n|1003|HR01|Humar Resouce|\n\n\n\nThe output of the above query is mentioned below:\n\n\n\n| **employee_id** | **employee_Name** | **Desination**|**employee_id**|**department_id** |**department_Name**\n|:----:|:-----:|:-----:|:-----:|:-----:|:-----:|\n|1001|\tJohn Smith|\tSales Manager|1001|SL01|Sales|\n|1002|\tEmily Brown|\tOperations Executive|1002|OP01|Operations|\n|1003|\tDavid Lee\t|HR Executive\t|1003|HR01|Humar Resouce|",
+          "problemStatement": "In the previous problem our task was to find name of David Lee's Mathematics professor. \n- We were able to do that manually because the number of tables and data in them were few. \n- Combining tables manually takes a lot of effort and is not practical.\n\nIn SQL, we use the concept of **JOIN** to achieve this.\\\nBelow is the query to join two tables 'employee' and 'department' in an organisation database.\n\n```sql\n SELECT *\n FROM employee\n JOIN department\n ON employee.employee_id = department.employee_id;\n```\n\nThe above query does the following\n- Joins two tables and outputs a single table. \n- The column 'employee_id' is used to match rows of the tables. i.e. Rows of the tables 'employee' are matched with the rows of the table 'department' which has the same employee_id by applying the condition **employee.employee_id = department.employee_id**.\n- Many a times multiple tables will have similar column names, thus to identify a particular column of a table we use the syntax **table_name.column_name**. \n\nBelow mentioned are the tables 'employee' and 'department' \n\nTable employee: \n\n\n| **employee_id** | **employee_Name** | **Desination**\n|:----:|:-----:|:-----:|\n|1001|\tJohn Smith|\tSales Manager|\n|1002|\tEmily Brown|\tOperations Executive|\t\n|1003|\tDavid Lee\t|HR Executive\t|\n\n\n\nTable department: \n\n\n|**employee_id**|**department_id** |**department_Name**\n|:----:|:-----:|:-----:|\n|1001|SL01|Sales|\n|1002|OP01|Operations|\n|1003|HR01|Humar Resouce|\n\n\n\nThe output of the above query is mentioned below:\n\n\n\n| **employee_id** | **employee_Name** | **Desination**|**employee_id**|**department_id** |**department_Name**\n|:----:|:-----:|:-----:|:-----:|:-----:|:-----:|\n|1001|\tJohn Smith|\tSales Manager|1001|SL01|Sales|\n|1002|\tEmily Brown|\tOperations Executive|1002|OP01|Operations|\n|1003|\tDavid Lee\t|HR Executive\t|1003|HR01|Humar Resouce|",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "GSQ61A",
+          "questionId": "GSQ61A",
+          "title": "Combining tables with SQL",
+          "difficulty": "Easy",
+          "description": "Ok - lets use the concept.\n\nWrite a query which does the following\n- Join the tables 'student' and 'course' \n- Uses 'Course_id' to match both the tables and output the joined table\n- Output all entries from the joined table\n\nExpected output\n| St_id | St_Name | Department | Course_id | Course_id | Course_Name | Credits | Prof_id |\n|-------|----------------|------------------|-----------|-----------|----------------------------------|---------|---------|\n| 1001 | John Smith | Computer Science | CS101 | CS101 | Introduction to Computer Science | 3 | 2001 |\n| 1002 | Emily Brown | History | HIS102 | HIS102 | World History II | 3 | 2004 |\n| 1003 | David Lee | Mathematics | MAT202 | MAT202 | Linear Algebra | 2 | 2002 |\n| 1004 | Sarah Johnson | English | ENG201 | ENG201 | Advanced Writing | 4 | 2003 |\n| 1005 | Michael Chen | Biology | BIO103 | BIO103 | Principles of Biology | 4 | 2005 |",
+          "problemStatement": "Ok - lets use the concept.\n\nWrite a query which does the following\n- Join the tables 'student' and 'course' \n- Uses 'Course_id' to match both the tables and output the joined table\n- Output all entries from the joined table\n\nExpected output\n| St_id | St_Name | Department | Course_id | Course_id | Course_Name | Credits | Prof_id |\n|-------|----------------|------------------|-----------|-----------|----------------------------------|---------|---------|\n| 1001 | John Smith | Computer Science | CS101 | CS101 | Introduction to Computer Science | 3 | 2001 |\n| 1002 | Emily Brown | History | HIS102 | HIS102 | World History II | 3 | 2004 |\n| 1003 | David Lee | Mathematics | MAT202 | MAT202 | Linear Algebra | 2 | 2002 |\n| 1004 | Sarah Johnson | English | ENG201 | ENG201 | Advanced Writing | 4 | 2003 |\n| 1005 | Michael Chen | Biology | BIO103 | BIO103 | Principles of Biology | 4 | 2005 |",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        }
+      ]
+    }
+  }
 }

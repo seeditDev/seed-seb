@@ -1,0 +1,666 @@
+{
+  "moduleId": "m09-postgresql-standard-library-reference",
+  "title": "PostgreSQL Data Types & Standard Reference",
+  "description": "Official PostgreSQL documentation on expressions, aggregates, window queries, transactions, indexes, and relational features.",
+  "estimatedHours": 4,
+  "topics": [
+    {
+      "topicId": "t01-pg-queries-expressions",
+      "title": "Expressions, NULL Handling & Aggregate Reference",
+      "description": "Master Expressions, NULL Handling & Aggregate Reference using official SQL tutorials, reference docs, and interactive checkpoints.",
+      "mode": "TEXT",
+      "readingTimeMinutes": 20,
+      "pages": [
+        {
+          "pageId": "m09-postgresql-standard-library-reference-t01-pg-queries-expressions-p1",
+          "title": "PostgreSQL: Documentation: 19: 2.7. Aggregate Functions (Postgresql)",
+          "content": "## PostgreSQL: Documentation: 19: 2.7. Aggregate Functions (Postgresql)\n\n| 2.7. Aggregate Functions |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 2. The SQL Language | Home | Next |\n\n## 2.7. Aggregate Functions #\n\nLike most other relational database products, PostgreSQL supports *aggregate functions*. An aggregate function computes a single result from multiple input rows. For example, there are aggregates to compute the `count`, `sum`, `avg` (average), `max` (maximum) and `min` (minimum) over a set of rows.\n\nAs an example, we can find the highest low-temperature reading anywhere with:\n```sql\nSELECT max(temp_lo) FROM weather;\n```\n\n```sql\n max\n-----\n  46\n(1 row)\n```\n\n If we wanted to know what city (or cities) that reading occurred in, we might try:\n```sql\nSELECT city FROM weather WHERE temp_lo = max(temp_lo);     *-- WRONG*\n```\n\nbut this will not work since the aggregate `max` cannot be used in the `WHERE` clause. (This restriction exists because the `WHERE` clause determines which rows will be included in the aggregate calculation; so obviously it has to be evaluated before aggregate functions are computed.) However, as is often the case the query can be restated to accomplish the desired result, here by using a *subquery*:\n```sql\nSELECT city FROM weather\n    WHERE temp_lo = (SELECT max(temp_lo) FROM weather);\n```\n\n```sql\n     city\n---------------\n San Francisco\n(1 row)\n```\n\nThis is OK because the subquery is an independent computation that computes its own aggregate separately from what is happening in the outer query.\n\n Aggregates are also very useful in combination with `GROUP BY` clauses. For example, we can get the number of readings and the maximum low temperature observed in each city with:\n```sql\nSELECT city, count(*), max(temp_lo)\n    FROM weather\n    GROUP BY city;\n```\n\n```sql\n     city      | count | max\n---------------+-------+-----\n Hayward       |     1 |  37\n San Francisco |     2 |  46\n(2 rows)\n```\n\nwhich gives us one output row per city. Each aggregate result is computed over the table rows matching that city. We can filter these grouped rows using `HAVING`:\n```sql\nSELECT city, count(*), max(temp_lo)\n    FROM weather\n    GROUP BY city\n    HAVING max(temp_lo) < 40;\n```\n\n```sql\n  city   | count | max\n---------+-------+-----\n Hayward |     1 |  37\n(1 row)\n```\n\nwhich gives us the same results for only the cities that have all `temp_lo` values below 40. Finally, if we only care about cities whose names begin with “`S`”, we might do:\n```sql\nSELECT city, count(*), max(temp_lo)\n    FROM weather\n    WHERE city LIKE 'S%'            -- (1)\n    GROUP BY city;\n```\n\n```sql\n     city      | count | max\n---------------+-------+-----\n San Francisco |     2 |  46\n(1 row)\n```\n\n| (1) | The `LIKE` operator does pattern matching and is explained in Section 9.7. |\n| --- | --- |\n\nIt is important to understand the interaction between aggregates and SQL's `WHERE` and `HAVING` clauses. The fundamental difference between `WHERE` and `HAVING` is this: `WHERE` selects input rows before groups and aggregates are computed (thus, it controls which rows go into the aggregate computation), whereas `HAVING` selects group rows after groups and aggregates are computed. Thus, the `WHERE` clause must not contain aggregate functions; it makes no sense to try to use an aggregate to determine which rows will be inputs to the aggregates. On the other hand, the `HAVING` clause always contains aggregate functions. (Strictly speaking, you are allowed to write a `HAVING` clause that doesn't use aggregates, but it's seldom useful. The same condition could be used more efficiently at the `WHERE` stage.)\n\n*Source: [PostgreSQL: Documentation: 19: 2.7. Aggregate Functions](https://www.postgresql.org/docs/current/tutorial-agg.html)*\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-m09-postgresql-standard-library-reference-t01-pg-queries-expressions-1",
+            "title": "Concept Check: Expressions, NULL Handling & Aggregate Reference",
+            "question": "Which of the following is correct regarding Aggregate functions?",
+            "options": [
+              {
+                "id": "A",
+                "text": "It takes a list of values and returns a single values as result"
+              },
+              {
+                "id": "B",
+                "text": "It takes a list of values and returns a list of values as result"
+              },
+              {
+                "id": "C",
+                "text": "It takes a single value and returns a list of values as result"
+              },
+              {
+                "id": "D",
+                "text": "It takes a single value and returns a single value as result"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Correct answer: It takes a list of values and returns a single values as result"
+          }
+        },
+        {
+          "pageId": "m09-postgresql-standard-library-reference-t01-pg-queries-expressions-p2",
+          "title": "Exercise (Sqlbolt)",
+          "content": "## Exercise (Sqlbolt)\n\nSQL Lesson 8: A short note on NULLs\n\nAs promised in the last lesson, we are going to quickly talk about `NULL` values in an SQL database. It's always good to reduce the possibility of `NULL` values in databases because they require special attention when constructing queries, constraints (certain functions behave differently with null values) and when processing the results.\n\nAn alternative to `NULL` values in your database is to have *data-type appropriate default values*, like 0 for numerical data, empty strings for text data, etc. But if your database needs to store incomplete data, then `NULL` values can be appropriate if the default values will skew later analysis (for example, when taking averages of numerical data).\n\nSometimes, it's also not possible to avoid `NULL` values, as we saw in the last lesson when outer-joining two tables with asymmetric data. In these cases, you can test a column for `NULL` values in a `WHERE` clause by using either the `IS NULL` or `IS NOT NULL` constraint.  Select query with constraints on NULL values `SELECT column, another_column, … FROM mytable **WHERE column IS/IS NOT NULL**AND/OR**another_condition* AND/OR …;`\n\n## Exercise\n\nThis exercise will be a sort of review of the last few lessons. We're using the same **Employees**and**Buildings** table from the last lesson, but we've hired a few more people, who haven't yet been assigned a building.\n\n*Source: [Exercise](https://sqlbolt.com/lesson/select_queries_with_nulls)*\n\n---\n\n### Interactive Practice & Visualization\n- Trace memory frames and pointers/variables step-by-step using [Python Tutor / Interactive Visualizer](https://sqlbolt.com/).",
+          "checkpoint": {
+            "checkpointId": "cp-m09-postgresql-standard-library-reference-t01-pg-queries-expressions-2",
+            "title": "Concept Check: Expressions, NULL Handling & Aggregate Reference",
+            "question": "Which of the following is not an Aggregate function?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Min"
+              },
+              {
+                "id": "B",
+                "text": "Max"
+              },
+              {
+                "id": "C",
+                "text": "Select"
+              },
+              {
+                "id": "D",
+                "text": "Avg"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: Select"
+          }
+        }
+      ],
+      "lesson": {
+        "readTime": "10 mins",
+        "summary": "Authoritative SQL tutorial and reference notes for Expressions, NULL Handling & Aggregate Reference.",
+        "content": "## PostgreSQL: Documentation: 19: 2.7. Aggregate Functions (Postgresql)\n\n| 2.7. Aggregate Functions |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 2. The SQL Language | Home | Next |\n\n## 2.7. Aggregate Functions #\n\nLike most other relational database products, PostgreSQL supports *aggregate functions*. An aggregate function computes a single result from multiple input rows. For example, there are aggregates to compute the `count`, `sum`, `avg` (average), `max` (maximum) and `min` (minimum) over a set of rows.\n\nAs an example, we can find the highest low-temperature reading anywhere with:\n```sql\nSELECT max(temp_lo) FROM weather;\n```\n\n```sql\n max\n-----\n  46\n(1 row)\n```\n\n If we wanted to know what city (or cities) that reading occurred in, we might try:\n```sql\nSELECT city FROM weather WHERE temp_lo = max(temp_lo);     *-- WRONG*\n```\n\nbut this will not work since the aggregate `max` cannot be used in the `WHERE` clause. (This restriction exists because the `WHERE` clause determines which rows will be included in the aggregate calculation; so obviously it has to be evaluated before aggregate functions are computed.) However, as is often the case the query can be restated to accomplish the desired result, here by using a *subquery*:\n```sql\nSELECT city FROM weather\n    WHERE temp_lo = (SELECT max(temp_lo) FROM weather);\n```\n\n```sql\n     city\n---------------\n San Francisco\n(1 row)\n```\n\nThis is OK because the subquery is an independent computation that computes its own aggregate separately from what is happening in the outer query.\n\n Aggregates are also very useful in combination with `GROUP BY` clauses. For example, we can get the number of readings and the maximum low temperature observed in each city with:\n```sql\nSELECT city, count(*), max(temp_lo)\n    FROM weather\n    GROUP BY city;\n```\n\n```sql\n     city      | count | max\n---------------+-------+-----\n Hayward       |     1 |  37\n San Francisco |     2 |  46\n(2 rows)\n```\n\nwhich gives us one output row per city. Each aggregate result is computed over the table rows matching that city. We can filter these grouped rows using `HAVING`:\n```sql\nSELECT city, count(*), max(temp_lo)\n    FROM weather\n    GROUP BY city\n    HAVING max(temp_lo) < 40;\n```\n\n```sql\n  city   | count | max\n---------+-------+-----\n Hayward |     1 |  37\n(1 row)\n```\n\nwhich gives us the same results for only the cities that have all `temp_lo` values below 40. Finally, if we only care about cities whose names begin with “`S`”, we might do:\n```sql\nSELECT city, count(*), max(temp_lo)\n    FROM weather\n    WHERE city LIKE 'S%'            -- (1)\n    GROUP BY city;\n```\n\n```sql\n     city      | count | max\n---------------+-------+-----\n San Francisco |     2 |  46\n(1 row)\n```\n\n| (1) | The `LIKE` operator does pattern matching and is explained in Section 9.7. |\n| --- | --- |\n\nIt is important to understand the interaction between aggregates and SQL's `WHERE` and `HAVING` clauses. The fundamental difference between `WHERE` and `HAVING` is this: `WHERE` selects input rows before groups and aggregates are computed (thus, it controls which rows go into the aggregate computation), whereas `HAVING` selects group rows after groups and aggregates are computed. Thus, the `WHERE` clause must not contain aggregate functions; it makes no sense to try to use an aggregate to determine which rows will be inputs to the aggregates. On the other hand, the `HAVING` clause always contains aggregate functions. (Strictly speaking, you are allowed to write a `HAVING` clause that doesn't use aggregates, but it's seldom useful. The same condition could be used more efficiently at the `WHERE` stage.)\n\n*Source: [PostgreSQL: Documentation: 19: 2.7. Aggregate Functions](https://www.postgresql.org/docs/current/tutorial-agg.html)*\n\n---\n\n---\n\n## Exercise (Sqlbolt)\n\nSQL Lesson 8: A short note on NULLs\n\nAs promised in the last lesson, we are going to quickly talk about `NULL` values in an SQL database. It's always good to reduce the possibility of `NULL` values in databases because they require special attention when constructing queries, constraints (certain functions behave differently with null values) and when processing the results.\n\nAn alternative to `NULL` values in your database is to have *data-type appropriate default values*, like 0 for numerical data, empty strings for text data, etc. But if your database needs to store incomplete data, then `NULL` values can be appropriate if the default values will skew later analysis (for example, when taking averages of numerical data).\n\nSometimes, it's also not possible to avoid `NULL` values, as we saw in the last lesson when outer-joining two tables with asymmetric data. In these cases, you can test a column for `NULL` values in a `WHERE` clause by using either the `IS NULL` or `IS NOT NULL` constraint.  Select query with constraints on NULL values `SELECT column, another_column, … FROM mytable **WHERE column IS/IS NOT NULL**AND/OR**another_condition* AND/OR …;`\n\n## Exercise\n\nThis exercise will be a sort of review of the last few lessons. We're using the same **Employees**and**Buildings** table from the last lesson, but we've hired a few more people, who haven't yet been assigned a building.\n\n*Source: [Exercise](https://sqlbolt.com/lesson/select_queries_with_nulls)*\n\n---\n\n### Interactive Practice & Visualization\n- Trace memory frames and pointers/variables step-by-step using [Python Tutor / Interactive Visualizer](https://sqlbolt.com/)."
+      },
+      "codeExamples": [
+        {
+          "exampleId": "ex-m09-postgresql-standard-library-reference-t01-pg-queries-expressions-1",
+          "language": "sql",
+          "label": "SQL",
+          "title": "PostgreSQL: Documentation: 19: 2.7. Aggregate Func (Example 1)",
+          "code": "SELECT max(temp_lo) FROM weather;"
+        },
+        {
+          "exampleId": "ex-m09-postgresql-standard-library-reference-t01-pg-queries-expressions-2",
+          "language": "sql",
+          "label": "SQL",
+          "title": "PostgreSQL: Documentation: 19: 2.7. Aggregate Func (Example 2)",
+          "code": "max\n-----\n  46\n(1 row)"
+        }
+      ],
+      "practiceProblems": [
+        {
+          "problemId": "kh-sql-m09-postgres-p1",
+          "questionId": "kh-sql-m09-postgres-p1",
+          "title": "SQL: Expressions, NULL Handling & Aggrega Core Implementation",
+          "difficulty": "Easy",
+          "description": "Implement a clean SQL routine solving **Expressions, NULL Handling & Aggregate Reference**, validating inputs and avoiding boundary errors.",
+          "problemStatement": "Implement a clean SQL routine solving **Expressions, NULL Handling & Aggregate Reference**, validating inputs and avoiding boundary errors.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "CREATE TABLE IF NOT EXISTS learners (\n  learner_id SERIAL PRIMARY KEY,\n  full_name TEXT NOT NULL,\n  score INT CHECK (score BETWEEN 0 AND 100)\n);\nSELECT full_name, score FROM learners ORDER BY score DESC;",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified SQL solution for Expressions, NULL Handling & Aggregate Reference."
+            }
+          ]
+        }
+      ],
+      "_moduleTitle": "PostgreSQL Data Types & Standard Reference"
+    },
+    {
+      "topicId": "t02-pg-window-transactions",
+      "title": "Window Functions & ACID Transactions Reference",
+      "description": "Master Window Functions & ACID Transactions Reference using official SQL tutorials, reference docs, and interactive checkpoints.",
+      "mode": "TEXT",
+      "readingTimeMinutes": 20,
+      "pages": [
+        {
+          "pageId": "m09-postgresql-standard-library-reference-t02-pg-window-transactions-p1",
+          "title": "PostgreSQL: Documentation: 19: 3.5. Window Functions (Postgresql)",
+          "content": "## PostgreSQL: Documentation: 19: 3.5. Window Functions (Postgresql)\n\n| 3.5. Window Functions |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 3. Advanced Features | Home | Next |\n\n## 3.5. Window Functions #\n\nA *window function* performs a calculation across a set of table rows that are somehow related to the current row. This is comparable to the type of calculation that can be done with an aggregate function. However, window functions do not cause rows to become grouped into a single output row like non-window aggregate calls would. Instead, the rows retain their separate identities. Behind the scenes, the window function is able to access more than just the current row of the query result.\n\nHere is an example that shows how to compare each employee's salary with the average salary in his or her department:\n```sql\nSELECT depname, empno, salary, avg(salary) OVER (PARTITION BY depname) FROM empsalary;\n```\n\n```sql\n  depname  | empno | salary |          avg\n-----------+-------+--------+-----------------------\n develop   |    11 |   5200 | 5020.0000000000000000\n develop   |     7 |   4200 | 5020.0000000000000000\n develop   |     9 |   4500 | 5020.0000000000000000\n develop   |     8 |   6000 | 5020.0000000000000000\n develop   |    10 |   5200 | 5020.0000000000000000\n personnel |     5 |   3500 | 3700.0000000000000000\n personnel |     2 |   3900 | 3700.0000000000000000\n sales     |     3 |   4800 | 4866.6666666666666667\n sales     |     1 |   5000 | 4866.6666666666666667\n sales     |     4 |   4800 | 4866.6666666666666667\n(10 rows)\n```\n\nThe first three output columns come directly from the table `empsalary`, and there is one output row for each row in the table. The fourth column represents an average taken across all the table rows that have the same `depname` value as the current row. (This actually is the same function as the non-window `avg` aggregate, but the `OVER` clause causes it to be treated as a window function and computed across the window frame.)\n\nA window function call always contains an `OVER` clause directly following the window function's name and argument(s). This is what syntactically distinguishes it from a normal function or non-window aggregate. The `OVER` clause determines exactly how the rows of the query are split up for processing by the window function. The `PARTITION BY` clause within `OVER` divides the rows into groups, or partitions, that share the same values of the `PARTITION BY` expression(s). For each row, the window function is computed across the rows that fall into the same partition as the current row.\n\nYou can also control the order in which rows are processed by window functions using `ORDER BY` within `OVER`. (The window `ORDER BY` does not even have to match the order in which the rows are output.) Here is an example:\n```sql\nSELECT depname, empno, salary,\n       row_number() OVER (PARTITION BY depname ORDER BY salary DESC)\nFROM empsalary;\n```\n\n```sql\n  depname  | empno | salary | row_number\n-----------+-------+--------+------------\n develop   |     8 |   6000 |          1\n develop   |    10 |   5200 |          2\n develop   |    11 |   5200 |          3\n develop   |     9 |   4500 |          4\n develop   |     7 |   4200 |          5\n personnel |     2 |   3900 |          1\n personnel |     5 |   3500 |          2\n sales     |     1 |   5000 |          1\n sales     |     4 |   4800 |          2\n sales     |     3 |   4800 |          3\n(10 rows)\n```\n\nAs shown here, the `row_number` window function assigns sequential numbers to the rows within each partition, in the order defined by the `ORDER BY` clause (with tied rows numbered in an unspecified order). `row_number` needs no explicit parameter, because its behavior is entirely determined by the `OVER` clause.\n\n*Source: [PostgreSQL: Documentation: 19: 3.5. Window Functions](https://www.postgresql.org/docs/current/tutorial-window.html)*\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-m09-postgresql-standard-library-reference-t02-pg-window-transactions-1",
+            "title": "Concept Check: Window Functions & ACID Transactions Reference",
+            "question": "What are ACID properties of Transactions?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Atomicity, Consistency, Isolation, Database"
+              },
+              {
+                "id": "B",
+                "text": "Atomicity, Consistency, Isolation, Durability"
+              },
+              {
+                "id": "C",
+                "text": "Atomicity, Consistency, Inconsistent, Durability"
+              },
+              {
+                "id": "D",
+                "text": "Automatically, Concurrency, Isolation, Durability"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: Atomicity, Consistency, Isolation, Durability"
+          }
+        },
+        {
+          "pageId": "m09-postgresql-standard-library-reference-t02-pg-window-transactions-p2",
+          "title": "PostgreSQL: Documentation: 19: 3.4. Transactions (Postgresql)",
+          "content": "## PostgreSQL: Documentation: 19: 3.4. Transactions (Postgresql)\n\n| 3.4. Transactions |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 3. Advanced Features | Home | Next |\n\n## 3.4. Transactions #\n\n*Transactions* are a fundamental concept of all database systems. The essential point of a transaction is that it bundles multiple steps into a single, all-or-nothing operation. The intermediate states between the steps are not visible to other concurrent transactions, and if an error occurs that prevents the transaction from completing, then none of the steps affect the database at all.\n\nFor example, consider a bank database that contains balances for various customer accounts, as well as total deposit balances for branches. Suppose that we want to record a payment of $100.00 from Alice's account to Bob's account. Simplifying outrageously, the SQL commands for this might look like:\n```sql\nUPDATE accounts SET balance = balance - 100.00\n    WHERE name = 'Alice';\nUPDATE branches SET balance = balance - 100.00\n    WHERE name = (SELECT branch_name FROM accounts WHERE name = 'Alice');\nUPDATE accounts SET balance = balance + 100.00\n    WHERE name = 'Bob';\nUPDATE branches SET balance = balance + 100.00\n    WHERE name = (SELECT branch_name FROM accounts WHERE name = 'Bob');\n```\n\nThe details of these commands are not important here; the important point is that there are several separate updates involved to accomplish this rather simple operation. Our bank's officers will want to be assured that either all these updates happen, or none of them happen. It would certainly not do for a system failure to result in Bob receiving $100.00 that was not debited from Alice. Nor would Alice long remain a happy customer if she was debited without Bob being credited. We need a guarantee that if something goes wrong partway through the operation, none of the steps executed so far will take effect. Grouping the updates into a *transaction* gives us this guarantee. A transaction is said to be *atomic*: from the point of view of other transactions, it either happens completely or not at all.\n\nWe also want a guarantee that once a transaction is completed and acknowledged by the database system, it has indeed been permanently recorded and won't be lost even if a crash ensues shortly thereafter. For example, if we are recording a cash withdrawal by Bob, we do not want any chance that the debit to his account will disappear in a crash just after he walks out the bank door. A transactional database guarantees that all the updates made by a transaction are logged in permanent storage (i.e., on disk) before the transaction is reported complete.\n\nAnother important property of transactional databases is closely related to the notion of atomic updates: when multiple transactions are running concurrently, each one should not be able to see the incomplete changes made by others. For example, if one transaction is busy totalling all the branch balances, it would not do for it to include the debit from Alice's branch but not the credit to Bob's branch, nor vice versa. So transactions must be all-or-nothing not only in terms of their permanent effect on the database, but also in terms of their visibility as they happen. The updates made so far by an open transaction are invisible to other transactions until the transaction completes, whereupon all the updates become visible simultaneously.\n\nIn PostgreSQL, a transaction is set up by surrounding the SQL commands of the transaction with BEGIN and COMMIT commands. So our banking transaction would actually look like:\n```sql\nBEGIN;\nUPDATE accounts SET balance = balance - 100.00\n    WHERE name = 'Alice';\n-- etc etc\nCOMMIT;\n```\n\n*Source: [PostgreSQL: Documentation: 19: 3.4. Transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html)*\n\n---\n\n### Interactive Practice & Visualization\n- Trace memory frames and pointers/variables step-by-step using [Python Tutor / Interactive Visualizer](https://sqlbolt.com/).",
+          "checkpoint": {
+            "checkpointId": "cp-m09-postgresql-standard-library-reference-t02-pg-window-transactions-2",
+            "title": "Concept Check: Window Functions & ACID Transactions Reference",
+            "question": "You need multi-item ACID transactions with snapshot isolation within a partition for your cloud-based application. Which NoSQL databse do you choose?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Bigtable"
+              },
+              {
+                "id": "B",
+                "text": "GraphDB"
+              },
+              {
+                "id": "C",
+                "text": "DynamoDB"
+              },
+              {
+                "id": "D",
+                "text": "Cosmos DB"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Correct answer: Cosmos DB"
+          }
+        }
+      ],
+      "lesson": {
+        "readTime": "10 mins",
+        "summary": "Authoritative SQL tutorial and reference notes for Window Functions & ACID Transactions Reference.",
+        "content": "## PostgreSQL: Documentation: 19: 3.5. Window Functions (Postgresql)\n\n| 3.5. Window Functions |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 3. Advanced Features | Home | Next |\n\n## 3.5. Window Functions #\n\nA *window function* performs a calculation across a set of table rows that are somehow related to the current row. This is comparable to the type of calculation that can be done with an aggregate function. However, window functions do not cause rows to become grouped into a single output row like non-window aggregate calls would. Instead, the rows retain their separate identities. Behind the scenes, the window function is able to access more than just the current row of the query result.\n\nHere is an example that shows how to compare each employee's salary with the average salary in his or her department:\n```sql\nSELECT depname, empno, salary, avg(salary) OVER (PARTITION BY depname) FROM empsalary;\n```\n\n```sql\n  depname  | empno | salary |          avg\n-----------+-------+--------+-----------------------\n develop   |    11 |   5200 | 5020.0000000000000000\n develop   |     7 |   4200 | 5020.0000000000000000\n develop   |     9 |   4500 | 5020.0000000000000000\n develop   |     8 |   6000 | 5020.0000000000000000\n develop   |    10 |   5200 | 5020.0000000000000000\n personnel |     5 |   3500 | 3700.0000000000000000\n personnel |     2 |   3900 | 3700.0000000000000000\n sales     |     3 |   4800 | 4866.6666666666666667\n sales     |     1 |   5000 | 4866.6666666666666667\n sales     |     4 |   4800 | 4866.6666666666666667\n(10 rows)\n```\n\nThe first three output columns come directly from the table `empsalary`, and there is one output row for each row in the table. The fourth column represents an average taken across all the table rows that have the same `depname` value as the current row. (This actually is the same function as the non-window `avg` aggregate, but the `OVER` clause causes it to be treated as a window function and computed across the window frame.)\n\nA window function call always contains an `OVER` clause directly following the window function's name and argument(s). This is what syntactically distinguishes it from a normal function or non-window aggregate. The `OVER` clause determines exactly how the rows of the query are split up for processing by the window function. The `PARTITION BY` clause within `OVER` divides the rows into groups, or partitions, that share the same values of the `PARTITION BY` expression(s). For each row, the window function is computed across the rows that fall into the same partition as the current row.\n\nYou can also control the order in which rows are processed by window functions using `ORDER BY` within `OVER`. (The window `ORDER BY` does not even have to match the order in which the rows are output.) Here is an example:\n```sql\nSELECT depname, empno, salary,\n       row_number() OVER (PARTITION BY depname ORDER BY salary DESC)\nFROM empsalary;\n```\n\n```sql\n  depname  | empno | salary | row_number\n-----------+-------+--------+------------\n develop   |     8 |   6000 |          1\n develop   |    10 |   5200 |          2\n develop   |    11 |   5200 |          3\n develop   |     9 |   4500 |          4\n develop   |     7 |   4200 |          5\n personnel |     2 |   3900 |          1\n personnel |     5 |   3500 |          2\n sales     |     1 |   5000 |          1\n sales     |     4 |   4800 |          2\n sales     |     3 |   4800 |          3\n(10 rows)\n```\n\nAs shown here, the `row_number` window function assigns sequential numbers to the rows within each partition, in the order defined by the `ORDER BY` clause (with tied rows numbered in an unspecified order). `row_number` needs no explicit parameter, because its behavior is entirely determined by the `OVER` clause.\n\n*Source: [PostgreSQL: Documentation: 19: 3.5. Window Functions](https://www.postgresql.org/docs/current/tutorial-window.html)*\n\n---\n\n---\n\n## PostgreSQL: Documentation: 19: 3.4. Transactions (Postgresql)\n\n| 3.4. Transactions |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 3. Advanced Features | Home | Next |\n\n## 3.4. Transactions #\n\n*Transactions* are a fundamental concept of all database systems. The essential point of a transaction is that it bundles multiple steps into a single, all-or-nothing operation. The intermediate states between the steps are not visible to other concurrent transactions, and if an error occurs that prevents the transaction from completing, then none of the steps affect the database at all.\n\nFor example, consider a bank database that contains balances for various customer accounts, as well as total deposit balances for branches. Suppose that we want to record a payment of $100.00 from Alice's account to Bob's account. Simplifying outrageously, the SQL commands for this might look like:\n```sql\nUPDATE accounts SET balance = balance - 100.00\n    WHERE name = 'Alice';\nUPDATE branches SET balance = balance - 100.00\n    WHERE name = (SELECT branch_name FROM accounts WHERE name = 'Alice');\nUPDATE accounts SET balance = balance + 100.00\n    WHERE name = 'Bob';\nUPDATE branches SET balance = balance + 100.00\n    WHERE name = (SELECT branch_name FROM accounts WHERE name = 'Bob');\n```"
+      },
+      "codeExamples": [
+        {
+          "exampleId": "ex-m09-postgresql-standard-library-reference-t02-pg-window-transactions-1",
+          "language": "sql",
+          "label": "SQL",
+          "title": "PostgreSQL: Documentation: 19: 3.5. Window Functio (Example 1)",
+          "code": "SELECT depname, empno, salary, avg(salary) OVER (PARTITION BY depname) FROM empsalary;"
+        },
+        {
+          "exampleId": "ex-m09-postgresql-standard-library-reference-t02-pg-window-transactions-2",
+          "language": "sql",
+          "label": "SQL",
+          "title": "PostgreSQL: Documentation: 19: 3.5. Window Functio (Example 2)",
+          "code": "depname  | empno | salary |          avg\n-----------+-------+--------+-----------------------\n develop   |    11 |   5200 | 5020.0000000000000000\n develop   |     7 |   4200 | 5020.0000000000000000\n develop   |     9 |   4500 | 5020.0000000000000000\n develop   |     8 |   6000 | 5020.0000000000000000\n develop   |    10 |   5200 | 5020.0000000000000000\n personnel |     5 |   3500 | 3700.0000000000000000\n personnel |     2 |   3900 | 3700.0000000000000000\n sales     |     3 |   4800 | 4866.6666666666666667\n sales     |     1 |   5000 | 4866.6666666666666667\n sales     |     4 |   4800 | 4866.6666666666666667\n(10 rows)"
+        }
+      ],
+      "practiceProblems": [
+        {
+          "problemId": "kh-sql-m09-postgres-p2",
+          "questionId": "kh-sql-m09-postgres-p2",
+          "title": "SQL: Standard Library & Edge-Case Handling",
+          "difficulty": "Medium",
+          "description": "Use standard SQL library idioms for **Window Functions & ACID Transactions Reference** to handle empty, null, or duplicate inputs safely.",
+          "problemStatement": "Use standard SQL library idioms for **Window Functions & ACID Transactions Reference** to handle empty, null, or duplicate inputs safely.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "CREATE TABLE IF NOT EXISTS learners (\n  learner_id SERIAL PRIMARY KEY,\n  full_name TEXT NOT NULL,\n  score INT CHECK (score BETWEEN 0 AND 100)\n);\nSELECT full_name, score FROM learners ORDER BY score DESC;",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified SQL solution for Window Functions & ACID Transactions Reference."
+            }
+          ]
+        }
+      ],
+      "_moduleTitle": "PostgreSQL Data Types & Standard Reference"
+    },
+    {
+      "topicId": "t03-pg-indexes-reference",
+      "title": "PostgreSQL Indexes & Official Query Reference",
+      "description": "Master PostgreSQL Indexes & Official Query Reference using official SQL tutorials, reference docs, and interactive checkpoints.",
+      "mode": "TEXT",
+      "readingTimeMinutes": 20,
+      "pages": [
+        {
+          "pageId": "m09-postgresql-standard-library-reference-t03-pg-indexes-reference-p1",
+          "title": "PostgreSQL: Documentation: 19: 2.6. Joins Between Tables (Postgresql)",
+          "content": "## PostgreSQL: Documentation: 19: 2.6. Joins Between Tables (Postgresql)\n\n| 2.6. Joins Between Tables |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 2. The SQL Language | Home | Next |\n\n## 2.6. Joins Between Tables #\n\nThus far, our queries have only accessed one table at a time. Queries can access multiple tables at once, or access the same table in such a way that multiple rows of the table are being processed at the same time. Queries that access multiple tables (or multiple instances of the same table) at one time are called *join* queries. They combine rows from one table with rows from a second table, with an expression specifying which rows are to be paired. For example, to return all the weather records together with the location of the associated city, the database needs to compare the `city` column of each row of the `weather` table with the `name` column of all rows in the `cities` table, and select the pairs of rows where these values match.^[4] This would be accomplished by the following query:\n```sql\nSELECT * FROM weather JOIN cities ON city = name;\n```\n\n```sql\n     city      | temp_lo | temp_hi | prcp |    date    |     name      | location\n---------------+---------+---------+------+------------+---------------+-----------\n San Francisco |      46 |      50 | 0.25 | 1994-11-27 | San Francisco | (-194,53)\n San Francisco |      43 |      57 |    0 | 1994-11-29 | San Francisco | (-194,53)\n(2 rows)\n```\n\nObserve two things about the result set:\n\n-\n\nThere is no result row for the city of Hayward. This is because there is no matching entry in the `cities` table for Hayward, so the join ignores the unmatched rows in the `weather` table. We will see shortly how this can be fixed.\n-\n\nThere are two columns containing the city name. This is correct because the lists of columns from the `weather` and `cities` tables are concatenated. In practice this is undesirable, though, so you will probably want to list the output columns explicitly rather than using `*`:\n```sql\nSELECT city, temp_lo, temp_hi, prcp, date, location\n    FROM weather JOIN cities ON city = name;\n```\n\nSince the columns all had different names, the parser automatically found which table they belong to. If there were duplicate column names in the two tables you'd need to *qualify* the column names to show which one you meant, as in:\n```sql\nSELECT weather.city, weather.temp_lo, weather.temp_hi,\n       weather.prcp, weather.date, cities.location\n    FROM weather JOIN cities ON weather.city = cities.name;\n```\n\nIt is widely considered good style to qualify all column names in a join query, so that the query won't fail if a duplicate column name is later added to one of the tables.\n\nJoin queries of the kind seen thus far can also be written in this form:\n```sql\nSELECT *\n    FROM weather, cities\n    WHERE city = name;\n```\n\nThis syntax pre-dates the `JOIN`/`ON` syntax, which was introduced in SQL-92. The tables are simply listed in the `FROM` clause, and the comparison expression is added to the `WHERE` clause. The results from this older implicit syntax and the newer explicit `JOIN`/`ON` syntax are identical. But for a reader of the query, the explicit syntax makes its meaning easier to understand: The join condition is introduced by its own key word whereas previously the condition was mixed into the `WHERE` clause together with other conditions.\n\n*Source: [PostgreSQL: Documentation: 19: 2.6. Joins Between Tables](https://www.postgresql.org/docs/current/tutorial-join.html)*\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-m09-postgresql-standard-library-reference-t03-pg-indexes-reference-1",
+            "title": "Concept Check: PostgreSQL Indexes & Official Query Reference",
+            "question": "Which method shows you whether MongoDB uses any indexes when running a query, and how the indexes are used?",
+            "options": [
+              {
+                "id": "A",
+                "text": "detailQueryExecution()"
+              },
+              {
+                "id": "B",
+                "text": "showPlan()"
+              },
+              {
+                "id": "C",
+                "text": "explain()"
+              },
+              {
+                "id": "D",
+                "text": "describe()"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: explain()"
+          }
+        },
+        {
+          "pageId": "m09-postgresql-standard-library-reference-t03-pg-indexes-reference-p2",
+          "title": "PostgreSQL: Documentation: 19: 11.1. Introduction (Postgresql)",
+          "content": "## PostgreSQL: Documentation: 19: 11.1. Introduction (Postgresql)\n\n| 11.1. Introduction |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 11. Indexes | Home | Next |\n\n## 11.1. Introduction #\n\nSuppose we have a table similar to this:\n```sql\nCREATE TABLE test1 (\n    id integer,\n    content varchar\n);\n```\n\nand the application issues many queries of the form:\n```sql\nSELECT content FROM test1 WHERE id = *constant*;\n```\n\nWith no advance preparation, the system would have to scan the entire `test1` table, row by row, to find all matching entries. If there are many rows in `test1` and only a few rows (perhaps zero or one) that would be returned by such a query, this is clearly an inefficient method. But if the system has been instructed to maintain an index on the `id` column, it can use a more efficient method for locating matching rows. For instance, it might only have to walk a few levels deep into a search tree.\n\nA similar approach is used in most non-fiction books: terms and concepts that are frequently looked up by readers are collected in an alphabetic index at the end of the book. The interested reader can scan the index relatively quickly and flip to the appropriate page(s), rather than having to read the entire book to find the material of interest. Just as it is the task of the author to anticipate the items that readers are likely to look up, it is the task of the database programmer to foresee which indexes will be useful.\n\nThe following command can be used to create an index on the `id` column, as discussed:\n```sql\nCREATE INDEX test1_id_index ON test1 (id);\n```\n\nThe name `test1_id_index` can be chosen freely, but you should pick something that enables you to remember later what the index was for.\n\nTo remove an index, use the `DROP INDEX` command. Indexes can be added to and removed from tables at any time.\n\nOnce an index is created, no further intervention is required: the system will update the index when the table is modified, and it will use the index in queries when it thinks doing so would be more efficient than a sequential table scan. But you might have to run the `ANALYZE` command regularly to update statistics to allow the query planner to make educated decisions. See Chapter 14 for information about how to find out whether an index is used and when and why the planner might choose *not* to use an index.\n\nIndexes can also benefit `UPDATE` and `DELETE` commands with search conditions. Indexes can moreover be used in join searches. Thus, an index defined on a column that is part of a join condition can also significantly speed up queries with joins.\n\nIn general, PostgreSQL indexes can be used to optimize queries that contain one or more `WHERE` or `JOIN` clauses of the form\n```sql\n*indexed-column* *indexable-operator* *comparison-value*\n```\n\nHere, the *`indexed-column`* is whatever column or expression the index has been defined on. The *`indexable-operator`* is an operator that is a member of the index's *operator class* for the indexed column. (More details about that appear below.) And the *`comparison-value`* can be any expression that is not volatile and does not reference the index's table.\n\nIn some cases the query planner can extract an indexable clause of this form from another SQL construct. A simple example is that if the original clause was\n```sql\n*comparison-value* *operator* *indexed-column*\n```\n\nthen it can be flipped around into indexable form if the original *`operator`* has a commutator operator that is a member of the index's operator class.\n\n*Source: [PostgreSQL: Documentation: 19: 11.1. Introduction](https://www.postgresql.org/docs/current/indexes-intro.html)*\n\n---\n\n### Interactive Practice & Visualization\n- Trace memory frames and pointers/variables step-by-step using [Python Tutor / Interactive Visualizer](https://sqlbolt.com/).",
+          "checkpoint": {
+            "checkpointId": "cp-m09-postgresql-standard-library-reference-t03-pg-indexes-reference-2",
+            "title": "Concept Check: PostgreSQL Indexes & Official Query Reference",
+            "question": "Which of the following provides the ability to query information from the database and insert tuples into, delete tuples from, and modify tuples in the database?",
+            "options": [
+              {
+                "id": "A",
+                "text": "DML(Data Manipulation Language)"
+              },
+              {
+                "id": "B",
+                "text": "DDL(Data Definition Language)"
+              },
+              {
+                "id": "C",
+                "text": "Query"
+              },
+              {
+                "id": "D",
+                "text": "Relational Schema"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "The term \"DML\" stands for the Data Manipulation Language used to perform the required changes in the relation's values."
+          }
+        }
+      ],
+      "lesson": {
+        "readTime": "10 mins",
+        "summary": "Authoritative SQL tutorial and reference notes for PostgreSQL Indexes & Official Query Reference.",
+        "content": "## PostgreSQL: Documentation: 19: 2.6. Joins Between Tables (Postgresql)\n\n| 2.6. Joins Between Tables |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 2. The SQL Language | Home | Next |\n\n## 2.6. Joins Between Tables #\n\nThus far, our queries have only accessed one table at a time. Queries can access multiple tables at once, or access the same table in such a way that multiple rows of the table are being processed at the same time. Queries that access multiple tables (or multiple instances of the same table) at one time are called *join* queries. They combine rows from one table with rows from a second table, with an expression specifying which rows are to be paired. For example, to return all the weather records together with the location of the associated city, the database needs to compare the `city` column of each row of the `weather` table with the `name` column of all rows in the `cities` table, and select the pairs of rows where these values match.^[4] This would be accomplished by the following query:\n```sql\nSELECT * FROM weather JOIN cities ON city = name;\n```\n\n```sql\n     city      | temp_lo | temp_hi | prcp |    date    |     name      | location\n---------------+---------+---------+------+------------+---------------+-----------\n San Francisco |      46 |      50 | 0.25 | 1994-11-27 | San Francisco | (-194,53)\n San Francisco |      43 |      57 |    0 | 1994-11-29 | San Francisco | (-194,53)\n(2 rows)\n```\n\nObserve two things about the result set:\n\n-\n\nThere is no result row for the city of Hayward. This is because there is no matching entry in the `cities` table for Hayward, so the join ignores the unmatched rows in the `weather` table. We will see shortly how this can be fixed.\n-\n\nThere are two columns containing the city name. This is correct because the lists of columns from the `weather` and `cities` tables are concatenated. In practice this is undesirable, though, so you will probably want to list the output columns explicitly rather than using `*`:\n```sql\nSELECT city, temp_lo, temp_hi, prcp, date, location\n    FROM weather JOIN cities ON city = name;\n```\n\nSince the columns all had different names, the parser automatically found which table they belong to. If there were duplicate column names in the two tables you'd need to *qualify* the column names to show which one you meant, as in:\n```sql\nSELECT weather.city, weather.temp_lo, weather.temp_hi,\n       weather.prcp, weather.date, cities.location\n    FROM weather JOIN cities ON weather.city = cities.name;\n```\n\nIt is widely considered good style to qualify all column names in a join query, so that the query won't fail if a duplicate column name is later added to one of the tables.\n\nJoin queries of the kind seen thus far can also be written in this form:\n```sql\nSELECT *\n    FROM weather, cities\n    WHERE city = name;\n```\n\nThis syntax pre-dates the `JOIN`/`ON` syntax, which was introduced in SQL-92. The tables are simply listed in the `FROM` clause, and the comparison expression is added to the `WHERE` clause. The results from this older implicit syntax and the newer explicit `JOIN`/`ON` syntax are identical. But for a reader of the query, the explicit syntax makes its meaning easier to understand: The join condition is introduced by its own key word whereas previously the condition was mixed into the `WHERE` clause together with other conditions.\n\n*Source: [PostgreSQL: Documentation: 19: 2.6. Joins Between Tables](https://www.postgresql.org/docs/current/tutorial-join.html)*\n\n---\n\n---\n\n## PostgreSQL: Documentation: 19: 11.1. Introduction (Postgresql)\n\n| 11.1. Introduction |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 11. Indexes | Home | Next |\n\n## 11.1. Introduction #\n\nSuppose we have a table similar to this:\n```sql\nCREATE TABLE test1 (\n    id integer,\n    content varchar\n);\n```\n\nand the application issues many queries of the form:\n```sql\nSELECT content FROM test1 WHERE id = *constant*;\n```\n\nWith no advance preparation, the system would have to scan the entire `test1` table, row by row, to find all matching entries. If there are many rows in `test1` and only a few rows (perhaps zero or one) that would be returned by such a query, this is clearly an inefficient method. But if the system has been instructed to maintain an index on the `id` column, it can use a more efficient method for locating matching rows. For instance, it might only have to walk a few levels deep into a search tree.\n\nA similar approach is used in most non-fiction books: terms and concepts that are frequently looked up by readers are collected in an alphabetic index at the end of the book. The interested reader can scan the index relatively quickly and flip to the appropriate page(s), rather than having to read the entire book to find the material of interest. Just as it is the task of the author to anticipate the items that readers are likely to look up, it is the task of the database programmer to foresee which indexes will be useful.\n\nThe following command can be used to create an index on the `id` column, as discussed:\n```sql\nCREATE INDEX test1_id_index ON test1 (id);\n```\n\nThe name `test1_id_index` can be chosen freely, but you should pick something that enables you to remember later what the index was for.\n\nTo remove an index, use the `DROP INDEX` command. Indexes can be added to and removed from tables at any time."
+      },
+      "codeExamples": [
+        {
+          "exampleId": "ex-m09-postgresql-standard-library-reference-t03-pg-indexes-reference-1",
+          "language": "sql",
+          "label": "SQL",
+          "title": "PostgreSQL: Documentation: 19: 2.6. Joins Between  (Example 1)",
+          "code": "SELECT * FROM weather JOIN cities ON city = name;"
+        },
+        {
+          "exampleId": "ex-m09-postgresql-standard-library-reference-t03-pg-indexes-reference-2",
+          "language": "sql",
+          "label": "SQL",
+          "title": "PostgreSQL: Documentation: 19: 2.6. Joins Between  (Example 2)",
+          "code": "city      | temp_lo | temp_hi | prcp |    date    |     name      | location\n---------------+---------+---------+------+------------+---------------+-----------\n San Francisco |      46 |      50 | 0.25 | 1994-11-27 | San Francisco | (-194,53)\n San Francisco |      43 |      57 |    0 | 1994-11-29 | San Francisco | (-194,53)\n(2 rows)"
+        }
+      ],
+      "practiceProblems": [
+        {
+          "problemId": "kh-sql-m09-postgres-p3",
+          "questionId": "kh-sql-m09-postgres-p3",
+          "title": "SQL: Refactoring & Complexity Optimization",
+          "difficulty": "Medium",
+          "description": "Optimize memory usage and execution clarity for **PostgreSQL Indexes & Official Query Reference**, suitable for step-by-step trace inspection.",
+          "problemStatement": "Optimize memory usage and execution clarity for **PostgreSQL Indexes & Official Query Reference**, suitable for step-by-step trace inspection.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "CREATE TABLE IF NOT EXISTS learners (\n  learner_id SERIAL PRIMARY KEY,\n  full_name TEXT NOT NULL,\n  score INT CHECK (score BETWEEN 0 AND 100)\n);\nSELECT full_name, score FROM learners ORDER BY score DESC;",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified SQL solution for PostgreSQL Indexes & Official Query Reference."
+            }
+          ]
+        }
+      ],
+      "_moduleTitle": "PostgreSQL Data Types & Standard Reference"
+    }
+  ],
+  "msa": {
+    "assessmentId": "msa-m09-postgresql-standard-library-reference",
+    "title": "Module Assessment: PostgreSQL Data Types & Standard Reference",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: SQL Conceptual & Standard Library MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-sql-m09-po-q1",
+          "question": "Let R and S be relational schemes such that R={a,b,c} and S={c}. Now consider the following queries on the database: \n\n```\nIV) SELECT R.a, R.b FROM R,S WHERE R.c=S.c\n```\n\n Which of the above queries are equivalent?",
+          "options": [
+            "I and II",
+            "I and III",
+            "II and IV",
+            "III and IV"
+          ],
+          "correctAnswer": 0,
+          "explanation": "I and II describe the division operator in Relational Algebra and Tuple Relational Calculus respectively.",
+          "tags": [
+            "sql-gq"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m09-po-q2",
+          "question": "A company maintains records of sales made by its salespersons and pays them commission based on each individual's total sales made in a year. This data is maintained in a table with following schema:\nsalesinfo = (salespersonid, totalsales, commission)\nIn a certain year, due to better business results, the company decides to further reward its salespersons by enhancing the commission paid to them as per the following formula:\nIf commission < = 50000, enhance it by 2% \nIf 50000 < commission < = 100000, enhance it by 4% \nIf commission > 100000, enhance it by 6%\nThe IT staff has written three different SQL scripts to calculate enhancement for each slab, each of these scripts is to run as a separate transaction as follows:\n \n T1\n\n```\nUpdate salesinfoSet commission = commission * 1.02Where commission < = 50000;\n```\n\n T2\n\n```\nUpdate salesinfoSet commission = commission * 1.04Where commission > 50000 and commission is < = 100000;\n```\n\n T3\n\n```\nUpdate salesinfoSet commission = commission * 1.06Where commission > 100000;\n```\n\nWhich of the following options of running these transactions will update the commission of all salespersons correctly",
+          "options": [
+            "Execute T1 followed by T2 followed by T3",
+            "Execute T2, followed by T3; T1 running concurrently throughout",
+            "Execute T3 followed by T2; T1 running concurrently throughout",
+            "Execute T3 followed by T2 followed by T1"
+          ],
+          "correctAnswer": 3,
+          "explanation": "T3 followed by T2 followed by T1 If this sequence is not followed then it may happen that the Officer of one slab gets benefited twice. Say an officer is having commission as 99,999, He must get an updated commission according to T2. But then 99,999*1.04=1,03998 and he again becomes eligible for next slab of commission. T3 followed by T2 followed by T1 will be check all border cases like above.So Answer is D",
+          "tags": [
+            "sql-gq"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m09-po-q3",
+          "question": "Suppose you are using the `mongoimport` command to import personnel data and there is a unique index on the email field. What happens when there are duplicate emails in the import?",
+          "options": [
+            "The import command aborts without importing any records.",
+            "The import command imports records upto but not including the record, and then aborts.",
+            "The import command doesn't import the bad document but does import the rest.",
+            "The import command prompts you to correct the bad record. **Note:** By default, mongoimport continues an operation when it encounters duplicate key and document validation errors."
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: The import command doesn't import the bad document but does import the rest.",
+          "tags": [
+            "mongodb"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m09-po-q4",
+          "question": "You need to select a columnstore database that enforce built-in data types. You want to add indexes to improve performance for known workloads. Which do you choose?",
+          "options": [
+            "Cassandra",
+            "Bigtable",
+            "Redis",
+            "HBase"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: Redis",
+          "tags": [
+            "mongodb"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m09-po-q5",
+          "question": "MySQL server can operate in different SQL modes, depending on the value of the sql_mode system variable. Which mode changes syntax and behavior to conform more closely to standard SQL?",
+          "options": [
+            "TRADITIONAL",
+            "ANSI",
+            "MSSQL",
+            "STRICT"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: ANSI",
+          "tags": [
+            "mysql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m09-po-q6",
+          "question": "MySQL uses security based on \\_ for all connections, queries, and other operations that users can attempt to perform. or How are permissions implemented in MySQL?",
+          "options": [
+            "administrator schema",
+            "encrypted algorithms",
+            "user settings",
+            "access control lists"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: access control lists",
+          "tags": [
+            "mysql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m09-po-q7",
+          "question": "Which statement is true about TIMESTAMP and DATETIME data types?",
+          "options": [
+            "TIMESTAMP values require more bytes for storage than DATETIME values.",
+            "TIMESTAMP is stored without timezone, and DATETIME is stored in UTC values.",
+            "TIMESTAMP and DATETIME are both stored without time zone.",
+            "TIMESTAMP is stored in UTC values, and DATETIME is stored in without time zone."
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: TIMESTAMP and DATETIME are both stored without time zone.",
+          "tags": [
+            "mysql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m09-po-q8",
+          "question": "Current versions of MySQL support the full-text search feature on some storage engines, as an alternative to using the LIKE operator and regular expressions. Which statement would you run to enable a full-text index for the column description in the table Car?",
+          "options": [
+            "ALTER TABLE car ADD FULL TEXT(description);",
+            "MERGE TABLE car ADD FULL TEXT(description)",
+            "ENABLE FULL TEXT(description) car",
+            "SEARCH FULL TEXT(description) car"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: ALTER TABLE car ADD FULL TEXT(description);",
+          "tags": [
+            "mysql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m09-po-q9",
+          "question": "How many data types and categories are available in T-SQL?",
+          "options": [
+            "8",
+            "9",
+            "4",
+            "7"
+          ],
+          "correctAnswer": 3,
+          "explanation": "There are seven categories of data types in T-SQL: Exact Numeric Types, Numeric Type, Date and Time types, Unicode Character String, Binary Strings, and Character Strings.",
+          "tags": [
+            "transact-sql-t-sql-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m09-po-q10",
+          "question": "The data is fetched using SQLite Boolean expressions based on matching ____ value.",
+          "options": [
+            "Single",
+            "Double",
+            "Triple",
+            "Multiple"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The data is fetched using SQLite Boolean expressions based on matching a single value.",
+          "tags": [
+            "sqlite-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m09-po-q11",
+          "question": "________ is a program that performs some common action on database data and also stored in the database.",
+          "options": [
+            "Stored Procedure",
+            "Trigger",
+            "Stored Function",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "A stored procedure is a precompiled set of SQL commands that we can save in our database. It can be reused over and over again whenever we need to perform some common tasks. A trigger is also the set of SQL commands that reside in a system catalog, but it will be invoked automatically in response to an event. It is a special kind of stored procedure. A stored function is one of the types of stored programs used to encapsulate the common business rules or formulas reusable in stored programs. It returns a single value or sometimes does not produce any result. Hence the option A is the correct choice.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m09-po-q12",
+          "question": "Consider the following three SQL queries (Assume the data in the people table): \n(a)Select Name from people where Age > 21; \n(b)Select Name from people where Height > 180; \n(c)Select Name from people where (Age > 21) or (Height > 180); \nIf the SQL queries (a) and (b) above, return 10 rows and 7 rows in the result set respectively, then what is one possible number of rows returned by the SQL query (c) ?",
+          "options": [
+            "3",
+            "7",
+            "10",
+            "21"
+          ],
+          "correctAnswer": 2,
+          "explanation": "According to question: \nSelect Name from people where Age > 21; will return 10 rows. \nSelect Name from people where Height > 180; will return 7 rows. \nThen Select Name from people where (Age > 21) or (Height > 180); will return 10 rows. Since there is or between the condition. That's why it will return 10 rows. \nSo, option (C) is correct.",
+          "tags": [
+            "sql-gq"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m09-po-q13",
+          "question": "Suppose ORACLE relation R(A, B) currently has tuples {(1, 2), (1, 3), (3, 4)} and relation S(B, C) currently has {(2, 5), (4, 6), (7, 8)}. Consider the following two SQL queries SQ\n1\n and SQ\n2\n : \nSQ\n1\n : Select * \n From R Full Join S \n On R.B = S.B; \nSQ\n2\n : Select * \n From R Inner Join S \n On R.B = S.B; \nThe numbers of tuples in the result of the SQL query SQ\n1\n and the SQL query SQ\n2\n are given by:",
+          "options": [
+            "2 and 6 respectively",
+            "6 and 2 respectively",
+            "2 and 4 respectively",
+            "4 and 2 respectively"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Full join will give two match for B = 2 and B = 4. and two mismatch So it will give 4 output. \nInner join will give output for only matching condition. B = 2 and B = 4. Two output from inner join. \nSo, option (D) is correct.",
+          "tags": [
+            "sql-gq"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m09-po-q14",
+          "question": "There are certain packages that allow people to define data items, place these items in particular records, combine the records into designated files and then manipulate and retrieve the stored data. What are they called?",
+          "options": [
+            "Data storage system",
+            "Database management system (DBMS)",
+            "Batch processing system",
+            "Data communication package"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Database management system (DBMS)",
+          "tags": [
+            "database-design"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m09-po-q15",
+          "question": "_________ refers to the correctness and completeness of the data in a database?",
+          "options": [
+            "Data security",
+            "Data integrity",
+            "Data constraint",
+            "Data independence"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Data integrity",
+          "tags": [
+            "database-design"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: SQL Hands-On Implementation Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "kh-sql-m09-postgres-p1",
+          "questionId": "kh-sql-m09-postgres-p1",
+          "title": "SQL: Expressions, NULL Handling & Aggrega Core Implementation",
+          "difficulty": "Easy",
+          "description": "Implement a clean SQL routine solving **Expressions, NULL Handling & Aggregate Reference**, validating inputs and avoiding boundary errors.",
+          "problemStatement": "Implement a clean SQL routine solving **Expressions, NULL Handling & Aggregate Reference**, validating inputs and avoiding boundary errors.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "CREATE TABLE IF NOT EXISTS learners (\n  learner_id SERIAL PRIMARY KEY,\n  full_name TEXT NOT NULL,\n  score INT CHECK (score BETWEEN 0 AND 100)\n);\nSELECT full_name, score FROM learners ORDER BY score DESC;",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified SQL solution for Expressions, NULL Handling & Aggregate Reference."
+            }
+          ]
+        },
+        {
+          "problemId": "kh-sql-m09-postgres-p2",
+          "questionId": "kh-sql-m09-postgres-p2",
+          "title": "SQL: Standard Library & Edge-Case Handling",
+          "difficulty": "Medium",
+          "description": "Use standard SQL library idioms for **Window Functions & ACID Transactions Reference** to handle empty, null, or duplicate inputs safely.",
+          "problemStatement": "Use standard SQL library idioms for **Window Functions & ACID Transactions Reference** to handle empty, null, or duplicate inputs safely.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "CREATE TABLE IF NOT EXISTS learners (\n  learner_id SERIAL PRIMARY KEY,\n  full_name TEXT NOT NULL,\n  score INT CHECK (score BETWEEN 0 AND 100)\n);\nSELECT full_name, score FROM learners ORDER BY score DESC;",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified SQL solution for Window Functions & ACID Transactions Reference."
+            }
+          ]
+        },
+        {
+          "problemId": "kh-sql-m09-postgres-p3",
+          "questionId": "kh-sql-m09-postgres-p3",
+          "title": "SQL: Refactoring & Complexity Optimization",
+          "difficulty": "Medium",
+          "description": "Optimize memory usage and execution clarity for **PostgreSQL Indexes & Official Query Reference**, suitable for step-by-step trace inspection.",
+          "problemStatement": "Optimize memory usage and execution clarity for **PostgreSQL Indexes & Official Query Reference**, suitable for step-by-step trace inspection.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "CREATE TABLE IF NOT EXISTS learners (\n  learner_id SERIAL PRIMARY KEY,\n  full_name TEXT NOT NULL,\n  score INT CHECK (score BETWEEN 0 AND 100)\n);\nSELECT full_name, score FROM learners ORDER BY score DESC;",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified SQL solution for PostgreSQL Indexes & Official Query Reference."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

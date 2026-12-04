@@ -12,55 +12,71 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m6-t1-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "Design a boolean can(x) that becomes false-then-true or true-then-false as x changes.",
-          "teachingGoal": "Explain why Feasibility Functions is useful."
-        },
-        {
-          "pageId": "binary-search-new-m6-t1-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for Feasibility Functions.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m6-t1-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Predicate",
-          "teachingGoal": "Trace the first example of Feasibility Functions.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    long x=50;System.out.println(7*7>=x);\n  }\n}\n"
+          "pageId": "t01-feasibility-functions-p1",
+          "title": "Binary search",
+          "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t01-feasibility-functions-1",
+            "title": "Concept Check: Feasibility Functions",
+            "question": "A Binary Search Tree (BST) stores values in the range 37 to 573. Consider the following sequence of keys. \n\n```\nI. 81, 537, 102, 439, 285, 376, 305II. 52, 97, 121, 195, 242, 381, 472III. 142, 248, 520, 386, 345, 270, 307IV. 550, 149, 507, 395, 463, 402, 270 \n```\n\nSuppose the BST has been unsuccessfully searched for key 273. Which all of the above sequences list nodes in the order in which we could have encountered them in the search?",
+            "options": [
+              {
+                "id": "A",
+                "text": "II and III only"
+              },
+              {
+                "id": "B",
+                "text": "I and III only"
+              },
+              {
+                "id": "C",
+                "text": "III and IV only"
+              },
+              {
+                "id": "D",
+                "text": "III only"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Key to be searched 273: I) 81, 537, 102, 439, 285, 376, 305 is not correct We cannot go to 376 from 285 as 273 is smaller than 285. II) 52, 97, 121, 195, 242, 381, 472 is not correct. We cannot go to 472 from 381 as 273 is smaller than 381. III) 142, 248, 520, 386, 345, 270, 307 is correct 550, 149, 507, 395, 463, 402, 270 is not correct. We cannot go to 463 from 395 in search of 273 Following representation of the binary search trees is given below."
           }
         },
         {
-          "pageId": "binary-search-new-m6-t1-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "First true",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    long l=1,r=100;while(l<r){long m=(l+r)/2;if(m*m>=50)r=m;else l=m+1;}System.out.println(l);\n  }\n}\n"
+          "pageId": "t01-feasibility-functions-p2",
+          "title": "Binary Search Tree",
+          "content": "## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods      View all                            Python online compiler      JavaScript online compiler      SQL online compiler      Java online compiler      HTML online compiler      C online compiler      C++ online compiler      C# online compiler      PHP online compiler      Swift online compiler      Kotlin online compiler      TypeScript online compiler      Go online compiler      Rust online compiler      Scala online compiler      Dart online compiler      R online compiler      Ruby online compiler\n\n### Related Tutorials\n\nDS & Algorithms\n\nLinked list Data Structure\n\nDS & Algorithms\n\nPrim's Algorithm\n\nDS & Algorithms\n\nHeap Data Structure\n\nDS & Algorithms\n\nDeque Data Structure",
+          "checkpoint": {
+            "checkpointId": "cp-t01-feasibility-functions-2",
+            "title": "Concept Check: Feasibility Functions",
+            "question": "A Binary Search Tree (BST) stores values in the range 37 to 573. Consider the following sequence of keys.\nI. 81, 537, 102, 439, 285, 376, 305\n II. 52, 97, 121, 195, 242, 381, 472\n III. 142, 248, 520, 386, 345, 270, 307\n IV. 550, 149, 507, 395, 463, 402, 270\nWhich of the following statements is TRUE?",
+            "options": [
+              {
+                "id": "A",
+                "text": "I, II and IV are inorder sequences of three different BSTs"
+              },
+              {
+                "id": "B",
+                "text": "I is a preorder sequence of some BST with 439 as the root"
+              },
+              {
+                "id": "C",
+                "text": "II is an inorder sequence of some BST where 121 is the root and 52 is a leaf"
+              },
+              {
+                "id": "D",
+                "text": "IV is a postorder sequence of some BST with 149 as the root"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "A: I and IV are not in ascending order B: If 439 is root, It should be 1st element in preorder D: If 149 is root, It should be last element in postorder"
           }
         },
         {
-          "pageId": "binary-search-new-m6-t1-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common Feasibility Functions failures."
-        },
-        {
-          "pageId": "binary-search-new-m6-t1-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for Feasibility Functions."
+          "pageId": "t01-feasibility-functions-notes",
+          "title": "Feasibility Functions — Worked Notes",
+          "content": "Design a boolean can(x) that becomes false-then-true or true-then-false as x changes.\n\nStart from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -116,7 +132,12 @@
         "minimumPracticeSolved": 1
       },
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Binary Search on Answer I"
+      "_moduleTitle": "Binary Search on Answer I",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Binary search Last update: September 19, 2026 Created: June 3, 2022 Original Binary search Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most commo...",
+        "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---\n\n---\n\n## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials"
+      }
     },
     {
       "topicId": "t02-minimum-rate-problems",
@@ -126,55 +147,71 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m6-t2-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "Use ceiling division to count how much work a candidate rate completes.",
-          "teachingGoal": "Explain why Minimum Rate Problems is useful."
-        },
-        {
-          "pageId": "binary-search-new-m6-t2-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for Minimum Rate Problems.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m6-t2-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Ceiling",
-          "teachingGoal": "Trace the first example of Minimum Rate Problems.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    long v=11,k=4;System.out.println((v+k-1)/k);\n  }\n}\n"
+          "pageId": "t02-minimum-rate-problems-p1",
+          "title": "Binary search",
+          "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t02-minimum-rate-problems-1",
+            "title": "Concept Check: Minimum Rate Problems",
+            "question": "The number of disk pages access in B - tree search, where h is height, n is the number of keys, and t is the minimum degree, is:",
+            "options": [
+              {
+                "id": "A",
+                "text": "θ(log n h * t)"
+              },
+              {
+                "id": "B",
+                "text": "θ(log t n * h)"
+              },
+              {
+                "id": "C",
+                "text": "θ(log h n)"
+              },
+              {
+                "id": "D",
+                "text": "θ(log t n)"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "θ(log t n) is the correct answer."
           }
         },
         {
-          "pageId": "binary-search-new-m6-t2-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Feasible rate",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    long[] p={3,6,7,11};long k=4,h=8,hrs=0;for(long v:p)hrs+=(v+k-1)/k;System.out.println(hrs<=h);\n  }\n}\n"
+          "pageId": "t02-minimum-rate-problems-p2",
+          "title": "Binary Search Tree",
+          "content": "## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods      View all                            Python online compiler      JavaScript online compiler      SQL online compiler      Java online compiler      HTML online compiler      C online compiler      C++ online compiler      C# online compiler      PHP online compiler      Swift online compiler      Kotlin online compiler      TypeScript online compiler      Go online compiler      Rust online compiler      Scala online compiler      Dart online compiler      R online compiler      Ruby online compiler\n\n### Related Tutorials\n\nDS & Algorithms\n\nLinked list Data Structure\n\nDS & Algorithms\n\nPrim's Algorithm\n\nDS & Algorithms\n\nHeap Data Structure\n\nDS & Algorithms\n\nDeque Data Structure",
+          "checkpoint": {
+            "checkpointId": "cp-t02-minimum-rate-problems-2",
+            "title": "Concept Check: Minimum Rate Problems",
+            "question": "A scheme for storing binary trees in an array X is as follows. Indexing of X starts at 1 instead of 0. the root is stored at X[1]. For a node stored at X[i], the left child, if any, is stored in X[2i] and the right child, if any, in X[2i+1]. To be able to store any binary tree on n vertices the minimum size of X should be. (GATE CS 2006)",
+            "options": [
+              {
+                "id": "A",
+                "text": "log2n"
+              },
+              {
+                "id": "B",
+                "text": "n"
+              },
+              {
+                "id": "C",
+                "text": "2n + 1"
+              },
+              {
+                "id": "D",
+                "text": "2^n — 1"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "For a right skewed binary tree, number of nodes will be 2^n - 1. For example, in below binary tree, node 'A' will be stored at index 1, 'B' at index 3, 'C' at index 7 and 'D' at index 15. A \n \\ \n \\ \n B \n \\ \n \\ \n C \n \\ \n \\ \n D"
           }
         },
         {
-          "pageId": "binary-search-new-m6-t2-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common Minimum Rate Problems failures."
-        },
-        {
-          "pageId": "binary-search-new-m6-t2-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for Minimum Rate Problems."
+          "pageId": "t02-minimum-rate-problems-notes",
+          "title": "Minimum Rate Problems — Worked Notes",
+          "content": "Use ceiling division to count how much work a candidate rate completes.\n\nStart from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -303,7 +340,12 @@
         }
       ],
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Binary Search on Answer I"
+      "_moduleTitle": "Binary Search on Answer I",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Binary search Last update: September 19, 2026 Created: June 3, 2022 Original Binary search Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most commo...",
+        "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---\n\n---\n\n## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials"
+      }
     },
     {
       "topicId": "t03-capacity-problems",
@@ -313,55 +355,71 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m6-t3-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "Greedily simulate groups under a candidate capacity and count how many groups are required.",
-          "teachingGoal": "Explain why Capacity Problems is useful."
-        },
-        {
-          "pageId": "binary-search-new-m6-t3-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for Capacity Problems.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m6-t3-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Capacity",
-          "teachingGoal": "Trace the first example of Capacity Problems.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    long[] w={1,2,3,4,5};long cap=5,load=0;int days=1;for(long x:w){if(load+x>cap){days++;load=0;}load+=x;}System.out.println(days);\n  }\n}\n"
+          "pageId": "t03-capacity-problems-p1",
+          "title": "Binary search",
+          "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t03-capacity-problems-1",
+            "title": "Concept Check: Capacity Problems",
+            "question": "What is the return value of following function for arr[] = {9, 12, 2, 11, 2, 2, 10, 9, 12, 10, 9, 11, 2} and n is size of this array. \n\nC++\n\n```\nint fun(int arr[], int n) {\n int x = arr[0];\n for (int i = 1; i < n; i++)\n x = x ^ arr[i];\n return x;\n}\n\n```\n\nC\n\n```\nint fun(int arr[], int n)\n{\n int x = arr[0];\n for (int i = 1; i < n; i++)\n x = x ^ arr[i];\n return x;\n}\n\n```\n\nJava\n\n```\npublic int fun(int[] arr) {\n int x = arr[0];\n for (int i = 1; i < arr.length; i++)\n x = x ^ arr[i];\n return x;\n}\n\n```\n\nPython\n\n```\ndef fun(arr):\n x = arr[0]\n for i in range(1, len(arr)):\n x ^= arr[i]\n return x\n\n```\n\nJavaScript\n\n```\nfunction fun(arr) {\n let x = arr[0];\n for (let i = 1; i < arr.length; i++)\n x ^= arr[i];\n return x;\n}\n\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "0"
+              },
+              {
+                "id": "B",
+                "text": "9"
+              },
+              {
+                "id": "C",
+                "text": "12"
+              },
+              {
+                "id": "D",
+                "text": "2"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Note that 9 is the only element with odd occurrences, all other elements have even occurrences. If the input array has all elements with even occurrences except one, then the function returns the only element with odd occurrences. Note that XORing an element with itself results in 0 and XOR of 0 with a number x is equal to x. Hence option (B) is the correct answer."
           }
         },
         {
-          "pageId": "binary-search-new-m6-t3-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Capacity",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    long[] w={1,2,3,4,5};long cap=5,load=0;int days=1;for(long x:w){if(load+x>cap){days++;load=0;}load+=x;}System.out.println(days);\n  }\n}\n"
+          "pageId": "t03-capacity-problems-p2",
+          "title": "Binary Search Tree",
+          "content": "## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods      View all                            Python online compiler      JavaScript online compiler      SQL online compiler      Java online compiler      HTML online compiler      C online compiler      C++ online compiler      C# online compiler      PHP online compiler      Swift online compiler      Kotlin online compiler      TypeScript online compiler      Go online compiler      Rust online compiler      Scala online compiler      Dart online compiler      R online compiler      Ruby online compiler\n\n### Related Tutorials\n\nDS & Algorithms\n\nLinked list Data Structure\n\nDS & Algorithms\n\nPrim's Algorithm\n\nDS & Algorithms\n\nHeap Data Structure\n\nDS & Algorithms\n\nDeque Data Structure",
+          "checkpoint": {
+            "checkpointId": "cp-t03-capacity-problems-2",
+            "title": "Concept Check: Capacity Problems",
+            "question": "A self-balancing binary search tree that optimizes for insertions and deletions rather than strict balance is called:",
+            "options": [
+              {
+                "id": "A",
+                "text": "AVL tree"
+              },
+              {
+                "id": "B",
+                "text": "Red-Black tree"
+              },
+              {
+                "id": "C",
+                "text": "Splay tree"
+              },
+              {
+                "id": "D",
+                "text": "B + Tree"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Splay tree is a self-adjusting binary search tree data structure, which means that the tree structure is adjusted dynamically based on the accessed or inserted elements. In other words, the tree automatically reorganizes itself so that frequently accessed or inserted elements become closer to the root node. Hence Option(C) is the correct answer."
           }
         },
         {
-          "pageId": "binary-search-new-m6-t3-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common Capacity Problems failures."
-        },
-        {
-          "pageId": "binary-search-new-m6-t3-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for Capacity Problems."
+          "pageId": "t03-capacity-problems-notes",
+          "title": "Capacity Problems — Worked Notes",
+          "content": "Greedily simulate groups under a candidate capacity and count how many groups are required.\n\nStart from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -490,7 +548,385 @@
         }
       ],
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Binary Search on Answer I"
+      "_moduleTitle": "Binary Search on Answer I",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Binary search Last update: September 19, 2026 Created: June 3, 2022 Original Binary search Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most commo...",
+        "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---\n\n---\n\n## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m06-binary-search-on-answer-i",
+    "title": "Module Assessment: Binary Search on Answer I",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Algorithmic MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-dsa-problem-solving-06-q1",
+          "question": "What will be the output of the following code for N=128?\n\nC++\n\n```\nbool isPowerOfTwo(unsigned n) {\n return (n > 0) && (n & (n - 1)) == 0;\n}\n\nint function(unsigned n) {\n if (!isPowerOfTwo(n))\n return -1;\n\n unsigned i = 1, pos = 1;\n while (!(i & n)) {\n i = i << 1;\n ++pos;\n }\n\n return pos;\n}\n\n```\n\nC\n\n```\n#include <stdbool.h>\n\nbool isPowerOfTwo(unsigned n) {\n return (n > 0) && ((n & (n - 1)) == 0);\n}\n\nint function(unsigned n) {\n if (!isPowerOfTwo(n))\n return -1;\n\n unsigned i = 1, pos = 1;\n while (!(i & n)) {\n i = i << 1;\n ++pos;\n }\n\n return pos;\n}\n\n```\n\nJava\n\n```\npublic class Main {\n public static boolean isPowerOfTwo(int n) {\n return n > 0 && (n & (n - 1)) == 0;\n }\n\n public static int function(int n) {\n if (!isPowerOfTwo(n))\n return -1;\n\n int i = 1, pos = 1;\n while ((i & n) == 0) {\n i <<= 1;\n pos++;\n }\n\n return pos;\n }\n}\n\n```\n\nPython\n\n```\ndef isPowerOfTwo(n):\n return n > 0 and (n & (n - 1)) == 0\n\ndef function(n):\n if not isPowerOfTwo(n):\n return -1\n\n i = 1\n pos = 1\n while not (i & n):\n i <<= 1\n pos += 1\n\n return pos\n\n```\n\nJavaScript\n\n```\nfunction isPowerOfTwo(n) {\n return n > 0 && (n & (n - 1)) === 0;\n}\n\nfunction function(n) {\n if (!isPowerOfTwo(n))\n return -1;\n\n let i = 1, pos = 1;\n while (!(i & n)) {\n i <<= 1;\n pos++;\n }\n\n return pos;\n}\n\n```",
+          "options": [
+            "-1",
+            "1",
+            "64",
+            "8"
+          ],
+          "correctAnswer": 3,
+          "explanation": "The above program will find the position of the only set bit. If there are 0 or more than 1 set bit the answer should be -1. Position of set bit ‘1’ should be counted starting with 1 from the LSB side in the binary representation of the number. The binary representation of 128 = 10000000, Here is only one set present at the 8th position so the answer is 8. For more reference: Find position of the only set bit Hence option(D) is correct.",
+          "tags": [
+            "top-mcqs-on-bitwise-algorithms-and-bit-manipulations-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-06-q2",
+          "question": "Which of the following statements are true about Trie Data structure?\nP1: There is one root node in each Trie.\nP2: Each path from the root to any node represents a word or string.\nP3: We can not do prefix search (or auto-complete) with Trie.\nP4: There is no overhead of Hash functions in a Trie data structure.",
+          "options": [
+            "P1 & P3 Only",
+            "P2 & P3 Only",
+            "P1 Only",
+            "P1, P2 and P4"
+          ],
+          "correctAnswer": 3,
+          "explanation": "In the above statements, P1, P2, and P4 are correct statements, and P3 is incorrect because we can do prefix search (or auto-complete) with Trie. Advantages of Trie Data Structure over a Hash Table: We can efficiently do prefix search (or auto-complete) with Trie. There is one root node in each Trie. Each path from the root to any node represents a word or string. There is no overhead of Hash functions in a Trie data structure. Trie Hence (C) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-advance-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-06-q3",
+          "question": "Which of the following is true about AVL and Red Black Trees?",
+          "options": [
+            "In AVL tree insert() operation, we first traverse from root to newly inserted node and then from newly inserted node to root. While in Red Black tree insert(), we only traverse once from root to newly inserted node.",
+            "In both AVL and Red Black insert operations, we traverse only once from root to newly inserted node,",
+            "In both AVL and Red Black insert operations, we traverse twiceL first traverse root to newly inserted node and then from newly inserted node to root.",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Refer Red Black Tree Insertion and AVL Tree Insertion",
+          "tags": [
+            "top-mcqs-on-balanced-binary-search-trees-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-06-q4",
+          "question": "Which of the following is true about Red Black Trees?",
+          "options": [
+            "The path from the root to the furthest leaf is no more than twice as long as the path from the root to the nearest leaf",
+            "At least one children of every black node is red",
+            "Root may be red",
+            "A leaf node may be red"
+          ],
+          "correctAnswer": 0,
+          "explanation": "See http://en.wikipedia.org/wiki/Red%E2%80%93black_tree",
+          "tags": [
+            "top-mcqs-on-balanced-binary-search-trees-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-06-q5",
+          "question": "Which of the following is true",
+          "options": [
+            "The AVL trees are more balanced compared to Red Black Trees, but they may cause more rotations during insertion and deletion.",
+            "Heights of AVL and Red-Black trees are generally same, but AVL Trees may cause more rotations during insertion and deletion.",
+            "Red Black trees are more balanced compared to AVL Trees, but may cause more rotations during insertion and deletion.",
+            "Heights of AVL and Red-Black trees are generally same, but Red Black trees may cause more rotations during insertion and deletion."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Red Black Tree with n nodes has height <= 2Log2(n+1) AVL Tree with n nodes has height less than Log φ (√5(n+2)) - 2. Therefore, the AVL trees are more balanced compared to Red Black Trees, but they may cause more rotations during insertion and deletion. So if your application involves many frequent insertions and deletions, then Red Black trees should be preferred. And if the insertions and deletions are less frequent and search is more frequent operation, then AVL tree should be preferred over Red Black Tree.",
+          "tags": [
+            "top-mcqs-on-balanced-binary-search-trees-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-06-q6",
+          "question": "Which of the following is a self-adjusting or self-balancing Binary Search Tree",
+          "options": [
+            "Splay Tree",
+            "AVL Tree",
+            "Red Black Tree",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "See Splay Tree , AVL Tree and Red Black Tree",
+          "tags": [
+            "top-mcqs-on-balanced-binary-search-trees-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-06-q7",
+          "question": "Identify what the below function is doing.\n\nC++\n\n```\nint fun(int arr[], int size, int key, int k)\n {\n int s = 0;\n int e = size - 1;\n int mid = s + (e - s) / 2;\n int ans = -1;\n while (s <= e) {\n if (arr[mid] == key) {\n if (arr[mid - k] == arr[mid])\n e = mid - 1;\n else if (arr[mid - (k - 1)] == arr[mid]) {\n ans = mid;\n break;\n }\n else {\n s = mid + 1;\n }\n }\n else if (key < arr[mid]) {\n e = mid - 1;\n }\n else if (key > arr[mid]) {\n s = mid + 1;\n }\n mid = s + (e - s) / 2;\n }\n return ans;\n }\n\n```",
+          "options": [
+            "Performing Binary search",
+            "Finding Kth occurrence of the element in O(N)",
+            "Finding the kth occurrence of the element in O(logN)",
+            "None"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The above function will find the index of Kth occurrence of X in the given array using O(LogN). Below are the steps for the above approach: Initialize the mid index, mid = start + (end – start) / 2 , and a variable ans = -1. Run a while loop till start ≤ end index, Check if the key element and arr[mid] are the same, there is a possibility that the Kth occurrence of the key element is either on the left side or on the right side of the arr[mid]. Check if arr[mid-K] and arr[mid] are the same. Then the Kth occurrence of the key element must lie on the left side of the arr[mid]. Else if arr[mid-(K-1)] and arr[mid] are the same, then arr[mid] itself will be the Kth element, update ans = mid. Else Kth occurrence of the element will lie on the right side of the mid-element. For which start becomes start = mid+1 (Going to the right search space) If arr[mid] and key elements are not the same, then Check if key < arr[mid], then end = mid – 1. Since the key element is smaller than arr[mid], it will lie to the left of arr[mid]. Check if key > arr[mid], then start = mid +1. Since the key element is greater than arr[mid], it will lie to the right of arr[mid]. Return the Kth occurrence of the key element. Hence (C) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-binary-search-algorithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-06-q8",
+          "question": "Which of the following is correct recurrence for worst case of Binary Search?",
+          "options": [
+            "T(n) = 2T(n/2) + O(1) and T(1) = T(0) = O(1)",
+            "T(n) = T(n-1) + O(1) and T(1) = T(0) = O(1)",
+            "T(n) = T(n/2) + O(1) and T(1) = T(0) = O(1)",
+            "T(n) = T(n-2) + O(1) and T(1) = T(0) = O(1)"
+          ],
+          "correctAnswer": 2,
+          "explanation": "In binary Search, we first compare the given element x with middle of the array. If x matches with middle element, then we return middle index. Otherwise, we either recur for left half of array or right half of array. So recurrence is T(n) = T(n/2) + O(1) Hence Option(C) is the correct answer",
+          "tags": [
+            "top-mcqs-on-binary-search-algorithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-06-q9",
+          "question": "How many distinct BSTs can be constructed with 3 distinct keys?",
+          "options": [
+            "4",
+            "5",
+            "6",
+            "9"
+          ],
+          "correctAnswer": 1,
+          "explanation": "2n C n /(n+1) = 6 C 3 /4 = 5",
+          "tags": [
+            "top-mcqs-on-binary-search-tree-bst-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-06-q10",
+          "question": "The following numbers are inserted into an empty binary search tree in the given order: 10, 1, 3, 5, 15, 12, 16 What is the height of the binary search tree ?",
+          "options": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "correctAnswer": 0,
+          "explanation": "We have 10, 1, 3, 5, 15, 12, 16 keys and we have to insert these keys into a binary search tree (BST): Step-1. Insert 10 into the BST. Step-2. Compare 1 with 10 it is less than 10 So it will be left child for 10. Step-3. Now compare next key ie 3 to 10, it is less than 10,it will be in left sub tree of 10. Now compare 3 with next node ie 1, 3 is greater than 1 so it will be right child to node 1. Step-4. Next key is 5 follow the same procedure as in previous step. 5 will be right child for node 3. Step-5. Key 15 will be compared to parent node first and it is greater than 10 so it will be right child to node 10. Step-6. Key 12 will be compared to parent node first it is greater so next comparison will be to the right child of parent node ie 15,now 12 is less than 15 so 12 will be left child node 15. Step-7. Now the last key 16 will be compared to parent node first, it is greater than 10 so the comparison will be shifted to right child of 10 ie 15 and key 16 is greater than 15 also so 16 will be right child to node 15. Here is the constructed BST: This tree has 4 level and height of tree is level - 1 So height of this tree will be 4-1 = 3. So, option (A) is correct.",
+          "tags": [
+            "top-mcqs-on-binary-search-tree-bst-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-06-q11",
+          "question": "Access time of the symbol table will be logarithmic if it is implemented by",
+          "options": [
+            "Linear list",
+            "Search tree",
+            "Hash table",
+            "Self organization list"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Search tree has average O(log n) searching in symbol table . Hashing can have O(n) searching if list is used to resolved Collison. Option (B) is correct.",
+          "tags": [
+            "top-mcqs-on-binary-search-tree-bst-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-06-q12",
+          "question": "Consider the following binary search tree: \n\n \nIf we remove the root node, which of the node from the left subtree will be the new root?",
+          "options": [
+            "11",
+            "12",
+            "13",
+            "16"
+          ],
+          "correctAnswer": 3,
+          "explanation": "When we delete root node, tree will be but this tree is not balance, so we will find inorder predecessor or inorder successor and replace it with root node now. In this problem we will use inorder predecessor- Root node will be 16. \nSo, option (D) is correct.",
+          "tags": [
+            "top-mcqs-on-binary-search-tree-bst-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-06-q13",
+          "question": "Consider the following Binary Search Tree\n \n \nIf we randomly search one of the keys present in above BST, what would be the expected number of comparisons?",
+          "options": [
+            "2.75",
+            "2.25",
+            "2.57",
+            "3.25"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Expected number of comparisons = (1*1 + 2*2 + 3*3 + 4*1)/7 = 18/7 = 2.57",
+          "tags": [
+            "top-mcqs-on-binary-search-tree-bst-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-06-q14",
+          "question": "Consider a full binary tree with n internal nodes, internal path length i, and external path length e. The internal path length of a full binary tree is the sum, taken over all nodes of the tree, of the depth of each node. Similarly, the external path length is the sum, taken over all leaves of the tree, of the depth of each leaf. Which of the following is correct for the full binary tree?",
+          "options": [
+            "e = i+n",
+            "e = i+2n",
+            "e = 2i+n",
+            "e = 2 n +i"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: e = i+2n",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-06-q15",
+          "question": "A complete n-ary tree is a tree in which each node has n children or no children. Let I be the number of internal nodes and L be the number of leaves in a complete n-ary tree. If L = 41, and I = 10, what is the value of n?",
+          "options": [
+            "6",
+            "3",
+            "4",
+            "5"
+          ],
+          "correctAnswer": 3,
+          "explanation": "For an n-ary tree where each node has n children or no children, following relation holds L = (n-1)*I + 1 Where L is the number of leaf nodes and I is the number of internal nodes. Let us find out the value of n for the given data. L = 41 , I = 10 \n 41 = 10*(n-1) + 1 \n (n-1) = 4 \n n = 5",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Coding Challenges",
+      "totalProblems": 2,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "LC875-ADAPT",
+          "questionId": "LC875-ADAPT",
+          "title": "Koko Eating Bananas",
+          "difficulty": "Medium",
+          "description": "Find the minimum integer work rate that completes all piles within H hours.",
+          "problemStatement": "Find the minimum integer work rate that completes all piles within H hours.",
+          "constraints": [
+            "Follow the stated input size and complexity target."
+          ],
+          "inputFormat": "N, H, piles.",
+          "outputFormat": "Minimum rate.",
+          "sampleTestCases": [
+            {
+              "input": "4 8\n3 6 7 11",
+              "output": "4",
+              "explanation": "Rate 4 is feasible within 8 hours."
+            }
+          ],
+          "hiddenTestCases": [
+            {
+              "input": "5 5\n30 11 23 4 20",
+              "output": "30",
+              "explanation": "The minimum feasible rate is 30."
+            }
+          ],
+          "boilerPlates": {
+            "Java": "import java.util.*;\npublic class Main { public static void main(String[] args) { } }"
+          },
+          "referenceSolution": {
+            "language": "Java",
+            "version": "17",
+            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Scanner s=new Scanner(System.in); int n=s.nextInt(); long h=s.nextLong(); long[] p=new long[n]; long hi=0; for(int i=0;i<n;i++){p[i]=s.nextLong();hi=Math.max(hi,p[i]);} long l=1,r=hi; while(l<r){long m=l+(r-l)/2,hrs=0; for(long v:p){hrs+=(v+m-1)/m; if(hrs>h)break;} if(hrs<=h)r=m; else l=m+1;} System.out.println(l);\n  }\n}\n"
+          },
+          "editorial": "The candidate rate is the answer space; feasibility is monotonic.",
+          "learningSequence": [
+            "Understand",
+            "Identify search space",
+            "Write invariant",
+            "Dry run",
+            "Implement",
+            "Test boundaries",
+            "Explain complexity"
+          ],
+          "hints": [
+            "What remains possible?",
+            "Why is the predicate ordered or monotonic?",
+            "Which bound should move?"
+          ],
+          "tags": [
+            "answer-space",
+            "feasibility"
+          ],
+          "source": {
+            "platform": "LeetCode",
+            "problemNumber": 875,
+            "problemTitle": "Koko Eating Bananas",
+            "url": "https://leetcode.com/problems/koko-eating-bananas/",
+            "pattern": "answer-space",
+            "integration": "Paraphrased practice adaptation; solve the SEED version first, then compare the approach with the original LeetCode problem.",
+            "adaptationId": "LC875-ADAPT"
+          }
+        },
+        {
+          "problemId": "LC1011-ADAPT",
+          "questionId": "LC1011-ADAPT",
+          "title": "Capacity To Ship Packages Within D Days",
+          "difficulty": "Medium",
+          "description": "Find the smallest capacity that ships all packages in order within D days.",
+          "problemStatement": "Find the smallest capacity that ships all packages in order within D days.",
+          "constraints": [
+            "Follow the stated input size and complexity target."
+          ],
+          "inputFormat": "N, D, weights.",
+          "outputFormat": "Minimum capacity.",
+          "sampleTestCases": [
+            {
+              "input": "10 5\n1 2 3 4 5 6 7 8 9 10",
+              "output": "15",
+              "explanation": "Capacity 15 works in five days."
+            }
+          ],
+          "hiddenTestCases": [
+            {
+              "input": "5 4\n1 2 3 1 1",
+              "output": "3",
+              "explanation": "Capacity 3 is sufficient."
+            }
+          ],
+          "boilerPlates": {
+            "Java": "import java.util.*;\npublic class Main { public static void main(String[] args) { } }"
+          },
+          "referenceSolution": {
+            "language": "Java",
+            "version": "17",
+            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Scanner s=new Scanner(System.in); int n=s.nextInt(),d=s.nextInt(); long[] w=new long[n]; long l=0,r=0; for(int i=0;i<n;i++){w[i]=s.nextLong();l=Math.max(l,w[i]);r+=w[i];} while(l<r){long m=l+(r-l)/2;int days=1;long load=0;for(long x:w){if(load+x>m){days++;load=0;}load+=x;}if(days<=d)r=m;else l=m+1;}System.out.println(l);\n  }\n}\n"
+          },
+          "editorial": "For a candidate capacity, greedily pack packages in order and count days.",
+          "learningSequence": [
+            "Understand",
+            "Identify search space",
+            "Write invariant",
+            "Dry run",
+            "Implement",
+            "Test boundaries",
+            "Explain complexity"
+          ],
+          "hints": [
+            "What remains possible?",
+            "Why is the predicate ordered or monotonic?",
+            "Which bound should move?"
+          ],
+          "tags": [
+            "answer-space",
+            "greedy-feasibility"
+          ],
+          "source": {
+            "platform": "LeetCode",
+            "problemNumber": 1011,
+            "problemTitle": "Capacity To Ship Packages Within D Days",
+            "url": "https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/",
+            "pattern": "answer-space",
+            "integration": "Paraphrased practice adaptation; solve the SEED version first, then compare the approach with the original LeetCode problem.",
+            "adaptationId": "LC1011-ADAPT"
+          }
+        }
+      ]
+    }
+  }
 }

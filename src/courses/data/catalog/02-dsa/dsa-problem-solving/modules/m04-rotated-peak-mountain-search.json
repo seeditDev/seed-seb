@@ -12,55 +12,71 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m4-t1-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "Detect the sorted half and route the target into that half when valid.",
-          "teachingGoal": "Explain why Search Rotated Array is useful."
-        },
-        {
-          "pageId": "binary-search-new-m4-t1-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for Search Rotated Array.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m4-t1-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Routing",
-          "teachingGoal": "Trace the first example of Search Rotated Array.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={4,5,6,7,0,1,2}; int x=1,l=0,r=a.length-1; while(l<=r){int m=(l+r)/2;if(a[m]==x){System.out.println(m);break;}if(a[l]<=a[m]){if(a[l]<=x&&x<a[m])r=m-1;else l=m+1;}else{if(a[m]<x&&x<=a[r])l=m+1;else r=m-1;}}\n  }\n}\n"
+          "pageId": "t01-search-rotated-array-p1",
+          "title": "3 Sum - Count Triplets With Given Sum In Sorted Array",
+          "content": "## 3 Sum - Count Triplets With Given Sum In Sorted Array\n\nGiven a sorted array arr[] and a target value, the task is to find the count of triplets present in the given array having sum equal to the given target.\n\nMore specifically, the task is to count triplets (i, j, k) of valid indices, such that arr[i] + arr[j] + arr[k] = target and i < j < k.\n\nExamples:\n\n> Input: arr[] = [-3, -1, -1, 0, 1, 2], target = -2\n> Output: 4\n> Explanation: Two triplets that add up to -2 are:\n> arr[0] + arr[3] + arr[4] = (-3) + 0 + (1) = -2\n> arr[0] + arr[1] + arr[5] = (-3) + (-1) + (2) = -2\n> arr[0] + arr[2] + arr[5] = (-3) + (-1) + (2) = -2\n> arr[1] + arr[2] + arr[3] = (-1) + (-1) + (0) = -2\n> Input: arr[] = [-2, 0, 1, 1, 5], target = 1\n> Output: 0\n> Explanation: There is no triplet whose sum is equal to 1.\n\nWe have discussed two approaches, that works for both sorted and unsorted arrays, in the post 3 Sum - Count all triplets with given sum. Now in case the given array is already sorted, we can further optimize the space using two pointers technique.\n\n### Two Pointers Technique - O(n ^2) Time and O(1) Space\n\n> The idea is to fix the first element of the triplet at index i and then using two pointers technique to count the other two elements. For each index i, initialize left pointer to i + 1 and right pointer to n - 1.\n> For each triplet, calculate the sum as arr[i] + arr[left] + arr[right] and evaluate:\n> - If sum = target: A valid triplet is found. Additionally, handle duplicates by counting the frequencies of arr[left] and arr[right] and updating the result accordingly. Then move both pointers to the next distinct values.\n> - If sum < target: Increment the left pointer to explore larger values and increase the sum.\n> - If sum > target: Decrement the right pointer to explore smaller values and decrease the sum.\n```cpp\n// C++ program to count all triplets having sum equal to\n// target by exploring all possible triplets\n\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint countTriplets(vector<int> &arr, int target) {\n    int n = arr.size();\n    int res = 0;\n\n    // Iterate through each element as the first element of the triplet\n    for (int i = 0; i < n - 2; i++) {\n        int left = i + 1, right = n - 1;\n\n        // Use two-pointer approach to find triplets\n        while (left < right) {\n\n            // Calculate the sum of the triplet\n            int sum = arr[i] + arr[left] + arr[right];\n\n            // If sum is smaller, move to bigger values\n            if (sum < target) {\n                left += 1;\n            }\n          \n            // If sum is greater, move to smaller values\n            else if (sum > target) {\n                right -= 1;\n            }\n            else if (sum == target) {\n                int ele1 = arr[left], ele2 = arr[right];\n                int cnt1 = 0, cnt2 = 0;\n\n                // Count frequency of the current value at 'left'\n                while (left <= right && arr[left] == ele1) {\n                    left++;\n                    cnt1++;\n                }\n\n                // Count frequency of the current value at 'right'\n                while (left <= right && arr[right] == ele2) {\n                    right--;\n                    cnt2++;\n                }\n\n                // If both the elements are same, then count of\n                // pairs = the number of ways to choose 2\n                // elements among cnt1 elements\n                if (ele1 == ele2)\n                    res += (cnt1 * (cnt1 - 1)) / 2;\n\n                // If the elements are different, then count of\n                // pairs = product of the count of both elements\n                else\n                    res += (cnt1 * cnt2);\n            }\n        }\n    }\n    return res;\n}\n\nint main() {\n    vector<int> arr = {-3, -1, -1, 0, 1, 2};\n    int target = -2;\n\n    cout << countTriplets(arr, target) << endl;\n    return 0;\n}\n```\n\n`  Java  `\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t01-search-rotated-array-1",
+            "title": "Concept Check: Search Rotated Array",
+            "question": "Unlike trie(standard) data structure where each node contains 26 pointers for its children, each node in a ternary search tree contains ________ pointers:",
+            "options": [
+              {
+                "id": "A",
+                "text": "Only 2"
+              },
+              {
+                "id": "B",
+                "text": "Only 3"
+              },
+              {
+                "id": "C",
+                "text": "Only 1"
+              },
+              {
+                "id": "D",
+                "text": "None"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Representation of ternary search trees: Unlike trie(standard) data structure where each node contains 26 pointers for its children, each node in a ternary search tree contains only 3 pointers: 1. The left pointer points to the node whose value is less than the value in the current node. 2. The equal pointer points to the node whose value is equal to the value in the current node. 3. The right pointer points to the node whose value is greater than the value in the current node. Hence Option(B) is the correct answer."
           }
         },
         {
-          "pageId": "binary-search-new-m4-t1-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Sorted half",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={4,5,6,7,0,1,2}; System.out.println(a[0]<=a[3]);\n  }\n}\n"
+          "pageId": "t01-search-rotated-array-p2",
+          "title": "Binary search",
+          "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.",
+          "checkpoint": {
+            "checkpointId": "cp-t01-search-rotated-array-2",
+            "title": "Concept Check: Search Rotated Array",
+            "question": "Given an array arr = {12, 13, 35, 78, 56} and key = 78; How many iterations are done until the element is found using Binary search?",
+            "options": [
+              {
+                "id": "A",
+                "text": "3"
+              },
+              {
+                "id": "B",
+                "text": "2"
+              },
+              {
+                "id": "C",
+                "text": "1"
+              },
+              {
+                "id": "D",
+                "text": "5"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Given array: {12, 13, 35, 78, 56} Key: 78 1st iteration: left = 0 (pointing to 12), right = 4 (pointing to 56), mid = (0 + 4) / 2 = 2, arr[mid] = 35 Since arr[mid] (35) is less than the key (78), we discard the left half of the array. 2nd iteration: left = 3 (pointing to 78), right = 4 (pointing to 56), mid = (3 + 4) / 2 = 3, arr[mid] = 78 We found the key (78) at index 3. So, it took 2 iterations to find the key (78) in the given array using binary search. Hence (B) is the correct answer."
           }
         },
         {
-          "pageId": "binary-search-new-m4-t1-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common Search Rotated Array failures."
-        },
-        {
-          "pageId": "binary-search-new-m4-t1-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for Search Rotated Array."
+          "pageId": "t01-search-rotated-array-notes",
+          "title": "Search Rotated Array — Worked Notes",
+          "content": "Detect the sorted half and route the target into that half when valid.\n\nStart from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -259,7 +275,12 @@
         }
       ],
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Rotated, Peak & Mountain Search"
+      "_moduleTitle": "Rotated, Peak & Mountain Search",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Sum - Count Triplets With Given Sum In Sorted Array Given a sorted array arr[] and a target value, the task is to find the count of triplets present in the given array having sum equal to the given target. More specifica...",
+        "content": "## 3 Sum - Count Triplets With Given Sum In Sorted Array\n\nGiven a sorted array arr[] and a target value, the task is to find the count of triplets present in the given array having sum equal to the given target.\n\nMore specifically, the task is to count triplets (i, j, k) of valid indices, such that arr[i] + arr[j] + arr[k] = target and i < j < k.\n\nExamples:\n\n> Input: arr[] = [-3, -1, -1, 0, 1, 2], target = -2\n> Output: 4\n> Explanation: Two triplets that add up to -2 are:\n> arr[0] + arr[3] + arr[4] = (-3) + 0 + (1) = -2\n> arr[0] + arr[1] + arr[5] = (-3) + (-1) + (2) = -2\n> arr[0] + arr[2] + arr[5] = (-3) + (-1) + (2) = -2\n> arr[1] + arr[2] + arr[3] = (-1) + (-1) + (0) = -2\n> Input: arr[] = [-2, 0, 1, 1, 5], target = 1\n> Output: 0\n> Explanation: There is no triplet whose sum is equal to 1.\n\nWe have discussed two approaches, that works for both sorted and unsorted arrays, in the post 3 Sum - Count all triplets with given sum. Now in case the given array is already sorted, we can further optimize the space using two pointers technique.\n\n### Two Pointers Technique - O(n ^2) Time and O(1) Space\n\n> The idea is to fix the first element of the triplet at index i and then using two pointers technique to count the other two elements. For each index i, initialize left pointer to i + 1 and right pointer to n - 1.\n> For each triplet, calculate the sum as arr[i] + arr[left] + arr[right] and evaluate:\n> - If sum = target: A valid triplet is found. Additionally, handle duplicates by counting the frequencies of arr[left] and arr[right] and updating the result accordingly. Then move both pointers to the next distinct values.\n> - If sum < target: Increment the left pointer to explore larger values and increase the sum.\n> - If sum > target: Decrement the right pointer to explore smaller values and decrease the sum.\n```cpp\n// C++ program to count all triplets having sum equal to\n// target by exploring all possible triplets\n\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint countTriplets(vector<int> &arr, int target) {\n    int n = arr.size();\n    int res = 0;\n\n    // Iterate through each element as the first element of the triplet\n    for (int i = 0; i < n - 2; i++) {\n        int left = i + 1, right = n - 1;\n\n        // Use two-pointer approach to find triplets\n        while (left < right) {\n\n            // Calculate the sum of the triplet\n            int sum = arr[i] + arr[left] + arr[right];\n\n            // If sum is smaller, move to bigger values\n            if (sum < target) {\n                left += 1;\n            }\n          \n            // If sum is greater, move to smaller values\n            else if (sum > target) {\n                right -= 1;\n            }\n            else if (sum == target) {\n                int ele1 = arr[left], ele2 = arr[right];\n                int cnt1 = 0, cnt2 = 0;\n\n                // Count frequency of the current value at 'left'\n                while (left <= right && arr[left] == ele1) {\n                    left++;\n                    cnt1++;\n                }\n\n                // Count frequency of the current value at 'right'\n                while (left <= right && arr[right] == ele2) {\n                    right--;\n                    cnt2++;\n                }\n\n                // If both the elements are same, then count of\n                // pairs = the number of ways to choose 2\n                // elements among cnt1 elements\n                if (ele1 == ele2)\n                    res += (cnt1 * (cnt1 - 1)) / 2;\n\n                // If the elements are different, then count of\n                // pairs = product of the count of both elements\n                else\n                    res += (cnt1 * cnt2);\n            }\n        }\n    }\n    return res;\n}\n\nint main() {\n    vector<int> arr = {-3, -1, -1, 0, 1, 2};\n    int target = -2;\n\n    cout << countTriplets(arr, target) << endl;\n    return 0;\n}\n```\n\n`  Java  `\n\n---\n\n---\n\n## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$."
+      }
     },
     {
       "topicId": "t02-rotation-pivot-minimum",
@@ -269,55 +290,71 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m4-t2-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "Locate the pivot where sorted order wraps.",
-          "teachingGoal": "Explain why Rotation Pivot / Minimum is useful."
-        },
-        {
-          "pageId": "binary-search-new-m4-t2-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for Rotation Pivot / Minimum.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m4-t2-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Pivot",
-          "teachingGoal": "Trace the first example of Rotation Pivot / Minimum.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={6,7,1,2,3,4,5};int l=0,r=a.length-1;while(l<r){int m=(l+r)/2;if(a[m]>a[r])l=m+1;else r=m;}System.out.println(l);\n  }\n}\n"
+          "pageId": "t02-rotation-pivot-minimum-p1",
+          "title": "Count 1's in a sorted binary array",
+          "content": "## Count 1's in a sorted binary array\n\nGiven a binary array arr[] of size n, which is sorted in non-increasing order, count the number of 1's in it.\n\nExamples:\n\n> Input: arr[] = [1, 1, 0, 0, 0, 0, 0]\n> Output: 2\n> Explanation: Count of 1's in the given array is 2.\n> Input: arr[] = [1, 1, 1, 1, 1, 1, 1]\n> Output: 7\n> Explanation: All elements in the array are 1.\n> Input: arr[] = [0, 0, 0, 0, 0, 0, 0]\n> Output: 0\n> Explanation: The array contains no 1s.\n\nTable of Content\n\n- [Naive approach] Using linear Search - O(n) Time and O(1) Space\n- [Expected Approach] Using Binary Search - O(log n) Time and O(1) Space\n\n### [Naive approach] Using linear Search - O(n) Time and O(1) Space\n\n> Since all the 1s appear before the 0s, traverse the array from left to right and count each 1.\n> - If the current element is 1, increment the count.\n> - As soon as a 0 is found, stop the traversal because all remaining elements are also 0.\n> - Return the count of 1s.\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint countOnes(vector<int> &arr) {\n    int count = 0;\n    for (int num : arr) {\n        if (num == 1) count++;\n        else break;\n    }\n    return count;\n}\n\nint main() {\n    vector<int> arr = {1, 1, 1, 1, 0, 0, 0};\n    cout << countOnes(arr);\n    return 0;\n}\n```\n\n`  C  `\n```cpp\n#include <stdio.h>\n\nint countOnes(int arr[], int n) {\n    int count = 0;\n\n    for (int i = 0; i < n; i++) {\n        if (arr[i] == 1)\n            count++;\n        else\n            break;\n    }\n\n    return count;\n}\n\nint main() {\n    int arr[] = {1, 1, 1, 1, 0, 0, 0};\n    int n = sizeof(arr) / sizeof(arr[0]);\n\n    printf(\"%d\", countOnes(arr, n));\n\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nclass GfG {\n\n    static int countOnes(int[] arr) {\n        int count = 0;\n        for (int num : arr) {\n            if (num == 1) count++;\n            else break;\n        }\n        return count;\n    }\n\n    public static void main(String[] args) {\n        int[] arr = {1, 1, 1, 1, 0, 0, 0};\n        System.out.println(countOnes(arr));\n    }\n}\n```\n\n`  Python  `\n```cpp\ndef countOnes(arr):\n    count = 0\n    for num in arr:\n        if num == 1:\n            count += 1\n        else:\n            break\n    return count\n\narr = [1, 1, 1, 1, 0, 0, 0]\nprint(countOnes(arr))\n```\n\n`  C#  `\n```cpp\nusing System;\n\nclass GfG\n{\n    static int countOnes(int[] arr)\n    {\n        int count = 0;\n        foreach (int num in arr)\n        {\n            if (num == 1)\n                count++;\n            else\n                break;\n        }\n        return count;\n    }\n\n    static void Main()\n    {\n        int[] arr = { 1, 1, 1, 1, 0, 0, 0 };\n        Console.WriteLine(countOnes(arr));\n    }\n}\n```\n\n`  JavaScript  `\n```cpp\nfunction countOnes(arr) {\n    let count = 0;\n    for (let num of arr) {\n        if (num === 1) count++;\n        else break;\n    }\n    return count;\n}\n\nconst arr = [1, 1, 1, 1, 0, 0, 0];\nconsole.log(countOnes(arr));\n```\n\n` [/GFGTABS]\n**Output**\n```cpp\n4\n```\n\n### [Expected Approach] Using Binary Search - O(log n) Time and O(1) Space\n\n> Since the array contains all 1s followed by all 0s, the position of the last 1 can be found using Binary Search.\n> - If arr[mid] is 0, the last 1 must be on the left side, so move high to mid - 1.\n> - If arr[mid] is 1, check whether it is the last 1.\n> - If mid is the last index or arr[mid + 1] is 0, then mid + 1 is the count of 1s.\n> - Otherwise, the last 1 lies on the right side, so move low to mid + 1.\n\nConsider the input array: arr[] = [1, 1, 1, 1, 0, 0, 0]\n\n- Initially, low = 0 and high = 6.\n- Calculate mid = (0 + 6) / 2 = 3.\n- arr[3] is 1.\n- The next element, arr[4], is 0, so arr[3] is the last 1.\n- Therefore, return mid + 1 = 4.\n\nHence, the array contains 4 ones.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t02-rotation-pivot-minimum-1",
+            "title": "Concept Check: Rotation Pivot / Minimum",
+            "question": "Consider the following left-rotate and right-rotate functions commonly used in self-adjusting BSTs \n \n\n```\n \nT1, T2 and T3 are subtrees of the tree rooted with y (on left side) \nor x (on right side) \n y x \n / \\\\ Right Rotation / \\\\ \n x T3 – - – - – - – > T1 y \n / \\\\ < - - - - - - - / \\\\ \n T1 T2 Left Rotation T2 T3 \n\n```\n\n \n \nWhich of the following is tightest upper bound for left-rotate and right-rotate operations.",
+            "options": [
+              {
+                "id": "A",
+                "text": "O(1)"
+              },
+              {
+                "id": "B",
+                "text": "O(Logn)"
+              },
+              {
+                "id": "C",
+                "text": "O(LogLogn)"
+              },
+              {
+                "id": "D",
+                "text": "O(n)"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "The rotation operations (left and right rotate) take constant time as only few pointers are being changed there. Following are C implementations of left-rotate and right-rotate C // A utility function to right rotate subtree rooted with y // See the diagram given above. struct node * rightRotate ( struct node * y ) { struct node * x = y -> left ; struct node * T2 = x -> right ; // Perform rotation x -> right = y ; y -> left = T2 ; // Update heights y -> height = max ( height ( y -> left ), height ( y -> right )) + 1 ; x -> height = max ( height ( x -> left ), height ( x -> right )) + 1 ; // Return new root return x ; } // A utility function to left rotate subtree rooted with x // See the diagram given above. struct node * leftRotate ( struct node * x ) { struct node * y = x -> right ; struct node * T2 = y -> left ; // Perform rotation y -> left = x ; x -> right = T2 ; // Update heights x -> height = max ( height ( x -> left ), height ( x -> right )) + 1 ; y -> height = max ( height ( y -> left ), height ( y -> right )) + 1 ; // Return new root return y ; }"
           }
         },
         {
-          "pageId": "binary-search-new-m4-t2-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Minimum",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={6,7,1,2,3,4,5};int l=0,r=a.length-1;while(l<r){int m=(l+r)/2;if(a[m]>a[r])l=m+1;else r=m;}System.out.println(a[l]);\n  }\n}\n"
+          "pageId": "t02-rotation-pivot-minimum-p2",
+          "title": "Binary search",
+          "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.",
+          "checkpoint": {
+            "checkpointId": "cp-t02-rotation-pivot-minimum-2",
+            "title": "Concept Check: Rotation Pivot / Minimum",
+            "question": "```\nWhich of the following operations are used by Red-Black trees to maintain balance during insertion/deletion? \n \na) Recoloring of nodes \nb) Rotation (Left and Right)\n\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "Only a"
+              },
+              {
+                "id": "B",
+                "text": "Only b"
+              },
+              {
+                "id": "C",
+                "text": "Both a and b"
+              },
+              {
+                "id": "D",
+                "text": "Neither a nor b"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Both recoloring and rotation operations are used during insertion and deletion."
           }
         },
         {
-          "pageId": "binary-search-new-m4-t2-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common Rotation Pivot / Minimum failures."
-        },
-        {
-          "pageId": "binary-search-new-m4-t2-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for Rotation Pivot / Minimum."
+          "pageId": "t02-rotation-pivot-minimum-notes",
+          "title": "Rotation Pivot / Minimum — Worked Notes",
+          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -446,7 +483,12 @@
         }
       ],
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Rotated, Peak & Mountain Search"
+      "_moduleTitle": "Rotated, Peak & Mountain Search",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Count 1's in a sorted binary array Given a binary array arr[] of size n, which is sorted in non-increasing order, count the number of 1's in it. Examples: Input: arr[] = [1, 1, 0, 0, 0, 0, 0] Output: 2 Explanation: Count...",
+        "content": "## Count 1's in a sorted binary array\n\nGiven a binary array arr[] of size n, which is sorted in non-increasing order, count the number of 1's in it.\n\nExamples:\n\n> Input: arr[] = [1, 1, 0, 0, 0, 0, 0]\n> Output: 2\n> Explanation: Count of 1's in the given array is 2.\n> Input: arr[] = [1, 1, 1, 1, 1, 1, 1]\n> Output: 7\n> Explanation: All elements in the array are 1.\n> Input: arr[] = [0, 0, 0, 0, 0, 0, 0]\n> Output: 0\n> Explanation: The array contains no 1s.\n\nTable of Content\n\n- [Naive approach] Using linear Search - O(n) Time and O(1) Space\n- [Expected Approach] Using Binary Search - O(log n) Time and O(1) Space\n\n### [Naive approach] Using linear Search - O(n) Time and O(1) Space\n\n> Since all the 1s appear before the 0s, traverse the array from left to right and count each 1.\n> - If the current element is 1, increment the count.\n> - As soon as a 0 is found, stop the traversal because all remaining elements are also 0.\n> - Return the count of 1s.\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint countOnes(vector<int> &arr) {\n    int count = 0;\n    for (int num : arr) {\n        if (num == 1) count++;\n        else break;\n    }\n    return count;\n}\n\nint main() {\n    vector<int> arr = {1, 1, 1, 1, 0, 0, 0};\n    cout << countOnes(arr);\n    return 0;\n}\n```\n\n`  C  `\n```cpp\n#include <stdio.h>\n\nint countOnes(int arr[], int n) {\n    int count = 0;\n\n    for (int i = 0; i < n; i++) {\n        if (arr[i] == 1)\n            count++;\n        else\n            break;\n    }\n\n    return count;\n}\n\nint main() {\n    int arr[] = {1, 1, 1, 1, 0, 0, 0};\n    int n = sizeof(arr) / sizeof(arr[0]);\n\n    printf(\"%d\", countOnes(arr, n));\n\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nclass GfG {\n\n    static int countOnes(int[] arr) {\n        int count = 0;\n        for (int num : arr) {\n            if (num == 1) count++;\n            else break;\n        }\n        return count;\n    }\n\n    public static void main(String[] args) {\n        int[] arr = {1, 1, 1, 1, 0, 0, 0};\n        System.out.println(countOnes(arr));\n    }\n}\n```\n\n`  Python  `\n```cpp\ndef countOnes(arr):\n    count = 0\n    for num in arr:\n        if num == 1:\n            count += 1\n        else:\n            break\n    return count\n\narr = [1, 1, 1, 1, 0, 0, 0]\nprint(countOnes(arr))\n```\n\n`  C#  `\n```cpp\nusing System;\n\nclass GfG\n{\n    static int countOnes(int[] arr)\n    {\n        int count = 0;\n        foreach (int num in arr)\n        {\n            if (num == 1)\n                count++;\n            else\n                break;\n        }\n        return count;\n    }\n\n    static void Main()\n    {\n        int[] arr = { 1, 1, 1, 1, 0, 0, 0 };\n        Console.WriteLine(countOnes(arr));\n    }\n}\n```\n\n`  JavaScript  `\n```cpp\nfunction countOnes(arr) {\n    let count = 0;\n    for (let num of arr) {\n        if (num === 1) count++;\n        else break;\n    }\n    return count;\n}\n\nconst arr = [1, 1, 1, 1, 0, 0, 0];\nconsole.log(countOnes(arr));\n```\n\n` [/GFGTABS]\n**Output**\n```cpp\n4\n```\n\n### [Expected Approach] Using Binary Search - O(log n) Time and O(1) Space\n\n> Since the array contains all 1s followed by all 0s, the position of the last 1 can be found using Binary Search.\n> - If arr[mid] is 0, the last 1 must be on the left side, so move high to mid - 1.\n> - If arr[mid] is 1, check whether it is the last 1.\n> - If mid is the last index or arr[mid + 1] is 0, then mid + 1 is the count of 1s.\n> - Otherwise, the last 1 lies on the right side, so move low to mid + 1.\n\nConsider the input array: arr[] = [1, 1, 1, 1, 0, 0, 0]\n\n- Initially, low = 0 and high = 6.\n- Calculate mid = (0 + 6) / 2 = 3.\n- arr[3] is 1.\n- The next element, arr[4], is 0, so arr[3] is the last 1.\n- Therefore, return mid + 1 = 4.\n\nHence, the array contains 4 ones.\n\n---\n\n---\n\n## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*."
+      }
     },
     {
       "topicId": "t03-peak-element",
@@ -456,55 +498,71 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m4-t3-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "Use slope information to keep a half that must contain a peak.",
-          "teachingGoal": "Explain why Peak Element is useful."
-        },
-        {
-          "pageId": "binary-search-new-m4-t3-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for Peak Element.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m4-t3-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Peak",
-          "teachingGoal": "Trace the first example of Peak Element.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={1,2,3,1};int l=0,r=a.length-1;while(l<r){int m=(l+r)/2;if(a[m]<a[m+1])l=m+1;else r=m;}System.out.println(l);\n  }\n}\n"
+          "pageId": "t03-peak-element-p1",
+          "title": "Count 1's in a sorted binary array",
+          "content": "## Count 1's in a sorted binary array\n\nGiven a binary array arr[] of size n, which is sorted in non-increasing order, count the number of 1's in it.\n\nExamples:\n\n> Input: arr[] = [1, 1, 0, 0, 0, 0, 0]\n> Output: 2\n> Explanation: Count of 1's in the given array is 2.\n> Input: arr[] = [1, 1, 1, 1, 1, 1, 1]\n> Output: 7\n> Explanation: All elements in the array are 1.\n> Input: arr[] = [0, 0, 0, 0, 0, 0, 0]\n> Output: 0\n> Explanation: The array contains no 1s.\n\nTable of Content\n\n- [Naive approach] Using linear Search - O(n) Time and O(1) Space\n- [Expected Approach] Using Binary Search - O(log n) Time and O(1) Space\n\n### [Naive approach] Using linear Search - O(n) Time and O(1) Space\n\n> Since all the 1s appear before the 0s, traverse the array from left to right and count each 1.\n> - If the current element is 1, increment the count.\n> - As soon as a 0 is found, stop the traversal because all remaining elements are also 0.\n> - Return the count of 1s.\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint countOnes(vector<int> &arr) {\n    int count = 0;\n    for (int num : arr) {\n        if (num == 1) count++;\n        else break;\n    }\n    return count;\n}\n\nint main() {\n    vector<int> arr = {1, 1, 1, 1, 0, 0, 0};\n    cout << countOnes(arr);\n    return 0;\n}\n```\n\n`  C  `\n```cpp\n#include <stdio.h>\n\nint countOnes(int arr[], int n) {\n    int count = 0;\n\n    for (int i = 0; i < n; i++) {\n        if (arr[i] == 1)\n            count++;\n        else\n            break;\n    }\n\n    return count;\n}\n\nint main() {\n    int arr[] = {1, 1, 1, 1, 0, 0, 0};\n    int n = sizeof(arr) / sizeof(arr[0]);\n\n    printf(\"%d\", countOnes(arr, n));\n\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nclass GfG {\n\n    static int countOnes(int[] arr) {\n        int count = 0;\n        for (int num : arr) {\n            if (num == 1) count++;\n            else break;\n        }\n        return count;\n    }\n\n    public static void main(String[] args) {\n        int[] arr = {1, 1, 1, 1, 0, 0, 0};\n        System.out.println(countOnes(arr));\n    }\n}\n```\n\n`  Python  `\n```cpp\ndef countOnes(arr):\n    count = 0\n    for num in arr:\n        if num == 1:\n            count += 1\n        else:\n            break\n    return count\n\narr = [1, 1, 1, 1, 0, 0, 0]\nprint(countOnes(arr))\n```\n\n`  C#  `\n```cpp\nusing System;\n\nclass GfG\n{\n    static int countOnes(int[] arr)\n    {\n        int count = 0;\n        foreach (int num in arr)\n        {\n            if (num == 1)\n                count++;\n            else\n                break;\n        }\n        return count;\n    }\n\n    static void Main()\n    {\n        int[] arr = { 1, 1, 1, 1, 0, 0, 0 };\n        Console.WriteLine(countOnes(arr));\n    }\n}\n```\n\n`  JavaScript  `\n```cpp\nfunction countOnes(arr) {\n    let count = 0;\n    for (let num of arr) {\n        if (num === 1) count++;\n        else break;\n    }\n    return count;\n}\n\nconst arr = [1, 1, 1, 1, 0, 0, 0];\nconsole.log(countOnes(arr));\n```\n\n` [/GFGTABS]\n**Output**\n```cpp\n4\n```\n\n### [Expected Approach] Using Binary Search - O(log n) Time and O(1) Space\n\n> Since the array contains all 1s followed by all 0s, the position of the last 1 can be found using Binary Search.\n> - If arr[mid] is 0, the last 1 must be on the left side, so move high to mid - 1.\n> - If arr[mid] is 1, check whether it is the last 1.\n> - If mid is the last index or arr[mid + 1] is 0, then mid + 1 is the count of 1s.\n> - Otherwise, the last 1 lies on the right side, so move low to mid + 1.\n\nConsider the input array: arr[] = [1, 1, 1, 1, 0, 0, 0]\n\n- Initially, low = 0 and high = 6.\n- Calculate mid = (0 + 6) / 2 = 3.\n- arr[3] is 1.\n- The next element, arr[4], is 0, so arr[3] is the last 1.\n- Therefore, return mid + 1 = 4.\n\nHence, the array contains 4 ones.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t03-peak-element-1",
+            "title": "Concept Check: Peak Element",
+            "question": "Consider the following C program that attempts to locate an element x in an array Y[] using binary search. The program is erroneous.\n\nC\n\n```\n1. f(int Y[10], int x) {\n2. int i, j, k;\n3. i = 0; j = 9;\n4. do {\n5. k = (i + j) /2;\n6. if( Y[k] < x) i = k; else j = k;\n7. } while(Y[k] != x && i < j);\n8. if(Y[k] == x) printf (\"x is in the array \") ;\n9. else printf (\" x is not in the array \") ;\n10. }\n\n```\n\nOn which of the following contents of Y and x does the program fail?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Y is [2 4 6 8 10 12 14 16 18 20] and 2 < x < 20 and x is even"
+              },
+              {
+                "id": "B",
+                "text": "Y is [2 2 2 2 2 2 2 2 2 2] and x > 2"
+              },
+              {
+                "id": "C",
+                "text": "Y is [1 3 5 7 9 11 13 15 17 19] and x < 1"
+              },
+              {
+                "id": "D",
+                "text": "Y is [1 2 3 4 5 6 7 8 9 10] and x < 10"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "The above program doesn’t work for the cases where the element to be searched is the last element of Y[] or greater than the last element (or maximum element) in Y[]. For such cases, the program goes in an infinite loop because i is assigned value as k in all iterations, and i never becomes equal to or greater than j. So while the condition never becomes false. Hence Option (B) is the correct option"
           }
         },
         {
-          "pageId": "binary-search-new-m4-t3-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Peak",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={1,2,3,1};int l=0,r=a.length-1;while(l<r){int m=(l+r)/2;if(a[m]<a[m+1])l=m+1;else r=m;}System.out.println(l);\n  }\n}\n"
+          "pageId": "t03-peak-element-p2",
+          "title": "Binary search",
+          "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.",
+          "checkpoint": {
+            "checkpointId": "cp-t03-peak-element-2",
+            "title": "Concept Check: Peak Element",
+            "question": "Consider the problem of searching an element x in an array 'arr[]' of size n. The problem can be solved in O(Logn) time if. \n1) Array is sorted \n2) Array is sorted and rotated by k. k is given to you and k <= n \n3) Array is sorted and rotated by k. k is NOT given to you and k <= n \n4) Array is not sorted",
+            "options": [
+              {
+                "id": "A",
+                "text": "1 Only"
+              },
+              {
+                "id": "B",
+                "text": "1 & 2 only"
+              },
+              {
+                "id": "C",
+                "text": "1, 2 and 3 only"
+              },
+              {
+                "id": "D",
+                "text": "1, 2, 3 and 4"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "See http://www.geeksforgeeks.org/search-an-element-in-a-sorted-and-pivoted-array/"
           }
         },
         {
-          "pageId": "binary-search-new-m4-t3-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common Peak Element failures."
-        },
-        {
-          "pageId": "binary-search-new-m4-t3-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for Peak Element."
+          "pageId": "t03-peak-element-notes",
+          "title": "Peak Element — Worked Notes",
+          "content": "Use slope information to keep a half that must contain a peak.\n\nStart from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -633,7 +691,448 @@
         }
       ],
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Rotated, Peak & Mountain Search"
+      "_moduleTitle": "Rotated, Peak & Mountain Search",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Count 1's in a sorted binary array Given a binary array arr[] of size n, which is sorted in non-increasing order, count the number of 1's in it. Examples: Input: arr[] = [1, 1, 0, 0, 0, 0, 0] Output: 2 Explanation: Count...",
+        "content": "## Count 1's in a sorted binary array\n\nGiven a binary array arr[] of size n, which is sorted in non-increasing order, count the number of 1's in it.\n\nExamples:\n\n> Input: arr[] = [1, 1, 0, 0, 0, 0, 0]\n> Output: 2\n> Explanation: Count of 1's in the given array is 2.\n> Input: arr[] = [1, 1, 1, 1, 1, 1, 1]\n> Output: 7\n> Explanation: All elements in the array are 1.\n> Input: arr[] = [0, 0, 0, 0, 0, 0, 0]\n> Output: 0\n> Explanation: The array contains no 1s.\n\nTable of Content\n\n- [Naive approach] Using linear Search - O(n) Time and O(1) Space\n- [Expected Approach] Using Binary Search - O(log n) Time and O(1) Space\n\n### [Naive approach] Using linear Search - O(n) Time and O(1) Space\n\n> Since all the 1s appear before the 0s, traverse the array from left to right and count each 1.\n> - If the current element is 1, increment the count.\n> - As soon as a 0 is found, stop the traversal because all remaining elements are also 0.\n> - Return the count of 1s.\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint countOnes(vector<int> &arr) {\n    int count = 0;\n    for (int num : arr) {\n        if (num == 1) count++;\n        else break;\n    }\n    return count;\n}\n\nint main() {\n    vector<int> arr = {1, 1, 1, 1, 0, 0, 0};\n    cout << countOnes(arr);\n    return 0;\n}\n```\n\n`  C  `\n```cpp\n#include <stdio.h>\n\nint countOnes(int arr[], int n) {\n    int count = 0;\n\n    for (int i = 0; i < n; i++) {\n        if (arr[i] == 1)\n            count++;\n        else\n            break;\n    }\n\n    return count;\n}\n\nint main() {\n    int arr[] = {1, 1, 1, 1, 0, 0, 0};\n    int n = sizeof(arr) / sizeof(arr[0]);\n\n    printf(\"%d\", countOnes(arr, n));\n\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nclass GfG {\n\n    static int countOnes(int[] arr) {\n        int count = 0;\n        for (int num : arr) {\n            if (num == 1) count++;\n            else break;\n        }\n        return count;\n    }\n\n    public static void main(String[] args) {\n        int[] arr = {1, 1, 1, 1, 0, 0, 0};\n        System.out.println(countOnes(arr));\n    }\n}\n```\n\n`  Python  `\n```cpp\ndef countOnes(arr):\n    count = 0\n    for num in arr:\n        if num == 1:\n            count += 1\n        else:\n            break\n    return count\n\narr = [1, 1, 1, 1, 0, 0, 0]\nprint(countOnes(arr))\n```\n\n`  C#  `\n```cpp\nusing System;\n\nclass GfG\n{\n    static int countOnes(int[] arr)\n    {\n        int count = 0;\n        foreach (int num in arr)\n        {\n            if (num == 1)\n                count++;\n            else\n                break;\n        }\n        return count;\n    }\n\n    static void Main()\n    {\n        int[] arr = { 1, 1, 1, 1, 0, 0, 0 };\n        Console.WriteLine(countOnes(arr));\n    }\n}\n```\n\n`  JavaScript  `\n```cpp\nfunction countOnes(arr) {\n    let count = 0;\n    for (let num of arr) {\n        if (num === 1) count++;\n        else break;\n    }\n    return count;\n}\n\nconst arr = [1, 1, 1, 1, 0, 0, 0];\nconsole.log(countOnes(arr));\n```\n\n` [/GFGTABS]\n**Output**\n```cpp\n4\n```\n\n### [Expected Approach] Using Binary Search - O(log n) Time and O(1) Space\n\n> Since the array contains all 1s followed by all 0s, the position of the last 1 can be found using Binary Search.\n> - If arr[mid] is 0, the last 1 must be on the left side, so move high to mid - 1.\n> - If arr[mid] is 1, check whether it is the last 1.\n> - If mid is the last index or arr[mid + 1] is 0, then mid + 1 is the count of 1s.\n> - Otherwise, the last 1 lies on the right side, so move low to mid + 1.\n\nConsider the input array: arr[] = [1, 1, 1, 1, 0, 0, 0]\n\n- Initially, low = 0 and high = 6.\n- Calculate mid = (0 + 6) / 2 = 3.\n- arr[3] is 1.\n- The next element, arr[4], is 0, so arr[3] is the last 1.\n- Therefore, return mid + 1 = 4.\n\nHence, the array contains 4 ones.\n\n---\n\n---\n\n## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*."
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m04-rotated-peak-mountain-search",
+    "title": "Module Assessment: Rotated, Peak & Mountain Search",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Algorithmic MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-dsa-problem-solving-04-q1",
+          "question": "Given an array arr = {12, 13, 35, 78, 56} and key = 78; How many iterations are done until the element is found using Binary search?",
+          "options": [
+            "3",
+            "2",
+            "1",
+            "5"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Given array: {12, 13, 35, 78, 56} Key: 78 1st iteration: left = 0 (pointing to 12), right = 4 (pointing to 56), mid = (0 + 4) / 2 = 2, arr[mid] = 35 Since arr[mid] (35) is less than the key (78), we discard the left half of the array. 2nd iteration: left = 3 (pointing to 78), right = 4 (pointing to 56), mid = (3 + 4) / 2 = 3, arr[mid] = 78 We found the key (78) at index 3. So, it took 2 iterations to find the key (78) in the given array using binary search. Hence (B) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-binary-search-algorithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-04-q2",
+          "question": "Consider the problem of searching an element x in an array 'arr[]' of size n. The problem can be solved in O(Logn) time if. \n1) Array is sorted \n2) Array is sorted and rotated by k. k is given to you and k <= n \n3) Array is sorted and rotated by k. k is NOT given to you and k <= n \n4) Array is not sorted",
+          "options": [
+            "1 Only",
+            "1 & 2 only",
+            "1, 2 and 3 only",
+            "1, 2, 3 and 4"
+          ],
+          "correctAnswer": 2,
+          "explanation": "See http://www.geeksforgeeks.org/search-an-element-in-a-sorted-and-pivoted-array/",
+          "tags": [
+            "top-mcqs-on-divide-and-conquer-algrithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-04-q3",
+          "question": "Consider the following binary search tree T given below: Which node contains the fourth smallest element in T?",
+          "options": [
+            "Q",
+            "V",
+            "W",
+            "X"
+          ],
+          "correctAnswer": 2,
+          "explanation": "In a BST, value (left node) < value(root) < value(right node) We can consider an example to find out the 4th smallest element: From the above BST, we can clearly see that 8 is the fourth smallest element. So, option (C) is correct.",
+          "tags": [
+            "top-mcqs-on-binary-search-tree-bst-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-04-q4",
+          "question": "The number of disk pages access in B - tree search, where h is height, n is the number of keys, and t is the minimum degree, is:",
+          "options": [
+            "θ(log n h * t)",
+            "θ(log t n * h)",
+            "θ(log h n)",
+            "θ(log t n)"
+          ],
+          "correctAnswer": 3,
+          "explanation": "θ(log t n) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-binary-search-tree-bst-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-04-q5",
+          "question": "While inserting the elements 71, 65, 84, 69, 67, 83 in an empty binary search tree (BST) in the sequence shown, the element in the lowest level is",
+          "options": [
+            "65",
+            "67",
+            "69",
+            "83"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Here is The Insertion Algorithm For a Binary Search Tree : Insert(Root,key) { if(Root is NULL) Create a Node with value as key and return Else if(Root.key >= key) Insert(Root.left,key) Else Insert(Root.right,key) } Creating the BST one by one using the above algorithm in the below given image :",
+          "tags": [
+            "top-mcqs-on-binary-search-tree-bst-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-04-q6",
+          "question": "Consider an array representation of an n element binary heap where the elements are stored from index 1 to index n of the array. For the element stored at index i of the array (i<=n), the index of the parent is:",
+          "options": [
+            "ceiling (i/2)",
+            "floor (i/2)",
+            "ceiling ((i+1)/2)",
+            "floor ((i+1)/2)"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Refer: GATE-CS-2001 | Question 15 To find parent of node at i index we have to find floor(i/2). So, option (C) is correct.",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-04-q7",
+          "question": "The minimum number of interchanges needed to convert the array\n \n89, 19, 40, 17, 12, 10, 2, 5, 7, 11, 6, 9, 70 into a heap with the maximum element at the root is",
+          "options": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
+          "correctAnswer": 2,
+          "explanation": "In these kind of questions we have to make the structure of heap and then try to apply heapify operation in a bottom up fashion and counting number of swaps done in the above question 70 will go up the heap structure 2 times.",
+          "tags": [
+            "top-mcqs-on-heap-data-strcuture-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-04-q8",
+          "question": "Consider any array representation of an n element binary heap where the elements are stored from index 1 to index n of the array. For the element stored at index i of the array (i <= n), the index of the parent is",
+          "options": [
+            "i - 1",
+            "floor(i/2)",
+            "ceiling(i/2)",
+            "(i+1)/2"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Binary Heaps can be represented using arrays: storing elements in an array and using their relative positions within the array to represent child-parent relationships. For the binary heap element stored at index i of the array, Parent Node will be at index: floor(i/2) Left Child will be at index: 2i Right child will be at index: 2*i + 1 . Hence Option(B) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-heap-data-strcuture-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-04-q9",
+          "question": "Given an unsorted array. The array has this property that every element in the array is at most k distance from its position in a sorted array where k is a positive integer smaller than the size of an array. Which sorting algorithm can be easily modified for sorting this array and what is the obtainable time complexity?",
+          "options": [
+            "Insertion Sort with time complexity O(kn)",
+            "Heap Sort with time complexity O(nLogk)",
+            "Quick Sort with time complexity O(kLogk)",
+            "Merge Sort with time complexity O(kLogk)"
+          ],
+          "correctAnswer": 1,
+          "explanation": "We can perform this in O(nlogK) time using heaps: First, create a min-heap with first k+1 elements. Now, we are sure that the smallest element will be in this K+1 element. Now, remove the smallest element from the min-heap(which is the root) and put it in the result array. Next, insert another element from the unsorted array into the mean-heap, now, the second smallest element will be in this..extract it from the mean-heap and continue this until no more elements are in the unsorted array. Next, use a simple heap sort for the remaining elements. Time Complexity: O(k) to build the initial min-heap O((n-k)logk) for remaining elements. Thus we get O(nlogk). Hence, option B is correct.",
+          "tags": [
+            "top-mcqs-on-heapsort-algorithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-04-q10",
+          "question": "Which of the following sorting algorithms in its typical implementation gives best performance when applied on an array which is sorted or almost sorted (maximum 1 or two elements are misplaced).",
+          "options": [
+            "Quick Sort",
+            "Heap Sort",
+            "Merge Sort",
+            "Insertion Sort"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Insertion sort takes linear time when input array is sorted or almost sorted (maximum 1 or 2 elements are misplaced). All other sorting algorithms mentioned above will take more than linear time in their typical implementation.",
+          "tags": [
+            "top-mcqs-on-heapsort-algorithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-04-q11",
+          "question": "Consider the array A[] = {6, 4, 8, 1, 3}. Apply insertion sort to sort the array in ascending order. Each swap of two adjacent elements costs 25 rupees. What is the total cost of the insertion sort at the point when element 1 reaches the first position of the array?",
+          "options": [
+            "50",
+            "25",
+            "75",
+            "100"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Insertion sort moves each key left by swapping it with larger neighbours. Cost is counted per swap, stopping when 1 reaches the first position. Key 4: swaps with 6 -> 4 6 8 1 3 (1 swap) Key 8: already in place (0 swaps) Key 1: swaps with 8, 6, 4 -> 1 4 6 8 3 (3 swaps) Total swaps = 1 + 0 + 3 = 4 Total cost = 4 * 25 = 100",
+          "tags": [
+            "top-mcqs-on-insertionsort-algorithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-04-q12",
+          "question": "Quicksort is run on two inputs shown below to sort in ascending order taking the first element as pivot,\n\n```\n(i) 1, 2, 3,......., n\n(ii) n, n-1, n-2,......, 2, 1 \n\n```\n\nLet C\n1\n and C\n2\n be the number of comparisons made for the inputs (i) and (ii) respectively. Then,",
+          "options": [
+            "C1 < C2",
+            "C1 > C2",
+            "C1 = C2",
+            "We cannot say anything for arbitrary n"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Quick Sort performs in the worst case when input is sorted in either ascending order or descending order. So, quick sort will return equal number of comparisons for both given inputs. Option (C) is correct.",
+          "tags": [
+            "top-mcqs-on-quicksort-algorithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-04-q13",
+          "question": "Consider the Quicksort algorithm. Suppose there is a procedure for finding a pivot element that splits the list into two sub-lists each of which contains at least one-fifth of the elements. Let T(n) be the number of comparisons required to sort n elements. Then",
+          "options": [
+            "T(n) <= 2T(n/5) + n",
+            "T(n) <= T(n/5) + T(4n/5) + n",
+            "T(n) <= 2T(4n/5) + n",
+            "T(n) <= 2T(n/2) + n"
+          ],
+          "correctAnswer": 1,
+          "explanation": "For the case where n/5 elements are in one subset, T(n/5) comparisons are needed for the first subset with n/5 elements, T(4n/5) is for the rest of 4n/5 elements, and n is for finding the pivot. If there are more than n/5 elements in one set then other sets will have less than 4n/5 elements and time complexity will be less than T(n/5) + T(4n/5) + n because the recursion tree will be more balanced.",
+          "tags": [
+            "top-mcqs-on-quicksort-algorithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-04-q14",
+          "question": "Consider the Quicksort algorithm. Suppose there is a procedure for finding a pivot element which splits the list into two sub-lists each of which contains at least one-fifth of the elements. Let T(n) be the number of comparisons required to sort n elements. Then",
+          "options": [
+            "T(n) <= 2T(n/5) + n",
+            "T(n) <= T(n/5) + T(4n/5) + n",
+            "T(n) <= 2T(4n/5) + n",
+            "T(n) <= 2T(n/2) + n"
+          ],
+          "correctAnswer": 1,
+          "explanation": "For the case where n/5 elements are in one subset, T(n/5) comparisons are needed for the first subset with n/5 elements, T(4n/5) is for the rest 4n/5 elements, and n is for finding the pivot. If there are more than n/5 elements in one set then other set will have less than 4n/5 elements and time complexity will be less than T(n/5) + T(4n/5) + n because recursion tree will be more balanced.",
+          "tags": [
+            "top-mcqs-on-quicksort-algorithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-04-q15",
+          "question": "Match the pairs in the following questions: \nList 1\nList 2\nA. Recursion\n1. Sorted Array\nB. Binary Seach\n2. Recursion\nC. Sorting\n3 Base case\nD. Dynamic Programming\n4.O(NlogN)",
+          "options": [
+            "A – 2, B – 1, C – 4, D – 3",
+            "A – 3, B – 4, C – 1, D – 2",
+            "A – 3, B – 1, C – 4, D – 2",
+            "A – 2, B – 4, C – 1, D – 3"
+          ],
+          "correctAnswer": 2,
+          "explanation": "In Recursion, the Base case is the most important condition. To apply Binary Search, The array must be sorted. The best time complexity of any sorting algorithm is O(NLogN). Every Dynamic Programming problem starts with Recursion. Hence Option (C) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-recursion-algorithm-with-answers"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Coding Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "LC540-ADAPT",
+          "questionId": "LC540-ADAPT",
+          "title": "Single Element in a Sorted Array",
+          "difficulty": "Medium",
+          "description": "Every value occurs twice except one singleton. Find the singleton in O(log n) time and O(1) extra space.",
+          "problemStatement": "Every value occurs twice except one singleton. Find the singleton in O(log n) time and O(1) extra space.",
+          "constraints": [
+            "Follow the stated input size and complexity target."
+          ],
+          "inputFormat": "N and sorted odd-length array.",
+          "outputFormat": "Singleton value.",
+          "sampleTestCases": [
+            {
+              "input": "9\n1 1 2 3 3 4 4 8 8",
+              "output": "2",
+              "explanation": "2 is the only unpaired value."
+            }
+          ],
+          "hiddenTestCases": [
+            {
+              "input": "7\n3 3 7 7 10 11 11",
+              "output": "10",
+              "explanation": "10 is the singleton."
+            }
+          ],
+          "boilerPlates": {
+            "Java": "import java.util.*;\npublic class Main { public static void main(String[] args) { } }"
+          },
+          "referenceSolution": {
+            "language": "Java",
+            "version": "17",
+            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Scanner s=new Scanner(System.in); int n=s.nextInt(); int[] a=new int[n]; for(int i=0;i<n;i++)a[i]=s.nextInt(); int l=0,r=n-1; while(l<r){int m=(l+r)/2; if((m&1)==1)m--; if(a[m]==a[m+1])l=m+2; else r=m;} System.out.println(a[l]);\n  }\n}\n"
+          },
+          "editorial": "Pair alignment is even before the singleton and flips after it.",
+          "learningSequence": [
+            "Understand",
+            "Identify search space",
+            "Write invariant",
+            "Dry run",
+            "Implement",
+            "Test boundaries",
+            "Explain complexity"
+          ],
+          "hints": [
+            "What remains possible?",
+            "Why is the predicate ordered or monotonic?",
+            "Which bound should move?"
+          ],
+          "tags": [
+            "pair-alignment",
+            "invariant"
+          ],
+          "source": {
+            "platform": "LeetCode",
+            "problemNumber": 540,
+            "problemTitle": "Single Element in a Sorted Array",
+            "url": "https://leetcode.com/problems/single-element-in-a-sorted-array/",
+            "pattern": "pair-alignment",
+            "integration": "Paraphrased practice adaptation; solve the SEED version first, then compare the approach with the original LeetCode problem.",
+            "adaptationId": "LC540-ADAPT"
+          }
+        },
+        {
+          "problemId": "LC033-ADAPT",
+          "questionId": "LC033-ADAPT",
+          "title": "Search in Rotated Sorted Array",
+          "difficulty": "Medium",
+          "description": "Search for a target in a rotated sorted array of unique values.",
+          "problemStatement": "Search for a target in a rotated sorted array of unique values.",
+          "constraints": [
+            "Follow the stated input size and complexity target."
+          ],
+          "inputFormat": "N, rotated array, target.",
+          "outputFormat": "Index or -1.",
+          "sampleTestCases": [
+            {
+              "input": "7\n4 5 6 7 0 1 2\n0",
+              "output": "4",
+              "explanation": "0 is at index 4."
+            }
+          ],
+          "hiddenTestCases": [
+            {
+              "input": "7\n4 5 6 7 0 1 2\n3",
+              "output": "-1",
+              "explanation": "3 is absent."
+            }
+          ],
+          "boilerPlates": {
+            "Java": "import java.util.*;\npublic class Main { public static void main(String[] args) { } }"
+          },
+          "referenceSolution": {
+            "language": "Java",
+            "version": "17",
+            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Scanner s=new Scanner(System.in); int n=s.nextInt(); int[] a=new int[n]; for(int i=0;i<n;i++)a[i]=s.nextInt(); int x=s.nextInt(); int l=0,r=n-1,ans=-1; while(l<=r){int m=l+(r-l)/2; if(a[m]==x){ans=m;break;} if(a[l]<=a[m]){if(a[l]<=x&&x<a[m])r=m-1;else l=m+1;}else{if(a[m]<x&&x<=a[r])l=m+1;else r=m-1;}} System.out.println(ans);\n  }\n}\n"
+          },
+          "editorial": "One half is sorted. Decide whether the target belongs inside that sorted half before discarding it.",
+          "learningSequence": [
+            "Understand",
+            "Identify search space",
+            "Write invariant",
+            "Dry run",
+            "Implement",
+            "Test boundaries",
+            "Explain complexity"
+          ],
+          "hints": [
+            "What remains possible?",
+            "Why is the predicate ordered or monotonic?",
+            "Which bound should move?"
+          ],
+          "tags": [
+            "rotated-array",
+            "partitioning"
+          ],
+          "source": {
+            "platform": "LeetCode",
+            "problemNumber": 33,
+            "problemTitle": "Search in Rotated Sorted Array",
+            "url": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
+            "pattern": "rotated-array",
+            "integration": "Paraphrased practice adaptation; solve the SEED version first, then compare the approach with the original LeetCode problem.",
+            "adaptationId": "LC033-ADAPT"
+          }
+        },
+        {
+          "problemId": "LC153-ADAPT",
+          "questionId": "LC153-ADAPT",
+          "title": "Find Minimum in Rotated Sorted Array",
+          "difficulty": "Medium",
+          "description": "Find the minimum in a rotated sorted array containing distinct values.",
+          "problemStatement": "Find the minimum in a rotated sorted array containing distinct values.",
+          "constraints": [
+            "Follow the stated input size and complexity target."
+          ],
+          "inputFormat": "N and rotated array.",
+          "outputFormat": "Minimum value.",
+          "sampleTestCases": [
+            {
+              "input": "5\n3 4 5 1 2",
+              "output": "1",
+              "explanation": "1 is the rotation pivot."
+            }
+          ],
+          "hiddenTestCases": [
+            {
+              "input": "4\n11 13 15 17",
+              "output": "11",
+              "explanation": "The array is already ordered."
+            }
+          ],
+          "boilerPlates": {
+            "Java": "import java.util.*;\npublic class Main { public static void main(String[] args) { } }"
+          },
+          "referenceSolution": {
+            "language": "Java",
+            "version": "17",
+            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Scanner s=new Scanner(System.in); int n=s.nextInt(); int[] a=new int[n]; for(int i=0;i<n;i++)a[i]=s.nextInt(); int l=0,r=n-1; while(l<r){int m=l+(r-l)/2; if(a[m]>a[r])l=m+1; else r=m;} System.out.println(a[l]);\n  }\n}\n"
+          },
+          "editorial": "Compare mid with the right endpoint to decide whether the pivot is to the right or at/before mid.",
+          "learningSequence": [
+            "Understand",
+            "Identify search space",
+            "Write invariant",
+            "Dry run",
+            "Implement",
+            "Test boundaries",
+            "Explain complexity"
+          ],
+          "hints": [
+            "What remains possible?",
+            "Why is the predicate ordered or monotonic?",
+            "Which bound should move?"
+          ],
+          "tags": [
+            "rotated-array",
+            "pivot"
+          ],
+          "source": {
+            "platform": "LeetCode",
+            "problemNumber": 153,
+            "problemTitle": "Find Minimum in Rotated Sorted Array",
+            "url": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/",
+            "pattern": "rotated-array",
+            "integration": "Paraphrased practice adaptation; solve the SEED version first, then compare the approach with the original LeetCode problem.",
+            "adaptationId": "LC153-ADAPT"
+          }
+        }
+      ]
+    }
+  }
 }

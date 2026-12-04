@@ -10,8 +10,91 @@
       "description": "Study concepts and solve targeted engineering problems for Django project-1.",
       "mode": "PRACTICE",
       "readingTimeMinutes": 45,
-      "pages": [],
-      "codeExamples": [],
+      "pages": [
+        {
+          "pageId": "t01-django-project-1-p1",
+          "title": "API Permissions - Django REST Framework",
+          "content": "## API Permissions - Django REST Framework\n\nAccess control is essential in any API, granting unauthorized access to risky operations or restricted data can introduce major vulnerabilities. In DRF(Django REST Framework), permissions determine whether a request is allowed or denied, based on authentication and predefined access rules.\n\n### When a request arrives:\n\n- Authentication runs first, identifying the user.\n- Then permissions are checked; if any fail, the view code does not execute.\n\n## Common Built-in Permission Classes\n\nDRF provides several built-in permission classes that cover typical access control scenarios.\n\n| Permission Class | Description |\n| --- | --- |\n| AllowAny | Grants unrestricted access, regardless of authentication. |\n| IsAuthenticated | Only authenticated users may access the view. |\n| IsAdminUser | Only users with is_staff=True may access. |\n| IsAuthenticatedOrReadOnly | Unauthenticated users get safe (read) access; authenticated users get full access. |\n| DjangoModelPermissions | Access determined by model-level add, change, delete permissions for logged-in users. |\n| DjangoModelPermissionsOrAnonReadOnly | Similar to above, but allows read-only access to anonymous users |\n| DjangoObjectPermissions | Provides per-object permission checks; used when individual model instances have custom permission rules |\n\n## AllowAny\n\nThe AllowAny permission class grants unrestricted access to any user, whether authenticated or not. By default, DRF uses this permission if no other permission class is specified, meaning all incoming requests are allowed.\n\nTo make this explicit, add the following in settings.py:\n\n> REST_FRAMEWORK = {\n> 'DEFAULT_PERMISSION_CLASSES': [\n> 'rest_framework.permissions.AllowAny',\n> ]\n> }\n\nThis permission can also be applied on a per-view basis, depending on whether the implementation uses class-based or function-based views.\n\nExample: Class-Based View\n```python\nfrom rest_framework.permissions import AllowAny\nfrom rest_framework.response import Response\nfrom rest_framework.views import APIView\n\nclass ClassBasedView(APIView):\n    permission_classes = [AllowAny]\n\n    def get(self, request, format=None):\n        content = {'status': 'request was permitted'}\n        return Response(content)\n```\n\n` [/GFGTABS]\n\nExample: Function-Based View\n```python\nfrom rest_framework.decorators import api_view, permission_classes\nfrom rest_framework.permissions import AllowAny\nfrom rest_framework.response import Response\n\n@api_view(['GET'])\n@permission_classes([AllowAny])\ndef function_view(request, format=None):\n    content = {'status': 'request was permitted'}\n    return Response(content)\n```\n\n` [/GFGTABS]\n\nThis permission is typically used for public endpoints, such as open API documentation, health checks, or signup endpoints where access restrictions are not required.",
+          "checkpoint": {
+            "checkpointId": "cp-t01-django-project-1-1",
+            "title": "Concept Check: Django project-1",
+            "question": "To secure an API endpoint, making it accessible to registered users only, you can replace the rest_framework.permissions.allowAny value in the default_permissions section of your settings.py to",
+            "options": [
+              {
+                "id": "A",
+                "text": "rest_framework.permissions.IsAdminUser"
+              },
+              {
+                "id": "B",
+                "text": "rest_framework.permissions.IsAuthenticated"
+              },
+              {
+                "id": "C",
+                "text": "rest_framework.permissions.IsAuthorized"
+              },
+              {
+                "id": "D",
+                "text": "rest_framework.permissions.IsRegistered"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: rest_framework.permissions.IsAuthenticated"
+          }
+        },
+        {
+          "pageId": "t01-django-project-1-p2",
+          "title": "IsAuthenticated",
+          "content": "## IsAuthenticated\n\nThe IsAuthenticated permission class denies access to unauthenticated users, allowing API operations only for registered users. This ensures that sensitive endpoints are protected and accessible exclusively to authenticated users. The permission can be applied on a per-view basis.\n\nFor example, in a RESTful web service with RobotDetail and RobotList views:\n```python\nfrom rest_framework.permissions import IsAuthenticated\nfrom rest_framework import generics\nfrom .models import Robot\nfrom .serializers import RobotSerializer\n\nclass RobotDetail(generics.RetrieveUpdateDestroyAPIView):\n    permission_classes = [IsAuthenticated]\n    queryset = Robot.objects.all()\n    serializer_class = RobotSerializer\n    name = 'robot-detail'\n\nclass RobotList(generics.ListCreateAPIView):\n    permission_classes = [IsAuthenticated]\n    queryset = Robot.objects.all()\n    serializer_class = RobotSerializer\n    name = 'robot-list'\n```\n\n` [/GFGTABS]\n\nTesting the permission: Attempting to retrieve robots without credentials:\n\n> http :8000/robot/\n\nOutput: Access denied (unauthenticated requests are rejected).\n\nCreating a new user via Django's interactive shell enables authenticated access. Using credentials:\n\n> http -a \"sonu\":\"sn@pswrd\" :8000/robot/\n\nOutput: Access granted, returning robot details.\n\n---\n\n## Django Create Project\n\n## Django Create Project\n\n    Share\n\n## My First Project\n\nOnce you have come up with a suitable name for your Django project, like mine: `my_tennis_club`, navigate to where in the file system you want to store the code (in the virtual environment), I will navigate to the `myworld` folder, and run this command in the command prompt:\n```python\ndjango-admin startproject my_tennis_club\n```\n\nDjango creates a `my_tennis_club` folder on my computer, with this content:\n```python\nmy_tennis_club\n\n    manage.py\n\n    my_tennis_club/\n\n        __init__.py\n\n        asgi.py\n\n        settings.py\n\n        urls.py\n\n        wsgi.py\n```\n\nThese are all files and folders with a specific meaning, you will learn about some of them later in this tutorial, but for now, it is more important to know that this is the location of your project, and that you can start building applications in it.",
+          "checkpoint": {
+            "checkpointId": "cp-t01-django-project-1-2",
+            "title": "Concept Check: Django project-1",
+            "question": "To expose an existing model via an API endpoint, what do you need to implement?\\*\\*",
+            "options": [
+              {
+                "id": "A",
+                "text": "an HTTP request"
+              },
+              {
+                "id": "B",
+                "text": "a JSON object"
+              },
+              {
+                "id": "C",
+                "text": "a query"
+              },
+              {
+                "id": "D",
+                "text": "a serializer"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Correct answer: a serializer"
+          }
+        },
+        {
+          "pageId": "t01-django-project-1-p3",
+          "title": "Run the Django Project",
+          "content": "## Run the Django Project\n\nNow that you have a Django project, you can run it, and see what it looks like in a browser.\n\nNavigate to the `/my_tennis_club` folder and execute this command in the command prompt:\n```python\npython manage.py runserver\n```\n\nWhich will produce this result:\n```python\nWatching for file changes with StatReloader\n\nPerforming system checks...\n\nSystem check identified no issues (0 silenced).\n\nYou have 18 unapplied migration(s). Your project may not work properly until you apply the migrations for app(s): admin, auth, contenttypes, sessions.\n\nRun 'python manage.py migrate' to apply them.\n\nMarch 19, 2025 - 14:19:38\n\nDjango version 5.1.7, using settings 'my_tennis_club.settings'\n\nStarting development server at http://127.0.0.1:8000/\n\nQuit the server with CTRL-BREAK.\n```\n\nOpen a new browser window and type `127.0.0.1:8000` in the address bar.\n\nThe result:\n\n![Diagram](/seed-contents/web-images/w3-django-bbc70fa2b1d1.png)\n\n## What's Next?\n\nWe have a Django project!\n\nThe next step is to make an app in your project.\n\nYou cannot have a web page created with Django without an app."
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-t01-django-project-1-1",
+          "language": "python",
+          "label": "Python",
+          "title": "API Permissions - Django REST Framework (Example 1)",
+          "code": "from rest_framework.permissions import AllowAny\nfrom rest_framework.response import Response\nfrom rest_framework.views import APIView\n\nclass ClassBasedView(APIView):\n    permission_classes = [AllowAny]\n\n    def get(self, request, format=None):\n        content = {'status': 'request was permitted'}\n        return Response(content)"
+        },
+        {
+          "exampleId": "ex-t01-django-project-1-2",
+          "language": "python",
+          "label": "Python",
+          "title": "API Permissions - Django REST Framework (Example 2)",
+          "code": "from rest_framework.decorators import api_view, permission_classes\nfrom rest_framework.permissions import AllowAny\nfrom rest_framework.response import Response\n\n@api_view(['GET'])\n@permission_classes([AllowAny])\ndef function_view(request, format=None):\n    content = {'status': 'request was permitted'}\n    return Response(content)"
+        }
+      ],
       "practiceProblems": [
         {
           "problemId": "DJPRO11",
@@ -615,7 +698,439 @@
         }
       ],
       "_sourceFile": "django.json",
-      "_moduleTitle": "Capstone project-1"
+      "_moduleTitle": "Capstone project-1",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "API Permissions - Django REST Framework Access control is essential in any API, granting unauthorized access to risky operations or restricted data can introduce major vulnerabilities. In DRF(Django REST Framework), perm...",
+        "content": "## API Permissions - Django REST Framework\n\nAccess control is essential in any API, granting unauthorized access to risky operations or restricted data can introduce major vulnerabilities. In DRF(Django REST Framework), permissions determine whether a request is allowed or denied, based on authentication and predefined access rules.\n\n### When a request arrives:\n\n- Authentication runs first, identifying the user.\n- Then permissions are checked; if any fail, the view code does not execute.\n\n## Common Built-in Permission Classes\n\nDRF provides several built-in permission classes that cover typical access control scenarios.\n\n| Permission Class | Description |\n| --- | --- |\n| AllowAny | Grants unrestricted access, regardless of authentication. |\n| IsAuthenticated | Only authenticated users may access the view. |\n| IsAdminUser | Only users with is_staff=True may access. |\n| IsAuthenticatedOrReadOnly | Unauthenticated users get safe (read) access; authenticated users get full access. |\n| DjangoModelPermissions | Access determined by model-level add, change, delete permissions for logged-in users. |\n| DjangoModelPermissionsOrAnonReadOnly | Similar to above, but allows read-only access to anonymous users |\n| DjangoObjectPermissions | Provides per-object permission checks; used when individual model instances have custom permission rules |\n\n## AllowAny\n\nThe AllowAny permission class grants unrestricted access to any user, whether authenticated or not. By default, DRF uses this permission if no other permission class is specified, meaning all incoming requests are allowed.\n\nTo make this explicit, add the following in settings.py:\n\n> REST_FRAMEWORK = {\n> 'DEFAULT_PERMISSION_CLASSES': [\n> 'rest_framework.permissions.AllowAny',\n> ]\n> }\n\nThis permission can also be applied on a per-view basis, depending on whether the implementation uses class-based or function-based views.\n\nExample: Class-Based View\n```python\nfrom rest_framework.permissions import AllowAny\nfrom rest_framework.response import Response\nfrom rest_framework.views import APIView\n\nclass ClassBasedView(APIView):\n    permission_classes = [AllowAny]\n\n    def get(self, request, format=None):\n        content = {'status': 'request was permitted'}\n        return Response(content)\n```\n\n` [/GFGTABS]\n\nExample: Function-Based View\n```python\nfrom rest_framework.decorators import api_view, permission_classes\nfrom rest_framework.permissions import AllowAny\nfrom rest_framework.response import Response\n\n@api_view(['GET'])\n@permission_classes([AllowAny])\ndef function_view(request, format=None):\n    content = {'status': 'request was permitted'}\n    return Response(content)\n```\n\n` [/GFGTABS]\n\nThis permission is typically used for public endpoints, such as open API documentation, health checks, or signup endpoints where access restrictions are not required.\n\n---\n\n## IsAuthenticated\n\nThe IsAuthenticated permission class denies access to unauthenticated users, allowing API operations only for registered users. This ensures that sensitive endpoints are protected and accessible exclusively to authenticated users. The permission can be applied on a per-view basis.\n\nFor example, in a RESTful web service with RobotDetail and RobotList views:\n```python\nfrom rest_framework.permissions import IsAuthenticated\nfrom rest_framework import generics\nfrom .models import Robot\nfrom .serializers import RobotSerializer\n\nclass RobotDetail(generics.RetrieveUpdateDestroyAPIView):\n    permission_classes = [IsAuthenticated]\n    queryset = Robot.objects.all()\n    serializer_class = RobotSerializer\n    name = 'robot-detail'\n\nclass RobotList(generics.ListCreateAPIView):\n    permission_classes = [IsAuthenticated]\n    queryset = Robot.objects.all()\n    serializer_class = RobotSerializer\n    name = 'robot-list'\n```\n\n` [/GFGTABS]\n\nTesting the permission: Attempting to retrieve robots without credentials:\n\n> http :8000/robot/\n\nOutput: Access denied (unauthenticated requests are rejected).\n\nCreating a new user via Django's interactive shell enables authenticated access. Using credentials:\n\n> http -a \"sonu\":\"sn@pswrd\" :8000/robot/\n\nOutput: Access granted, returning robot details.\n\n---\n\n## Django Create Project\n\n## Django Create Project\n\n    Share\n\n## My First Project\n\nOnce you have come up with a suitable name for your Django project, like mine: `my_tennis_club`, navigate to where in the file system you want to store the code (in the virtual environment), I will navigate to the `myworld` folder, and run this command in the command prompt:\n```python\ndjango-admin startproject my_tennis_club\n```\n\nDjango creates a `my_tennis_club` folder on my computer, with this content:\n```python\nmy_tennis_club\n\n    manage.py\n\n    my_tennis_club/\n\n        __init__.py\n\n        asgi.py\n\n        settings.py\n\n        urls.py\n\n        wsgi.py\n```\n\nThese are all files and folders with a specific meaning, you will learn about some of them later in this tutorial, but for now, it is more important to know that this is the location of your project, and that you can start building applications in it.\n\n---\n\n## Run the Django Project\n\nNow that you have a Django project, you can run it, and see what it looks like in a browser.\n\nNavigate to the `/my_tennis_club` folder and execute this command in the command prompt:\n```python\npython manage.py runserver\n```\n\nWhich will produce this result:"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m07-capstone-project-1",
+    "title": "Module Assessment: Capstone project-1",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Web Architecture MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-django-07-q1",
+          "question": "To expose an existing model via an API endpoint, what do you need to implement?\\*\\*",
+          "options": [
+            "an HTTP request",
+            "a JSON object",
+            "a query",
+            "a serializer"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: a serializer",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-07-q2",
+          "question": "To add a new app to an existing Django project, you must edit the **_ section of the _** file.",
+          "options": [
+            "ALLOWED_HOSTS; settings.py",
+            "APPS; manage.py",
+            "INSTALLED_APPS; settings.py",
+            "TEMPLATES; urls.py"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: INSTALLED_APPS; settings.py",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-07-q3",
+          "question": "How can you add filtering capabilities to a Django REST Framework API?",
+          "options": [
+            "Use the `FilterSet` class and include the `django-filter` package in your project.",
+            "Implement a custom filter backend and apply it to the ViewSet.",
+            "Use the `SearchFilter` and `OrderingFilter` classes provided by Django REST Framework.",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-07-q4",
+          "question": "How can you use Django REST Framework to implement role-based access control (RBAC) in your API?",
+          "options": [
+            "Use the `IsAdminUser` permission class to restrict access to admin users.",
+            "Create custom permission classes that check the user's role or group membership.",
+            "Implement a custom authentication backend that retrieves the user's role from an external source.",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-07-q5",
+          "question": "How can you use Django REST Framework to implement pagination in your API?",
+          "options": [
+            "Use the `LimitOffsetPagination` or `PageNumberPagination` classes provided by Django REST Framework.",
+            "Implement a custom pagination class and apply it to the ViewSet.",
+            "Set the `pagination_class` attribute on the ViewSet or view.",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-07-q6",
+          "question": "How can you use Django REST Framework to implement caching in your API?",
+          "options": [
+            "Use the `CacheResponseMixin` or `BrowsableAPIRenderer` classes provided by Django REST Framework.",
+            "Implement a custom cache backend and apply it to the ViewSet.",
+            "Set the `cache_control` header in the response.",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-07-q7",
+          "question": "How can you use Django REST Framework to implement versioning in your API?",
+          "options": [
+            "Use the `NamespaceVersioning` or `URLPathVersioning` classes provided by Django REST Framework.",
+            "Implement a custom versioning scheme and apply it to the ViewSet.",
+            "Set the `version` attribute on the ViewSet or view.",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-07-q8",
+          "question": "How can you use Django REST Framework to implement hyperlinked relationships in your API?",
+          "options": [
+            "Use the `HyperlinkedIdentityField` or `HyperlinkedRelatedField` serializer fields.",
+            "Set the `lookup_field` and `lookup_url_kwarg` attributes on the ViewSet.",
+            "Use the `HyperlinkedModelSerializer` class.",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-07-q9",
+          "question": "How can you use Django REST Framework to implement custom pagination logic in your API?",
+          "options": [
+            "Create a custom pagination class that inherits from the `BasePagination` class.",
+            "Override the `paginate_queryset()` and `get_paginated_response()` methods in the custom pagination class.",
+            "Apply the custom pagination class to the ViewSet or view.",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-07-q10",
+          "question": "How can you use Django REST Framework to implement OAuth2 authentication in your API?",
+          "options": [
+            "Use the `OAuth2Authentication` class provided by the `django-oauth-toolkit` package.",
+            "Configure the OAuth2 settings in your Django project's settings.py file.",
+            "Implement a custom OAuth2 provider that integrates with your application.",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-07-q11",
+          "question": "How can you use Django REST Framework to implement CORS (Cross-Origin Resource Sharing) in your API?",
+          "options": [
+            "Use the `django-cors-headers` package and configure the CORS settings in your Django project's settings.py file.",
+            "Implement a custom CORS middleware that checks and modifies the response headers.",
+            "Use the `CorsMiddleware` class provided by the `django-cors-headers` package.",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-07-q12",
+          "question": "How can you use Django REST Framework to implement search and filtering capabilities in your API?",
+          "options": [
+            "Use the `SearchFilter` and `FilterBackend` classes provided by Django REST Framework.",
+            "Implement custom filter and search backends and apply them to the ViewSet or view.",
+            "Use the `django-filter` package to define filterable fields and FilterSet classes.",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-07-q13",
+          "question": "How can you use Django REST Framework to implement nested serializers in your API?",
+          "options": [
+            "Use the `PrimaryKeyRelatedField` or `SlugRelatedField` serializer fields.",
+            "Define serializer classes for the nested models and use them as fields in the parent serializer.",
+            "Set the `depth` parameter in the `Meta` class of the serializer.",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-07-q14",
+          "question": "How can you use Django REST Framework to implement custom throttling in your API?",
+          "options": [
+            "Create a custom throttling class that inherits from the `BaseThrottle` class.",
+            "Override the `allow_request()` and `wait()` methods in the custom throttling class.",
+            "Apply the custom throttling class to the ViewSet or view.",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-07-q15",
+          "question": "How can you use Django REST Framework to implement caching in your API responses?",
+          "options": [
+            "Use the `CacheResponseMixin` class provided by Django REST Framework.",
+            "Set the `Cache-Control` header in the response.",
+            "Implement a custom cache backend and apply it to the ViewSet or view.",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "django"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Implementation Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "DJPRO11",
+          "questionId": "DJPRO11",
+          "title": "Project 1- TASKMASTER",
+          "difficulty": "Medium",
+          "description": "Practice a Taskmaster-style CRUD workflow.",
+          "problemStatement": "Process task commands in order. `CREATE:title` adds a task with the next integer id and status `todo`; `UPDATE:id:status` changes status; `DELETE:id` removes a task; `LIST` changes nothing. After all commands, print `id:title:status` records separated by semicolons or `EMPTY`.",
+          "constraints": [
+            "1 <= N <= 50",
+            "Task titles contain no spaces.",
+            "Status is a single token."
+          ],
+          "inputFormat": "N followed by N commands.",
+          "outputFormat": "Final task state.",
+          "sampleTestCases": [
+            {
+              "input": "5 CREATE:FixBug CREATE:WriteDocs UPDATE:1:done DELETE:2 LIST GET",
+              "output": "1:FixBug:done",
+              "explanation": "Example input demonstrating the rule."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void) {\n int n;\n scanf(\"%d\", &n);\n printf(\"%d\\n\", n);\n return 0;\n}",
+            "C++": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n long long n; cin >> n;\n cout << n << \"\\n\";\n return 0;\n}",
+            "Java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n public static void main(String[] args) throws Exception {\n Scanner sc = new Scanner(System.in);\n if (sc.hasNextLong()) System.out.println(sc.nextLong());\n }\n}",
+            "Python3": "import sys\n\ndef solve():\n data = sys.stdin.read().strip().split()\n if data:\n print(data[0])\n\nif __name__ == \"__main__\":\n solve()",
+            "JavaScript": "const fs = require(\"fs\");\nconst data = fs.readFileSync(0, \"utf8\").trim().split(/\\s+/);\nif (data.length && data[0]) console.log(data[0]);",
+            "Go": "package main\nimport (\"fmt\"; \"bufio\"; \"os\")\nfunc main() {\n in := bufio.NewReader(os.Stdin)\n var n int\n if _, err := fmt.Fscan(in, &n); err == nil { fmt.Println(n) }\n}",
+            "Rust": "use std::io::{self, Read};\nfn main() {\n let mut s = String::new(); io::stdin().read_to_string(&mut s).unwrap();\n if let Some(x) = s.split_whitespace().next() { println!(\"{}\", x); }\n}",
+            "C#": "using System;\nclass Program {\n static void Main() {\n string s = Console.ReadLine() ?? \"\";\n if (!string.IsNullOrWhiteSpace(s)) Console.WriteLine(s.Split()[0]);\n }\n}",
+            "SQL": "-- Console-style SQL practice starter\n-- Read the problem statement and write the required query.\nSELECT 1;"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "5 CREATE:FixBug CREATE:WriteDocs UPDATE:1:done DELETE:2 LIST GET",
+              "output": "1:FixBug:done",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            },
+            {
+              "input": "4 CREATE:TaskA CREATE:TaskB UPDATE:1:done LIST",
+              "output": "1:TaskA:done;2:TaskB:todo",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            },
+            {
+              "input": "3 CREATE:One DELETE:1 LIST",
+              "output": "EMPTY",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            },
+            {
+              "input": "2 CREATE:Alpha GET",
+              "output": "1:Alpha:todo",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            },
+            {
+              "input": "6 CREATE:A CREATE:B UPDATE:2:in-progress UPDATE:1:done LIST",
+              "output": "1:A:done;2:B:in-progress",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            }
+          ]
+        },
+        {
+          "problemId": "DJPRO101",
+          "questionId": "DJPRO101",
+          "title": "Task-1 Project Configuration & Homepage",
+          "difficulty": "Medium",
+          "description": "Practice a Taskmaster-style CRUD workflow.",
+          "problemStatement": "Process task commands in order. `CREATE:title` adds a task with the next integer id and status `todo`; `UPDATE:id:status` changes status; `DELETE:id` removes a task; `LIST` changes nothing. After all commands, print `id:title:status` records separated by semicolons or `EMPTY`.",
+          "constraints": [
+            "1 <= N <= 50",
+            "Task titles contain no spaces.",
+            "Status is a single token."
+          ],
+          "inputFormat": "N followed by N commands.",
+          "outputFormat": "Final task state.",
+          "sampleTestCases": [
+            {
+              "input": "5 CREATE:FixBug CREATE:WriteDocs UPDATE:1:done DELETE:2 LIST GET",
+              "output": "1:FixBug:done",
+              "explanation": "Example input demonstrating the rule."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void) {\n int n;\n scanf(\"%d\", &n);\n printf(\"%d\\n\", n);\n return 0;\n}",
+            "C++": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n long long n; cin >> n;\n cout << n << \"\\n\";\n return 0;\n}",
+            "Java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n public static void main(String[] args) throws Exception {\n Scanner sc = new Scanner(System.in);\n if (sc.hasNextLong()) System.out.println(sc.nextLong());\n }\n}",
+            "Python3": "import sys\n\ndef solve():\n data = sys.stdin.read().strip().split()\n if data:\n print(data[0])\n\nif __name__ == \"__main__\":\n solve()",
+            "JavaScript": "const fs = require(\"fs\");\nconst data = fs.readFileSync(0, \"utf8\").trim().split(/\\s+/);\nif (data.length && data[0]) console.log(data[0]);",
+            "Go": "package main\nimport (\"fmt\"; \"bufio\"; \"os\")\nfunc main() {\n in := bufio.NewReader(os.Stdin)\n var n int\n if _, err := fmt.Fscan(in, &n); err == nil { fmt.Println(n) }\n}",
+            "Rust": "use std::io::{self, Read};\nfn main() {\n let mut s = String::new(); io::stdin().read_to_string(&mut s).unwrap();\n if let Some(x) = s.split_whitespace().next() { println!(\"{}\", x); }\n}",
+            "C#": "using System;\nclass Program {\n static void Main() {\n string s = Console.ReadLine() ?? \"\";\n if (!string.IsNullOrWhiteSpace(s)) Console.WriteLine(s.Split()[0]);\n }\n}",
+            "SQL": "-- Console-style SQL practice starter\n-- Read the problem statement and write the required query.\nSELECT 1;"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "5 CREATE:FixBug CREATE:WriteDocs UPDATE:1:done DELETE:2 LIST GET",
+              "output": "1:FixBug:done",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            },
+            {
+              "input": "4 CREATE:TaskA CREATE:TaskB UPDATE:1:done LIST",
+              "output": "1:TaskA:done;2:TaskB:todo",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            },
+            {
+              "input": "3 CREATE:One DELETE:1 LIST",
+              "output": "EMPTY",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            },
+            {
+              "input": "2 CREATE:Alpha GET",
+              "output": "1:Alpha:todo",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            },
+            {
+              "input": "6 CREATE:A CREATE:B UPDATE:2:in-progress UPDATE:1:done LIST",
+              "output": "1:A:done;2:B:in-progress",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            }
+          ]
+        },
+        {
+          "problemId": "DJPRO102",
+          "questionId": "DJPRO102",
+          "title": "Task-2 Data Models & Admin Interface",
+          "difficulty": "Medium",
+          "description": "Practice a Taskmaster-style CRUD workflow.",
+          "problemStatement": "Process task commands in order. `CREATE:title` adds a task with the next integer id and status `todo`; `UPDATE:id:status` changes status; `DELETE:id` removes a task; `LIST` changes nothing. After all commands, print `id:title:status` records separated by semicolons or `EMPTY`.",
+          "constraints": [
+            "1 <= N <= 50",
+            "Task titles contain no spaces.",
+            "Status is a single token."
+          ],
+          "inputFormat": "N followed by N commands.",
+          "outputFormat": "Final task state.",
+          "sampleTestCases": [
+            {
+              "input": "5 CREATE:FixBug CREATE:WriteDocs UPDATE:1:done DELETE:2 LIST GET",
+              "output": "1:FixBug:done",
+              "explanation": "Example input demonstrating the rule."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void) {\n int n;\n scanf(\"%d\", &n);\n printf(\"%d\\n\", n);\n return 0;\n}",
+            "C++": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n long long n; cin >> n;\n cout << n << \"\\n\";\n return 0;\n}",
+            "Java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n public static void main(String[] args) throws Exception {\n Scanner sc = new Scanner(System.in);\n if (sc.hasNextLong()) System.out.println(sc.nextLong());\n }\n}",
+            "Python3": "import sys\n\ndef solve():\n data = sys.stdin.read().strip().split()\n if data:\n print(data[0])\n\nif __name__ == \"__main__\":\n solve()",
+            "JavaScript": "const fs = require(\"fs\");\nconst data = fs.readFileSync(0, \"utf8\").trim().split(/\\s+/);\nif (data.length && data[0]) console.log(data[0]);",
+            "Go": "package main\nimport (\"fmt\"; \"bufio\"; \"os\")\nfunc main() {\n in := bufio.NewReader(os.Stdin)\n var n int\n if _, err := fmt.Fscan(in, &n); err == nil { fmt.Println(n) }\n}",
+            "Rust": "use std::io::{self, Read};\nfn main() {\n let mut s = String::new(); io::stdin().read_to_string(&mut s).unwrap();\n if let Some(x) = s.split_whitespace().next() { println!(\"{}\", x); }\n}",
+            "C#": "using System;\nclass Program {\n static void Main() {\n string s = Console.ReadLine() ?? \"\";\n if (!string.IsNullOrWhiteSpace(s)) Console.WriteLine(s.Split()[0]);\n }\n}",
+            "SQL": "-- Console-style SQL practice starter\n-- Read the problem statement and write the required query.\nSELECT 1;"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "5 CREATE:FixBug CREATE:WriteDocs UPDATE:1:done DELETE:2 LIST GET",
+              "output": "1:FixBug:done",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            },
+            {
+              "input": "4 CREATE:TaskA CREATE:TaskB UPDATE:1:done LIST",
+              "output": "1:TaskA:done;2:TaskB:todo",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            },
+            {
+              "input": "3 CREATE:One DELETE:1 LIST",
+              "output": "EMPTY",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            },
+            {
+              "input": "2 CREATE:Alpha GET",
+              "output": "1:Alpha:todo",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            },
+            {
+              "input": "6 CREATE:A CREATE:B UPDATE:2:in-progress UPDATE:1:done LIST",
+              "output": "1:A:done;2:B:in-progress",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            }
+          ]
+        }
+      ]
+    }
+  }
 }

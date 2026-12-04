@@ -12,18 +12,9 @@
       "readingTimeMinutes": 20,
       "pages": [
         {
-          "pageId": "p-Q8391",
-          "title": "Average Flex",
-          "content": "Averages can also be searched with binary search. For a candidate average `x`, subtract `x` from every element. The question becomes whether any length-K window has a transformed sum of at least zero.\n\nIf a feasible window exists, the true maximum average is at least `x`, so search higher. Otherwise search lower. This monotonic feasibility test allows binary search on a real-valued answer.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key Takeaway",
-            "text": "Average Flex highlights an important invariant, boundary, or complexity property of binary search."
-          },
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    double[] a={1,12,5,7,3};int k=2;double best=-1e100;for(int i=0;i+k<=a.length;i++){double s=0;for(int j=i;j<i+k;j++)s+=a[j];best=Math.max(best,s/k);}System.out.printf(\"%.6f%n\",best);\n  }\n}\n"
-          },
+          "pageId": "t01-average-flex-p1",
+          "title": "Sieve of Eratosthenes",
+          "content": "## Sieve of Eratosthenes\n\nLast update: September 18, 2026 Created: October 20, 2016    Translated   From: e-maxx.ru\n\n## Sieve of Eratosthenes\n\nSieve of Eratosthenes is an algorithm for finding all the prime numbers in a segment $[1;n]$ using $O(n \\log \\log n)$ operations.\n\nThe algorithm is very simple: at the beginning we write down all numbers between 2 and $n$. We mark all proper multiples of 2 (since 2 is the smallest prime number) as composite. A proper multiple of a number $x$, is a number greater than $x$ and divisible by $x$. Then we find the next number that hasn't been marked as composite, in this case it is 3. Which means 3 is prime, and we mark all proper multiples of 3 as composite. The next unmarked number is 5, which is the next prime number, and we mark all proper multiples of it. And we continue this procedure until we have processed all numbers in the row.\n\nIn the following image you can see a visualization of the algorithm for computing all prime numbers in the range $[1; 16]$. It can be seen, that quite often we mark numbers as composite multiple times.\n\n![Sieve of Eratosthenes](/seed-contents/dsa-images/cpa-dsa-b90143362261.png)\n\nThe idea behind is this: A number is prime, if none of the smaller prime numbers divides it. Since we iterate over the prime numbers in order, we already marked all numbers, which are divisible by at least one of the prime numbers, as divisible. Hence if we reach a cell and it is not marked, then it isn't divisible by any smaller prime number and therefore has to be prime.\n\n## Implementation\n\n```cpp\nint n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i <= n; i++) {\n    if (is_prime[i] && (long long)i * i <= n) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}\n```\n\nThis code first marks all numbers except zero and one as potential prime numbers, then it begins the process of sifting composite numbers. For this it iterates over all numbers from $2$ to $n$. If the current number $i$ is a prime number, it marks all numbers that are multiples of $i$ as composite numbers, starting from $i^2$. This is already an optimization over naive way of implementing it, and is allowed as all smaller numbers that are multiples of $i$ necessary also have a prime factor which is less than $i$, so all of them were already sifted earlier. Since $i^2$ can easily overflow the type `int`, the additional verification is done using type `long long` before the second nested loop.\n\nUsing such implementation the algorithm consumes $O(n)$ of the memory (obviously) and performs $O(n \\log \\log n)$ (see next section).",
           "checkpoint": {
             "checkpointId": "cp-Q8391",
             "question": "What is the key idea in binary-searching an average?",
@@ -38,84 +29,35 @@
           }
         },
         {
-          "pageId": "p-BSMCQ15",
-          "title": "Elements less than or equal to Num",
-          "content": "If you have a sorted array $A_0 \\leq A_1 \\ldots \\leq A_{n-1}$, how will you find the number of elements $\\leq num$?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key Takeaway",
-            "text": "Elements less than or equal to Num highlights an important invariant, boundary, or complexity property of binary search."
-          },
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={1,2,2,4,6,9};int x=4,c=0;for(int v:a)if(v<=x)c++;System.out.println(c);\n  }\n}\n"
-          }
+          "pageId": "t01-average-flex-p2",
+          "title": "Asymptotic analysis¶",
+          "content": "## Asymptotic analysis\n\nIt's simple to prove a running time of $O(n \\log n)$ without knowing anything about the distribution of primes - ignoring the `is_prime` check, the inner loop runs (at most) $n/i$ times for $i = 2, 3, 4, \\dots$, leading the total number of operations in the inner loop to be a harmonic sum like $n(1/2 + 1/3 + 1/4 + \\cdots)$, which is bounded by $O(n \\log n)$.\n\nLet's prove that algorithm's running time is $O(n \\log \\log n)$. The algorithm will perform $\\frac{n}{p}$ operations for every prime $p \\le n$ in the inner loop. Hence, we need to evaluate the next expression: $$\\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac n p = n \\cdot \\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac 1 p.$$\n\nLet's recall two known facts.\n\n- The number of prime numbers less than or equal to $n$ is approximately $\\frac n {\\ln n}$.\n- The $k$-th prime number approximately equals $k \\ln k$ (this follows from the previous fact).\n\nThus we can write down the sum in the following way: $$\\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac 1 p \\approx \\frac 1 2 + \\sum_{k = 2}^{\\frac n {\\ln n}} \\frac 1 {k \\ln k}.$$\n\nHere we extracted the first prime number 2 from the sum, because $k = 1$ in approximation $k \\ln k$ is $0$ and causes a division by zero.\n\n---\n\n## Integer factorization\n\nLast update: November 11, 2026 Created: March 16, 2019    Original\n\n## Integer factorization\n\nIn this article we list several algorithms for the factorization of integers, each of which can be either fast or varying levels of slow depending on their input.\n\nNotice, if the number that you want to factorize is actually a prime number, most of the algorithms will run very slowly. This is especially true for Fermat's, Pollard's p-1 and Pollard's rho factorization algorithms. Therefore, it makes the most sense to perform a probabilistic (or a fast deterministic) primality test before trying to factorize the number."
         },
         {
-          "pageId": "p-BSMCQ17",
-          "title": "Binary Search Student Scores",
-          "content": "If the number of students scoring less than or equal $A_i$ is $x$, what is the number of students scoring greater than $A_i$?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key Takeaway",
-            "text": "Binary Search Student Scores highlights an important invariant, boundary, or complexity property of binary search."
-          },
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={45,62,75,88,91};int x=80,l=0,r=a.length;while(l<r){int m=(l+r)/2;if(a[m]<=x)l=m+1;else r=m;}System.out.println(l);\n  }\n}\n"
-          }
+          "pageId": "t01-average-flex-p3",
+          "title": "Trial division¶",
+          "content": "## Trial division\n\nThis is the most basic algorithm to find a prime factorization.\n\nWe divide by each possible divisor $d$. It can be observed that it is impossible for all prime factors of a composite number $n$ to be bigger than $\\sqrt{n}$. Therefore, we only need to test the divisors $2 \\le d \\le \\sqrt{n}$, which gives us the prime factorization in $O(\\sqrt{n})$. (This is pseudo-polynomial time, i.e. polynomial in the value of the input but exponential in the number of bits of the input.)\n\nThe smallest divisor must be a prime number. We remove the factored number, and continue the process. If we cannot find any divisor in the range $[2; \\sqrt{n}]$, then the number itself has to be prime.\n```cpp\nvector<long long> trial_division1(long long n) {\n    vector<long long> factorization;\n    for (long long d = 2; d * d <= n; d++) {\n        while (n % d == 0) {\n            factorization.push_back(d);\n            n /= d;\n        }\n    }\n    if (n > 1)\n        factorization.push_back(n);\n    return factorization;\n}\n```\n\n### Wheel factorization\n\nThis is an optimization of the trial division. Once we know that the number is not divisible by 2, we don't need to check other even numbers. This leaves us with only $50\\%$ of the numbers to check. After factoring out 2, and getting an odd number, we can simply start with 3 and only count other odd numbers.\n```cpp\nvector<long long> trial_division2(long long n) {\n    vector<long long> factorization;\n    while (n % 2 == 0) {\n        factorization.push_back(2);\n        n /= 2;\n    }\n    for (long long d = 3; d * d <= n; d += 2) {\n        while (n % d == 0) {\n            factorization.push_back(d);\n            n /= d;\n        }\n    }\n    if (n > 1)\n        factorization.push_back(n);\n    return factorization;\n}\n```\n\nThis method can be extended further. If the number is not divisible by 3, we can also ignore all other multiples of 3 in the future computations. So we only need to check the numbers $5, 7, 11, 13, 17, 19, 23, \\dots$. We can observe a pattern of these remaining numbers. We need to check all numbers with $d \\bmod 6 = 1$ and $d \\bmod 6 = 5$. So this leaves us with only $33.3\\%$ percent of the numbers to check. We can implement this by factoring out the primes 2 and 3 first, after which we start with 5 and only count remainders $1$ and $5$ modulo $6$.\n\nHere is an implementation for the prime number 2, 3 and 5. It is convenient to store the skipping strides in an array.\n```cpp\nvector<long long> trial_division3(long long n) {\n    vector<long long> factorization;\n    for (int d : {2, 3, 5}) {\n        while (n % d == 0) {\n            factorization.push_back(d);\n            n /= d;\n        }\n    }\n    static array<int, 8> increments = {4, 2, 4, 2, 4, 6, 2, 6};\n    int i = 0;\n    for (long long d = 7; d * d <= n; d += increments[i++]) {\n        while (n % d == 0) {\n            factorization.push_back(d);\n            n /= d;\n        }\n        if (i == 8)\n            i = 0;\n    }\n    if (n > 1)\n        factorization.push_back(n);\n    return factorization;\n}\n```\n\nIf we continue exending this method to include even more primes, better percentages can be reached, but the skip lists will become larger.\n\n### Precomputed primes\n\nExtending the wheel factorization method indefinitely, we will only be left with prime numbers to check. A good way of checking this is to precompute all prime numbers with the Sieve of Eratosthenes until $\\sqrt{n}$, and test them individually."
         },
         {
-          "pageId": "binary-search-new-m2-t1-guide-prereq",
-          "title": "Prerequisite Check",
-          "sectionType": "PREREQUISITE",
-          "content": "Before coding, identify what is ordered, what is monotonic, and what the candidate answer interval means. Write one sentence describing what remains possible.",
-          "teachingGoal": "State the prerequisite and the candidate search space."
-        },
-        {
-          "pageId": "binary-search-new-m2-t1-guide-intuition",
-          "title": "Core Intuition",
-          "sectionType": "INTUITION",
-          "content": "Binary search is not merely a loop template. It is a proof-driven elimination process: choose a midpoint, determine which side cannot contain the answer, and preserve the invariant on the remaining side.",
-          "teachingGoal": "Explain why one side can be discarded safely."
-        },
-        {
-          "pageId": "binary-search-new-m2-t1-guide-dryrun",
-          "title": "Guided Dry Run",
-          "sectionType": "DRY_RUN",
-          "content": "Use the table **left | mid | right | test | decision | new interval**. Do not move a pointer until you can say why the discarded region is impossible.",
-          "teachingGoal": "Trace the algorithm without executing code.",
-          "suggestedVisual": "Annotated search interval shrinking around mid."
-        },
-        {
-          "pageId": "binary-search-new-m2-t1-guide-code",
-          "title": "Guided Implementation",
-          "sectionType": "GUIDED_CODE",
-          "content": "Write the boundary definitions first. Then write the loop and update rules. Finally run four tests: smallest input, exact boundary, missing answer, and largest relevant input.",
-          "teachingGoal": "Convert the invariant into safe Java 17 code."
-        },
-        {
-          "pageId": "binary-search-new-m2-t1-guide-mastery",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "You pass only when you can explain the invariant in plain language, reproduce the algorithm without copying, handle an edge case, and state time and space complexity.",
-          "teachingGoal": "Demonstrate independent mastery."
+          "pageId": "t01-average-flex-notes",
+          "title": "Average Flex — Worked Notes",
+          "content": "Averages can also be searched with binary search. For a candidate average `x`, subtract `x` from every element. The question becomes whether any length-K window has a transformed sum of at least zero.\n\nIf a feasible window exists, the true maximum average is at least `x`, so search higher. Otherwise search lower. This monotonic feasibility test allows binary search on a real-valued answer.\n\nIf you have a sorted array $A_0 \\leq A_1 \\ldots \\leq A_{n-1}$, how will you find the number of elements $\\leq num$?\n\nIf the number of students scoring less than or equal $A_i$ is $x$, what is the number of students scoring greater than $A_i$?\n\nBefore coding, identify what is ordered, what is monotonic, and what the candidate answer interval means. Write one sentence describing what remains possible.\n\nBinary search is not merely a loop template. It is a proof-driven elimination process: choose a midpoint, determine which side cannot contain the answer, and preserve the invariant on the remaining side.\n\nUse the table **left | mid | right | test | decision | new interval**. Do not move a pointer until you can say why the discarded region is impossible.\n\nWrite the boundary definitions first. Then write the loop and update rules. Finally run four tests: smallest input, exact boundary, missing answer, and largest relevant input.\n\nYou pass only when you can explain the invariant in plain language, reproduce the algorithm without copying, handle an edge case, and state time and space complexity."
         }
       ],
       "codeExamples": [
         {
-          "exampleId": "ex-BSMCQ15-java",
-          "language": "java",
-          "label": "Java",
-          "title": "Elements less than or equal to Num (Java)",
-          "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
+          "exampleId": "ex-t01-average-flex-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Sieve of Eratosthenes (Example 1)",
+          "code": "int n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i <= n; i++) {\n    if (is_prime[i] && (long long)i * i <= n) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}"
         },
         {
-          "exampleId": "ex-BSMCQ17-java",
-          "language": "java",
-          "label": "Java",
-          "title": "Binary Search Student Scores (Java)",
-          "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
+          "exampleId": "ex-t01-average-flex-2",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Sieve of Eratosthenes (Example 2)",
+          "code": "int n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i * i <= n; i++) {\n    if (is_prime[i]) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}"
         }
       ],
       "practiceProblems": [
@@ -212,7 +154,12 @@
         "Check overflow with long"
       ],
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "More Problems"
+      "_moduleTitle": "More Problems",
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Sieve of Eratosthenes Last update: September 18, 2026 Created: October 20, 2016 Translated From: e-maxx.ru Sieve of Eratosthenes Sieve of Eratosthenes is an algorithm for finding all the prime numbers in a segment $[1;n]...",
+        "content": "## Sieve of Eratosthenes\n\nLast update: September 18, 2026 Created: October 20, 2016    Translated   From: e-maxx.ru\n\n## Sieve of Eratosthenes\n\nSieve of Eratosthenes is an algorithm for finding all the prime numbers in a segment $[1;n]$ using $O(n \\log \\log n)$ operations.\n\nThe algorithm is very simple: at the beginning we write down all numbers between 2 and $n$. We mark all proper multiples of 2 (since 2 is the smallest prime number) as composite. A proper multiple of a number $x$, is a number greater than $x$ and divisible by $x$. Then we find the next number that hasn't been marked as composite, in this case it is 3. Which means 3 is prime, and we mark all proper multiples of 3 as composite. The next unmarked number is 5, which is the next prime number, and we mark all proper multiples of it. And we continue this procedure until we have processed all numbers in the row.\n\nIn the following image you can see a visualization of the algorithm for computing all prime numbers in the range $[1; 16]$. It can be seen, that quite often we mark numbers as composite multiple times.\n\n![Sieve of Eratosthenes](/seed-contents/dsa-images/cpa-dsa-b90143362261.png)\n\nThe idea behind is this: A number is prime, if none of the smaller prime numbers divides it. Since we iterate over the prime numbers in order, we already marked all numbers, which are divisible by at least one of the prime numbers, as divisible. Hence if we reach a cell and it is not marked, then it isn't divisible by any smaller prime number and therefore has to be prime.\n\n## Implementation\n\n```cpp\nint n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i <= n; i++) {\n    if (is_prime[i] && (long long)i * i <= n) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}\n```\n\nThis code first marks all numbers except zero and one as potential prime numbers, then it begins the process of sifting composite numbers. For this it iterates over all numbers from $2$ to $n$. If the current number $i$ is a prime number, it marks all numbers that are multiples of $i$ as composite numbers, starting from $i^2$. This is already an optimization over naive way of implementing it, and is allowed as all smaller numbers that are multiples of $i$ necessary also have a prime factor which is less than $i$, so all of them were already sifted earlier. Since $i^2$ can easily overflow the type `int`, the additional verification is done using type `long long` before the second nested loop.\n\nUsing such implementation the algorithm consumes $O(n)$ of the memory (obviously) and performs $O(n \\log \\log n)$ (see next section).\n\n---\n\n## Asymptotic analysis\n\nIt's simple to prove a running time of $O(n \\log n)$ without knowing anything about the distribution of primes - ignoring the `is_prime` check, the inner loop runs (at most) $n/i$ times for $i = 2, 3, 4, \\dots$, leading the total number of operations in the inner loop to be a harmonic sum like $n(1/2 + 1/3 + 1/4 + \\cdots)$, which is bounded by $O(n \\log n)$.\n\nLet's prove that algorithm's running time is $O(n \\log \\log n)$. The algorithm will perform $\\frac{n}{p}$ operations for every prime $p \\le n$ in the inner loop. Hence, we need to evaluate the next expression: $$\\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac n p = n \\cdot \\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac 1 p.$$\n\nLet's recall two known facts.\n\n- The number of prime numbers less than or equal to $n$ is approximately $\\frac n {\\ln n}$.\n- The $k$-th prime number approximately equals $k \\ln k$ (this follows from the previous fact).\n\nThus we can write down the sum in the following way: $$\\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac 1 p \\approx \\frac 1 2 + \\sum_{k = 2}^{\\frac n {\\ln n}} \\frac 1 {k \\ln k}.$$\n\nHere we extracted the first prime number 2 from the sum, because $k = 1$ in approximation $k \\ln k$ is $0$ and causes a division by zero.\n\n---\n\n## Integer factorization\n\nLast update: November 11, 2026 Created: March 16, 2019    Original\n\n## Integer factorization\n\nIn this article we list several algorithms for the factorization of integers, each of which can be either fast or varying levels of slow depending on their input.\n\nNotice, if the number that you want to factorize is actually a prime number, most of the algorithms will run very slowly. This is especially true for Fermat's, Pollard's p-1 and Pollard's rho factorization algorithms. Therefore, it makes the most sense to perform a probabilistic (or a fast deterministic) primality test before trying to factorize the number.\n\n---\n\n## Trial division\n\nThis is the most basic algorithm to find a prime factorization.\n\nWe divide by each possible divisor $d$. It can be observed that it is impossible for all prime factors of a composite number $n$ to be bigger than $\\sqrt{n}$. Therefore, we only need to test the divisors $2 \\le d \\le \\sqrt{n}$, which gives us the prime factorization in $O(\\sqrt{n})$. (This is pseudo-polynomial time, i.e. polynomial in the value of the input but exponential in the number of bits of the input.)"
+      }
     },
     {
       "topicId": "t02-coins-and-triangle",
@@ -224,7 +171,7 @@
         {
           "pageId": "p-Q6377",
           "title": "Coins And Triangle",
-          "content": "A triangle of height `H` needs `H(H+1)/2` coins. As `H` increases, the required number of coins never decreases, so feasibility is monotonic.\n\nBinary-search the largest feasible height:\n- `H` is feasible when `H(H+1)/2 <= N`.\n- If a midpoint is feasible, move right to try a larger height.\n- Otherwise move left.\n\nThis is a classic example of binary search on the answer.",
+          "content": "A triangle of height `H` needs `H(H+1)/2` coins. As `H` increases, the required number of coins never decreases, so feasibility is monotonic.\n\nBinary-search the largest feasible height:\n- `H` is feasible when `H(H+1)/2 <= N`.\n- If a midpoint is feasible, move right to try a larger height.\n- Otherwise move left.\n\nThis is a classic example of binary search on the answer.\n\nFor $r$ rows, we know that the number of coins needed is $1 + 2 + ... + r = r(r+1)/2$.\n\nLet us call f(r) = $r(r+1)/2$.\n\nSo, if we have an infinite array whose elements are f(1), f(2), ..... , then we know that\n\n- This array is increasing\n- The answer is the last index such that f(r) = n. So we only need till n.\n\nAlso, we can use an implicit array, because we can find f(r) very quickly. So instead of having an array, we'll just have a function which returns f(r).\n\nNow, how do we find the last index such that f(r) <= n?\n\nBefore coding, identify what is ordered, what is monotonic, and what the candidate answer interval means. Write one sentence describing what remains possible.\n\nBinary search is not merely a loop template. It is a proof-driven elimination process: choose a midpoint, determine which side cannot contain the answer, and preserve the invariant on the remaining side.\n\nUse the table **left | mid | right | test | decision | new interval**. Do not move a pointer until you can say why the discarded region is impossible.\n\nWrite the boundary definitions first. Then write the loop and update rules. Finally run four tests: smallest input, exact boundary, missing answer, and largest relevant input.\n\nYou pass only when you can explain the invariant in plain language, reproduce the algorithm without copying, handle an edge case, and state time and space complexity.",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Key Takeaway",
@@ -248,63 +195,25 @@
           }
         },
         {
-          "pageId": "p-BSMCQ20",
-          "title": "Multiple Choice Question",
-          "content": "For $r$ rows, we know that the number of coins needed is $1 + 2 + ... + r = r(r+1)/2$.\n\nLet us call f(r) = $r(r+1)/2$.\n\nSo, if we have an infinite array whose elements are f(1), f(2), ..... , then we know that\n\n- This array is increasing\n- The answer is the last index such that f(r) = n. So we only need till n.\n\nAlso, we can use an implicit array, because we can find f(r) very quickly. So instead of having an array, we'll just have a function which returns f(r).\n\nNow, how do we find the last index such that f(r) <= n?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key Takeaway",
-            "text": "Multiple Choice Question highlights an important invariant, boundary, or complexity property of binary search."
-          },
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={1,3,5,7,9};System.out.println(Arrays.binarySearch(a,5));\n  }\n}\n"
-          }
-        },
-        {
-          "pageId": "binary-search-new-m2-t2-guide-prereq",
-          "title": "Prerequisite Check",
-          "sectionType": "PREREQUISITE",
-          "content": "Before coding, identify what is ordered, what is monotonic, and what the candidate answer interval means. Write one sentence describing what remains possible.",
-          "teachingGoal": "State the prerequisite and the candidate search space."
-        },
-        {
-          "pageId": "binary-search-new-m2-t2-guide-intuition",
-          "title": "Core Intuition",
-          "sectionType": "INTUITION",
-          "content": "Binary search is not merely a loop template. It is a proof-driven elimination process: choose a midpoint, determine which side cannot contain the answer, and preserve the invariant on the remaining side.",
-          "teachingGoal": "Explain why one side can be discarded safely."
-        },
-        {
-          "pageId": "binary-search-new-m2-t2-guide-dryrun",
-          "title": "Guided Dry Run",
-          "sectionType": "DRY_RUN",
-          "content": "Use the table **left | mid | right | test | decision | new interval**. Do not move a pointer until you can say why the discarded region is impossible.",
-          "teachingGoal": "Trace the algorithm without executing code.",
-          "suggestedVisual": "Annotated search interval shrinking around mid."
-        },
-        {
-          "pageId": "binary-search-new-m2-t2-guide-code",
-          "title": "Guided Implementation",
-          "sectionType": "GUIDED_CODE",
-          "content": "Write the boundary definitions first. Then write the loop and update rules. Finally run four tests: smallest input, exact boundary, missing answer, and largest relevant input.",
-          "teachingGoal": "Convert the invariant into safe Java 17 code."
-        },
-        {
-          "pageId": "binary-search-new-m2-t2-guide-mastery",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "You pass only when you can explain the invariant in plain language, reproduce the algorithm without copying, handle an edge case, and state time and space complexity.",
-          "teachingGoal": "Demonstrate independent mastery."
+          "pageId": "t02-coins-and-triangle-visual",
+          "title": "Visual Guide: Convex hull trick and Li Chao tree",
+          "content": "## Visual Architecture & Reference: Convex hull trick and Li Chao tree\n\n![Convex hull trick and Li Chao tree Diagram](/seed-contents/dsa-images/cpa-dsa-87d4d319cc9c.png)\n\n![Convex hull trick and Li Chao tree Diagram](/seed-contents/dsa-images/cpa-dsa-d28b5bff9a63.png)\n\nLast update: April 15, 2025 Created: January 8, 2018    Original\n\n## Convex hull trick and Li Chao tree\n\nConsider the following problem. There are $n$ cities. You want to travel from city $1$ to city $n$ by car. To do this you have to buy some gasoline. It is known that a liter of gasoline costs $cost_k$ in the $k^{th}$ city. Initially your fuel tank is empty and you spend one liter of gasoline per kilometer. Cities are located on the same line in ascending order with $k^{th}$ city having coordinate $x_k$. Also you have to pay $toll_k$ to enter $k^{th}$ city. Your task is to make the trip with minimum possible cost. It's obvious that the solution can be calculated via dynamic programming: $$dp_i = toll_i+\\min\\limits_{j<i}(cost_j \\cdot (x_i - x_j)+dp_j)$$\n\nNaive approach will give you $O(n^2)$ complexity which can be improved to $O(n \\log n)$ or $O(n \\log [C \\varepsilon^{-1}])$ where $C$ is largest possible $|x_i|$ and $\\varepsilon$ is precision with which $x_i$ is considered ($\\varepsilon = 1$ for integers which is usually the case). To do this one should note that the problem can be reduced to adding linear functions $k \\cdot x + b$ to the set and finding minimum value of the functions in some particular point $x$. There are two main approaches one can use here.\n\n## Convex hull trick\n\nThe idea of this approach is to maintain a lower convex hull of linear functions. Actually it would be a bit more convenient to consider them not as linear functions, but as points $(k;b)$ on the plane such that we will have to find the point which has the least dot product with a given point $(x;1)$, that is, for this point $kx+b$ is minimized which is the same as initial problem. Such minimum will necessarily be on lower convex envelope of these points as can be seen below:"
         }
       ],
       "codeExamples": [
         {
-          "exampleId": "ex-BSMCQ20-java",
-          "language": "java",
-          "label": "Java",
-          "title": "Multiple Choice Question (Java)",
-          "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}"
+          "exampleId": "ex-t02-coins-and-triangle-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Convex hull trick and Li Chao tree (Example 1)",
+          "code": "typedef int ftype;\ntypedef complex<ftype> point;\n#define x real\n#define y imag\n\nftype dot(point a, point b) {\n    return (conj(a) * b).x();\n}\n\nftype cross(point a, point b) {\n    return (conj(a) * b).y();\n}"
+        },
+        {
+          "exampleId": "ex-t02-coins-and-triangle-2",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Convex hull trick and Li Chao tree (Example 2)",
+          "code": "vector<point> hull, vecs;\n\nvoid add_line(ftype k, ftype b) {\n    point nw = {k, b};\n    while(!vecs.empty() && dot(vecs.back(), nw - hull.back()) < 0) {\n        hull.pop_back();\n        vecs.pop_back();\n    }\n    if(!hull.empty()) {\n        vecs.push_back(1i * (nw - hull.back()));\n    }\n    hull.push_back(nw);\n}"
         }
       ],
       "practiceProblems": [
@@ -400,7 +309,12 @@
         "Check overflow with long"
       ],
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "More Problems"
+      "_moduleTitle": "More Problems",
+      "lesson": {
+        "readTime": "8 mins",
+        "summary": "A triangle of height `H` needs `H(H+1)/2` coins. As `H` increases, the required number of coins never decreases, so feasibility is monotonic. Binary-search the largest feasible height: `H` is feasible when `H(H+1)/2 <= N...",
+        "content": "A triangle of height `H` needs `H(H+1)/2` coins. As `H` increases, the required number of coins never decreases, so feasibility is monotonic.\n\nBinary-search the largest feasible height:\n- `H` is feasible when `H(H+1)/2 <= N`.\n- If a midpoint is feasible, move right to try a larger height.\n- Otherwise move left.\n\nThis is a classic example of binary search on the answer.\n\nFor $r$ rows, we know that the number of coins needed is $1 + 2 + ... + r = r(r+1)/2$.\n\nLet us call f(r) = $r(r+1)/2$.\n\nSo, if we have an infinite array whose elements are f(1), f(2), ..... , then we know that\n\n- This array is increasing\n- The answer is the last index such that f(r) = n. So we only need till n.\n\nAlso, we can use an implicit array, because we can find f(r) very quickly. So instead of having an array, we'll just have a function which returns f(r).\n\nNow, how do we find the last index such that f(r) <= n?\n\nBefore coding, identify what is ordered, what is monotonic, and what the candidate answer interval means. Write one sentence describing what remains possible.\n\nBinary search is not merely a loop template. It is a proof-driven elimination process: choose a midpoint, determine which side cannot contain the answer, and preserve the invariant on the remaining side.\n\nUse the table **left | mid | right | test | decision | new interval**. Do not move a pointer until you can say why the discarded region is impossible.\n\nWrite the boundary definitions first. Then write the loop and update rules. Finally run four tests: smallest input, exact boundary, missing answer, and largest relevant input.\n\nYou pass only when you can explain the invariant in plain language, reproduce the algorithm without copying, handle an edge case, and state time and space complexity.\n\n---\n\n## Visual Architecture & Reference: Convex hull trick and Li Chao tree\n\n![Convex hull trick and Li Chao tree Diagram](/seed-contents/dsa-images/cpa-dsa-87d4d319cc9c.png)\n\n![Convex hull trick and Li Chao tree Diagram](/seed-contents/dsa-images/cpa-dsa-d28b5bff9a63.png)\n\nLast update: April 15, 2025 Created: January 8, 2018    Original\n\n## Convex hull trick and Li Chao tree\n\nConsider the following problem. There are $n$ cities. You want to travel from city $1$ to city $n$ by car. To do this you have to buy some gasoline. It is known that a liter of gasoline costs $cost_k$ in the $k^{th}$ city. Initially your fuel tank is empty and you spend one liter of gasoline per kilometer. Cities are located on the same line in ascending order with $k^{th}$ city having coordinate $x_k$. Also you have to pay $toll_k$ to enter $k^{th}$ city. Your task is to make the trip with minimum possible cost. It's obvious that the solution can be calculated via dynamic programming: $$dp_i = toll_i+\\min\\limits_{j<i}(cost_j \\cdot (x_i - x_j)+dp_j)$$\n\nNaive approach will give you $O(n^2)$ complexity which can be improved to $O(n \\log n)$ or $O(n \\log [C \\varepsilon^{-1}])$ where $C$ is largest possible $|x_i|$ and $\\varepsilon$ is precision with which $x_i$ is considered ($\\varepsilon = 1$ for integers which is usually the case). To do this one should note that the problem can be reduced to adding linear functions $k \\cdot x + b$ to the set and finding minimum value of the functions in some particular point $x$. There are two main approaches one can use here.\n\n## Convex hull trick\n\nThe idea of this approach is to maintain a lower convex hull of linear functions. Actually it would be a bit more convenient to consider them not as linear functions, but as points $(k;b)$ on the plane such that we will have to find the point which has the least dot product with a given point $(x;1)$, that is, for this point $kx+b$ is minimized which is the same as initial problem. Such minimum will necessarily be on lower convex envelope of these points as can be seen below:"
+      }
     },
     {
       "topicId": "t03-problems",
@@ -410,43 +324,94 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m2-t3-guide-prereq",
-          "title": "Prerequisite Check",
-          "sectionType": "PREREQUISITE",
-          "content": "Before coding, identify what is ordered, what is monotonic, and what the candidate answer interval means. Write one sentence describing what remains possible.",
-          "teachingGoal": "State the prerequisite and the candidate search space."
+          "pageId": "t03-problems-p1",
+          "title": "Sieve of Eratosthenes",
+          "content": "## Sieve of Eratosthenes\n\nLast update: September 18, 2026 Created: October 20, 2016    Translated   From: e-maxx.ru\n\n## Sieve of Eratosthenes\n\nSieve of Eratosthenes is an algorithm for finding all the prime numbers in a segment $[1;n]$ using $O(n \\log \\log n)$ operations.\n\nThe algorithm is very simple: at the beginning we write down all numbers between 2 and $n$. We mark all proper multiples of 2 (since 2 is the smallest prime number) as composite. A proper multiple of a number $x$, is a number greater than $x$ and divisible by $x$. Then we find the next number that hasn't been marked as composite, in this case it is 3. Which means 3 is prime, and we mark all proper multiples of 3 as composite. The next unmarked number is 5, which is the next prime number, and we mark all proper multiples of it. And we continue this procedure until we have processed all numbers in the row.\n\nIn the following image you can see a visualization of the algorithm for computing all prime numbers in the range $[1; 16]$. It can be seen, that quite often we mark numbers as composite multiple times.\n\n![Sieve of Eratosthenes](/seed-contents/dsa-images/cpa-dsa-b90143362261.png)\n\nThe idea behind is this: A number is prime, if none of the smaller prime numbers divides it. Since we iterate over the prime numbers in order, we already marked all numbers, which are divisible by at least one of the prime numbers, as divisible. Hence if we reach a cell and it is not marked, then it isn't divisible by any smaller prime number and therefore has to be prime.\n\n## Implementation\n\n```cpp\nint n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i <= n; i++) {\n    if (is_prime[i] && (long long)i * i <= n) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}\n```\n\nThis code first marks all numbers except zero and one as potential prime numbers, then it begins the process of sifting composite numbers. For this it iterates over all numbers from $2$ to $n$. If the current number $i$ is a prime number, it marks all numbers that are multiples of $i$ as composite numbers, starting from $i^2$. This is already an optimization over naive way of implementing it, and is allowed as all smaller numbers that are multiples of $i$ necessary also have a prime factor which is less than $i$, so all of them were already sifted earlier. Since $i^2$ can easily overflow the type `int`, the additional verification is done using type `long long` before the second nested loop.\n\nUsing such implementation the algorithm consumes $O(n)$ of the memory (obviously) and performs $O(n \\log \\log n)$ (see next section).",
+          "checkpoint": {
+            "checkpointId": "cp-t03-problems-1",
+            "title": "Concept Check: problems",
+            "question": "The minimum number of comparisons required to determine if an integer appears more than n/2 times in a sorted array of n integers is",
+            "options": [
+              {
+                "id": "A",
+                "text": "θ(n)"
+              },
+              {
+                "id": "B",
+                "text": "θ(logn)"
+              },
+              {
+                "id": "C",
+                "text": "θ(nlogn)"
+              },
+              {
+                "id": "D",
+                "text": "θ(1)"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "whenever there exists an element which is present in the array : more than n/2 times, then definitely it will be present at the middle index position; in addition to that it will also be present at anyone of the neighbourhood indices namely i−1 and i+1 No matter how we push that stream of More than n/2 times of elements of same value around the Sorted Array, it is bound to be present at the middle index + atleast anyone of its neighbourhood once we got the element which should have occurred more that n/2 times we count its total occurences in O(log⁡n) time."
+          }
         },
         {
-          "pageId": "binary-search-new-m2-t3-guide-intuition",
-          "title": "Core Intuition",
-          "sectionType": "INTUITION",
-          "content": "Binary search is not merely a loop template. It is a proof-driven elimination process: choose a midpoint, determine which side cannot contain the answer, and preserve the invariant on the remaining side.",
-          "teachingGoal": "Explain why one side can be discarded safely."
+          "pageId": "t03-problems-p2",
+          "title": "Asymptotic analysis¶",
+          "content": "## Asymptotic analysis\n\nIt's simple to prove a running time of $O(n \\log n)$ without knowing anything about the distribution of primes - ignoring the `is_prime` check, the inner loop runs (at most) $n/i$ times for $i = 2, 3, 4, \\dots$, leading the total number of operations in the inner loop to be a harmonic sum like $n(1/2 + 1/3 + 1/4 + \\cdots)$, which is bounded by $O(n \\log n)$.\n\nLet's prove that algorithm's running time is $O(n \\log \\log n)$. The algorithm will perform $\\frac{n}{p}$ operations for every prime $p \\le n$ in the inner loop. Hence, we need to evaluate the next expression: $$\\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac n p = n \\cdot \\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac 1 p.$$\n\nLet's recall two known facts.\n\n- The number of prime numbers less than or equal to $n$ is approximately $\\frac n {\\ln n}$.\n- The $k$-th prime number approximately equals $k \\ln k$ (this follows from the previous fact).\n\nThus we can write down the sum in the following way: $$\\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac 1 p \\approx \\frac 1 2 + \\sum_{k = 2}^{\\frac n {\\ln n}} \\frac 1 {k \\ln k}.$$\n\nHere we extracted the first prime number 2 from the sum, because $k = 1$ in approximation $k \\ln k$ is $0$ and causes a division by zero.\n\n---\n\n## Integer factorization\n\nLast update: November 11, 2026 Created: March 16, 2019    Original\n\n## Integer factorization\n\nIn this article we list several algorithms for the factorization of integers, each of which can be either fast or varying levels of slow depending on their input.\n\nNotice, if the number that you want to factorize is actually a prime number, most of the algorithms will run very slowly. This is especially true for Fermat's, Pollard's p-1 and Pollard's rho factorization algorithms. Therefore, it makes the most sense to perform a probabilistic (or a fast deterministic) primality test before trying to factorize the number.",
+          "checkpoint": {
+            "checkpointId": "cp-t03-problems-2",
+            "title": "Concept Check: problems",
+            "question": "Which of the following Statement is true for an AVL tree?\nP1: The AVL tree must be a B-tree\nP2: The AVL tree must be a Binary Search Tree.\nP3: The difference between the heights of left and right subtrees for any node cannot be more than one.\nP4: The AVL Tree is a self-balancing tree.",
+            "options": [
+              {
+                "id": "A",
+                "text": "P1 & P4"
+              },
+              {
+                "id": "B",
+                "text": "P2 & P4"
+              },
+              {
+                "id": "C",
+                "text": "P2 & P3"
+              },
+              {
+                "id": "D",
+                "text": "P2, P3 And P4."
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "An AVL tree is defined as a self-balancing Binary Search Tree (BST) where the difference between heights of left and right subtrees for any node cannot be more than one. The difference between the heights of the left subtree and the right subtree for any node is known as the balance factor of the node. The AVL tree is named after its inventors, Georgy Adelson-Velsky and Evgenii Landis, who published it in their 1962 paper “An algorithm for the organization of information”. Only the P1 statement is incorrect, other all are correct about AVL Tree. Example of AVL Trees: Hence Option(D) is the correct answer."
+          }
         },
         {
-          "pageId": "binary-search-new-m2-t3-guide-dryrun",
-          "title": "Guided Dry Run",
-          "sectionType": "DRY_RUN",
-          "content": "Use the table **left | mid | right | test | decision | new interval**. Do not move a pointer until you can say why the discarded region is impossible.",
-          "teachingGoal": "Trace the algorithm without executing code.",
-          "suggestedVisual": "Annotated search interval shrinking around mid."
+          "pageId": "t03-problems-p3",
+          "title": "Trial division¶",
+          "content": "## Trial division\n\nThis is the most basic algorithm to find a prime factorization.\n\nWe divide by each possible divisor $d$. It can be observed that it is impossible for all prime factors of a composite number $n$ to be bigger than $\\sqrt{n}$. Therefore, we only need to test the divisors $2 \\le d \\le \\sqrt{n}$, which gives us the prime factorization in $O(\\sqrt{n})$. (This is pseudo-polynomial time, i.e. polynomial in the value of the input but exponential in the number of bits of the input.)\n\nThe smallest divisor must be a prime number. We remove the factored number, and continue the process. If we cannot find any divisor in the range $[2; \\sqrt{n}]$, then the number itself has to be prime.\n```cpp\nvector<long long> trial_division1(long long n) {\n    vector<long long> factorization;\n    for (long long d = 2; d * d <= n; d++) {\n        while (n % d == 0) {\n            factorization.push_back(d);\n            n /= d;\n        }\n    }\n    if (n > 1)\n        factorization.push_back(n);\n    return factorization;\n}\n```\n\n### Wheel factorization\n\nThis is an optimization of the trial division. Once we know that the number is not divisible by 2, we don't need to check other even numbers. This leaves us with only $50\\%$ of the numbers to check. After factoring out 2, and getting an odd number, we can simply start with 3 and only count other odd numbers.\n```cpp\nvector<long long> trial_division2(long long n) {\n    vector<long long> factorization;\n    while (n % 2 == 0) {\n        factorization.push_back(2);\n        n /= 2;\n    }\n    for (long long d = 3; d * d <= n; d += 2) {\n        while (n % d == 0) {\n            factorization.push_back(d);\n            n /= d;\n        }\n    }\n    if (n > 1)\n        factorization.push_back(n);\n    return factorization;\n}\n```\n\nThis method can be extended further. If the number is not divisible by 3, we can also ignore all other multiples of 3 in the future computations. So we only need to check the numbers $5, 7, 11, 13, 17, 19, 23, \\dots$. We can observe a pattern of these remaining numbers. We need to check all numbers with $d \\bmod 6 = 1$ and $d \\bmod 6 = 5$. So this leaves us with only $33.3\\%$ percent of the numbers to check. We can implement this by factoring out the primes 2 and 3 first, after which we start with 5 and only count remainders $1$ and $5$ modulo $6$.\n\nHere is an implementation for the prime number 2, 3 and 5. It is convenient to store the skipping strides in an array.\n```cpp\nvector<long long> trial_division3(long long n) {\n    vector<long long> factorization;\n    for (int d : {2, 3, 5}) {\n        while (n % d == 0) {\n            factorization.push_back(d);\n            n /= d;\n        }\n    }\n    static array<int, 8> increments = {4, 2, 4, 2, 4, 6, 2, 6};\n    int i = 0;\n    for (long long d = 7; d * d <= n; d += increments[i++]) {\n        while (n % d == 0) {\n            factorization.push_back(d);\n            n /= d;\n        }\n        if (i == 8)\n            i = 0;\n    }\n    if (n > 1)\n        factorization.push_back(n);\n    return factorization;\n}\n```\n\nIf we continue exending this method to include even more primes, better percentages can be reached, but the skip lists will become larger.\n\n### Precomputed primes\n\nExtending the wheel factorization method indefinitely, we will only be left with prime numbers to check. A good way of checking this is to precompute all prime numbers with the Sieve of Eratosthenes until $\\sqrt{n}$, and test them individually."
         },
         {
-          "pageId": "binary-search-new-m2-t3-guide-code",
-          "title": "Guided Implementation",
-          "sectionType": "GUIDED_CODE",
-          "content": "Write the boundary definitions first. Then write the loop and update rules. Finally run four tests: smallest input, exact boundary, missing answer, and largest relevant input.",
-          "teachingGoal": "Convert the invariant into safe Java 17 code."
-        },
-        {
-          "pageId": "binary-search-new-m2-t3-guide-mastery",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "You pass only when you can explain the invariant in plain language, reproduce the algorithm without copying, handle an edge case, and state time and space complexity.",
-          "teachingGoal": "Demonstrate independent mastery."
+          "pageId": "t03-problems-notes",
+          "title": "problems — Worked Notes",
+          "content": "Before coding, identify what is ordered, what is monotonic, and what the candidate answer interval means. Write one sentence describing what remains possible.\n\nBinary search is not merely a loop template. It is a proof-driven elimination process: choose a midpoint, determine which side cannot contain the answer, and preserve the invariant on the remaining side.\n\nUse the table **left | mid | right | test | decision | new interval**. Do not move a pointer until you can say why the discarded region is impossible.\n\nWrite the boundary definitions first. Then write the loop and update rules. Finally run four tests: smallest input, exact boundary, missing answer, and largest relevant input.\n\nYou pass only when you can explain the invariant in plain language, reproduce the algorithm without copying, handle an edge case, and state time and space complexity."
         }
       ],
-      "codeExamples": [],
+      "codeExamples": [
+        {
+          "exampleId": "ex-t03-problems-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Sieve of Eratosthenes (Example 1)",
+          "code": "int n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i <= n; i++) {\n    if (is_prime[i] && (long long)i * i <= n) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}"
+        },
+        {
+          "exampleId": "ex-t03-problems-2",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Sieve of Eratosthenes (Example 2)",
+          "code": "int n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i * i <= n; i++) {\n    if (is_prime[i]) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}"
+        }
+      ],
       "practiceProblems": [
         {
           "problemId": "Q4515",
@@ -1083,7 +1048,462 @@
         "Check overflow with long"
       ],
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "More Problems"
+      "_moduleTitle": "More Problems",
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Sieve of Eratosthenes Last update: September 18, 2026 Created: October 20, 2016 Translated From: e-maxx.ru Sieve of Eratosthenes Sieve of Eratosthenes is an algorithm for finding all the prime numbers in a segment $[1;n]...",
+        "content": "## Sieve of Eratosthenes\n\nLast update: September 18, 2026 Created: October 20, 2016    Translated   From: e-maxx.ru\n\n## Sieve of Eratosthenes\n\nSieve of Eratosthenes is an algorithm for finding all the prime numbers in a segment $[1;n]$ using $O(n \\log \\log n)$ operations.\n\nThe algorithm is very simple: at the beginning we write down all numbers between 2 and $n$. We mark all proper multiples of 2 (since 2 is the smallest prime number) as composite. A proper multiple of a number $x$, is a number greater than $x$ and divisible by $x$. Then we find the next number that hasn't been marked as composite, in this case it is 3. Which means 3 is prime, and we mark all proper multiples of 3 as composite. The next unmarked number is 5, which is the next prime number, and we mark all proper multiples of it. And we continue this procedure until we have processed all numbers in the row.\n\nIn the following image you can see a visualization of the algorithm for computing all prime numbers in the range $[1; 16]$. It can be seen, that quite often we mark numbers as composite multiple times.\n\n![Sieve of Eratosthenes](/seed-contents/dsa-images/cpa-dsa-b90143362261.png)\n\nThe idea behind is this: A number is prime, if none of the smaller prime numbers divides it. Since we iterate over the prime numbers in order, we already marked all numbers, which are divisible by at least one of the prime numbers, as divisible. Hence if we reach a cell and it is not marked, then it isn't divisible by any smaller prime number and therefore has to be prime.\n\n## Implementation\n\n```cpp\nint n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i <= n; i++) {\n    if (is_prime[i] && (long long)i * i <= n) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}\n```\n\nThis code first marks all numbers except zero and one as potential prime numbers, then it begins the process of sifting composite numbers. For this it iterates over all numbers from $2$ to $n$. If the current number $i$ is a prime number, it marks all numbers that are multiples of $i$ as composite numbers, starting from $i^2$. This is already an optimization over naive way of implementing it, and is allowed as all smaller numbers that are multiples of $i$ necessary also have a prime factor which is less than $i$, so all of them were already sifted earlier. Since $i^2$ can easily overflow the type `int`, the additional verification is done using type `long long` before the second nested loop.\n\nUsing such implementation the algorithm consumes $O(n)$ of the memory (obviously) and performs $O(n \\log \\log n)$ (see next section).\n\n---\n\n## Asymptotic analysis\n\nIt's simple to prove a running time of $O(n \\log n)$ without knowing anything about the distribution of primes - ignoring the `is_prime` check, the inner loop runs (at most) $n/i$ times for $i = 2, 3, 4, \\dots$, leading the total number of operations in the inner loop to be a harmonic sum like $n(1/2 + 1/3 + 1/4 + \\cdots)$, which is bounded by $O(n \\log n)$.\n\nLet's prove that algorithm's running time is $O(n \\log \\log n)$. The algorithm will perform $\\frac{n}{p}$ operations for every prime $p \\le n$ in the inner loop. Hence, we need to evaluate the next expression: $$\\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac n p = n \\cdot \\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac 1 p.$$\n\nLet's recall two known facts.\n\n- The number of prime numbers less than or equal to $n$ is approximately $\\frac n {\\ln n}$.\n- The $k$-th prime number approximately equals $k \\ln k$ (this follows from the previous fact).\n\nThus we can write down the sum in the following way: $$\\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac 1 p \\approx \\frac 1 2 + \\sum_{k = 2}^{\\frac n {\\ln n}} \\frac 1 {k \\ln k}.$$\n\nHere we extracted the first prime number 2 from the sum, because $k = 1$ in approximation $k \\ln k$ is $0$ and causes a division by zero.\n\n---\n\n## Integer factorization\n\nLast update: November 11, 2026 Created: March 16, 2019    Original\n\n## Integer factorization\n\nIn this article we list several algorithms for the factorization of integers, each of which can be either fast or varying levels of slow depending on their input.\n\nNotice, if the number that you want to factorize is actually a prime number, most of the algorithms will run very slowly. This is especially true for Fermat's, Pollard's p-1 and Pollard's rho factorization algorithms. Therefore, it makes the most sense to perform a probabilistic (or a fast deterministic) primality test before trying to factorize the number.\n\n---\n\n## Trial division\n\nThis is the most basic algorithm to find a prime factorization.\n\nWe divide by each possible divisor $d$. It can be observed that it is impossible for all prime factors of a composite number $n$ to be bigger than $\\sqrt{n}$. Therefore, we only need to test the divisors $2 \\le d \\le \\sqrt{n}$, which gives us the prime factorization in $O(\\sqrt{n})$. (This is pseudo-polynomial time, i.e. polynomial in the value of the input but exponential in the number of bits of the input.)"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m02-more-problems",
+    "title": "Module Assessment: More Problems",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Algorithmic MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-dsa-problem-solving-02-q1",
+          "question": "Why are lower and upper bounds useful in sorted arrays?",
+          "options": [
+            "They locate the boundaries around a target, enabling insertion, counting, and range queries.",
+            "They randomly shuffle the array.",
+            "They always return the target value.",
+            "They require the array to be unsorted."
+          ],
+          "correctAnswer": 0,
+          "explanation": "They locate the boundaries around a target, enabling insertion, counting, and range queries.",
+          "tags": [
+            "Coins and Triangle"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-02-q2",
+          "question": "Which of the following Statement is true for an AVL tree?\nP1: The AVL tree must be a B-tree\nP2: The AVL tree must be a Binary Search Tree.\nP3: The difference between the heights of left and right subtrees for any node cannot be more than one.\nP4: The AVL Tree is a self-balancing tree.",
+          "options": [
+            "P1 & P4",
+            "P2 & P4",
+            "P2 & P3",
+            "P2, P3 And P4."
+          ],
+          "correctAnswer": 3,
+          "explanation": "An AVL tree is defined as a self-balancing Binary Search Tree (BST) where the difference between heights of left and right subtrees for any node cannot be more than one. The difference between the heights of the left subtree and the right subtree for any node is known as the balance factor of the node. The AVL tree is named after its inventors, Georgy Adelson-Velsky and Evgenii Landis, who published it in their 1962 paper “An algorithm for the organization of information”. Only the P1 statement is incorrect, other all are correct about AVL Tree. Example of AVL Trees: Hence Option(D) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-advance-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-02-q3",
+          "question": "Given the symbols A, B, C, D, E, F, G and H with the probabilities 1 / 30, 1 / 30, 1 / 30, 2 / 30, 3 / 30, 5 / 30, 5 / 30, and 12 / 30 respectively. The average Huffman code size in bits per symbol is:",
+          "options": [
+            "67 / 30",
+            "70 / 30",
+            "76 / 30",
+            "78/ 30"
+          ],
+          "correctAnswer": 2,
+          "explanation": "A - 10100 - 5 bits B - 10101 - 5 bits C - 1100 - 4 bits D - 1101 - 4 bits E - 1011 - 4 bits F - 100 - 3 bits G - 111 - 3 bits H - 0 - 1 bit average Huffman code size = 5 * (1 / 30 ) + 5 * (1 / 30 ) + 4 * (2 / 30 ) + 4 * (3 / 30 ) + 3 * (5 / 30 ) + 3 * (5 / 30 ) + 1 * (12 / 30 ) = 76 / 30. So, option (C) is correct.",
+          "tags": [
+            "top-mcqs-on-data-structures-in-dsa-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-02-q4",
+          "question": "We have a binary heap on n elements and wish to insert n more elements (not necessarily one after another) into this heap. The total time required for this is (A) theta(logn) (B) theta(n) (C) theta(nlogn) (D) theta(n^2)",
+          "options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "correctAnswer": 1,
+          "explanation": "We can reduce the problem to build heap for 2n elements. Time taken for build heap is O(n). Hence (B) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-heap-data-strcuture-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-02-q5",
+          "question": "What is the key idea in binary-searching an average?",
+          "options": [
+            "Binary-search a candidate average and test whether a window can achieve at least that average.",
+            "Sort the array and always choose its first element.",
+            "Use a hash table to count every average.",
+            "Replace every element with its square."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Binary-search a candidate average and test whether a window can achieve at least that average.",
+          "tags": [
+            "Average Flex"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-02-q6",
+          "question": "For the Make Avg problem, which relationship means B is the average of A and C?",
+          "options": [
+            "2B = A + C",
+            "A + B = C",
+            "A = B + C",
+            "B = A - C"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The arithmetic-mean relationship is 2B = A + C.",
+          "tags": [
+            "Logic building part-1"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-02-q7",
+          "question": "Consider the following C program \n \n\nC\n\n```\nint main() \n{ \n int x, y, m, n; \n scanf (\"%d %d\", &x, &y); \n /* x > 0 and y > 0 */\n m = x; n = y; \n while (m != n) \n { \n if(m>n) \n m = m - n; \n else\n n = n - m; \n } \n printf(\"%d\", n); \n}\n\n```\n\nWhat does the program compute? (GATE CS 2004)",
+          "options": [
+            "x + y using repeated subtraction",
+            "x mod y using repeated subtraction",
+            "the greatest common divisor of x and y",
+            "the least common multiple of x and y"
+          ],
+          "correctAnswer": 2,
+          "explanation": "This is an implementation of Euclid’s algorithm to find GCD",
+          "tags": [
+            "top-50-algorithms-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-02-q8",
+          "question": "Consider a graph G=(V, E), where V = { v1,v2,…,v100 }, E={ (vi, vj) ∣ 1≤ i < j ≤ 100} and weight of the edge (vi, vj) is ∣i–j∣. The weight of minimum spanning tree of G is ________.",
+          "options": [
+            "99",
+            "100",
+            "98",
+            "101"
+          ],
+          "correctAnswer": 0,
+          "explanation": "There are 100 vertices numbered from 1 to 100. Edges are presents in this graphs E={ (v i , v j ) ∣ 1≤i1, v 2 ), (v 2 , v 3 ), ..... (v 99 , v 100 ) will have minimum weight, i.e., 1 for each edge. As we know that, there are 99 edges are possible in minimum spanning tree of 100-vertices graph. Therefore, these edges (v 1 , v 2 ), (v 2 , v 3 ), ..... (v 99 , v 100 ) will be spanning tree for given graph. These are 99 edges with 1 cost of each. The weight of minimum spanning tree of G is 99*1 = 99. Option (A) is correct.",
+          "tags": [
+            "top-50-algorithms-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-02-q9",
+          "question": "Suppose the letters a, b, c, d, e, f have probabilities 1/2, 1/4, 1/8, 1/16, 1/32, 1/32 respectively. What is the average length of Huffman codes?",
+          "options": [
+            "3",
+            "2.1875",
+            "2.25",
+            "1.9375"
+          ],
+          "correctAnswer": 3,
+          "explanation": "We get the following Huffman Tree after applying Huffman Coding Algorithm . The idea is to keep the least probable characters as low as possible by picking them first. The letters a, b, c, d, e, f have probabilities 1/2, 1/4, 1/8, 1/16, 1/32, 1/32 respectively. 1 / \\\\ / \\\\ 1/2 a(1/2) / \\\\ / \\\\ 1/4 b(1/4) / \\\\ / \\\\ 1/8 c(1/8) / \\\\ / \\\\ 1/16 d(1/16) / \\\\ e f The average length = (1*1/2 + 2*1/4 + 3*1/8 + 4*1/16 + 5*1/32 + 5*1/32) = 1.9375",
+          "tags": [
+            "top-50-algorithms-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-02-q10",
+          "question": "The following function computes X\nY\n for positive integers X and Y. \n\nC\n\n```\nint exp(int X, int Y)\n{\n int res = 1, a = X, b = Y;\n while ( b != 0 )\n {\n if ( b%2 == 0)\n {\n a = a*a;\n b = b/2;\n }\n else\n {\n res = res*a;\n b = b-1;\n }\n }\n return res;\n}\n\n```\n\nWhich one of the following conditions is TRUE before every iteration of the loop",
+          "options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "correctAnswer": 2,
+          "explanation": "We can solve this question taking any two values for X and Y. Suppose X= 2 and Y= 5, now this code will calculate Looking at each iteration separately Before iteration 1 – X=2 Y= 5 a=2 , b=5, res=1 Iteration 1 – since b%2 !=0 we go to else part. Therefore after iteration 1, X=2, Y=5, a=2, b=4, res=2 Iteration 2 – since b%2=0 we go to if part. Therefore after iteration 2 , X=2, Y=5, a=4, b=2, res=2 Iteration 3 – since b%2=0 we go to if part Therefore after iteration 3 , X=2, Y=5, a=16, b=1, res=2 Iteration 4 – since b%2!=0 we go to else part. Therefore after iteration 4 , X=2, Y=5, a=16, b=0, res=32 Now putting the values of X, Y , a, b, res in the equations given in options after each iteration we can see only equation c is correct. Another solution In option C Before Iteration 1: X^Y=64 res ∗ (a^b)=64 Before Iteration 2: X^Y=64 res ∗ (a^b)=64 Before Iteration 3: X^Y=64 res ∗ (a^b)=64",
+          "tags": [
+            "top-50-algorithms-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-02-q11",
+          "question": "Consider the following pseudo code, where x and y are positive integers. \n\n```\nbegin q := 0 r := xwhile r >= y do begin r := r – y q := q + 1 endend \n```\n\n The post condition that needs to be satisfied after the program terminates is",
+          "options": [
+            "{r = qx + y ∧ r < y}",
+            "{x = qy + r ∧ r < y}",
+            "{y = qx + r ∧ 0 < r < y}",
+            "{ q + 1 < r–y ∧ y > 0}"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The given pseudo code does following for given x and y which positive integers. 1) It initializes r as x. 2) It repeatedly subtracts y from r until r becomes smaller than y. For every subtraction, it increments count q. 3) Finally r contains remainder, i.e., x%y and q contains ⌊x/y⌋ See below pseudo code with comments. begin q := 0 // q is going to contain floor(x/y) r := x // r is going to contain x % y // Repeatedly subtract y from x. while r >= y do begin r := r – y q := q + 1 end end",
+          "tags": [
+            "top-50-algorithms-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-02-q12",
+          "question": "The minimum number of comparisons required to determine if an integer appears more than n/2 times in a sorted array of n integers is",
+          "options": [
+            "θ(n)",
+            "θ(logn)",
+            "θ(nlogn)",
+            "θ(1)"
+          ],
+          "correctAnswer": 1,
+          "explanation": "whenever there exists an element which is present in the array : more than n/2 times, then definitely it will be present at the middle index position; in addition to that it will also be present at anyone of the neighbourhood indices namely i−1 and i+1 No matter how we push that stream of More than n/2 times of elements of same value around the Sorted Array, it is bound to be present at the middle index + atleast anyone of its neighbourhood once we got the element which should have occurred more that n/2 times we count its total occurences in O(log⁡n) time.",
+          "tags": [
+            "top-50-algorithms-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-02-q13",
+          "question": "For constants a≥1 and b>1, consider the following recurrence defined on the non-negative integers: \n\n```\nT(n) = a⋅T(n/b) + f(n) \n```\n\n Which one of the following options is correct about the recurrence T(n)?",
+          "options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "correctAnswer": 2,
+          "explanation": "It is one of the cases of Master's theorem .",
+          "tags": [
+            "top-50-algorithms-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-02-q14",
+          "question": "For parameters a and b, both of which are ω(1), T(n)=T(n\n1/a\n)+1, and T(b)=1. Then T(n) is",
+          "options": [
+            "Θ(log a log b n)",
+            "Θ(log ab n)",
+            "Θ(log b log a n)",
+            "Θ(log 2 log 2 n)"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Given, T(n) = T(n 1/a )+1, T(b) = 1 Now, using iterative method, = T(n) = [T(n 1/a2 )+1] + 1 = [T(n 1/a3 )+1] + 2 = [T(n 1/a4 )+1] + 3 . . . = [T(n 1/ak )+1] + (k-1) = T(n 1/ak ) + k Let, → n 1/ak = b → log(n 1/ak ) = log(b) → a k = log(n) / log (b) = log b (n) → k = log a log b (n) Therefore, = T(n 1/ak ) + k = T(b) + log a log b (n) = 1 + log a log b (n) = Θ(log a log b (n)) Option (A) is correct.",
+          "tags": [
+            "top-50-algorithms-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-02-q15",
+          "question": "The five items: A, B, C, D, and E are pushed in a stack, one after other starting from A. The stack is popped four items and each element is inserted in a queue. The two elements are deleted from the queue and pushed back on the stack. Now one item is popped from the stack. The popped item is",
+          "options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "correctAnswer": 3,
+          "explanation": "When five items: A, B, C, D, and E are pushed in a stack: Order of stack becomes: A, B, C, D, and E (A at the bottom and E at the top.) stack is popped four items and each element is inserted in a queue: Order of queue: B, C, D, E (B at rear and E at the front) Order of stack after pop operations = A. Two elements deleted from the queue and pushed back on the stack: New order of stack = A, E, D(A at the bottom, D at the top) As D is on the top so when pop operation occurs D will be popped out. So, correct option is (D).",
+          "tags": [
+            "top-50-data-structures-mcqs-with-answers"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Coding Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "Q8391",
+          "questionId": "Q8391",
+          "title": "Average Flex: Maximum Minimum Average",
+          "difficulty": "Medium",
+          "description": "Given an array of positive integers and a required window length K, use binary search on the average to determine the maximum average of any length-K contiguous subarray.",
+          "problemStatement": "Find the maximum average among all contiguous subarrays of length exactly K. Print the answer rounded to 6 decimal places. Use binary search on the average value.",
+          "constraints": [
+            "1 <= K <= N <= 1000",
+            "1 <= arr[i] <= 100000"
+          ],
+          "inputFormat": "First line: N K. Second line: N positive integers.",
+          "outputFormat": "Print the maximum length-K average rounded to 6 decimal places.",
+          "sampleTestCases": [
+            {
+              "input": "5 2\n1 12 5 7 3",
+              "output": "8.500000",
+              "explanation": ""
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main(void) {\n    // Solve problem\n    return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Solve problem\n    return 0;\n}",
+            "Java": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Solve problem\n    }\n}",
+            "Python3": "# Solve problem\nimport sys\n\ndef main():\n    pass\n\nif __name__ == \"__main__\":\n    main()"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "3 1\n5 2 9",
+              "output": "9.000000",
+              "explanation": ""
+            },
+            {
+              "input": "4 4\n1 2 3 4",
+              "output": "2.500000",
+              "explanation": ""
+            },
+            {
+              "input": "5 3\n10 10 1 10 10",
+              "output": "7.000000",
+              "explanation": ""
+            },
+            {
+              "input": "6 2\n4 8 1 7 9 2",
+              "output": "8.000000",
+              "explanation": ""
+            },
+            {
+              "input": "4 2\n3 3 3 3",
+              "output": "3.000000",
+              "explanation": ""
+            }
+          ],
+          "learningSequence": [
+            "Read constraints",
+            "Restate search space",
+            "Write invariant",
+            "Dry run",
+            "Implement",
+            "Boundary tests",
+            "Complexity check"
+          ],
+          "hints": [
+            "Define the candidate interval.",
+            "Identify the monotonic/ordered property.",
+            "Decide whether mid stays or is discarded."
+          ]
+        },
+        {
+          "problemId": "Q6377",
+          "questionId": "Q6377",
+          "title": "Coins And Triangle",
+          "difficulty": "Easy",
+          "description": "Given N coins, find the largest integer height H for which a complete triangle of H rows can be formed, requiring 1+2+...+H coins.",
+          "problemStatement": "Find the largest H such that H(H+1)/2 <= N. Solve by binary search on H.",
+          "constraints": [
+            "0 <= N <= 10^18"
+          ],
+          "inputFormat": "One integer N, the number of coins.",
+          "outputFormat": "Print the maximum possible triangle height.",
+          "sampleTestCases": [
+            {
+              "input": "8",
+              "output": "3",
+              "explanation": "1+2+3=6 <= 8, while 1+2+3+4=10 > 8."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main(void) {\n    // Solve problem\n    return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Solve problem\n    return 0;\n}",
+            "Java": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Solve problem\n    }\n}",
+            "Python3": "# Solve problem\nimport sys\n\ndef main():\n    pass\n\nif __name__ == \"__main__\":\n    main()"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "0",
+              "output": "0",
+              "explanation": ""
+            },
+            {
+              "input": "1",
+              "output": "1",
+              "explanation": ""
+            },
+            {
+              "input": "3",
+              "output": "2",
+              "explanation": ""
+            },
+            {
+              "input": "10",
+              "output": "4",
+              "explanation": ""
+            },
+            {
+              "input": "1000000000000000000",
+              "output": "1414213561",
+              "explanation": ""
+            }
+          ],
+          "learningSequence": [
+            "Read constraints",
+            "Restate search space",
+            "Write invariant",
+            "Dry run",
+            "Implement",
+            "Boundary tests",
+            "Complexity check"
+          ],
+          "hints": [
+            "Define the candidate interval.",
+            "Identify the monotonic/ordered property.",
+            "Decide whether mid stays or is discarded."
+          ]
+        },
+        {
+          "problemId": "Q4515",
+          "questionId": "Q4515",
+          "title": "Lower Bound",
+          "difficulty": "Easy",
+          "description": "For a sorted array, find the first index whose value is greater than or equal to a target.",
+          "problemStatement": "Implement lower bound with binary search and print the first index i such that arr[i] >= target. If no such index exists, print N.",
+          "constraints": [
+            "1 <= N <= 100000",
+            "Array is sorted in nondecreasing order."
+          ],
+          "inputFormat": "First line: N. Second line: N sorted integers. Third line: target.",
+          "outputFormat": "Print the lower-bound index.",
+          "sampleTestCases": [
+            {
+              "input": "6\n1 2 2 4 6 9\n3",
+              "output": "3",
+              "explanation": ""
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main(void) {\n    // Solve problem\n    return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Solve problem\n    return 0;\n}",
+            "Java": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Solve problem\n    }\n}",
+            "Python3": "# Solve problem\nimport sys\n\ndef main():\n    pass\n\nif __name__ == \"__main__\":\n    main()"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "5\n1 3 5 7 9\n0",
+              "output": "0",
+              "explanation": ""
+            },
+            {
+              "input": "5\n1 3 5 7 9\n5",
+              "output": "2",
+              "explanation": ""
+            },
+            {
+              "input": "5\n1 3 5 7 9\n10",
+              "output": "5",
+              "explanation": ""
+            },
+            {
+              "input": "6\n2 2 2 4 4 9\n2",
+              "output": "0",
+              "explanation": ""
+            },
+            {
+              "input": "4\n-5 -2 0 7\n-3",
+              "output": "1",
+              "explanation": ""
+            }
+          ],
+          "learningSequence": [
+            "Read constraints",
+            "Restate search space",
+            "Write invariant",
+            "Dry run",
+            "Implement",
+            "Boundary tests",
+            "Complexity check"
+          ],
+          "hints": [
+            "Define the candidate interval.",
+            "Identify the monotonic/ordered property.",
+            "Decide whether mid stays or is discarded."
+          ]
+        }
+      ]
+    }
+  }
 }

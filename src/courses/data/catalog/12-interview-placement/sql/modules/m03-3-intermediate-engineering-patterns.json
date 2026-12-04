@@ -13,16 +13,22 @@
       "order": 1,
       "seriesId": "core",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 3. Intermediate Engineering Patterns.",
-        "content": "### Understanding 3. Intermediate Engineering Patterns\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **3. Intermediate Engineering Patterns**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "16 mins",
+        "summary": "Window Functions in SQL SQL window functions allow performing calculations across a set of rows that are related to the current row, without collapsing the result into a single value. They are commonly used for tasks lik...",
+        "content": "## Window Functions in SQL\n\nSQL window functions allow performing calculations across a set of rows that are related to the current row, without collapsing the result into a single value. They are commonly used for tasks like aggregates, rankings and running totals. The OVER clause defines the “window” of rows for the calculation. It can:\n\n- PARTITION BY: It divides the data into groups using PARTITION BY.\n- ORDER BY: It specifies the order of rows within each group using ORDER BY.\n\nWith this, functions such as SUM(), AVG(), ROW_NUMBER(), RANK() and DENSE_RANK() can be applied in a controlled way.\n\n### Syntax\n\n```sql\nSELECT column_name1, \n       window_function(column_name2) \n       OVER ([PARTITION BY column_name3] [ORDER BY column_name4]) AS new_column\nFROM table_name;\n```\n\n- window_function: Function used for calculation/ranking\n- column_name1: Column(s) to display\n- column_name2: Function column\n- column_name3: `PARTITION BY` column\n- column_name4: `ORDER BY` column\n- new_column: Result alias\n- table_name: Source table\n\n## Types of Window Functions in SQL\n\nSQL window functions are mainly of two types: aggregate window functions and ranking window functions.\n\nExample: First, we create a demo table Employee and now we will apply window functions on it.\n\n![Screenshot-2026-08-31-122100](/seed-contents/interview-images/gfg-sql-9b03cd0597ee.png)\n\n---\n\n### Aggregate Window Functions\n\nAggregate window functions calculate aggregates over a window of rows while retaining individual rows. Common aggregate functions include:\n\n- SUM(): Sums values within a window.\n- AVG(): Calculates the average value within a window.\n- COUNT(): Counts the rows within a window.\n- MAX(): Returns the maximum value in the window.\n- MIN(): Returns the minimum value in the window.\n\nExample: Using AVG(), we will calculate the average salary within each department.\n```sql\nSELECT name, age, department, salary,\n       AVG(salary) OVER (\n           PARTITION BY department\n       ) AS avg_salary\nFROM employee;\n```\n\nOutput\n\n![Screenshot-2026-08-31-115822](/seed-contents/interview-images/gfg-sql-a07e10e889a9.png)\n\n- For Finance: (50,000 + 50,000 + 20,000) ÷ 3 = 40,000.\n- For Sales: (30,000 + 20,000) ÷ 2 = 25,000.\n- This average value is displayed for each employee belonging to the same department.\n\n### Ranking Window Functions\n\nThese functions provide rankings of rows within a partition based on specific criteria. Common ranking functions include:\n\n- RANK(): Assigns ranks to rows, skipping ranks for duplicates.\n- DENSE_RANK(): Assigns ranks to rows without skipping rank numbers for duplicates.\n- ROW_NUMBER(): Assigns a unique number to each row in the result set.\n- PERCENT_RANK(): Shows the relative rank of a row as a percentage between 0 and 1.\n\n---\n\n### RANK() Function\n\nRANK() functions are used to assign ranks to rows within a group based on a specific order. Ranking functions are commonly used to organize and analyze data. Some common ranking functions include:\n\nExample: Using RANK(), we will rank employee by salary, allowing gaps in ranks when salaries are equal.\n```sql\nSELECT name, department, salary,\n       RANK() OVER (\n           PARTITION BY department\n           ORDER BY salary DESC\n       ) AS emp_rank\nFROM employee;\n```\n\nOutput:\n\n![Screenshot-2026-08-31-120917](/seed-contents/interview-images/gfg-sql-40511df4c1f7.png)\n\n- RANK() function assigns a ranking within each department based on salary (highest salary = rank 1).\n- Finance: Andrew and Brian both earn 50,000, so both get rank 1. The next salary is 20,000, so it gets rank 3 (rank 2 is skipped).\n- Sales: Daniel earns 30,000, so he gets rank 1. Ethan earns 20,000, so he gets rank 2.\n\n### DENSE RANK() Function\n\nDENSE_RANK() gives the same rank to rows with equal values. It then continues with the next number without skipping, keeping the ranking sequence continuous.\n\n---\n\n---\n\n## SQL Subquery\n\nA subquery in SQL is a query nested inside another SQL query. It allows complex filtering, aggregation and data manipulation by using the result of one query inside another. They are an essential tool when we need to perform operations like:\n\n- Filtering records based on conditions retrieved from other queries.\n- Performing complex data retrieval and comparisons without writing multiple separate queries.\n\nExample: Create a demo SQL database and tables, on which we use the SQL Subqueries.\n\nQuery:\n```sql\nSELECT * FROM students\nWHERE score > (\n    SELECT AVG(score)\n    FROM students\n);\n```\n\nOutput:\n\n- The subquery calculates the average score of all students.\n- The main query returns only the students whose score is higher than that average.\n\nSyntax:\n```sql\nSELECT column_name\nFROM table_name\nWHERE column_name operator\n      (SELECT column_name \n       FROM table_name \n       WHERE condition);\n```\n\n> Note: Subqueries do not have a single fixed syntax, as they can be used in different clauses like SELECT, WHERE, FROM and HAVING\n\n### SQL Clauses for Subqueries\n\nClauses that can be used with subqueries are:\n\n- Retrieves data from one or more tables using the SELECT clause\n- Filters rows in the outer query based on the results returned by the WHERE clause.\n- Treats the subquery as a temporary (derived) table that can be queried like a normal table using the FROM clause.\n- Filters grouped or aggregated results using values produced by the HAVING clause.\n\n### Types of Subqueries\n\nConsider the following two tables for examples:\n\n![sql_subquery2](/seed-contents/interview-images/gfg-sql-e725da2f1160.png)\n\nemployees\n\n![sql_subquery3](/seed-contents/interview-images/gfg-sql-cf46ab5edcf8.png)\n\ndepartments\n\n#### Single-Row Subquery\n\nA single-row subquery returns at most one row, which may contain one or more columns."
       },
       "examples": [
         {
-          "exampleId": "ex-sql-interview-03-1",
-          "title": "Canonical 3. Intermediate Engineering Patterns Implementation",
-          "explanation": "Step-by-step walk-through of the standard pattern.",
-          "code": "// 3. Intermediate Engineering Patterns Pattern Template\nfunction solvePattern() {\n  // 1. Initialize pointers & state\n  // 2. Traverse structure invariant\n  // 3. Return verified result\n  return true;\n}"
+          "exampleId": "ex-top-sql-interview-03-01-1",
+          "title": "Window Functions in SQL (Example 1)",
+          "explanation": "Applied sql pattern for 3. Intermediate Engineering Patterns.",
+          "code": "SELECT column_name1, \n       window_function(column_name2) \n       OVER ([PARTITION BY column_name3] [ORDER BY column_name4]) AS new_column\nFROM table_name;"
+        },
+        {
+          "exampleId": "ex-top-sql-interview-03-01-2",
+          "title": "Window Functions in SQL (Example 2)",
+          "explanation": "Applied sql pattern for 3. Intermediate Engineering Patterns.",
+          "code": "SELECT name, age, department, salary,\n       AVG(salary) OVER (\n           PARTITION BY department\n       ) AS avg_salary\nFROM employee;"
         }
       ],
       "practiceProblems": [
@@ -67,7 +73,97 @@
       "skillTracking": {
         "key": "SQL-INTERVIEW.3-INTERMEDIATE-ENGINEERING-PATTERNS",
         "competency": "core"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-sql-interview-03-01-p1",
+          "title": "Window Functions in SQL",
+          "content": "## Window Functions in SQL\n\nSQL window functions allow performing calculations across a set of rows that are related to the current row, without collapsing the result into a single value. They are commonly used for tasks like aggregates, rankings and running totals. The OVER clause defines the “window” of rows for the calculation. It can:\n\n- PARTITION BY: It divides the data into groups using PARTITION BY.\n- ORDER BY: It specifies the order of rows within each group using ORDER BY.\n\nWith this, functions such as SUM(), AVG(), ROW_NUMBER(), RANK() and DENSE_RANK() can be applied in a controlled way.\n\n### Syntax\n\n```sql\nSELECT column_name1, \n       window_function(column_name2) \n       OVER ([PARTITION BY column_name3] [ORDER BY column_name4]) AS new_column\nFROM table_name;\n```\n\n- window_function: Function used for calculation/ranking\n- column_name1: Column(s) to display\n- column_name2: Function column\n- column_name3: `PARTITION BY` column\n- column_name4: `ORDER BY` column\n- new_column: Result alias\n- table_name: Source table\n\n## Types of Window Functions in SQL\n\nSQL window functions are mainly of two types: aggregate window functions and ranking window functions.\n\nExample: First, we create a demo table Employee and now we will apply window functions on it.\n\n![Screenshot-2026-08-31-122100](/seed-contents/interview-images/gfg-sql-9b03cd0597ee.png)",
+          "checkpoint": {
+            "checkpointId": "cp-top-sql-interview-03-01-1",
+            "title": "Concept Check: 3. Intermediate Engineering Patterns",
+            "question": "What is the primary purpose of Window Functions in SQL?",
+            "options": [
+              {
+                "id": "A",
+                "text": "To return a single value based on multiple rows and collapse the result set"
+              },
+              {
+                "id": "B",
+                "text": "To analyze related rows without collapsing the result set"
+              },
+              {
+                "id": "C",
+                "text": "To perform calculations on a single value and return one result"
+              },
+              {
+                "id": "D",
+                "text": "To execute nested queries and retrieve data from another query"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Window Functions perform calculations across a set of rows related to the current row without grouping or collapsing the result set, making them ideal for analytical operations such as ranking and cumulative totals."
+          }
+        },
+        {
+          "pageId": "top-sql-interview-03-01-p2",
+          "title": "Aggregate Window Functions",
+          "content": "### Aggregate Window Functions\n\nAggregate window functions calculate aggregates over a window of rows while retaining individual rows. Common aggregate functions include:\n\n- SUM(): Sums values within a window.\n- AVG(): Calculates the average value within a window.\n- COUNT(): Counts the rows within a window.\n- MAX(): Returns the maximum value in the window.\n- MIN(): Returns the minimum value in the window.\n\nExample: Using AVG(), we will calculate the average salary within each department.\n```sql\nSELECT name, age, department, salary,\n       AVG(salary) OVER (\n           PARTITION BY department\n       ) AS avg_salary\nFROM employee;\n```\n\nOutput\n\n![Screenshot-2026-08-31-115822](/seed-contents/interview-images/gfg-sql-a07e10e889a9.png)\n\n- For Finance: (50,000 + 50,000 + 20,000) ÷ 3 = 40,000.\n- For Sales: (30,000 + 20,000) ÷ 2 = 25,000.\n- This average value is displayed for each employee belonging to the same department.\n\n### Ranking Window Functions\n\nThese functions provide rankings of rows within a partition based on specific criteria. Common ranking functions include:\n\n- RANK(): Assigns ranks to rows, skipping ranks for duplicates.\n- DENSE_RANK(): Assigns ranks to rows without skipping rank numbers for duplicates.\n- ROW_NUMBER(): Assigns a unique number to each row in the result set.\n- PERCENT_RANK(): Shows the relative rank of a row as a percentage between 0 and 1.",
+          "checkpoint": {
+            "checkpointId": "cp-top-sql-interview-03-01-2",
+            "title": "Concept Check: 3. Intermediate Engineering Patterns",
+            "question": "Consider the set of relations given below and the SQL query that follows Students : (Roll number, Name, Date of birth) Courses: (Course number, Course name, instructor) Grades: (Roll number, Course number, Grade) SELECT DISTINCT Name FROM Students, Courses, Grades WHERE Students.Roll_number = Grades.Roll_number AND Courses.Instructor =Sriram AND Courses.Course_number = Grades.Course_number AND Grades.Grade = A Which of the following sets is computed by the above query?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Names of Students who have got an A grade in all courses taught by Sriram"
+              },
+              {
+                "id": "B",
+                "text": "Names of Students who have got an A grade in all courses"
+              },
+              {
+                "id": "C",
+                "text": "Names of Students who have got an A grade in at least one of the courses taught by Sriram"
+              },
+              {
+                "id": "D",
+                "text": "None of the above"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: Names of Students who have got an A grade in at least one of the courses taught by Sriram"
+          }
+        },
+        {
+          "pageId": "top-sql-interview-03-01-p3",
+          "title": "RANK() Function",
+          "content": "### RANK() Function\n\nRANK() functions are used to assign ranks to rows within a group based on a specific order. Ranking functions are commonly used to organize and analyze data. Some common ranking functions include:\n\nExample: Using RANK(), we will rank employee by salary, allowing gaps in ranks when salaries are equal.\n```sql\nSELECT name, department, salary,\n       RANK() OVER (\n           PARTITION BY department\n           ORDER BY salary DESC\n       ) AS emp_rank\nFROM employee;\n```\n\nOutput:\n\n![Screenshot-2026-08-31-120917](/seed-contents/interview-images/gfg-sql-40511df4c1f7.png)\n\n- RANK() function assigns a ranking within each department based on salary (highest salary = rank 1).\n- Finance: Andrew and Brian both earn 50,000, so both get rank 1. The next salary is 20,000, so it gets rank 3 (rank 2 is skipped).\n- Sales: Daniel earns 30,000, so he gets rank 1. Ethan earns 20,000, so he gets rank 2.\n\n### DENSE RANK() Function\n\nDENSE_RANK() gives the same rank to rows with equal values. It then continues with the next number without skipping, keeping the ranking sequence continuous.\n\n---"
+        },
+        {
+          "pageId": "top-sql-interview-03-01-p4",
+          "title": "SQL Subquery",
+          "content": "## SQL Subquery\n\nA subquery in SQL is a query nested inside another SQL query. It allows complex filtering, aggregation and data manipulation by using the result of one query inside another. They are an essential tool when we need to perform operations like:\n\n- Filtering records based on conditions retrieved from other queries.\n- Performing complex data retrieval and comparisons without writing multiple separate queries.\n\nExample: Create a demo SQL database and tables, on which we use the SQL Subqueries.\n\nQuery:\n```sql\nSELECT * FROM students\nWHERE score > (\n    SELECT AVG(score)\n    FROM students\n);\n```\n\nOutput:\n\n- The subquery calculates the average score of all students.\n- The main query returns only the students whose score is higher than that average.\n\nSyntax:\n```sql\nSELECT column_name\nFROM table_name\nWHERE column_name operator\n      (SELECT column_name \n       FROM table_name \n       WHERE condition);\n```\n\n> Note: Subqueries do not have a single fixed syntax, as they can be used in different clauses like SELECT, WHERE, FROM and HAVING\n\n### SQL Clauses for Subqueries\n\nClauses that can be used with subqueries are:\n\n- Retrieves data from one or more tables using the SELECT clause\n- Filters rows in the outer query based on the results returned by the WHERE clause.\n- Treats the subquery as a temporary (derived) table that can be queried like a normal table using the FROM clause.\n- Filters grouped or aggregated results using values produced by the HAVING clause.\n\n### Types of Subqueries\n\nConsider the following two tables for examples:\n\n![sql_subquery2](/seed-contents/interview-images/gfg-sql-e725da2f1160.png)\n\nemployees\n\n![sql_subquery3](/seed-contents/interview-images/gfg-sql-cf46ab5edcf8.png)\n\ndepartments\n\n#### Single-Row Subquery\n\nA single-row subquery returns at most one row, which may contain one or more columns.\n\n- Returns at most one row as the result.\n- Commonly used with comparison operators such as =, > and <.\n- When used with scalar comparison operators, it must return a single column.\n\nExample:\n```sql\nSELECT * FROM employees\nWHERE salary = (SELECT MAX(salary) FROM employees);\n```\n\nOutput:\n\n- Finds the highest salary in the employees table.\n- Returns the employee(s) whose salary matches that maximum value.\n\n#### Multi-Row Subquery\n\nA multi-row subquery is a subquery that returns more than one value.\n\n- Returns multiple rows as the result.\n- Requires operators that can handle multiple values, such as IN, ANY or ALL\n\nExample:\n```sql\nSELECT * FROM employees\nWHERE department_id IN (\n    SELECT department_id\n    FROM departments\n    WHERE location = 'New York'\n);\n```\n\nOutput:\n\n![sql_subquery5](/seed-contents/interview-images/gfg-sql-d326d635cb9b.png)\n\n- Identifies all departments located in New York.\n- Returns the employees who belong to any of those departments.\n\n#### Correlated Subquery\n\nA correlated subquery is a subquery that depends on the outer query for its values.\n\n- A dependent subquery: it references columns from the outer query.\n- Executed once for each row of the outer query, making it slower for large datasets.\n\nExample:\n```sql\nSELECT e.employee_name, e.salary\nFROM employees e\nWHERE e.salary > (\n    SELECT AVG(salary)\n    FROM employees\n    WHERE department_id = e.department_id\n);\n```\n\nOutput:\n\n- Calculates the average salary within each employee's department.\n- Returns employees whose salary is higher than their department’s average.\n\n### Examples\n\nConsider the following two tables:student_section\n\n![sql_subquery8](/seed-contents/interview-images/gfg-sql-71d75eb16cfd.png)\n\nstudent_info\n\n#### Example 1: Fetching Data Using Subquery in WHERE Clause"
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-sql-interview-03-01-1",
+          "language": "sql",
+          "label": "SQL",
+          "title": "Window Functions in SQL (Example 1)",
+          "code": "SELECT column_name1, \n       window_function(column_name2) \n       OVER ([PARTITION BY column_name3] [ORDER BY column_name4]) AS new_column\nFROM table_name;"
+        },
+        {
+          "exampleId": "ex-top-sql-interview-03-01-2",
+          "language": "sql",
+          "label": "SQL",
+          "title": "Window Functions in SQL (Example 2)",
+          "code": "SELECT name, age, department, salary,\n       AVG(salary) OVER (\n           PARTITION BY department\n       ) AS avg_salary\nFROM employee;"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +171,314 @@
     "title": "3. Intermediate Engineering Patterns Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Technical, CS Core & Behavioral MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-sql-03-q1",
+          "question": "What is the primary purpose of Window Functions in SQL?",
+          "options": [
+            "To return a single value based on multiple rows and collapse the result set",
+            "To analyze related rows without collapsing the result set",
+            "To perform calculations on a single value and return one result",
+            "To execute nested queries and retrieve data from another query"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Window Functions perform calculations across a set of rows related to the current row without grouping or collapsing the result set, making them ideal for analytical operations such as ranking and cumulative totals.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-03-q2",
+          "question": "Write an SQL query to retrieve the number of employees in each department.",
+          "options": [
+            "SELECT COUNT() FROM employees ORDER BY department;",
+            "SELECT COUNT(department) FROM employees GROUP BY department;",
+            "SELECT COUNT(*) FROM employees GROUP BY department;",
+            "SELECT COUNT(*) AS employees_count, department FROM employees;"
+          ],
+          "correctAnswer": 2,
+          "explanation": "This query retrieves the number of employees in each department by using the \"COUNT\" function with the \"GROUP BY\" clause.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-03-q3",
+          "question": "What is the output of SELECT COUNT(DISTINCT department) FROM employees; if 5 departments exist but 3 have NULL values?",
+          "options": [
+            "5",
+            "2",
+            "3",
+            "8"
+          ],
+          "correctAnswer": 1,
+          "explanation": "COUNT(DISTINCT) ignores NULLs, counting only non-NULL unique values (5 departments - 3 NULLs = 2 distinct non-NULL departments).",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-03-q4",
+          "question": "What is the result of A ∪ B if relation A has (1,2,3) and B has (3,4,5)?",
+          "options": [
+            "(1,2,3,4,5)",
+            "(3)",
+            "(1,2,3,3,4,5)",
+            "(1,2,4,5)"
+          ],
+          "correctAnswer": 0,
+          "explanation": "UNION eliminates duplicates, combining unique elements from both relations.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-03-q5",
+          "question": "Which SQL function is used to find the total number of rows in a table?",
+          "options": [
+            "COUNT()",
+            "AVG()",
+            "SUM()",
+            "MAX()"
+          ],
+          "correctAnswer": 0,
+          "explanation": "COUNT() is used to count the total number of rows in a table.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-03-q6",
+          "question": "Which type of subquery returns more than one row?",
+          "options": [
+            "Single-row subquery",
+            "Multi-row subquery",
+            "Correlated subquery",
+            "Scalar subquery"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Multi-row subqueries return multiple values and use operators like IN, ANY, ALL.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-03-q7",
+          "question": "What is the purpose of the PARTITION BY clause in a SQL window function?",
+          "options": [
+            "It specifies the window or set of rows the function will operate on",
+            "It defines how the rows will be sorted",
+            "It removes duplicate rows from the result",
+            "It filters rows based on a condition"
+          ],
+          "correctAnswer": 0,
+          "explanation": "PARTITION BY divides the result set into groups, and the window function is applied separately to each group without merging rows.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-03-q8",
+          "question": "Which SQL window function can be used to calculate a running total over an ordered set of rows?",
+          "options": [
+            "RANK() OVER()",
+            "SUM() OVER(PARTITION BY column ORDER BY column)",
+            "AVG() OVER(PARTITION BY column)",
+            "COUNT() OVER()"
+          ],
+          "correctAnswer": 1,
+          "explanation": "SUM() OVER(PARTITION BY column ORDER BY column) is an aggregate window function used to calculate running totals over a defined set of rows.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-03-q9",
+          "question": "In SQL, how does the ROW_NUMBER() window function work?",
+          "options": [
+            "It assigns a unique number to each row",
+            "It groups rows based on a specified column",
+            "It calculates the total count of rows",
+            "It partitions the rows into different groups"
+          ],
+          "correctAnswer": 0,
+          "explanation": "ROW_NUMBER() assigns a sequential, unique number to each row within a window, based on the specified ordering.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-03-q10",
+          "question": "Which of the following does not align with the core functions of an SQL-focused career path?",
+          "options": [
+            "Database Administrator (DBA)",
+            "Web Designer",
+            "Data Analyst",
+            "Data Engineer"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Web Designers focus on front-end UI/UX design, not database querying or data manipulation via SQL.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-03-q11",
+          "question": "When creating a table, which keyword ensures a column has a unique value for each row and is also the main identifier?",
+          "options": [
+            "UNIQUE",
+            "PRIMARY KEY",
+            "INDEX",
+            "FOREIGN KEY"
+          ],
+          "correctAnswer": 1,
+          "explanation": "PRIMARY KEY uniquely identifies each row and automatically has a UNIQUE constraint.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-03-q12",
+          "question": "Which of the following refers to the number of tuples in a relation?",
+          "options": [
+            "Entity",
+            "Column",
+            "Cardinality",
+            "None of the above"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Cardinality refers to the number of tuples of relation because cardinality represents the number of tuples in a relation. To understand it in more detail, consider the following given example: Suppose we have a relation (or table) that contains 30 tuples (or Rows) and four columns, so the cardinality of our relation will be 30.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-03-q13",
+          "question": "Which of the following refers to the number of attributes in a relation?",
+          "options": [
+            "Degree",
+            "Row",
+            "Column",
+            "All of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The column inside the table is called the attribute, and the total number of attributes inside the table is called the degree. So, here as we can see, degree refers to the number of attributes in a relation. Therefore the correct answer is C.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-03-q14",
+          "question": "Which one of the following command is used to delete the existing row in a table?",
+          "options": [
+            "Delete",
+            "Update",
+            "Insert",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "To delete an existing row in a table the generally, the \"delete\" command is used. The \"delete\" command is one of the commands that belong to the Data manipulation language.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-03-q15",
+          "question": "Which one of the following keyword is used to find out the number of values in a column?",
+          "options": [
+            "TOTAL",
+            "COUNT",
+            "SUM",
+            "ADD"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The \"COUNT\" keyword is used to find the total number of values inside a column. So whenever a user wants to find the total values in a column, he can use the keyword \"COUNT\".",
+          "tags": [
+            "sql"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Interview Round Coding & Design Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "int-sql-m03-c1",
+          "questionId": "int-sql-m03-c1",
+          "title": "SQL: 3. Intermediate Engineering Patter Interview Drill",
+          "difficulty": "Easy",
+          "description": "Solve a realistic interview round problem covering **window functions sql row number** (`3. Intermediate Engineering Patterns`), optimizing time complexity and handling boundary inputs.",
+          "problemStatement": "Solve a realistic interview round problem covering **window functions sql row number** (`3. Intermediate Engineering Patterns`), optimizing time complexity and handling boundary inputs.",
+          "constraints": [
+            "Achieve optimal asymptotic time/space complexity for interview scale constraints.",
+            "Include defensive validation for empty/boundary inputs."
+          ],
+          "inputFormat": "Standard structured input or query schema matching sample test cases.",
+          "outputFormat": "Verified deterministic output matching expected interview specification.",
+          "starterCode": "WITH ranked_emp AS (\n  SELECT\n    d.dept_name,\n    e.emp_name,\n    e.salary,\n    DENSE_RANK() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC) AS rnk\n  FROM employees e\n  JOIN departments d ON e.dept_id = d.dept_id\n)\nSELECT dept_name, emp_name, salary\nFROM ranked_emp\nWHERE rnk <= 2;",
+          "sampleTestCases": [
+            {
+              "input": "input=sample_1",
+              "output": "status=optimal",
+              "explanation": "Verified Department Top Salaries using DENSE_RANK() check for SQL."
+            }
+          ]
+        },
+        {
+          "problemId": "int-sql-m03-c2",
+          "questionId": "int-sql-m03-c2",
+          "title": "SQL: Edge-Case & Complexity Tradeoff",
+          "difficulty": "Medium",
+          "description": "Handle empty, duplicate, skewed, or concurrency edge cases in `window functions sql row number` while maintaining strict space and latency guarantees.",
+          "problemStatement": "Handle empty, duplicate, skewed, or concurrency edge cases in `window functions sql row number` while maintaining strict space and latency guarantees.",
+          "constraints": [
+            "Achieve optimal asymptotic time/space complexity for interview scale constraints.",
+            "Include defensive validation for empty/boundary inputs."
+          ],
+          "inputFormat": "Standard structured input or query schema matching sample test cases.",
+          "outputFormat": "Verified deterministic output matching expected interview specification.",
+          "starterCode": "WITH ranked_emp AS (\n  SELECT\n    d.dept_name,\n    e.emp_name,\n    e.salary,\n    DENSE_RANK() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC) AS rnk\n  FROM employees e\n  JOIN departments d ON e.dept_id = d.dept_id\n)\nSELECT dept_name, emp_name, salary\nFROM ranked_emp\nWHERE rnk <= 2;",
+          "sampleTestCases": [
+            {
+              "input": "edge=empty_or_dup",
+              "output": "handled=true",
+              "explanation": "Verified Department Top Salaries using DENSE_RANK() check for SQL."
+            }
+          ]
+        },
+        {
+          "problemId": "int-sql-m03-c3",
+          "questionId": "int-sql-m03-c3",
+          "title": "SQL: Production Rubric & Verification",
+          "difficulty": "Medium",
+          "description": "Refactor and verify an interview-ready solution for **3. Intermediate Engineering Patterns** with clear dry-run invariants, SQL/query tuning, or STAR explanation.",
+          "problemStatement": "Refactor and verify an interview-ready solution for **3. Intermediate Engineering Patterns** with clear dry-run invariants, SQL/query tuning, or STAR explanation.",
+          "constraints": [
+            "Achieve optimal asymptotic time/space complexity for interview scale constraints.",
+            "Include defensive validation for empty/boundary inputs."
+          ],
+          "inputFormat": "Standard structured input or query schema matching sample test cases.",
+          "outputFormat": "Verified deterministic output matching expected interview specification.",
+          "starterCode": "WITH ranked_emp AS (\n  SELECT\n    d.dept_name,\n    e.emp_name,\n    e.salary,\n    DENSE_RANK() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC) AS rnk\n  FROM employees e\n  JOIN departments d ON e.dept_id = d.dept_id\n)\nSELECT dept_name, emp_name, salary\nFROM ranked_emp\nWHERE rnk <= 2;",
+          "sampleTestCases": [
+            {
+              "input": "rubric=full",
+              "output": "passed=true",
+              "explanation": "Verified Department Top Salaries using DENSE_RANK() check for SQL."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

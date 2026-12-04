@@ -13,16 +13,22 @@
       "order": 1,
       "seriesId": "core",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 3. Intermediate Engineering Patterns.",
-        "content": "### Understanding 3. Intermediate Engineering Patterns\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **3. Intermediate Engineering Patterns**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "16 mins",
+        "summary": "Creating a Finger Counter Using Computer Vision and OpenCv in Python In this article we are going to create a finger counter using Computer Vision and OpenCv. This is a simple project that can be applied in various field...",
+        "content": "## Creating a Finger Counter Using Computer Vision and OpenCv in Python\n\nIn this article we are going to create a finger counter using Computer Vision and OpenCv. This is a simple project that can be applied in various fields such as gesture recognition, human-computer interaction and educational tools. By the end of this article you will have a working Python application that detects the number of fingers shown in front of the camera.\n\n## Implementation of Finger Counter Using OpenCv in Python\n\nWe will follow a step-by-step approach to capture images, detect hands using Mediapipe and count the number of raised fingers.\n\n### 1. Importing Required Libraries\n\nWe will be using OpenCv, numpy, PIL, IO, base64, eval js and mediapipe for this.\n```python\nfrom google.colab.output import eval_js\nfrom IPython.display import display, Javascript\nimport cv2\nimport numpy as np\nimport PIL.Image\nimport io\nimport base64\nfrom google.colab.patches import cv2_imshow\nimport mediapipe as mp\nfrom cvzone.HandTrackingModule import HandDetector\n```\n\n` [/GFGTABS]\n\n---\n\n### 2. Initializing Mediapipe Hand Detector\n\nTo begin using MediaPipe for detecting and tracking hands, you need to create a Hand model. The model can process frames from your webcam to detect hand landmarks.\n\n- **`**mp.solutions.hands**`**`:` Loads the hand tracking model.\n- **`**mp_draw:**`** Helps visualize hand landmarks.\n- **`**hands = mp_hands.Hands(...):**`**` loads hand model`\n- **`**static_image_mode=True**`**`:` Treats the input as a static image.\n- **`**max_num_hands=2:**`** Detects up to 2 hands.\n- **`**min_detection_confidence=0.3:**`**Sets a low detection confidence threshold.\n```python\nmp_hands = mp.solutions.hands\nmp_draw = mp.solutions.drawing_utils\nhands = mp_hands.Hands(static_image_mode=True, max_num_hands=2, min_detection_confidence=0.3\n```\n\n` [/GFGTABS]\n\n---\n\n### 3. Capturing an Image from the Webcam\n\nHere we opens a webcam video feed and captures a single frame and converts it into a Base64-encoded JPEG using javascript.\n```python\njs = Javascript('''\n    async function captureImage() {\n        const video = document.createElement('video');\n        document.body.appendChild(video);\n        const stream = await navigator.mediaDevices.getUserMedia({video: true});\n        video.srcObject = stream;\n        await new Promise((resolve) => video.onloadedmetadata = resolve);\n        video.play();\n        \n        const canvas = document.createElement('canvas');\n        canvas.width = video.videoWidth;\n        canvas.height = video.videoHeight;\n        canvas.getContext('2d').drawImage(video, 0, 0);\n        \n        stream.getTracks().forEach(track => track.stop());\n        video.remove();\n        \n        return canvas.toDataURL('image/jpeg');\n    }\n''')\n```\n\n` [/GFGTABS]\n\n---\n\n### 4. Converting Captured Image for Processing\n\nHere we will convert captured image into a NumPy array.\n\n- **`**display(js)**`**: Displays JavaScript code in a notebook for browser interaction.\n- **`**data = eval_js(\"captureImage()\")**`**: Executes JavaScript function `captureImage()` to capture the image and return the data to Python.\n- **`**_, encoded = data.split(',', 1)**`**: Splits the data string into metadata and base64-encoded image.\n- **`**image_bytes = base64.b64decode(encoded)**`**: Decodes the base64 string into raw image bytes.\n- **`**image = PIL.Image.open(io.BytesIO(image_bytes))**`**: Converts the raw bytes into an image object.\n- **`**return np.array(image)**`**: Converts the image object into a NumPy array and returns it.\n```python\ndef capture_frame():\n    display(js)  \n    data = eval_js(\"captureImage()\") \n    _, encoded = data.split(',', 1)\n    image_bytes = base64.b64decode(encoded) \n    image = PIL.Image.open(io.BytesIO(image_bytes)) \n    return np.array(image)\n```\n\n` [/GFGTABS]\n\n### 5. Function to Count Fingers and Thumb\n\nHere we will counts the number of raised fingers based on hand landmarks.\n\n---\n\n## DSA with Python - Data Structures and Algorithms\n\nThis tutorial is a beginner-friendly guide for learning data structures and algorithms using Python. In this article, we will discuss the in-built data structures such as lists, tuples, dictionaries, etc. and some user-defined data structures such as linked lists, trees, graphs, etc.\n\n### 1. List\n\nList is a built-in dynamic array which can store elements of different data types. It is an ordered collection of item, that is elements are stored in the same order as they were inserted into the list. List stores references to the objects (elements) rather than storing the actual data itself.\n```python\na = [10, 20, \"GfG\", 40, True]\nprint(a)\n```\n\n` [/GFGTABS]\n**Output**\n```python\n[10, 20, 'GfG', 40, True]\n```\n\n![python-list](/seed-contents/projects-images/gfg-begi-efe73cfe28b6.webp)\n\nRelated Posts:\n\n- Python List Guide\n- Python List Quiz\n\nRecommended DSA Problems:\n\n- Print Alternates in List\n- Search in a List\n- Largest Element\n- Reverse List\n- Check for Sorted List\n\n### 2. Searching Algorithms\n\nSearching algorithms are used to locate a specific element within a data structure, such as an array, list, or tree. They are used for efficiently retrieving information in large datasets.\n```python\nimport bisect  \na = [2, 4, 6, 8, 10]\n\n# Linear search using 'in'\nprint(6 in a)       \n\n# Linear search using 'count'\nprint(a.count(7) > 0)   \n\n# Binary search using bisect\npos = bisect.bisect_left(a, 8)\nprint(\"Found at index:\", pos)\n```\n\n` [/GFGTABS]\n**Output**\n```python\nTrue\nFalse\nFound at index: 3\n```\n\nRelated Posts:\n\n- Searching Algorithms Guide\n- Quiz on Searching\n\nRecommended DSA Problems:\n\n- Second Largest in an Array\n- First Repeating Element\n- Count Zeros in Sorted Binary Array\n- Floor in a Sorted Array\n- Maximum in Bitonic Array\n\n### 3. Sorting Algorithms"
       },
       "examples": [
         {
-          "exampleId": "ex-beginner-projects-03-1",
-          "title": "Canonical 3. Intermediate Engineering Patterns Implementation",
-          "explanation": "Step-by-step walk-through of the standard pattern.",
-          "code": "// 3. Intermediate Engineering Patterns Pattern Template\nfunction solvePattern() {\n  // 1. Initialize pointers & state\n  // 2. Traverse structure invariant\n  // 3. Return verified result\n  return true;\n}"
+          "exampleId": "ex-top-beginner-projects-03-01-1",
+          "title": "Creating a Finger Counter Using Computer Vision and  (Example 1)",
+          "explanation": "Applied beginner-projects implementation for 3. Intermediate Engineering Patterns.",
+          "code": "from google.colab.output import eval_js\nfrom IPython.display import display, Javascript\nimport cv2\nimport numpy as np\nimport PIL.Image\nimport io\nimport base64\nfrom google.colab.patches import cv2_imshow\nimport mediapipe as mp\nfrom cvzone.HandTrackingModule import HandDetector"
+        },
+        {
+          "exampleId": "ex-top-beginner-projects-03-01-2",
+          "title": "Creating a Finger Counter Using Computer Vision and  (Example 2)",
+          "explanation": "Applied beginner-projects implementation for 3. Intermediate Engineering Patterns.",
+          "code": "mp_hands = mp.solutions.hands\nmp_draw = mp.solutions.drawing_utils\nhands = mp_hands.Hands(static_image_mode=True, max_num_hands=2, min_detection_confidence=0.3"
         }
       ],
       "practiceProblems": [
@@ -67,7 +73,97 @@
       "skillTracking": {
         "key": "BEGINNER-PROJECTS.3-INTERMEDIATE-ENGINEERING-PATTERNS",
         "competency": "core"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-beginner-projects-03-01-p1",
+          "title": "Creating a Finger Counter Using Computer Vision and OpenCv in Python",
+          "content": "## Creating a Finger Counter Using Computer Vision and OpenCv in Python\n\nIn this article we are going to create a finger counter using Computer Vision and OpenCv. This is a simple project that can be applied in various fields such as gesture recognition, human-computer interaction and educational tools. By the end of this article you will have a working Python application that detects the number of fingers shown in front of the camera.\n\n## Implementation of Finger Counter Using OpenCv in Python\n\nWe will follow a step-by-step approach to capture images, detect hands using Mediapipe and count the number of raised fingers.\n\n### 1. Importing Required Libraries\n\nWe will be using OpenCv, numpy, PIL, IO, base64, eval js and mediapipe for this.\n```python\nfrom google.colab.output import eval_js\nfrom IPython.display import display, Javascript\nimport cv2\nimport numpy as np\nimport PIL.Image\nimport io\nimport base64\nfrom google.colab.patches import cv2_imshow\nimport mediapipe as mp\nfrom cvzone.HandTrackingModule import HandDetector\n```\n\n` [/GFGTABS]",
+          "checkpoint": {
+            "checkpointId": "cp-top-beginner-projects-03-01-1",
+            "title": "Concept Check: 3. Intermediate Engineering Patterns",
+            "question": "What is the output of this code?\n\n```js\nconst generator = function* () {\n  yield 1;\n  yield 2;\n  yield 3;\n};\n\nconst gen = generator();\nconsole.log(gen.next().value);\nconsole.log(gen.next().value);\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "`1` and `2`"
+              },
+              {
+                "id": "B",
+                "text": "`1` and `1`"
+              },
+              {
+                "id": "C",
+                "text": "`[1, 2, 3]` and `[1, 2, 3]`"
+              },
+              {
+                "id": "D",
+                "text": "`undefined` and `undefined`"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Correct answer: `1` and `2`"
+          }
+        },
+        {
+          "pageId": "top-beginner-projects-03-01-p2",
+          "title": "2. Initializing Mediapipe Hand Detector",
+          "content": "### 2. Initializing Mediapipe Hand Detector\n\nTo begin using MediaPipe for detecting and tracking hands, you need to create a Hand model. The model can process frames from your webcam to detect hand landmarks.\n\n- **`**mp.solutions.hands**`**`:` Loads the hand tracking model.\n- **`**mp_draw:**`** Helps visualize hand landmarks.\n- **`**hands = mp_hands.Hands(...):**`**` loads hand model`\n- **`**static_image_mode=True**`**`:` Treats the input as a static image.\n- **`**max_num_hands=2:**`** Detects up to 2 hands.\n- **`**min_detection_confidence=0.3:**`**Sets a low detection confidence threshold.\n```python\nmp_hands = mp.solutions.hands\nmp_draw = mp.solutions.drawing_utils\nhands = mp_hands.Hands(static_image_mode=True, max_num_hands=2, min_detection_confidence=0.3\n```\n\n` [/GFGTABS]",
+          "checkpoint": {
+            "checkpointId": "cp-top-beginner-projects-03-01-2",
+            "title": "Concept Check: 3. Intermediate Engineering Patterns",
+            "question": "The following program has a problem. What is it?\n\n```js\nvar a;\nvar b = (a = 3) ? true : false;\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "The condition in the ternary is using the assignment operator."
+              },
+              {
+                "id": "B",
+                "text": "You can't define a variable without initializing it."
+              },
+              {
+                "id": "C",
+                "text": "You can't use a ternary in the right-hand side of an assignment operator."
+              },
+              {
+                "id": "D",
+                "text": "The code is using the deprecated var keyword."
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Correct answer: The condition in the ternary is using the assignment operator."
+          }
+        },
+        {
+          "pageId": "top-beginner-projects-03-01-p3",
+          "title": "3. Capturing an Image from the Webcam",
+          "content": "### 3. Capturing an Image from the Webcam\n\nHere we opens a webcam video feed and captures a single frame and converts it into a Base64-encoded JPEG using javascript.\n```python\njs = Javascript('''\n    async function captureImage() {\n        const video = document.createElement('video');\n        document.body.appendChild(video);\n        const stream = await navigator.mediaDevices.getUserMedia({video: true});\n        video.srcObject = stream;\n        await new Promise((resolve) => video.onloadedmetadata = resolve);\n        video.play();\n        \n        const canvas = document.createElement('canvas');\n        canvas.width = video.videoWidth;\n        canvas.height = video.videoHeight;\n        canvas.getContext('2d').drawImage(video, 0, 0);\n        \n        stream.getTracks().forEach(track => track.stop());\n        video.remove();\n        \n        return canvas.toDataURL('image/jpeg');\n    }\n''')\n```\n\n` [/GFGTABS]"
+        },
+        {
+          "pageId": "top-beginner-projects-03-01-p4",
+          "title": "4. Converting Captured Image for Processing",
+          "content": "### 4. Converting Captured Image for Processing\n\nHere we will convert captured image into a NumPy array.\n\n- **`**display(js)**`**: Displays JavaScript code in a notebook for browser interaction.\n- **`**data = eval_js(\"captureImage()\")**`**: Executes JavaScript function `captureImage()` to capture the image and return the data to Python.\n- **`**_, encoded = data.split(',', 1)**`**: Splits the data string into metadata and base64-encoded image.\n- **`**image_bytes = base64.b64decode(encoded)**`**: Decodes the base64 string into raw image bytes.\n- **`**image = PIL.Image.open(io.BytesIO(image_bytes))**`**: Converts the raw bytes into an image object.\n- **`**return np.array(image)**`**: Converts the image object into a NumPy array and returns it.\n```python\ndef capture_frame():\n    display(js)  \n    data = eval_js(\"captureImage()\") \n    _, encoded = data.split(',', 1)\n    image_bytes = base64.b64decode(encoded) \n    image = PIL.Image.open(io.BytesIO(image_bytes)) \n    return np.array(image)\n```\n\n` [/GFGTABS]\n\n### 5. Function to Count Fingers and Thumb\n\nHere we will counts the number of raised fingers based on hand landmarks.\n\n---\n\n## DSA with Python - Data Structures and Algorithms\n\nThis tutorial is a beginner-friendly guide for learning data structures and algorithms using Python. In this article, we will discuss the in-built data structures such as lists, tuples, dictionaries, etc. and some user-defined data structures such as linked lists, trees, graphs, etc.\n\n### 1. List\n\nList is a built-in dynamic array which can store elements of different data types. It is an ordered collection of item, that is elements are stored in the same order as they were inserted into the list. List stores references to the objects (elements) rather than storing the actual data itself.\n```python\na = [10, 20, \"GfG\", 40, True]\nprint(a)\n```\n\n` [/GFGTABS]\n**Output**\n```python\n[10, 20, 'GfG', 40, True]\n```\n\n![python-list](/seed-contents/projects-images/gfg-begi-efe73cfe28b6.webp)\n\nRelated Posts:\n\n- Python List Guide\n- Python List Quiz\n\nRecommended DSA Problems:\n\n- Print Alternates in List\n- Search in a List\n- Largest Element\n- Reverse List\n- Check for Sorted List\n\n### 2. Searching Algorithms\n\nSearching algorithms are used to locate a specific element within a data structure, such as an array, list, or tree. They are used for efficiently retrieving information in large datasets.\n```python\nimport bisect  \na = [2, 4, 6, 8, 10]\n\n# Linear search using 'in'\nprint(6 in a)       \n\n# Linear search using 'count'\nprint(a.count(7) > 0)   \n\n# Binary search using bisect\npos = bisect.bisect_left(a, 8)\nprint(\"Found at index:\", pos)\n```\n\n` [/GFGTABS]\n**Output**\n```python\nTrue\nFalse\nFound at index: 3\n```\n\nRelated Posts:\n\n- Searching Algorithms Guide\n- Quiz on Searching\n\nRecommended DSA Problems:\n\n- Second Largest in an Array\n- First Repeating Element\n- Count Zeros in Sorted Binary Array\n- Floor in a Sorted Array\n- Maximum in Bitonic Array\n\n### 3. Sorting Algorithms\n\nSorting algorithms are used to arrange the elements of a data structure, such as an array, list, or tree, in a particular order, typically in ascending or descending order. These algorithms are used for organizing data, which enables more efficient searching, merging, and other operations.\n```python\nnums = [5, 3, 8, 1]\n\n# In-place sort\nnums.sort()\nprint(nums)       \n\n# New sorted list (descending)\nprint(sorted(nums, reverse=True))  \n```\n\n` [/GFGTABS]\n**Output**\n```python\n[1, 3, 5, 8]\n[8, 5, 3, 1]\n```\n\nRelated Posts:\n\n- Sorting Algorithms Guide\n- Quiz on Sorting\n\nRecommended DSA Problems:\n\n- Check for Sorted Array\n- Segregate 0s and 1s\n- Wave Array\n- Merge Two Sorted Arrays\n- Intersection of Two Sorted Arrays\n\n### 4. String"
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-beginner-projects-03-01-1",
+          "language": "python",
+          "label": "Python",
+          "title": "Creating a Finger Counter Using Computer Vision and  (Example 1)",
+          "code": "from google.colab.output import eval_js\nfrom IPython.display import display, Javascript\nimport cv2\nimport numpy as np\nimport PIL.Image\nimport io\nimport base64\nfrom google.colab.patches import cv2_imshow\nimport mediapipe as mp\nfrom cvzone.HandTrackingModule import HandDetector"
+        },
+        {
+          "exampleId": "ex-top-beginner-projects-03-01-2",
+          "language": "python",
+          "label": "Python",
+          "title": "Creating a Finger Counter Using Computer Vision and  (Example 2)",
+          "code": "mp_hands = mp.solutions.hands\nmp_draw = mp.solutions.drawing_utils\nhands = mp_hands.Hands(static_image_mode=True, max_num_hands=2, min_detection_confidence=0.3"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +171,314 @@
     "title": "3. Intermediate Engineering Patterns Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: System Architecture & Stack Design MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-begin-03-q1",
+          "question": "What is the output of this code?\n\n```js\nconst generator = function* () {\n  yield 1;\n  yield 2;\n  yield 3;\n};\n\nconst gen = generator();\nconsole.log(gen.next().value);\nconsole.log(gen.next().value);\n```",
+          "options": [
+            "`1` and `2`",
+            "`1` and `1`",
+            "`[1, 2, 3]` and `[1, 2, 3]`",
+            "`undefined` and `undefined`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `1` and `2`",
+          "tags": [
+            "beginner-projects"
+          ]
+        },
+        {
+          "questionId": "msa-begin-03-q2",
+          "question": "The following program has a problem. What is it?\n\n```js\nvar a;\nvar b = (a = 3) ? true : false;\n```",
+          "options": [
+            "The condition in the ternary is using the assignment operator.",
+            "You can't define a variable without initializing it.",
+            "You can't use a ternary in the right-hand side of an assignment operator.",
+            "The code is using the deprecated var keyword."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: The condition in the ternary is using the assignment operator.",
+          "tags": [
+            "beginner-projects"
+          ]
+        },
+        {
+          "questionId": "msa-begin-03-q3",
+          "question": "Which concept does this code illustrate?\n\n```js\nfunction makeAdder(x) {\n  return function (y) {\n    return x + y;\n  };\n}\n\nvar addFive = makeAdder(5);\nconsole.log(addFive(3));\n```",
+          "options": [
+            "overloading",
+            "closure",
+            "currying",
+            "overriding"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: currying",
+          "tags": [
+            "beginner-projects"
+          ]
+        },
+        {
+          "questionId": "msa-begin-03-q4",
+          "question": "What is the output of this code?\n\n```js\nlet x = 6 + 3 + '3';\nconsole.log(x);\n```",
+          "options": [
+            "93",
+            "12",
+            "66",
+            "633"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: 93",
+          "tags": [
+            "beginner-projects"
+          ]
+        },
+        {
+          "questionId": "msa-begin-03-q5",
+          "question": "What value is assigned to total after this code executes?\n\n```javascript\nfunction sum(num1, num2 = 2, num3 = 3) {\n  return num1 + num2 + num3;\n}\nlet values = [1, 5];\nlet total = sum(4, ...values);\n```",
+          "options": [
+            "10",
+            "6",
+            "7",
+            "8"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: 10",
+          "tags": [
+            "beginner-projects"
+          ]
+        },
+        {
+          "questionId": "msa-begin-03-q6",
+          "question": "What will this code output?\n\n```js\nconst promise1 = Promise.resolve(3);\nconst promise2 = new Promise((resolve) => setTimeout(() => resolve('foo'), 1000));\nconst promise3 = Promise.resolve(42);\n\nPromise.all([promise1, promise2, promise3]).then((values) => {\n  console.log(values);\n});\n```",
+          "options": [
+            "`[3, 'foo', 42]` immediately",
+            "`[3, 'foo', 42]` after 1 second",
+            "`['foo', 3, 42]` after 1 second",
+            "The promises will execute in random order"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `[3, 'foo', 42]` after 1 second",
+          "tags": [
+            "beginner-projects"
+          ]
+        },
+        {
+          "questionId": "msa-begin-03-q7",
+          "question": "What is the output of this code?\n\n```js\nconst numbers = [1, 2, 3, 4, 5];\nconst doubled = numbers.map((num) => num * 2);\nconsole.log(numbers);\nconsole.log(doubled);\n```",
+          "options": [
+            "`[1, 2, 3, 4, 5]` and `[2, 4, 6, 8, 10]`",
+            "`[2, 4, 6, 8, 10]` and `[2, 4, 6, 8, 10]`",
+            "`[1, 2, 3, 4, 5]` and `[1, 2, 3, 4, 5]`",
+            "`undefined` and `[2, 4, 6, 8, 10]`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `[1, 2, 3, 4, 5]` and `[2, 4, 6, 8, 10]`",
+          "tags": [
+            "beginner-projects"
+          ]
+        },
+        {
+          "questionId": "msa-begin-03-q8",
+          "question": "What is the output of this code?\n\n```js\nconst set = new Set([1, 2, 2, 3, 3, 4]);\nconsole.log(set.size);\nconsole.log([...set]);\n```",
+          "options": [
+            "`6` and `[1, 2, 2, 3, 3, 4]`",
+            "`4` and `[1, 2, 3, 4]`",
+            "`4` and `{1, 2, 3, 4}`",
+            "`6` and `[1, 2, 3, 4]`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `4` and `[1, 2, 3, 4]`",
+          "tags": [
+            "beginner-projects"
+          ]
+        },
+        {
+          "questionId": "msa-begin-03-q9",
+          "question": "What will this code output?\n\n```js\nconst obj1 = { a: 1, b: 2 };\nconst obj2 = { b: 3, c: 4 };\nconst merged = { ...obj1, ...obj2 };\nconsole.log(merged);\n```",
+          "options": [
+            "`{ a: 1, b: 2, c: 4 }`",
+            "`{ a: 1, b: 3, c: 4 }`",
+            "`{ a: 1, b: 2, b: 3, c: 4 }`",
+            "`Error: duplicate property 'b'`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `{ a: 1, b: 3, c: 4 }`",
+          "tags": [
+            "beginner-projects"
+          ]
+        },
+        {
+          "questionId": "msa-begin-03-q10",
+          "question": "What will this code output?\n\n```js\nconst arr = [1, 2, 3];\narr.length = 5;\nconsole.log(arr);\nconsole.log(arr[4]);\n```",
+          "options": [
+            "`[1, 2, 3, undefined, undefined]` and `undefined`",
+            "`[1, 2, 3, <2 empty items>]` and `undefined`",
+            "`[1, 2, 3, null, null]` and `null`",
+            "`Error: Cannot set length`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `[1, 2, 3, <2 empty items>]` and `undefined`",
+          "tags": [
+            "beginner-projects"
+          ]
+        },
+        {
+          "questionId": "msa-begin-03-q11",
+          "question": "What is the output of this code?\n\n```js\nconst func = (a = 5, b = a * 2) => a + b;\nconsole.log(func());\nconsole.log(func(3));\n```",
+          "options": [
+            "`15` and `9`",
+            "`15` and `9`",
+            "`15` and `15`",
+            "`NaN` and `NaN`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `15` and `9`",
+          "tags": [
+            "beginner-projects"
+          ]
+        },
+        {
+          "questionId": "msa-begin-03-q12",
+          "question": "What is the output of this code?\n\n```js\nconst arr = [1, 2, 3, 4, 5];\nconst [first, , third, ...rest] = arr;\nconsole.log(first, third, rest);\n```",
+          "options": [
+            "`1 3 [4, 5]`",
+            "`1 2 [3, 4, 5]`",
+            "`1 3 [2, 4, 5]`",
+            "`1 undefined [4, 5]`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `1 3 [4, 5]`",
+          "tags": [
+            "beginner-projects"
+          ]
+        },
+        {
+          "questionId": "msa-begin-03-q13",
+          "question": "What will this code output?\n\n```js\nconst obj = { a: 1 };\nObject.freeze(obj);\nobj.a = 2;\nobj.b = 3;\nconsole.log(obj);\n```",
+          "options": [
+            "`{ a: 2, b: 3 }`",
+            "`{ a: 1 }`",
+            "`{ a: 2 }`",
+            "`Error: Cannot modify frozen object`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `{ a: 1 }`",
+          "tags": [
+            "beginner-projects"
+          ]
+        },
+        {
+          "questionId": "msa-begin-03-q14",
+          "question": "What is the output of this code?\n\n```js\nconst arr = [1, 2, 3, 4, 5];\nconst result = arr.reduceRight((acc, curr) => acc + curr, 0);\nconsole.log(result);\n```",
+          "options": [
+            "`5`",
+            "`15`",
+            "`[5, 4, 3, 2, 1]`",
+            "`0`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `15`",
+          "tags": [
+            "beginner-projects"
+          ]
+        },
+        {
+          "questionId": "msa-begin-03-q15",
+          "question": "Which operator returns true if the two compared values are not equal?",
+          "options": [
+            "`<>`",
+            "`~`",
+            "`==!`",
+            "`!==`"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: `!==`",
+          "tags": [
+            "beginner-projects"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Project Implementation & Architecture Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "prj-begin-m03-c1",
+          "questionId": "prj-begin-m03-c1",
+          "title": "Beginner Projects: 3. Intermediate Engineering Patterns Core Service",
+          "difficulty": "Easy",
+          "description": "Build the primary working module for **python password generator random cryptography** (`3. Intermediate Engineering Patterns`), structuring clean interfaces, input validation, and error responses.",
+          "problemStatement": "Build the primary working module for **python password generator random cryptography** (`3. Intermediate Engineering Patterns`), structuring clean interfaces, input validation, and error responses.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "import json\nfrom pathlib import Path\n\nDB = Path('tasks.json')\n\ndef add_task(title: str) -> list:\n    tasks = json.loads(DB.read_text()) if DB.exists() else []\n    tasks.append({'id': len(tasks) + 1, 'title': title, 'done': False})\n    DB.write_text(json.dumps(tasks, indent=2))\n    return tasks\n\nif __name__ == '__main__':\n    print(add_task('Build CLI Project'))",
+          "sampleTestCases": [
+            {
+              "input": "action=create",
+              "output": "status=ok",
+              "explanation": "Verified CLI Task Tracker with JSON Persistence behavior for Beginner Projects."
+            }
+          ]
+        },
+        {
+          "problemId": "prj-begin-m03-c2",
+          "questionId": "prj-begin-m03-c2",
+          "title": "Beginner Projects: State, Persistence & Edge Cases",
+          "difficulty": "Medium",
+          "description": "Implement persistent state updates, validation rules, or failure recovery for `python password generator random cryptography` under malformed inputs and retries.",
+          "problemStatement": "Implement persistent state updates, validation rules, or failure recovery for `python password generator random cryptography` under malformed inputs and retries.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "import json\nfrom pathlib import Path\n\nDB = Path('tasks.json')\n\ndef add_task(title: str) -> list:\n    tasks = json.loads(DB.read_text()) if DB.exists() else []\n    tasks.append({'id': len(tasks) + 1, 'title': title, 'done': False})\n    DB.write_text(json.dumps(tasks, indent=2))\n    return tasks\n\nif __name__ == '__main__':\n    print(add_task('Build CLI Project'))",
+          "sampleTestCases": [
+            {
+              "input": "retry=2",
+              "output": "idempotent=true",
+              "explanation": "Verified CLI Task Tracker with JSON Persistence behavior for Beginner Projects."
+            }
+          ]
+        },
+        {
+          "problemId": "prj-begin-m03-c3",
+          "questionId": "prj-begin-m03-c3",
+          "title": "Beginner Projects: End-to-End Integration & Scale",
+          "difficulty": "Medium",
+          "description": "Add performance tuning, caching/rate-limiting, or deployment readiness checks to **3. Intermediate Engineering Patterns** meeting production SLA expectations.",
+          "problemStatement": "Add performance tuning, caching/rate-limiting, or deployment readiness checks to **3. Intermediate Engineering Patterns** meeting production SLA expectations.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "import json\nfrom pathlib import Path\n\nDB = Path('tasks.json')\n\ndef add_task(title: str) -> list:\n    tasks = json.loads(DB.read_text()) if DB.exists() else []\n    tasks.append({'id': len(tasks) + 1, 'title': title, 'done': False})\n    DB.write_text(json.dumps(tasks, indent=2))\n    return tasks\n\nif __name__ == '__main__':\n    print(add_task('Build CLI Project'))",
+          "sampleTestCases": [
+            {
+              "input": "load=burst",
+              "output": "p95_ms<120",
+              "explanation": "Verified CLI Task Tracker with JSON Persistence behavior for Beginner Projects."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

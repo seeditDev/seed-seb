@@ -10,8 +10,91 @@
       "description": "Study concepts and solve targeted engineering problems for Django project-2.",
       "mode": "PRACTICE",
       "readingTimeMinutes": 45,
-      "pages": [],
-      "codeExamples": [],
+      "pages": [
+        {
+          "pageId": "t01-django-project-2-p1",
+          "title": "API Permissions - Django REST Framework",
+          "content": "## API Permissions - Django REST Framework\n\nAccess control is essential in any API, granting unauthorized access to risky operations or restricted data can introduce major vulnerabilities. In DRF(Django REST Framework), permissions determine whether a request is allowed or denied, based on authentication and predefined access rules.\n\n### When a request arrives:\n\n- Authentication runs first, identifying the user.\n- Then permissions are checked; if any fail, the view code does not execute.\n\n## Common Built-in Permission Classes\n\nDRF provides several built-in permission classes that cover typical access control scenarios.\n\n| Permission Class | Description |\n| --- | --- |\n| AllowAny | Grants unrestricted access, regardless of authentication. |\n| IsAuthenticated | Only authenticated users may access the view. |\n| IsAdminUser | Only users with is_staff=True may access. |\n| IsAuthenticatedOrReadOnly | Unauthenticated users get safe (read) access; authenticated users get full access. |\n| DjangoModelPermissions | Access determined by model-level add, change, delete permissions for logged-in users. |\n| DjangoModelPermissionsOrAnonReadOnly | Similar to above, but allows read-only access to anonymous users |\n| DjangoObjectPermissions | Provides per-object permission checks; used when individual model instances have custom permission rules |\n\n## AllowAny\n\nThe AllowAny permission class grants unrestricted access to any user, whether authenticated or not. By default, DRF uses this permission if no other permission class is specified, meaning all incoming requests are allowed.\n\nTo make this explicit, add the following in settings.py:\n\n> REST_FRAMEWORK = {\n> 'DEFAULT_PERMISSION_CLASSES': [\n> 'rest_framework.permissions.AllowAny',\n> ]\n> }\n\nThis permission can also be applied on a per-view basis, depending on whether the implementation uses class-based or function-based views.\n\nExample: Class-Based View\n```python\nfrom rest_framework.permissions import AllowAny\nfrom rest_framework.response import Response\nfrom rest_framework.views import APIView\n\nclass ClassBasedView(APIView):\n    permission_classes = [AllowAny]\n\n    def get(self, request, format=None):\n        content = {'status': 'request was permitted'}\n        return Response(content)\n```\n\n` [/GFGTABS]\n\nExample: Function-Based View\n```python\nfrom rest_framework.decorators import api_view, permission_classes\nfrom rest_framework.permissions import AllowAny\nfrom rest_framework.response import Response\n\n@api_view(['GET'])\n@permission_classes([AllowAny])\ndef function_view(request, format=None):\n    content = {'status': 'request was permitted'}\n    return Response(content)\n```\n\n` [/GFGTABS]\n\nThis permission is typically used for public endpoints, such as open API documentation, health checks, or signup endpoints where access restrictions are not required.",
+          "checkpoint": {
+            "checkpointId": "cp-t01-django-project-2-1",
+            "title": "Concept Check: Django project-2",
+            "question": "To add a new app to an existing Django project, you must edit the **_ section of the _** file.",
+            "options": [
+              {
+                "id": "A",
+                "text": "ALLOWED_HOSTS; settings.py"
+              },
+              {
+                "id": "B",
+                "text": "APPS; manage.py"
+              },
+              {
+                "id": "C",
+                "text": "INSTALLED_APPS; settings.py"
+              },
+              {
+                "id": "D",
+                "text": "TEMPLATES; urls.py"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: INSTALLED_APPS; settings.py"
+          }
+        },
+        {
+          "pageId": "t01-django-project-2-p2",
+          "title": "IsAuthenticated",
+          "content": "## IsAuthenticated\n\nThe IsAuthenticated permission class denies access to unauthenticated users, allowing API operations only for registered users. This ensures that sensitive endpoints are protected and accessible exclusively to authenticated users. The permission can be applied on a per-view basis.\n\nFor example, in a RESTful web service with RobotDetail and RobotList views:\n```python\nfrom rest_framework.permissions import IsAuthenticated\nfrom rest_framework import generics\nfrom .models import Robot\nfrom .serializers import RobotSerializer\n\nclass RobotDetail(generics.RetrieveUpdateDestroyAPIView):\n    permission_classes = [IsAuthenticated]\n    queryset = Robot.objects.all()\n    serializer_class = RobotSerializer\n    name = 'robot-detail'\n\nclass RobotList(generics.ListCreateAPIView):\n    permission_classes = [IsAuthenticated]\n    queryset = Robot.objects.all()\n    serializer_class = RobotSerializer\n    name = 'robot-list'\n```\n\n` [/GFGTABS]\n\nTesting the permission: Attempting to retrieve robots without credentials:\n\n> http :8000/robot/\n\nOutput: Access denied (unauthenticated requests are rejected).\n\nCreating a new user via Django's interactive shell enables authenticated access. Using credentials:\n\n> http -a \"sonu\":\"sn@pswrd\" :8000/robot/\n\nOutput: Access granted, returning robot details.\n\n---\n\n## Django Create Project\n\n## Django Create Project\n\n    Share\n\n## My First Project\n\nOnce you have come up with a suitable name for your Django project, like mine: `my_tennis_club`, navigate to where in the file system you want to store the code (in the virtual environment), I will navigate to the `myworld` folder, and run this command in the command prompt:\n```python\ndjango-admin startproject my_tennis_club\n```\n\nDjango creates a `my_tennis_club` folder on my computer, with this content:\n```python\nmy_tennis_club\n\n    manage.py\n\n    my_tennis_club/\n\n        __init__.py\n\n        asgi.py\n\n        settings.py\n\n        urls.py\n\n        wsgi.py\n```\n\nThese are all files and folders with a specific meaning, you will learn about some of them later in this tutorial, but for now, it is more important to know that this is the location of your project, and that you can start building applications in it.",
+          "checkpoint": {
+            "checkpointId": "cp-t01-django-project-2-2",
+            "title": "Concept Check: Django project-2",
+            "question": "Which Django class-based view would you use to create a simple create, read, update, and delete (CRUD) interface for a model?",
+            "options": [
+              {
+                "id": "A",
+                "text": "`TemplateView`"
+              },
+              {
+                "id": "B",
+                "text": "`FormView`"
+              },
+              {
+                "id": "C",
+                "text": "`ModelFormView`"
+              },
+              {
+                "id": "D",
+                "text": "`DetailView`"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: `ModelFormView`"
+          }
+        },
+        {
+          "pageId": "t01-django-project-2-p3",
+          "title": "Run the Django Project",
+          "content": "## Run the Django Project\n\nNow that you have a Django project, you can run it, and see what it looks like in a browser.\n\nNavigate to the `/my_tennis_club` folder and execute this command in the command prompt:\n```python\npython manage.py runserver\n```\n\nWhich will produce this result:\n```python\nWatching for file changes with StatReloader\n\nPerforming system checks...\n\nSystem check identified no issues (0 silenced).\n\nYou have 18 unapplied migration(s). Your project may not work properly until you apply the migrations for app(s): admin, auth, contenttypes, sessions.\n\nRun 'python manage.py migrate' to apply them.\n\nMarch 19, 2025 - 14:19:38\n\nDjango version 5.1.7, using settings 'my_tennis_club.settings'\n\nStarting development server at http://127.0.0.1:8000/\n\nQuit the server with CTRL-BREAK.\n```\n\nOpen a new browser window and type `127.0.0.1:8000` in the address bar.\n\nThe result:\n\n![Diagram](/seed-contents/web-images/w3-django-bbc70fa2b1d1.png)\n\n## What's Next?\n\nWe have a Django project!\n\nThe next step is to make an app in your project.\n\nYou cannot have a web page created with Django without an app."
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-t01-django-project-2-1",
+          "language": "python",
+          "label": "Python",
+          "title": "API Permissions - Django REST Framework (Example 1)",
+          "code": "from rest_framework.permissions import AllowAny\nfrom rest_framework.response import Response\nfrom rest_framework.views import APIView\n\nclass ClassBasedView(APIView):\n    permission_classes = [AllowAny]\n\n    def get(self, request, format=None):\n        content = {'status': 'request was permitted'}\n        return Response(content)"
+        },
+        {
+          "exampleId": "ex-t01-django-project-2-2",
+          "language": "python",
+          "label": "Python",
+          "title": "API Permissions - Django REST Framework (Example 2)",
+          "code": "from rest_framework.decorators import api_view, permission_classes\nfrom rest_framework.permissions import AllowAny\nfrom rest_framework.response import Response\n\n@api_view(['GET'])\n@permission_classes([AllowAny])\ndef function_view(request, format=None):\n    content = {'status': 'request was permitted'}\n    return Response(content)"
+        }
+      ],
       "practiceProblems": [
         {
           "problemId": "DJPRO22",
@@ -540,7 +623,434 @@
         }
       ],
       "_sourceFile": "django.json",
-      "_moduleTitle": "Capstone project-2"
+      "_moduleTitle": "Capstone project-2",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "API Permissions - Django REST Framework Access control is essential in any API, granting unauthorized access to risky operations or restricted data can introduce major vulnerabilities. In DRF(Django REST Framework), perm...",
+        "content": "## API Permissions - Django REST Framework\n\nAccess control is essential in any API, granting unauthorized access to risky operations or restricted data can introduce major vulnerabilities. In DRF(Django REST Framework), permissions determine whether a request is allowed or denied, based on authentication and predefined access rules.\n\n### When a request arrives:\n\n- Authentication runs first, identifying the user.\n- Then permissions are checked; if any fail, the view code does not execute.\n\n## Common Built-in Permission Classes\n\nDRF provides several built-in permission classes that cover typical access control scenarios.\n\n| Permission Class | Description |\n| --- | --- |\n| AllowAny | Grants unrestricted access, regardless of authentication. |\n| IsAuthenticated | Only authenticated users may access the view. |\n| IsAdminUser | Only users with is_staff=True may access. |\n| IsAuthenticatedOrReadOnly | Unauthenticated users get safe (read) access; authenticated users get full access. |\n| DjangoModelPermissions | Access determined by model-level add, change, delete permissions for logged-in users. |\n| DjangoModelPermissionsOrAnonReadOnly | Similar to above, but allows read-only access to anonymous users |\n| DjangoObjectPermissions | Provides per-object permission checks; used when individual model instances have custom permission rules |\n\n## AllowAny\n\nThe AllowAny permission class grants unrestricted access to any user, whether authenticated or not. By default, DRF uses this permission if no other permission class is specified, meaning all incoming requests are allowed.\n\nTo make this explicit, add the following in settings.py:\n\n> REST_FRAMEWORK = {\n> 'DEFAULT_PERMISSION_CLASSES': [\n> 'rest_framework.permissions.AllowAny',\n> ]\n> }\n\nThis permission can also be applied on a per-view basis, depending on whether the implementation uses class-based or function-based views.\n\nExample: Class-Based View\n```python\nfrom rest_framework.permissions import AllowAny\nfrom rest_framework.response import Response\nfrom rest_framework.views import APIView\n\nclass ClassBasedView(APIView):\n    permission_classes = [AllowAny]\n\n    def get(self, request, format=None):\n        content = {'status': 'request was permitted'}\n        return Response(content)\n```\n\n` [/GFGTABS]\n\nExample: Function-Based View\n```python\nfrom rest_framework.decorators import api_view, permission_classes\nfrom rest_framework.permissions import AllowAny\nfrom rest_framework.response import Response\n\n@api_view(['GET'])\n@permission_classes([AllowAny])\ndef function_view(request, format=None):\n    content = {'status': 'request was permitted'}\n    return Response(content)\n```\n\n` [/GFGTABS]\n\nThis permission is typically used for public endpoints, such as open API documentation, health checks, or signup endpoints where access restrictions are not required.\n\n---\n\n## IsAuthenticated\n\nThe IsAuthenticated permission class denies access to unauthenticated users, allowing API operations only for registered users. This ensures that sensitive endpoints are protected and accessible exclusively to authenticated users. The permission can be applied on a per-view basis.\n\nFor example, in a RESTful web service with RobotDetail and RobotList views:\n```python\nfrom rest_framework.permissions import IsAuthenticated\nfrom rest_framework import generics\nfrom .models import Robot\nfrom .serializers import RobotSerializer\n\nclass RobotDetail(generics.RetrieveUpdateDestroyAPIView):\n    permission_classes = [IsAuthenticated]\n    queryset = Robot.objects.all()\n    serializer_class = RobotSerializer\n    name = 'robot-detail'\n\nclass RobotList(generics.ListCreateAPIView):\n    permission_classes = [IsAuthenticated]\n    queryset = Robot.objects.all()\n    serializer_class = RobotSerializer\n    name = 'robot-list'\n```\n\n` [/GFGTABS]\n\nTesting the permission: Attempting to retrieve robots without credentials:\n\n> http :8000/robot/\n\nOutput: Access denied (unauthenticated requests are rejected).\n\nCreating a new user via Django's interactive shell enables authenticated access. Using credentials:\n\n> http -a \"sonu\":\"sn@pswrd\" :8000/robot/\n\nOutput: Access granted, returning robot details.\n\n---\n\n## Django Create Project\n\n## Django Create Project\n\n    Share\n\n## My First Project\n\nOnce you have come up with a suitable name for your Django project, like mine: `my_tennis_club`, navigate to where in the file system you want to store the code (in the virtual environment), I will navigate to the `myworld` folder, and run this command in the command prompt:\n```python\ndjango-admin startproject my_tennis_club\n```\n\nDjango creates a `my_tennis_club` folder on my computer, with this content:\n```python\nmy_tennis_club\n\n    manage.py\n\n    my_tennis_club/\n\n        __init__.py\n\n        asgi.py\n\n        settings.py\n\n        urls.py\n\n        wsgi.py\n```\n\nThese are all files and folders with a specific meaning, you will learn about some of them later in this tutorial, but for now, it is more important to know that this is the location of your project, and that you can start building applications in it.\n\n---\n\n## Run the Django Project\n\nNow that you have a Django project, you can run it, and see what it looks like in a browser.\n\nNavigate to the `/my_tennis_club` folder and execute this command in the command prompt:\n```python\npython manage.py runserver\n```\n\nWhich will produce this result:"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m08-capstone-project-2",
+    "title": "Module Assessment: Capstone project-2",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Web Architecture MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-django-08-q1",
+          "question": "How can you use Django REST Framework to implement pagination in your API responses?",
+          "options": [
+            "Use the `LimitOffsetPagination` or `PageNumberPagination` classes.",
+            "Implement a custom pagination class and apply it to the ViewSet or view.",
+            "Set the `pagination_class` attribute on the ViewSet or view.",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-08-q2",
+          "question": "How do you create a new Django project?",
+          "options": [
+            "django new project_name",
+            "django startproject project_name",
+            "django create project_name",
+            "django init project_name"
+          ],
+          "correctAnswer": 1,
+          "explanation": "To create a new Django project, use the command django-admin startproject project_name.",
+          "tags": [
+            "django-quiz"
+          ]
+        },
+        {
+          "questionId": "msa-django-08-q3",
+          "question": "To cache your entire site for an application in Django, you add all except which of these settings?",
+          "options": [
+            "django.middleware.common.CommonMiddleware",
+            "django.middleware.cache.UpdateCacheMiddleware",
+            "django.middleware.cache.FetchFromCacheMiddleware",
+            "django.middleware.cache.AcceleratedCacheMiddleware **Reference:** Django comes with a robust cache system that lets you save dynamic pages, so they don't have to be computed for each request. For convenience, Django offers cache with different granularity — from entire website to pages to part of pages to DB query results to any objects in memory. "
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: django.middleware.cache.AcceleratedCacheMiddleware **Reference:** Django comes with a robust cache system that lets you save dynamic pages, so they don't have to be computed for each request. For convenience, Django offers cache with different granularity — from entire website to pages to part of pages to DB query results to any objects in memory. ",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-08-q4",
+          "question": "In which programming language is Django written?",
+          "options": [
+            "C++",
+            "Java",
+            "Python",
+            "Ruby"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: Python",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-08-q5",
+          "question": "How do you determine at startup time if a piece of middleware should be used?",
+          "options": [
+            "Raise MiddlewareNotUsed in the **init** function of your middleware.",
+            "Implement the not_used method in your middleware class.",
+            "List the middleware beneath an entry of django.middleware.IgnoredMiddleware.",
+            "Write code to remove the middleware from the settings in [app]/**init**.py."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: Raise MiddlewareNotUsed in the **init** function of your middleware.",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-08-q6",
+          "question": "How do you turn off Django's automatic HTML escaping for part of a web page?",
+          "options": [
+            "Place that section between paragraph tags containing the autoescape=off switch.",
+            "Wrap that section between { percentage mark autoescape off percentage mark} and {percentage mark endautoescape percentage mark} tags.",
+            "Wrap that section between {percentage mark autoescapeoff percentage mark} and {percentage mark endautoescapeoff percentage mark} tags.",
+            "You don't need to do anything—autoescaping is off by default."
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Wrap that section between { percentage mark autoescape off percentage mark} and {percentage mark endautoescape percentage mark} tags.",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-08-q7",
+          "question": "What is the correct way to begin a class called \"Rainbow\" in Python?",
+          "options": [
+            "Rainbow {}",
+            "export Rainbow:",
+            "class Rainbow:",
+            "def Rainbow:"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: class Rainbow:",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-08-q8",
+          "question": "What is the typical order of an HTTP request/response cycle in Django?",
+          "options": [
+            "URL > view > template",
+            "form > model > view",
+            "template > view > model",
+            "URL > template > view > model"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: URL > view > template",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-08-q9",
+          "question": "Why are QuerySets considered \"lazy\"?",
+          "options": [
+            "The results of a QuerySet are not ordered.",
+            "QuerySets do not create any database activity until they are evaluated.",
+            "QuerySets do not load objects into memory until they are needed.",
+            "Using QuerySets, you cannot execute more complex queries."
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: QuerySets do not create any database activity until they are evaluated.",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-08-q10",
+          "question": "Django supplies sensible default values for settings. In which Python module can you find these settings?",
+          "options": [
+            "`django.utils.default_settings.py`",
+            "`django.utils.global_settings.py`",
+            "`django.conf.default_settings.py`",
+            "`django.conf.global_settings.py`"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: `django.conf.global_settings.py`",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-08-q11",
+          "question": "Which variable name is best according to PEP 8 guidelines?",
+          "options": [
+            "numFingers",
+            "number-of-Fingers",
+            "number_of_fingers",
+            "finger_num"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: number_of_fingers",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-08-q12",
+          "question": "Which will show the currently installed version?",
+          "options": [
+            "print (django.version)",
+            "import django django.getVersion()",
+            "import django django.get_version()",
+            "python -c django --version"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: import django django.get_version()",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-08-q13",
+          "question": "When to use the Django sites framework?",
+          "options": [
+            "if your single installation powers more than one site",
+            "if you need to serve static as well as dynamic content",
+            "if you want your app have a fully qualified domain name",
+            "if you are expecting more than 10.000 users"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: if your single installation powers more than one site",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-08-q14",
+          "question": "Which command would you use to apply a migration?",
+          "options": [
+            "makemigration",
+            "update_db",
+            "applymigration",
+            "migrate"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: migrate",
+          "tags": [
+            "django"
+          ]
+        },
+        {
+          "questionId": "msa-django-08-q15",
+          "question": "How should the code end?\n\n```python\n{ percentage if spark >= 50 percentage }\nLots of spark\n{percentage elif spark == 42 percentage}\n```",
+          "options": [
+            "{ percentage else percentage}",
+            "{percentage endif percentage}",
+            "Nothing needed",
+            "{percentage end percentage}"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: {percentage endif percentage}",
+          "tags": [
+            "django"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Implementation Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "DJPRO22",
+          "questionId": "DJPRO22",
+          "title": "Project 2- COMMENT SYSTEM",
+          "difficulty": "Medium",
+          "description": "Practice nested Django comment relationships.",
+          "problemStatement": "Process `ADD:id:body` or `ADD:id:body:parent_id` commands. Count created comments and track the maximum number of direct replies attached to one parent. `COUNT` asks for both values; `MAX` asks only for the maximum direct-reply count.",
+          "constraints": [
+            "1 <= N <= 50",
+            "IDs are unique integers."
+          ],
+          "inputFormat": "N followed by N comment/query commands.",
+          "outputFormat": "Requested comment-tree summary.",
+          "sampleTestCases": [
+            {
+              "input": "5 ADD:1:hello ADD:2:reply:1 ADD:3:reply2:1 ADD:4:reply:2 COUNT MAX",
+              "output": "COUNT:4 MAX_REPLIES:0",
+              "explanation": "Example input demonstrating the rule."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void) {\n int n;\n scanf(\"%d\", &n);\n printf(\"%d\\n\", n);\n return 0;\n}",
+            "C++": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n long long n; cin >> n;\n cout << n << \"\\n\";\n return 0;\n}",
+            "Java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n public static void main(String[] args) throws Exception {\n Scanner sc = new Scanner(System.in);\n if (sc.hasNextLong()) System.out.println(sc.nextLong());\n }\n}",
+            "Python3": "import sys\n\ndef solve():\n data = sys.stdin.read().strip().split()\n if data:\n print(data[0])\n\nif __name__ == \"__main__\":\n solve()",
+            "JavaScript": "const fs = require(\"fs\");\nconst data = fs.readFileSync(0, \"utf8\").trim().split(/\\s+/);\nif (data.length && data[0]) console.log(data[0]);",
+            "Go": "package main\nimport (\"fmt\"; \"bufio\"; \"os\")\nfunc main() {\n in := bufio.NewReader(os.Stdin)\n var n int\n if _, err := fmt.Fscan(in, &n); err == nil { fmt.Println(n) }\n}",
+            "Rust": "use std::io::{self, Read};\nfn main() {\n let mut s = String::new(); io::stdin().read_to_string(&mut s).unwrap();\n if let Some(x) = s.split_whitespace().next() { println!(\"{}\", x); }\n}",
+            "C#": "using System;\nclass Program {\n static void Main() {\n string s = Console.ReadLine() ?? \"\";\n if (!string.IsNullOrWhiteSpace(s)) Console.WriteLine(s.Split()[0]);\n }\n}",
+            "SQL": "-- Console-style SQL practice starter\n-- Read the problem statement and write the required query.\nSELECT 1;"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "5 ADD:1:hello ADD:2:reply:1 ADD:3:reply2:1 ADD:4:reply:2 COUNT MAX",
+              "output": "COUNT:4 MAX_REPLIES:0",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            },
+            {
+              "input": "3 ADD:1:a ADD:2:b:1 COUNT",
+              "output": "COUNT:2 MAX_REPLIES:0",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            },
+            {
+              "input": "4 ADD:1:a ADD:2:b:1 ADD:3:c:1 MAX ADD:4:d:3",
+              "output": "0",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            },
+            {
+              "input": "2 ADD:1:root ADD:2:child:1",
+              "output": "2",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            },
+            {
+              "input": "1 ADD:1:root",
+              "output": "1",
+              "explanation": "Apply the stated Django-focused rule to the supplied input."
+            }
+          ]
+        },
+        {
+          "problemId": "DJPRO201",
+          "questionId": "DJPRO201",
+          "title": "Task-1 Basic Project & Static Pages",
+          "difficulty": "Medium",
+          "description": "Practice comment voting and score updates.",
+          "problemStatement": "Each `VOTE:id:+1` increases a comment score by 1; `VOTE:id:-1` decreases it by 1. A `SCORE:id` query prints that score.",
+          "constraints": [
+            "1 <= N <= 50"
+          ],
+          "inputFormat": "N followed by commands, including a SCORE query.",
+          "outputFormat": "Final score.",
+          "sampleTestCases": [
+            {
+              "input": "4 ADD:1 VOTE:1:+1 VOTE:1:+1 SCORE:1",
+              "output": "2",
+              "explanation": "Example input demonstrating the rule."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void) {\n int n;\n scanf(\"%d\", &n);\n printf(\"%d\\n\", n);\n return 0;\n}",
+            "C++": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n long long n; cin >> n;\n cout << n << \"\\n\";\n return 0;\n}",
+            "Java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n public static void main(String[] args) throws Exception {\n Scanner sc = new Scanner(System.in);\n if (sc.hasNextLong()) System.out.println(sc.nextLong());\n }\n}",
+            "Python3": "import sys\n\ndef solve():\n data = sys.stdin.read().strip().split()\n if data:\n print(data[0])\n\nif __name__ == \"__main__\":\n solve()",
+            "JavaScript": "const fs = require(\"fs\");\nconst data = fs.readFileSync(0, \"utf8\").trim().split(/\\s+/);\nif (data.length && data[0]) console.log(data[0]);",
+            "Go": "package main\nimport (\"fmt\"; \"bufio\"; \"os\")\nfunc main() {\n in := bufio.NewReader(os.Stdin)\n var n int\n if _, err := fmt.Fscan(in, &n); err == nil { fmt.Println(n) }\n}",
+            "Rust": "use std::io::{self, Read};\nfn main() {\n let mut s = String::new(); io::stdin().read_to_string(&mut s).unwrap();\n if let Some(x) = s.split_whitespace().next() { println!(\"{}\", x); }\n}",
+            "C#": "using System;\nclass Program {\n static void Main() {\n string s = Console.ReadLine() ?? \"\";\n if (!string.IsNullOrWhiteSpace(s)) Console.WriteLine(s.Split()[0]);\n }\n}",
+            "SQL": "-- Console-style SQL practice starter\n-- Read the problem statement and write the required query.\nSELECT 1;"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "4 ADD:1 VOTE:1:+1 VOTE:1:+1 SCORE:1",
+              "output": "2",
+              "explanation": "Apply each vote in order, then report the requested score."
+            },
+            {
+              "input": "5 ADD:1 VOTE:1:+1 VOTE:1:-1 VOTE:1:+1 SCORE:1",
+              "output": "1",
+              "explanation": "Apply each vote in order, then report the requested score."
+            },
+            {
+              "input": "3 ADD:1 SCORE:1 NOOP",
+              "output": "0",
+              "explanation": "Apply each vote in order, then report the requested score."
+            },
+            {
+              "input": "5 ADD:1 ADD:2 VOTE:2:+1 VOTE:2:-1 SCORE:2",
+              "output": "0",
+              "explanation": "Apply each vote in order, then report the requested score."
+            },
+            {
+              "input": "4 ADD:1 VOTE:1:-1 SCORE:1 NOOP",
+              "output": "-1",
+              "explanation": "Apply each vote in order, then report the requested score."
+            }
+          ]
+        },
+        {
+          "problemId": "DJPRO202",
+          "questionId": "DJPRO202",
+          "title": "Task-2 User Authentication & Top-Level Comments",
+          "difficulty": "Medium",
+          "description": "Practice comment voting and score updates.",
+          "problemStatement": "Each `VOTE:id:+1` increases a comment score by 1; `VOTE:id:-1` decreases it by 1. A `SCORE:id` query prints that score.",
+          "constraints": [
+            "1 <= N <= 50"
+          ],
+          "inputFormat": "N followed by commands, including a SCORE query.",
+          "outputFormat": "Final score.",
+          "sampleTestCases": [
+            {
+              "input": "4 ADD:1 VOTE:1:+1 VOTE:1:+1 SCORE:1",
+              "output": "2",
+              "explanation": "Example input demonstrating the rule."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void) {\n int n;\n scanf(\"%d\", &n);\n printf(\"%d\\n\", n);\n return 0;\n}",
+            "C++": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n long long n; cin >> n;\n cout << n << \"\\n\";\n return 0;\n}",
+            "Java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n public static void main(String[] args) throws Exception {\n Scanner sc = new Scanner(System.in);\n if (sc.hasNextLong()) System.out.println(sc.nextLong());\n }\n}",
+            "Python3": "import sys\n\ndef solve():\n data = sys.stdin.read().strip().split()\n if data:\n print(data[0])\n\nif __name__ == \"__main__\":\n solve()",
+            "JavaScript": "const fs = require(\"fs\");\nconst data = fs.readFileSync(0, \"utf8\").trim().split(/\\s+/);\nif (data.length && data[0]) console.log(data[0]);",
+            "Go": "package main\nimport (\"fmt\"; \"bufio\"; \"os\")\nfunc main() {\n in := bufio.NewReader(os.Stdin)\n var n int\n if _, err := fmt.Fscan(in, &n); err == nil { fmt.Println(n) }\n}",
+            "Rust": "use std::io::{self, Read};\nfn main() {\n let mut s = String::new(); io::stdin().read_to_string(&mut s).unwrap();\n if let Some(x) = s.split_whitespace().next() { println!(\"{}\", x); }\n}",
+            "C#": "using System;\nclass Program {\n static void Main() {\n string s = Console.ReadLine() ?? \"\";\n if (!string.IsNullOrWhiteSpace(s)) Console.WriteLine(s.Split()[0]);\n }\n}",
+            "SQL": "-- Console-style SQL practice starter\n-- Read the problem statement and write the required query.\nSELECT 1;"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "4 ADD:1 VOTE:1:+1 VOTE:1:+1 SCORE:1",
+              "output": "2",
+              "explanation": "Apply each vote in order, then report the requested score."
+            },
+            {
+              "input": "5 ADD:1 VOTE:1:+1 VOTE:1:-1 VOTE:1:+1 SCORE:1",
+              "output": "1",
+              "explanation": "Apply each vote in order, then report the requested score."
+            },
+            {
+              "input": "3 ADD:1 SCORE:1 NOOP",
+              "output": "0",
+              "explanation": "Apply each vote in order, then report the requested score."
+            },
+            {
+              "input": "5 ADD:1 ADD:2 VOTE:2:+1 VOTE:2:-1 SCORE:2",
+              "output": "0",
+              "explanation": "Apply each vote in order, then report the requested score."
+            },
+            {
+              "input": "4 ADD:1 VOTE:1:-1 SCORE:1 NOOP",
+              "output": "-1",
+              "explanation": "Apply each vote in order, then report the requested score."
+            }
+          ]
+        }
+      ]
+    }
+  }
 }

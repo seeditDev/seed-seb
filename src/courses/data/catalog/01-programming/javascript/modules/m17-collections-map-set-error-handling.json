@@ -1,0 +1,691 @@
+{
+  "moduleId": "m17-collections-map-set-error-handling",
+  "title": "Collections (Map, Set) & Exception Handling",
+  "description": "Keyed collections (Map, Set, WeakMap, WeakSet), custom Error subclasses, try/catch/finally flow, and async error propagation (JavaScript.info & MDN).",
+  "estimatedHours": 3.5,
+  "topics": [
+    {
+      "topicId": "t01-js-map-set-collections",
+      "title": "Map, Set & Weak Collections (MDN Keyed Collections)",
+      "description": "Master Map, Set & Weak Collections (MDN Keyed Collections) using official JavaScript tutorials, reference docs, and interactive checkpoints.",
+      "mode": "TEXT",
+      "readingTimeMinutes": 32,
+      "pages": [
+        {
+          "pageId": "m17-collections-map-set-error-handling-t01-js-map-set-collections-p1",
+          "title": "Keyed collections (Mdn)",
+          "content": "## Keyed collections (Mdn)\n\n## Keyed collections\n\n-  Previous\n-  Next\n\nThis chapter introduces collections of data which are indexed by a key; `Map` and `Set` objects contain elements which are iterable in the order of insertion.\n\n## Maps\n\n### Map object\n\nA `Map` object is a key/value map that can iterate its elements in insertion order.\n\nThe following code shows some basic operations with a `Map`. See also the `Map` reference page for more examples and the complete API. You can use a `for...of` loop to return an array of `[key, value]` for each iteration. js\n```javascript\nconst sayings = new Map();\nsayings.set(\"dog\", \"woof\");\nsayings.set(\"cat\", \"meow\");\nsayings.set(\"elephant\", \"toot\");\nsayings.size; // 3\nsayings.get(\"dog\"); // woof\nsayings.get(\"fox\"); // undefined\nsayings.has(\"bird\"); // false\nsayings.delete(\"dog\");\nsayings.has(\"dog\"); // false\n\nfor (const [key, value] of sayings) {\n  console.log(`${key} goes ${value}`);\n}\n// \"cat goes meow\"\n// \"elephant goes toot\"\n\nsayings.clear();\nsayings.size; // 0\n```",
+          "checkpoint": {
+            "checkpointId": "cp-m17-collections-map-set-error-handling-t01-js-map-set-collections-1",
+            "title": "Concept Check: Map, Set & Weak Collections (MDN Keyed Collections)",
+            "question": "What is one difference between collections created with Map and collections created with Object?",
+            "options": [
+              {
+                "id": "A",
+                "text": "You can iterate over values in a Map in their insertion order."
+              },
+              {
+                "id": "B",
+                "text": "You can count the records in a Map with a single method call."
+              },
+              {
+                "id": "C",
+                "text": "Keys in Maps can be strings."
+              },
+              {
+                "id": "D",
+                "text": "You can access values in a Map without iterating over the whole collection."
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "`Map.prototype.size returns the number of elements in a Map, whereas Object does not have a built-in method to return its size.`"
+          }
+        },
+        {
+          "pageId": "m17-collections-map-set-error-handling-t01-js-map-set-collections-p2",
+          "title": "Object and Map compared",
+          "content": "### Object and Map compared\n\nTraditionally, objects have been used to map strings to values. Objects allow you to set keys to values, retrieve those values, delete keys, and detect whether something is stored at a key. `Map` objects, however, have a few more advantages that make them better maps.\n\n- The keys of an `Object` are strings or symbols, whereas they can be of any value for a `Map`.\n- You can get the `size` of a `Map` easily, while you have to manually keep track of size for an `Object`.\n- The iteration of maps is in insertion order of the elements.\n- An `Object` has a prototype, so there are default keys in the map. (This can be bypassed using `map = Object.create(null)`.)\n\nThese three tips can help you to decide whether to use a `Map` or an `Object`:\n\n- Use maps over objects when keys are unknown until run time, especially if the keys come from external input.\n- Maps support keys and values of any type and do not require keys to be serializable to strings or symbols.\n- Use objects when the shape is known ahead of time and all keys are expressible as strings.",
+          "checkpoint": {
+            "checkpointId": "cp-m17-collections-map-set-error-handling-t01-js-map-set-collections-2",
+            "title": "Concept Check: Map, Set & Weak Collections (MDN Keyed Collections)",
+            "question": "What is the difference between the `map()` and the `forEach()` methods on the Array prototype?",
+            "options": [
+              {
+                "id": "A",
+                "text": "There is no difference."
+              },
+              {
+                "id": "B",
+                "text": "The `forEach()` method returns a single output value, whereas the `map()` method performs operation on each value in the array."
+              },
+              {
+                "id": "C",
+                "text": "The map() method returns a new array with a transformation applied on each item in the original array, whereas the `forEach()` method iterates through an array with no return value."
+              },
+              {
+                "id": "D",
+                "text": "The `forEach()` method returns a new array with a transformation applied on each item in the original array, whereas the `map()` method iterates through an array with no return value. 1. [Reference map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map) 2. [Reference Differences between forEach and for loop](https"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: The map() method returns a new array with a transformation applied on each item in the original array, whereas the `forEach()` method iterates through an array with no return value."
+          }
+        },
+        {
+          "pageId": "m17-collections-map-set-error-handling-t01-js-map-set-collections-p3",
+          "title": "WeakMap object",
+          "content": "### WeakMap object\n\nA `WeakMap` is a collection of key/value pairs whose keys must be objects or non-registered symbols, with values of any arbitrary JavaScript type, and which does not create strong references to its keys. That is, an object's presence as a key in a `WeakMap` does not prevent the object from being garbage collected. Once an object used as a key has been collected, its corresponding values in any `WeakMap` become candidates for garbage collection as well — as long as they aren't strongly referred to elsewhere. The only primitive type that can be used as a `WeakMap` key is symbol — more specifically, non-registered symbols — because non-registered symbols are guaranteed to be unique and cannot be re-created.\n\nThe `WeakMap` API is essentially the same as the `Map` API. However, a `WeakMap` doesn't allow observing the liveness of its keys, which is why it doesn't allow enumeration. So there is no method to obtain a list of the keys in a `WeakMap`. If there were, the list would depend on the state of garbage collection, introducing non-determinism.\n\nFor more information and example code, see also \"Why WeakMap?\" on the `WeakMap` reference page.\n\nOne use case of `WeakMap` objects is to store private data for an object, or to hide implementation details. In the following example, the private data and methods belong inside the object and are stored in the `privates` object, which is a `WeakMap`. Everything exposed on the instance and prototype is public; everything else is inaccessible from the outside world because `privates` is not exported from the module. js\n\n*Source: [Keyed collections](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Keyed_collections)*\n\n---"
+        },
+        {
+          "pageId": "m17-collections-map-set-error-handling-t01-js-map-set-collections-p4",
+          "title": "Map and Set (Javascript Info)",
+          "content": "## Map and Set (Javascript Info)\n\nTill now, we’ve learned about the following complex data structures:\n\n- Objects are used for storing keyed collections.\n- Arrays are used for storing ordered collections.\n\nBut that’s not enough for real life. That’s why `Map` and `Set` also exist.\n\n## Map\n\nMap is a collection of keyed data items, just like an `Object`. But the main difference is that `Map` allows keys of any type.\n\nMethods and properties are:\n\n- `new Map()` – creates the map.\n- `map.set(key, value)` – stores the value by the key.\n- `map.get(key)` – returns the value by the key, `undefined` if `key` doesn’t exist in map.\n- `map.has(key)` – returns `true` if the `key` exists, `false` otherwise.\n- `map.delete(key)` – removes the element (the key/value pair) by the key.\n- `map.clear()` – removes everything from the map.\n- `map.size` – returns the current element count.\n\nFor instance:\n```javascript\nlet map = new Map();\n\nmap.set('1', 'str1');   // a string key\nmap.set(1, 'num1');     // a numeric key\nmap.set(true, 'bool1'); // a boolean key\n\n// remember the regular Object? it would convert keys to string\n// Map keeps the type, so these two are different:\nalert( map.get(1)   ); // 'num1'\nalert( map.get('1') ); // 'str1'\n\nalert( map.size ); // 3\n```\n\nAs we can see, unlike objects, keys are not converted to strings. Any type of key is possible.  `map[key]` isn’t the right way to use a `Map`\n\nAlthough `map[key]` also works, e.g. we can set `map[key] = 2`, this is treating `map` as a plain JavaScript object, so it implies all corresponding limitations (only string/symbol keys and so on).\n\nSo we should use `map` methods: `set`, `get` and so on.\n\n**Map can also use objects as keys.**\n\nFor instance:\n```javascript\nlet john = { name: \"John\" };\n\n// for every user, let's store their visits count\nlet visitsCountMap = new Map();\n\n// john is the key for the map\nvisitsCountMap.set(john, 123);\n\nalert( visitsCountMap.get(john) ); // 123\n```\n\nUsing objects as keys is one of the most notable and important `Map` features. The same does not count for `Object`. String as a key in `Object` is fine, but we can’t use another `Object` as a key in `Object`.\n\nLet’s try:\n```javascript\nlet john = { name: \"John\" };\nlet ben = { name: \"Ben\" };\n\nlet visitsCountObj = {}; // try to use an object\n\nvisitsCountObj[ben] = 234; // try to use ben object as the key\nvisitsCountObj[john] = 123; // try to use john object as the key, ben object will get replaced\n\n// That's what got written!\nalert( visitsCountObj[\"[object Object]\"] ); // 123\n```\n\nAs `visitsCountObj` is an object, it converts all `Object` keys, such as `john` and `ben` above, to same string `\"[object Object]\"`. Definitely not what we want.  How `Map` compares keys\n\nTo test keys for equivalence, `Map` uses the algorithm SameValueZero. It is roughly the same as strict equality `===`, but the difference is that `NaN` is considered equal to `NaN`. So `NaN` can be used as the key as well.\n\nThis algorithm can’t be changed or customized.   Chaining\n\nEvery `map.set` call returns the map itself, so we can “chain” the calls:\n```javascript\nmap.set('1', 'str1')\n  .set(1, 'num1')\n  .set(true, 'bool1');\n```\n\n## Iteration over Map\n\nFor looping over a `map`, there are 3 methods:\n\n- `map.keys()` – returns an iterable for keys,\n- `map.values()` – returns an iterable for values,\n- `map.entries()` – returns an iterable for entries `[key, value]`, it’s used by default in `for..of`.\n\nFor instance:\n\n*Source: [Map and Set](https://javascript.info/map-set)*\n\n---\n\n### Interactive Practice & Visualization\n- Trace memory frames and pointers/variables step-by-step using [Python Tutor / Interactive Visualizer](https://pythontutor.com/javascript.html)."
+        }
+      ],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Authoritative JavaScript tutorial and reference notes for Map, Set & Weak Collections (MDN Keyed Collections).",
+        "content": "## Keyed collections (Mdn)\n\n## Keyed collections\n\n-  Previous\n-  Next\n\nThis chapter introduces collections of data which are indexed by a key; `Map` and `Set` objects contain elements which are iterable in the order of insertion.\n\n## Maps\n\n### Map object\n\nA `Map` object is a key/value map that can iterate its elements in insertion order.\n\nThe following code shows some basic operations with a `Map`. See also the `Map` reference page for more examples and the complete API. You can use a `for...of` loop to return an array of `[key, value]` for each iteration. js\n```javascript\nconst sayings = new Map();\nsayings.set(\"dog\", \"woof\");\nsayings.set(\"cat\", \"meow\");\nsayings.set(\"elephant\", \"toot\");\nsayings.size; // 3\nsayings.get(\"dog\"); // woof\nsayings.get(\"fox\"); // undefined\nsayings.has(\"bird\"); // false\nsayings.delete(\"dog\");\nsayings.has(\"dog\"); // false\n\nfor (const [key, value] of sayings) {\n  console.log(`${key} goes ${value}`);\n}\n// \"cat goes meow\"\n// \"elephant goes toot\"\n\nsayings.clear();\nsayings.size; // 0\n```\n\n---\n\n### Object and Map compared\n\nTraditionally, objects have been used to map strings to values. Objects allow you to set keys to values, retrieve those values, delete keys, and detect whether something is stored at a key. `Map` objects, however, have a few more advantages that make them better maps.\n\n- The keys of an `Object` are strings or symbols, whereas they can be of any value for a `Map`.\n- You can get the `size` of a `Map` easily, while you have to manually keep track of size for an `Object`.\n- The iteration of maps is in insertion order of the elements.\n- An `Object` has a prototype, so there are default keys in the map. (This can be bypassed using `map = Object.create(null)`.)\n\nThese three tips can help you to decide whether to use a `Map` or an `Object`:\n\n- Use maps over objects when keys are unknown until run time, especially if the keys come from external input.\n- Maps support keys and values of any type and do not require keys to be serializable to strings or symbols.\n- Use objects when the shape is known ahead of time and all keys are expressible as strings.\n\n---\n\n### WeakMap object\n\nA `WeakMap` is a collection of key/value pairs whose keys must be objects or non-registered symbols, with values of any arbitrary JavaScript type, and which does not create strong references to its keys. That is, an object's presence as a key in a `WeakMap` does not prevent the object from being garbage collected. Once an object used as a key has been collected, its corresponding values in any `WeakMap` become candidates for garbage collection as well — as long as they aren't strongly referred to elsewhere. The only primitive type that can be used as a `WeakMap` key is symbol — more specifically, non-registered symbols — because non-registered symbols are guaranteed to be unique and cannot be re-created.\n\nThe `WeakMap` API is essentially the same as the `Map` API. However, a `WeakMap` doesn't allow observing the liveness of its keys, which is why it doesn't allow enumeration. So there is no method to obtain a list of the keys in a `WeakMap`. If there were, the list would depend on the state of garbage collection, introducing non-determinism.\n\nFor more information and example code, see also \"Why WeakMap?\" on the `WeakMap` reference page.\n\nOne use case of `WeakMap` objects is to store private data for an object, or to hide implementation details. In the following example, the private data and methods belong inside the object and are stored in the `privates` object, which is a `WeakMap`. Everything exposed on the instance and prototype is public; everything else is inaccessible from the outside world because `privates` is not exported from the module. js\n\n*Source: [Keyed collections](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Keyed_collections)*\n\n---\n\n---\n\n## Map and Set (Javascript Info)\n\nTill now, we’ve learned about the following complex data structures:\n\n- Objects are used for storing keyed collections.\n- Arrays are used for storing ordered collections.\n\nBut that’s not enough for real life. That’s why `Map` and `Set` also exist.\n\n## Map\n\nMap is a collection of keyed data items, just like an `Object`. But the main difference is that `Map` allows keys of any type.\n\nMethods and properties are:\n\n- `new Map()` – creates the map.\n- `map.set(key, value)` – stores the value by the key.\n- `map.get(key)` – returns the value by the key, `undefined` if `key` doesn’t exist in map.\n- `map.has(key)` – returns `true` if the `key` exists, `false` otherwise.\n- `map.delete(key)` – removes the element (the key/value pair) by the key.\n- `map.clear()` – removes everything from the map.\n- `map.size` – returns the current element count.\n\nFor instance:\n```javascript\nlet map = new Map();\n\nmap.set('1', 'str1');   // a string key\nmap.set(1, 'num1');     // a numeric key\nmap.set(true, 'bool1'); // a boolean key\n\n// remember the regular Object? it would convert keys to string\n// Map keeps the type, so these two are different:\nalert( map.get(1)   ); // 'num1'\nalert( map.get('1') ); // 'str1'\n\nalert( map.size ); // 3\n```\n\nAs we can see, unlike objects, keys are not converted to strings. Any type of key is possible.  `map[key]` isn’t the right way to use a `Map`\n\nAlthough `map[key]` also works, e.g. we can set `map[key] = 2`, this is treating `map` as a plain JavaScript object, so it implies all corresponding limitations (only string/symbol keys and so on).\n\nSo we should use `map` methods: `set`, `get` and so on.\n\n**Map can also use objects as keys.**\n\nFor instance:\n```javascript\nlet john = { name: \"John\" };\n\n// for every user, let's store their visits count\nlet visitsCountMap = new Map();\n\n// john is the key for the map\nvisitsCountMap.set(john, 123);\n\nalert( visitsCountMap.get(john) ); // 123\n```"
+      },
+      "codeExamples": [
+        {
+          "exampleId": "ex-m17-collections-map-set-error-handling-t01-js-map-set-collections-1",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Keyed collections (Example 1)",
+          "code": "const sayings = new Map();\nsayings.set(\"dog\", \"woof\");\nsayings.set(\"cat\", \"meow\");\nsayings.set(\"elephant\", \"toot\");\nsayings.size; // 3\nsayings.get(\"dog\"); // woof\nsayings.get(\"fox\"); // undefined\nsayings.has(\"bird\"); // false\nsayings.delete(\"dog\");\nsayings.has(\"dog\"); // false\n\nfor (const [key, value] of sayings) {\n  console.log(`${key} goes ${value}`);\n}\n// \"cat goes meow\"\n// \"elephant goes toot\"\n\nsayings.clear();\nsayings.size; // 0"
+        },
+        {
+          "exampleId": "ex-m17-collections-map-set-error-handling-t01-js-map-set-collections-2",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Keyed collections (Example 2)",
+          "code": "const privates = new WeakMap();\n\nexport default function Public() {\n  const me = {\n    // Private data goes here\n  };\n  privates.set(this, me);\n}\n\nPublic.prototype.method = function () {\n  const me = privates.get(this);\n  // Do stuff with private data in `me`\n  // …\n};"
+        }
+      ],
+      "practiceProblems": [
+        {
+          "problemId": "kh-javascript-m17-collecti-p1",
+          "questionId": "kh-javascript-m17-collecti-p1",
+          "title": "JavaScript: Map, Set & Weak Collections (MDN Key Core Implementation",
+          "difficulty": "Easy",
+          "description": "Implement a clean JavaScript routine solving **Map, Set & Weak Collections (MDN Keyed Collections)**, validating inputs and avoiding boundary errors.",
+          "problemStatement": "Implement a clean JavaScript routine solving **Map, Set & Weak Collections (MDN Keyed Collections)**, validating inputs and avoiding boundary errors.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "const scores = new Map([['Alice', 92], ['Bob', 87]]);\nfor (const [name, score] of scores) {\n  console.log(`${name}: ${score}`);\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified JavaScript solution for Map, Set & Weak Collections (MDN Keyed Collections)."
+            }
+          ]
+        }
+      ],
+      "_moduleTitle": "Collections (Map, Set) & Exception Handling"
+    },
+    {
+      "topicId": "t02-js-error-handling",
+      "title": "try...catch...finally & Custom Error Classes",
+      "description": "Master try...catch...finally & Custom Error Classes using official JavaScript tutorials, reference docs, and interactive checkpoints.",
+      "mode": "TEXT",
+      "readingTimeMinutes": 32,
+      "pages": [
+        {
+          "pageId": "m17-collections-map-set-error-handling-t02-js-error-handling-p1",
+          "title": "Error handling, \"try...catch\" (Javascript Info)",
+          "content": "## Error handling, \"try...catch\" (Javascript Info)\n\nNo matter how great we are at programming, sometimes our scripts have errors. They may occur because of our mistakes, an unexpected user input, an erroneous server response, and for a thousand other reasons.\n\nUsually, a script “dies” (immediately stops) in case of an error, printing it to console.\n\nBut there’s a syntax construct `try...catch` that allows us to “catch” errors so the script can, instead of dying, do something more reasonable.",
+          "checkpoint": {
+            "checkpointId": "cp-m17-collections-map-set-error-handling-t02-js-error-handling-1",
+            "title": "Concept Check: try...catch...finally & Custom Error Classes",
+            "question": "What will this async/await code output?\n\n```js\nasync function fetchData() {\n  try {\n    const data = await Promise.resolve('Success!');\n    console.log(data);\n  } catch (error) {\n    console.log('Error:', error);\n  }\n}\n\nfetchData();\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "`Success!`"
+              },
+              {
+                "id": "B",
+                "text": "`Error: Success!`"
+              },
+              {
+                "id": "C",
+                "text": "`undefined`"
+              },
+              {
+                "id": "D",
+                "text": "`Promise { <pending> }`"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Correct answer: `Success!`"
+          }
+        },
+        {
+          "pageId": "m17-collections-map-set-error-handling-t02-js-error-handling-p2",
+          "title": "The “try…catch” syntax",
+          "content": "## The “try…catch” syntax\n\nThe `try...catch` construct has two main blocks: `try`, and then `catch`:\n```javascript\ntry {\n\n  // code...\n\n} catch (err) {\n\n  // error handling\n\n}\n```\n\nIt works like this:\n\n1. First, the code in `try {...}` is executed.\n2. If there were no errors, then `catch (err)` is ignored: the execution reaches the end of `try` and goes on, skipping `catch`.\n3. If an error occurs, then the `try` execution is stopped, and control flows to the beginning of `catch (err)`. The `err` variable (we can use any name for it) will contain an error object with details about what happened.\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-ff4f6c6c4999.svg)\n\nSo, an error inside the `try {...}` block does not kill the script – we have a chance to handle it in `catch`.\n\nLet’s look at some examples.\n\n-\n\nAn errorless example: shows `alert` `(1)` and `(2)`:\n```javascript\ntry {\n\n  alert('Start of try runs');  // (1) <--\n\n  // ...no errors here\n\n  alert('End of try runs');   // (2) <--\n\n} catch (err) {\n\n  alert('Catch is ignored, because there are no errors'); // (3)\n\n}\n```\n\n-\n\nAn example with an error: shows `(1)` and `(3)`:\n```javascript\ntry {\n\n  alert('Start of try runs');  // (1) <--\n\n  lalala; // error, variable is not defined!\n\n  alert('End of try (never reached)');  // (2)\n\n} catch (err) {\n\n  alert(`Error has occurred!`); // (3) <--\n\n}\n```\n\n  `try...catch` only works for runtime errors\n\nFor `try...catch` to work, the code must be runnable. In other words, it should be valid JavaScript.\n\nIt won’t work if the code is syntactically wrong, for instance it has unmatched curly braces:\n```javascript\ntry {\n  {{{{{{{{{{{{\n} catch (err) {\n  alert(\"The engine can't understand this code, it's invalid\");\n}\n```\n\nThe JavaScript engine first reads the code, and then runs it. The errors that occur on the reading phase are called “parse-time” errors and are unrecoverable (from inside that code). That’s because the engine can’t understand the code.\n\nSo, `try...catch` can only handle errors that occur in valid code. Such errors are called “runtime errors” or, sometimes, “exceptions”.   `try...catch` works synchronously\n\nIf an exception happens in “scheduled” code, like in `setTimeout`, then `try...catch` won’t catch it:\n```javascript\ntry {\n  setTimeout(function() {\n    noSuchVariable; // script will die here\n  }, 1000);\n} catch (err) {\n  alert( \"won't work\" );\n}\n```\n\nThat’s because the function itself is executed later, when the engine has already left the `try...catch` construct.\n\nTo catch an exception inside a scheduled function, `try...catch` must be inside that function:\n```javascript\nsetTimeout(function() {\n  try {\n    noSuchVariable; // try...catch handles the error!\n  } catch {\n    alert( \"error is caught here!\" );\n  }\n}, 1000);\n```",
+          "checkpoint": {
+            "checkpointId": "cp-m17-collections-map-set-error-handling-t02-js-error-handling-2",
+            "title": "Concept Check: try...catch...finally & Custom Error Classes",
+            "question": "What is the output of this code?\n\n```js\nconst promise = Promise.reject('Error occurred');\npromise\n  .then((result) => console.log('Success:', result))\n  .catch((error) => console.log('Caught:', error))\n  .finally(() => console.log('Finally executed'));\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "`Success: Error occurred` and `Finally executed`"
+              },
+              {
+                "id": "B",
+                "text": "`Caught: Error occurred` and `Finally executed`"
+              },
+              {
+                "id": "C",
+                "text": "`Finally executed` only"
+              },
+              {
+                "id": "D",
+                "text": "`Error: Error occurred`"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: `Caught: Error occurred` and `Finally executed`"
+          }
+        },
+        {
+          "pageId": "m17-collections-map-set-error-handling-t02-js-error-handling-p3",
+          "title": "Error object",
+          "content": "## Error object\n\nWhen an error occurs, JavaScript generates an object containing the details about it. The object is then passed as an argument to `catch`:\n```javascript\ntry {\n  // ...\n} catch (err) { // <-- the \"error object\", could use another word instead of err\n  // ...\n}\n```\n\nFor all built-in errors, the error object has two main properties:  `name` Error name. For instance, for an undefined variable that’s `\"ReferenceError\"`. `message` Textual message about error details.\n\n*Source: [Error handling, \"try...catch\"](https://javascript.info/try-catch)*\n\n---\n\n## Control flow and error handling (Mdn)\n\n## Control flow and error handling\n\n-  Previous\n-  Next\n\nJavaScript supports a compact set of statements, specifically control flow statements, that you can use to incorporate a great deal of interactivity in your application. This chapter provides an overview of these statements.\n\nThe JavaScript reference contains exhaustive details about the statements in this chapter. The semicolon (`;`) character is used to separate statements in JavaScript code.\n\nAny JavaScript expression is also a statement. See Expressions and operators for complete information about expressions.\n\n## Block statement\n\nThe most basic statement is a *block statement*, which is used to group statements. The block is delimited by a pair of curly braces: js\n```javascript\n{\n  statement1;\n  statement2;\n  // …\n  statementN;\n}\n```"
+        },
+        {
+          "pageId": "m17-collections-map-set-error-handling-t02-js-error-handling-p4",
+          "title": "Example",
+          "content": "### Example\n\nBlock statements are commonly used with control flow statements (`if`, `for`, `while`). js\n```javascript\nwhile (x < 10) {\n  x++;\n}\n```\n\nHere, `{ x++; }` is the block statement.\n\n**Note:** `var`-declared variables are not block-scoped, but are scoped to the containing function or script, and the effects of setting them persist beyond the block itself. For example: js\n```javascript\nvar x = 1;\n{\n  var x = 2;\n}\nconsole.log(x); // 2\n```\n\nThis outputs `2` because the `var x` statement within the block is in the same scope as the `var x` statement before the block. (In C or Java, the equivalent code would have output `1`.)\n\nThis scoping effect can be mitigated by using `let` or `const`.\n\n## Conditional statements\n\nA conditional statement is a set of commands that executes if a specified condition is true. JavaScript supports two conditional statements: `if...else` and `switch`.\n\n### if...else statement\n\nUse the `if` statement to execute a statement if a logical condition is `true`. Use the optional `else` clause to execute a statement if the condition is `false`.\n\nAn `if` statement looks like this: js\n```javascript\nif (condition) {\n  statement1;\n} else {\n  statement2;\n}\n```\n\nHere, the `condition` can be any expression that evaluates to `true` or `false`. (See Boolean for an explanation of what evaluates to `true` and `false`.)\n\nIf `condition` evaluates to `true`, `statement1` is executed. Otherwise, `statement2` is executed. `statement1` and `statement2` can be any statement, including further nested `if` statements.\n\nYou can also compound the statements using `else if` to have multiple conditions tested in sequence, as follows: js\n```javascript\nif (condition1) {\n  statement1;\n} else if (condition2) {\n  statement2;\n} else if (conditionN) {\n  statementN;\n} else {\n  statementLast;\n}\n```\n\nIn the case of multiple conditions, only the first logical condition which evaluates to `true` will be executed. To execute multiple statements, group them within a block statement (`{ /* … */ }`).\n\n#### Best practice\n\nIn general, it's good practice to always use block statements—*especially* when nesting `if` statements: js\n```javascript\nif (condition) {\n  // Statements for when condition is true\n  // …\n} else {\n  // Statements for when condition is false\n  // …\n}\n```\n\nIn general it's good practice to not have an `if...else` with an assignment like `x = y` as a condition: js\n```javascript\nif (x = y) {\n  // statements here\n}\n```\n\nHowever, in the rare case you find yourself wanting to do something like that, the `while` documentation has a Using an assignment as a condition section with guidance on a general best-practice syntax you should know about and follow.\n\n#### Falsy values\n\nThe following values evaluate to `false` (also known as Falsy values):\n\n- `false`\n- `undefined`\n- `null`\n- `0`\n- `NaN`\n- the empty string (`\"\"`)\n\nAll other values—including all objects—evaluate to `true` when passed to a conditional statement.\n\n*Source: [Control flow and error handling](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Control_flow_and_error_handling)*\n\n---\n\n### Interactive Practice & Visualization\n- Trace memory frames and pointers/variables step-by-step using [Python Tutor / Interactive Visualizer](https://pythontutor.com/javascript.html)."
+        }
+      ],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Authoritative JavaScript tutorial and reference notes for try...catch...finally & Custom Error Classes.",
+        "content": "## Error handling, \"try...catch\" (Javascript Info)\n\nNo matter how great we are at programming, sometimes our scripts have errors. They may occur because of our mistakes, an unexpected user input, an erroneous server response, and for a thousand other reasons.\n\nUsually, a script “dies” (immediately stops) in case of an error, printing it to console.\n\nBut there’s a syntax construct `try...catch` that allows us to “catch” errors so the script can, instead of dying, do something more reasonable.\n\n---\n\n## The “try…catch” syntax\n\nThe `try...catch` construct has two main blocks: `try`, and then `catch`:\n```javascript\ntry {\n\n  // code...\n\n} catch (err) {\n\n  // error handling\n\n}\n```\n\nIt works like this:\n\n1. First, the code in `try {...}` is executed.\n2. If there were no errors, then `catch (err)` is ignored: the execution reaches the end of `try` and goes on, skipping `catch`.\n3. If an error occurs, then the `try` execution is stopped, and control flows to the beginning of `catch (err)`. The `err` variable (we can use any name for it) will contain an error object with details about what happened.\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-ff4f6c6c4999.svg)\n\nSo, an error inside the `try {...}` block does not kill the script – we have a chance to handle it in `catch`.\n\nLet’s look at some examples.\n\n-\n\nAn errorless example: shows `alert` `(1)` and `(2)`:\n```javascript\ntry {\n\n  alert('Start of try runs');  // (1) <--\n\n  // ...no errors here\n\n  alert('End of try runs');   // (2) <--\n\n} catch (err) {\n\n  alert('Catch is ignored, because there are no errors'); // (3)\n\n}\n```\n\n-\n\nAn example with an error: shows `(1)` and `(3)`:\n```javascript\ntry {\n\n  alert('Start of try runs');  // (1) <--\n\n  lalala; // error, variable is not defined!\n\n  alert('End of try (never reached)');  // (2)\n\n} catch (err) {\n\n  alert(`Error has occurred!`); // (3) <--\n\n}\n```\n\n  `try...catch` only works for runtime errors\n\nFor `try...catch` to work, the code must be runnable. In other words, it should be valid JavaScript.\n\nIt won’t work if the code is syntactically wrong, for instance it has unmatched curly braces:\n```javascript\ntry {\n  {{{{{{{{{{{{\n} catch (err) {\n  alert(\"The engine can't understand this code, it's invalid\");\n}\n```\n\nThe JavaScript engine first reads the code, and then runs it. The errors that occur on the reading phase are called “parse-time” errors and are unrecoverable (from inside that code). That’s because the engine can’t understand the code.\n\nSo, `try...catch` can only handle errors that occur in valid code. Such errors are called “runtime errors” or, sometimes, “exceptions”.   `try...catch` works synchronously\n\nIf an exception happens in “scheduled” code, like in `setTimeout`, then `try...catch` won’t catch it:\n```javascript\ntry {\n  setTimeout(function() {\n    noSuchVariable; // script will die here\n  }, 1000);\n} catch (err) {\n  alert( \"won't work\" );\n}\n```\n\nThat’s because the function itself is executed later, when the engine has already left the `try...catch` construct.\n\nTo catch an exception inside a scheduled function, `try...catch` must be inside that function:\n```javascript\nsetTimeout(function() {\n  try {\n    noSuchVariable; // try...catch handles the error!\n  } catch {\n    alert( \"error is caught here!\" );\n  }\n}, 1000);\n```\n\n---\n\n## Error object\n\nWhen an error occurs, JavaScript generates an object containing the details about it. The object is then passed as an argument to `catch`:\n```javascript\ntry {\n  // ...\n} catch (err) { // <-- the \"error object\", could use another word instead of err\n  // ...\n}\n```\n\nFor all built-in errors, the error object has two main properties:  `name` Error name. For instance, for an undefined variable that’s `\"ReferenceError\"`. `message` Textual message about error details.\n\n*Source: [Error handling, \"try...catch\"](https://javascript.info/try-catch)*\n\n---\n\n## Control flow and error handling (Mdn)\n\n## Control flow and error handling\n\n-  Previous\n-  Next\n\nJavaScript supports a compact set of statements, specifically control flow statements, that you can use to incorporate a great deal of interactivity in your application. This chapter provides an overview of these statements.\n\nThe JavaScript reference contains exhaustive details about the statements in this chapter. The semicolon (`;`) character is used to separate statements in JavaScript code.\n\nAny JavaScript expression is also a statement. See Expressions and operators for complete information about expressions.\n\n## Block statement\n\nThe most basic statement is a *block statement*, which is used to group statements. The block is delimited by a pair of curly braces: js\n```javascript\n{\n  statement1;\n  statement2;\n  // …\n  statementN;\n}\n```\n\n---\n\n### Example\n\nBlock statements are commonly used with control flow statements (`if`, `for`, `while`). js\n```javascript\nwhile (x < 10) {\n  x++;\n}\n```\n\nHere, `{ x++; }` is the block statement.\n\n**Note:** `var`-declared variables are not block-scoped, but are scoped to the containing function or script, and the effects of setting them persist beyond the block itself. For example: js\n```javascript\nvar x = 1;\n{\n  var x = 2;\n}\nconsole.log(x); // 2\n```\n\nThis outputs `2` because the `var x` statement within the block is in the same scope as the `var x` statement before the block. (In C or Java, the equivalent code would have output `1`.)\n\nThis scoping effect can be mitigated by using `let` or `const`.\n\n## Conditional statements\n\nA conditional statement is a set of commands that executes if a specified condition is true. JavaScript supports two conditional statements: `if...else` and `switch`.\n\n### if...else statement"
+      },
+      "codeExamples": [
+        {
+          "exampleId": "ex-m17-collections-map-set-error-handling-t02-js-error-handling-1",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Error handling, \"try...catch\" (Example 1)",
+          "code": "try {\n\n  // code...\n\n} catch (err) {\n\n  // error handling\n\n}"
+        },
+        {
+          "exampleId": "ex-m17-collections-map-set-error-handling-t02-js-error-handling-2",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Error handling, \"try...catch\" (Example 2)",
+          "code": "try {\n\n  alert('Start of try runs');  // (1) <--\n\n  // ...no errors here\n\n  alert('End of try runs');   // (2) <--\n\n} catch (err) {\n\n  alert('Catch is ignored, because there are no errors'); // (3)\n\n}"
+        }
+      ],
+      "practiceProblems": [
+        {
+          "problemId": "kh-javascript-m17-collecti-p2",
+          "questionId": "kh-javascript-m17-collecti-p2",
+          "title": "JavaScript: Standard Library & Edge-Case Handling",
+          "difficulty": "Medium",
+          "description": "Use standard JavaScript library idioms for **try...catch...finally & Custom Error Classes** to handle empty, null, or duplicate inputs safely.",
+          "problemStatement": "Use standard JavaScript library idioms for **try...catch...finally & Custom Error Classes** to handle empty, null, or duplicate inputs safely.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "const scores = new Map([['Alice', 92], ['Bob', 87]]);\nfor (const [name, score] of scores) {\n  console.log(`${name}: ${score}`);\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified JavaScript solution for try...catch...finally & Custom Error Classes."
+            }
+          ]
+        }
+      ],
+      "_moduleTitle": "Collections (Map, Set) & Exception Handling"
+    },
+    {
+      "topicId": "t03-js-async-error-patterns",
+      "title": "Async/Await & Promise Rejection Handling",
+      "description": "Master Async/Await & Promise Rejection Handling using official JavaScript tutorials, reference docs, and interactive checkpoints.",
+      "mode": "TEXT",
+      "readingTimeMinutes": 24,
+      "pages": [
+        {
+          "pageId": "m17-collections-map-set-error-handling-t03-js-async-error-patterns-p1",
+          "title": "Async/await (Javascript Info)",
+          "content": "## Async/await (Javascript Info)\n\nThere’s a special syntax to work with promises in a more comfortable fashion, called “async/await”. It’s surprisingly easy to understand and use.\n\n## Async functions\n\nLet’s start with the `async` keyword. It can be placed before a function, like this:\n```javascript\nasync function f() {\n  return 1;\n}\n```\n\nThe word “async” before a function means one simple thing: a function always returns a promise. Other values are wrapped in a resolved promise automatically.\n\nFor instance, this function returns a resolved promise with the result of `1`; let’s test it:\n```javascript\nasync function f() {\n  return 1;\n}\n\nf().then(alert); // 1\n```\n\n…We could explicitly return a promise, which would be the same:\n```javascript\nasync function f() {\n  return Promise.resolve(1);\n}\n\nf().then(alert); // 1\n```\n\nSo, `async` ensures that the function returns a promise, and wraps non-promises in it. Simple enough, right? But not only that. There’s another keyword, `await`, that works only inside `async` functions, and it’s pretty cool.",
+          "checkpoint": {
+            "checkpointId": "cp-m17-collections-map-set-error-handling-t03-js-async-error-patterns-1",
+            "title": "Concept Check: Async/Await & Promise Rejection Handling",
+            "question": "What will this code output?\n\n```js\nconst func = async () => {\n  const result = await Promise.all([\n    Promise.resolve(1),\n    Promise.resolve(2),\n    Promise.reject('Error'),\n  ]);\n  return result;\n};\n\nfunc().catch((error) => console.log('Error:', error));\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "`[1, 2, 'Error']`"
+              },
+              {
+                "id": "B",
+                "text": "`Error: Error`"
+              },
+              {
+                "id": "C",
+                "text": "`[1, 2, undefined]`"
+              },
+              {
+                "id": "D",
+                "text": "`Promise rejected`"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: `Error: Error`"
+          }
+        },
+        {
+          "pageId": "m17-collections-map-set-error-handling-t03-js-async-error-patterns-p2",
+          "title": "Await",
+          "content": "## Await\n\nThe syntax:\n```javascript\n// works only inside async functions\nlet value = await promise;\n```\n\nThe keyword `await` makes JavaScript wait until that promise settles and returns its result.\n\nHere’s an example with a promise that resolves in 1 second:\n```javascript\nasync function f() {\n\n  let promise = new Promise((resolve, reject) => {\n    setTimeout(() => resolve(\"done!\"), 1000)\n  });\n\n  let result = await promise; // wait until the promise resolves (*)\n\n  alert(result); // \"done!\"\n}\n\nf();\n```\n\nThe function execution “pauses” at the line `(*)` and resumes when the promise settles, with `result` becoming its result. So the code above shows “done!” in one second.\n\nLet’s emphasize: `await` literally suspends the function execution until the promise settles, and then resumes it with the promise result. That doesn’t cost any CPU resources, because the JavaScript engine can do other jobs in the meantime: execute other scripts, handle events, etc.\n\nIt’s just a more elegant syntax of getting the promise result than `promise.then`. And, it’s easier to read and write.  Can’t use `await` in regular functions\n\nIf we try to use `await` in a non-async function, there would be a syntax error:\n```javascript\nfunction f() {\n  let promise = Promise.resolve(1);\n  let result = await promise; // Syntax error\n}\n```\n\nWe may get this error if we forget to put `async` before a function. As stated earlier, `await` only works inside an `async` function.\n\nLet’s take the `showAvatar()` example from the chapter Promises chaining and rewrite it using `async/await`:\n\n1. We’ll need to replace `.then` calls with `await`.\n2. Also we should make the function `async` for them to work.\n\n```javascript\nasync function showAvatar() {\n\n  // read our JSON\n  let response = await fetch('/article/promise-chaining/user.json');\n  let user = await response.json();\n\n  // read github user\n  let githubResponse = await fetch(`https://api.github.com/users/${user.name}`);\n  let githubUser = await githubResponse.json();\n\n  // show the avatar\n  let img = document.createElement('img');\n  img.src = githubUser.avatar_url;\n  img.className = \"promise-avatar-example\";\n  document.body.append(img);\n\n  // wait 3 seconds\n  await new Promise((resolve, reject) => setTimeout(resolve, 3000));\n\n  img.remove();\n\n  return githubUser;\n}\n\nshowAvatar();\n```\n\nPretty clean and easy to read, right? Much better than before.  Modern browsers allow top-level `await` in modules\n\nIn modern browsers, `await` on top level works just fine, when we’re inside a module. We’ll cover modules in article Modules, introduction.\n\nFor instance:\n\n*Source: [Async/await](https://javascript.info/async-await)*\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-m17-collections-map-set-error-handling-t03-js-async-error-patterns-2",
+            "title": "Concept Check: Async/Await & Promise Rejection Handling",
+            "question": "You're adding error handling to the code shown. Which code would you include within the if statement to specify an error message?\n\n```js\nfunction addNumbers(x, y) {\n  if (isNaN(x) || isNaN(y)) {\n  }\n}\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "`exception('One or both parameters are not numbers')`"
+              },
+              {
+                "id": "B",
+                "text": "`catch('One or both parameters are not numbers')`"
+              },
+              {
+                "id": "C",
+                "text": "`error('One or both parameters are not numbers')`"
+              },
+              {
+                "id": "D",
+                "text": "`throw('One or both parameters are not numbers')`"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Correct answer: `throw('One or both parameters are not numbers')`"
+          }
+        },
+        {
+          "pageId": "m17-collections-map-set-error-handling-t03-js-async-error-patterns-p3",
+          "title": "Promise (Javascript Info)",
+          "content": "## Promise (Javascript Info)\n\nImagine that you’re a top singer, and fans ask day and night for your upcoming song.\n\nTo get some relief, you promise to send it to them when it’s published. You give your fans a list. They can fill in their email addresses, so that when the song becomes available, all subscribed parties instantly receive it. And even if something goes very wrong, say, a fire in the studio, so that you can’t publish the song, they will still be notified.\n\nEveryone is happy: you, because the people don’t crowd you anymore, and fans, because they won’t miss the song.\n\nThis is a real-life analogy for things we often have in programming:\n\n1. A “producing code” that does something and takes time. For instance, some code that loads the data over a network. That’s a “singer”.\n2. A “consuming code” that wants the result of the “producing code” once it’s ready. Many functions may need that result. These are the “fans”.\n3. A *promise* is a special JavaScript object that links the “producing code” and the “consuming code” together. In terms of our analogy: this is the “subscription list”. The “producing code” takes whatever time it needs to produce the promised result, and the “promise” makes that result available to all of the subscribed code when it’s ready.\n\nThe analogy isn’t terribly accurate, because JavaScript promises are more complex than a simple subscription list: they have additional features and limitations. But it’s fine to begin with.\n\nThe constructor syntax for a promise object is:\n```javascript\nlet promise = new Promise(function(resolve, reject) {\n  // executor (the producing code, \"singer\")\n});\n```\n\nThe function passed to `new Promise` is called the *executor*. When `new Promise` is created, the executor runs automatically. It contains the producing code which should eventually produce the result. In terms of the analogy above: the executor is the “singer”.\n\nIts arguments `resolve` and `reject` are callbacks provided by JavaScript itself. Our code is only inside the executor.\n\nWhen the executor obtains the result, be it soon or late, doesn’t matter, it should call one of these callbacks:\n\n- `resolve(value)` — if the job is finished successfully, with result `value`.\n- `reject(error)` — if an error has occurred, `error` is the error object.\n\nSo to summarize: the executor runs automatically and attempts to perform a job. When it is finished with the attempt, it calls `resolve` if it was successful or `reject` if there was an error.\n\nThe `promise` object returned by the `new Promise` constructor has these internal properties:\n\n- `state` — initially `\"pending\"`, then changes to either `\"fulfilled\"` when `resolve` is called or `\"rejected\"` when `reject` is called.\n- `result` — initially `undefined`, then changes to `value` when `resolve(value)` is called or `error` when `reject(error)` is called.\n\nSo the executor eventually moves `promise` to one of these states:\n\n![Diagram](/seed-contents/knowledge-hub-images/javascript-jav-f25c8303674a.svg)\n\nLater we’ll see how “fans” can subscribe to these changes.\n\nHere’s an example of a promise constructor and a simple executor function with “producing code” that takes time (via `setTimeout`):\n```javascript\nlet promise = new Promise(function(resolve, reject) {\n  // the function is executed automatically when the promise is constructed\n\n  // after 1 second signal that the job is done with the result \"done\"\n  setTimeout(() => resolve(\"done\"), 1000);\n});\n```\n\nWe can see two things by running the code above:\n\n1.\n\nThe executor is called automatically and immediately (by `new Promise`).\n2.\n\nThe executor receives two arguments: `resolve` and `reject`. These functions are pre-defined by the JavaScript engine, so we don’t need to create them. We should only call one of them when ready.\n\n*Source: [Promise](https://javascript.info/promise-basics)*\n\n---\n\n### Interactive Practice & Visualization\n- Trace memory frames and pointers/variables step-by-step using [Python Tutor / Interactive Visualizer](https://pythontutor.com/javascript.html)."
+        }
+      ],
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Authoritative JavaScript tutorial and reference notes for Async/Await & Promise Rejection Handling.",
+        "content": "## Async/await (Javascript Info)\n\nThere’s a special syntax to work with promises in a more comfortable fashion, called “async/await”. It’s surprisingly easy to understand and use.\n\n## Async functions\n\nLet’s start with the `async` keyword. It can be placed before a function, like this:\n```javascript\nasync function f() {\n  return 1;\n}\n```\n\nThe word “async” before a function means one simple thing: a function always returns a promise. Other values are wrapped in a resolved promise automatically.\n\nFor instance, this function returns a resolved promise with the result of `1`; let’s test it:\n```javascript\nasync function f() {\n  return 1;\n}\n\nf().then(alert); // 1\n```\n\n…We could explicitly return a promise, which would be the same:\n```javascript\nasync function f() {\n  return Promise.resolve(1);\n}\n\nf().then(alert); // 1\n```\n\nSo, `async` ensures that the function returns a promise, and wraps non-promises in it. Simple enough, right? But not only that. There’s another keyword, `await`, that works only inside `async` functions, and it’s pretty cool.\n\n---\n\n## Await\n\nThe syntax:\n```javascript\n// works only inside async functions\nlet value = await promise;\n```\n\nThe keyword `await` makes JavaScript wait until that promise settles and returns its result.\n\nHere’s an example with a promise that resolves in 1 second:\n```javascript\nasync function f() {\n\n  let promise = new Promise((resolve, reject) => {\n    setTimeout(() => resolve(\"done!\"), 1000)\n  });\n\n  let result = await promise; // wait until the promise resolves (*)\n\n  alert(result); // \"done!\"\n}\n\nf();\n```\n\nThe function execution “pauses” at the line `(*)` and resumes when the promise settles, with `result` becoming its result. So the code above shows “done!” in one second.\n\nLet’s emphasize: `await` literally suspends the function execution until the promise settles, and then resumes it with the promise result. That doesn’t cost any CPU resources, because the JavaScript engine can do other jobs in the meantime: execute other scripts, handle events, etc.\n\nIt’s just a more elegant syntax of getting the promise result than `promise.then`. And, it’s easier to read and write.  Can’t use `await` in regular functions\n\nIf we try to use `await` in a non-async function, there would be a syntax error:\n```javascript\nfunction f() {\n  let promise = Promise.resolve(1);\n  let result = await promise; // Syntax error\n}\n```\n\nWe may get this error if we forget to put `async` before a function. As stated earlier, `await` only works inside an `async` function.\n\nLet’s take the `showAvatar()` example from the chapter Promises chaining and rewrite it using `async/await`:\n\n1. We’ll need to replace `.then` calls with `await`.\n2. Also we should make the function `async` for them to work.\n\n```javascript\nasync function showAvatar() {\n\n  // read our JSON\n  let response = await fetch('/article/promise-chaining/user.json');\n  let user = await response.json();\n\n  // read github user\n  let githubResponse = await fetch(`https://api.github.com/users/${user.name}`);\n  let githubUser = await githubResponse.json();\n\n  // show the avatar\n  let img = document.createElement('img');\n  img.src = githubUser.avatar_url;\n  img.className = \"promise-avatar-example\";\n  document.body.append(img);\n\n  // wait 3 seconds\n  await new Promise((resolve, reject) => setTimeout(resolve, 3000));\n\n  img.remove();\n\n  return githubUser;\n}\n\nshowAvatar();\n```\n\nPretty clean and easy to read, right? Much better than before.  Modern browsers allow top-level `await` in modules\n\nIn modern browsers, `await` on top level works just fine, when we’re inside a module. We’ll cover modules in article Modules, introduction.\n\nFor instance:\n\n*Source: [Async/await](https://javascript.info/async-await)*\n\n---\n\n---\n\n## Promise (Javascript Info)\n\nImagine that you’re a top singer, and fans ask day and night for your upcoming song.\n\nTo get some relief, you promise to send it to them when it’s published. You give your fans a list. They can fill in their email addresses, so that when the song becomes available, all subscribed parties instantly receive it. And even if something goes very wrong, say, a fire in the studio, so that you can’t publish the song, they will still be notified.\n\nEveryone is happy: you, because the people don’t crowd you anymore, and fans, because they won’t miss the song.\n\nThis is a real-life analogy for things we often have in programming:\n\n1. A “producing code” that does something and takes time. For instance, some code that loads the data over a network. That’s a “singer”.\n2. A “consuming code” that wants the result of the “producing code” once it’s ready. Many functions may need that result. These are the “fans”.\n3. A *promise* is a special JavaScript object that links the “producing code” and the “consuming code” together. In terms of our analogy: this is the “subscription list”. The “producing code” takes whatever time it needs to produce the promised result, and the “promise” makes that result available to all of the subscribed code when it’s ready.\n\nThe analogy isn’t terribly accurate, because JavaScript promises are more complex than a simple subscription list: they have additional features and limitations. But it’s fine to begin with.\n\nThe constructor syntax for a promise object is:\n```javascript\nlet promise = new Promise(function(resolve, reject) {\n  // executor (the producing code, \"singer\")\n});\n```\n\nThe function passed to `new Promise` is called the *executor*. When `new Promise` is created, the executor runs automatically. It contains the producing code which should eventually produce the result. In terms of the analogy above: the executor is the “singer”.\n\nIts arguments `resolve` and `reject` are callbacks provided by JavaScript itself. Our code is only inside the executor."
+      },
+      "codeExamples": [
+        {
+          "exampleId": "ex-m17-collections-map-set-error-handling-t03-js-async-error-patterns-1",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Async/await (Example 1)",
+          "code": "async function f() {\n  return 1;\n}"
+        },
+        {
+          "exampleId": "ex-m17-collections-map-set-error-handling-t03-js-async-error-patterns-2",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Async/await (Example 2)",
+          "code": "async function f() {\n  return 1;\n}\n\nf().then(alert); // 1"
+        }
+      ],
+      "practiceProblems": [
+        {
+          "problemId": "kh-javascript-m17-collecti-p3",
+          "questionId": "kh-javascript-m17-collecti-p3",
+          "title": "JavaScript: Refactoring & Complexity Optimization",
+          "difficulty": "Medium",
+          "description": "Optimize memory usage and execution clarity for **Async/Await & Promise Rejection Handling**, suitable for step-by-step trace inspection.",
+          "problemStatement": "Optimize memory usage and execution clarity for **Async/Await & Promise Rejection Handling**, suitable for step-by-step trace inspection.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "const scores = new Map([['Alice', 92], ['Bob', 87]]);\nfor (const [name, score] of scores) {\n  console.log(`${name}: ${score}`);\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified JavaScript solution for Async/Await & Promise Rejection Handling."
+            }
+          ]
+        }
+      ],
+      "_moduleTitle": "Collections (Map, Set) & Exception Handling"
+    }
+  ],
+  "msa": {
+    "assessmentId": "msa-m17-collections-map-set-error-handling",
+    "title": "Module Assessment: Collections (Map, Set) & Exception Handling",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: JavaScript Conceptual & Standard Library MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-javascript-m17-co-q1",
+          "question": "What will this async/await code output?\n\n```js\nasync function fetchData() {\n  try {\n    const data = await Promise.resolve('Success!');\n    console.log(data);\n  } catch (error) {\n    console.log('Error:', error);\n  }\n}\n\nfetchData();\n```",
+          "options": [
+            "`Success!`",
+            "`Error: Success!`",
+            "`undefined`",
+            "`Promise { <pending> }`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `Success!`",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m17-co-q2",
+          "question": "What is the output of this code?\n\n```js\nconst promise = Promise.reject('Error occurred');\npromise\n  .then((result) => console.log('Success:', result))\n  .catch((error) => console.log('Caught:', error))\n  .finally(() => console.log('Finally executed'));\n```",
+          "options": [
+            "`Success: Error occurred` and `Finally executed`",
+            "`Caught: Error occurred` and `Finally executed`",
+            "`Finally executed` only",
+            "`Error: Error occurred`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `Caught: Error occurred` and `Finally executed`",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m17-co-q3",
+          "question": "What will this code output?\n\n```js\nconst func = async () => {\n  const result = await Promise.all([\n    Promise.resolve(1),\n    Promise.resolve(2),\n    Promise.reject('Error'),\n  ]);\n  return result;\n};\n\nfunc().catch((error) => console.log('Error:', error));\n```",
+          "options": [
+            "`[1, 2, 'Error']`",
+            "`Error: Error`",
+            "`[1, 2, undefined]`",
+            "`Promise rejected`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `Error: Error`",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m17-co-q4",
+          "question": "You're adding error handling to the code shown. Which code would you include within the if statement to specify an error message?\n\n```js\nfunction addNumbers(x, y) {\n  if (isNaN(x) || isNaN(y)) {\n  }\n}\n```",
+          "options": [
+            "`exception('One or both parameters are not numbers')`",
+            "`catch('One or both parameters are not numbers')`",
+            "`error('One or both parameters are not numbers')`",
+            "`throw('One or both parameters are not numbers')`"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: `throw('One or both parameters are not numbers')`",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m17-co-q5",
+          "question": "What's one difference between the async and defer attributes of the HTML script tag?",
+          "options": [
+            "The defer attribute can work synchronously.",
+            "The defer attribute works only with generators.",
+            "The defer attribute works only with promises.",
+            "The defer attribute will asynchronously load the scripts in order."
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: The defer attribute will asynchronously load the scripts in order.",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m17-co-q6",
+          "question": "What will this code output?\n\n```js\nconst weakMap = new WeakMap();\nconst obj = {};\nweakMap.set(obj, 'value');\nconsole.log(weakMap.get(obj));\n```",
+          "options": [
+            "`'value'`",
+            "`undefined`",
+            "`{}`",
+            "`Error: WeakMap is not defined`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `'value'`",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m17-co-q7",
+          "question": "What is the output of this code?\n\n```js\nconst map = new Map();\nmap.set('key1', 'value1');\nmap.set('key2', 'value2');\nmap.set('key1', 'updated value');\n\nconsole.log(map.size);\nconsole.log(map.get('key1'));\n```",
+          "options": [
+            "`3` and `'value1'`",
+            "`2` and `'updated value'`",
+            "`2` and `'value1'`",
+            "`3` and `'updated value'`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `2` and `'updated value'`",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m17-co-q8",
+          "question": "What will be the output of the following JavaScript code?\n\n```\n<script>\r\ntry{\r\n\tconst cars = {  \r\n\t\tcompany: 'Honda'\r\n\t};  \r\n\r\n\tdelete cars.company;\r\n\tdocument.write(cars.company);  \r\n}\r\ncatch (err){\r\n\tdocument.write(err.message);\r\n}\r\n</script>\n```",
+          "options": [
+            "undefined",
+            "Honda",
+            "ValueError",
+            "TypeError"
+          ],
+          "correctAnswer": 0,
+          "explanation": "In the above JavaScript code, the statement delete cars.company; will delete the property. Thus, the output would be \"undefined\".",
+          "tags": [
+            "javascript-multiple-choice-questions-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m17-co-q9",
+          "question": "What will be the output of the following JavaScript code?\n\n```\n<script>\r\ntry{\r\n    const cars = {  \r\n        company: 'Honda'\r\n    };  \r\n    \r\n    Object.seal(cars);\r\n    delete cars.company;\r\n    document.write(cars.company);  \r\n}\r\ncatch (err){\r\n    document.write(err.message);\r\n}\r\n</script>\n```",
+          "options": [
+            "undefined",
+            "Honda",
+            "ValueError",
+            "TypeError"
+          ],
+          "correctAnswer": 1,
+          "explanation": "In the above JavaScript code, we have sealed the object and the seal property does not allow the object to be deleted. Hence, the property company will not be deleted.",
+          "tags": [
+            "javascript-multiple-choice-questions-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m17-co-q10",
+          "question": "Which statement is true about the \"async\" attribute for the HTML script tag?",
+          "options": [
+            "It can be used for both internal and external JavaScript code.",
+            "It can be used only for internal JavaScript code.",
+            "It can be used only for internal or external JavaScript code that exports a promise.",
+            "It can be used only for external JavaScript code."
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: It can be used only for external JavaScript code.",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m17-co-q11",
+          "question": "What type of function can have its execution suspended and then resumed at a later point?",
+          "options": [
+            "Generator function",
+            "Arrow function",
+            "Async/ Await function",
+            "Promise function"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: Generator function",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m17-co-q12",
+          "question": "Your code is producing the error: TypeError: Cannot read property 'reduce' of undefined. What does that mean?",
+          "options": [
+            "You are calling a method named reduce on an object that's declared but has no value.",
+            "You are calling a method named reduce on an object that does not exist.",
+            "You are calling a method named reduce on an empty array.",
+            "You are calling a method named reduce on an object that has a null value. **Explanation**: `You cannot invoke reduce on undefined object... It will throw (yourObject is not Defined...)`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: You are calling a method named reduce on an object that's declared but has no value.",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m17-co-q13",
+          "question": "Which keyword is used to create an error?",
+          "options": [
+            "`throw`",
+            "`exception`",
+            "`catch`",
+            "`error` [Reference throwing errors in js](<https://www.w3schools.com/jsref/jsref_throw.asp#:~:text=The%20throw%20statement%20throws%20(generates,to%20create%20a%20custom%20error.)>)"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `throw`",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m17-co-q14",
+          "question": "Which concept is defined as a template that can be used to generate different objects that share some shape and/or behavior?",
+          "options": [
+            "class",
+            "generator function",
+            "map",
+            "proxy"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: class",
+          "tags": [
+            "javascript"
+          ]
+        },
+        {
+          "questionId": "msa-javascript-m17-co-q15",
+          "question": "If you attempt to call a value as a function but the value is not a function, what kind of error would you get?",
+          "options": [
+            "TypeError",
+            "SystemError",
+            "SyntaxError",
+            "LogicError"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: TypeError",
+          "tags": [
+            "javascript"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: JavaScript Hands-On Implementation Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "kh-javascript-m17-collecti-p1",
+          "questionId": "kh-javascript-m17-collecti-p1",
+          "title": "JavaScript: Map, Set & Weak Collections (MDN Key Core Implementation",
+          "difficulty": "Easy",
+          "description": "Implement a clean JavaScript routine solving **Map, Set & Weak Collections (MDN Keyed Collections)**, validating inputs and avoiding boundary errors.",
+          "problemStatement": "Implement a clean JavaScript routine solving **Map, Set & Weak Collections (MDN Keyed Collections)**, validating inputs and avoiding boundary errors.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "const scores = new Map([['Alice', 92], ['Bob', 87]]);\nfor (const [name, score] of scores) {\n  console.log(`${name}: ${score}`);\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified JavaScript solution for Map, Set & Weak Collections (MDN Keyed Collections)."
+            }
+          ]
+        },
+        {
+          "problemId": "kh-javascript-m17-collecti-p2",
+          "questionId": "kh-javascript-m17-collecti-p2",
+          "title": "JavaScript: Standard Library & Edge-Case Handling",
+          "difficulty": "Medium",
+          "description": "Use standard JavaScript library idioms for **try...catch...finally & Custom Error Classes** to handle empty, null, or duplicate inputs safely.",
+          "problemStatement": "Use standard JavaScript library idioms for **try...catch...finally & Custom Error Classes** to handle empty, null, or duplicate inputs safely.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "const scores = new Map([['Alice', 92], ['Bob', 87]]);\nfor (const [name, score] of scores) {\n  console.log(`${name}: ${score}`);\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified JavaScript solution for try...catch...finally & Custom Error Classes."
+            }
+          ]
+        },
+        {
+          "problemId": "kh-javascript-m17-collecti-p3",
+          "questionId": "kh-javascript-m17-collecti-p3",
+          "title": "JavaScript: Refactoring & Complexity Optimization",
+          "difficulty": "Medium",
+          "description": "Optimize memory usage and execution clarity for **Async/Await & Promise Rejection Handling**, suitable for step-by-step trace inspection.",
+          "problemStatement": "Optimize memory usage and execution clarity for **Async/Await & Promise Rejection Handling**, suitable for step-by-step trace inspection.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "const scores = new Map([['Alice', 92], ['Bob', 87]]);\nfor (const [name, score] of scores) {\n  console.log(`${name}: ${score}`);\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified JavaScript solution for Async/Await & Promise Rejection Handling."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

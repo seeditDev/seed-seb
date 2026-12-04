@@ -13,9 +13,9 @@
       "order": 1,
       "seriesId": "core",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 2. Core Syntax & Data Handling.",
-        "content": "### Understanding 2. Core Syntax & Data Handling\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **2. Core Syntax & Data Handling**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "16 mins",
+        "summary": "Construction of LL(1) Parsing Table Parsing is an essential part of computer science, especially in compilers and interpreters. From the various parsing techniques, LL(1) parsing is best. It uses a predictive, top-down a...",
+        "content": "## Construction of LL(1) Parsing Table\n\nParsing is an essential part of computer science, especially in compilers and interpreters. From the various parsing techniques, LL(1) parsing is best. It uses a predictive, top-down approach. This allows efficient parsing without backtracking. This article will explore parsing and LL(1) parsing. It will cover its structure, how to build an LL(1) parsing table and its benefits.\n\n## What is LL(1) Parsing?\n\nHere the 1st L represents that the scanning of the Input will be done from the Left to Right manner and the second L shows that in this parsing technique, we are going to use the Left most Derivation Tree. And finally, the 1 represents the number of look-ahead, which means how many symbols you will see when you want to make a decision.\n\n![LL(1) Parser](/seed-contents/cs-images/gfg-compi-34c7f49972ba.jpg)\n\n## Conditions for an LL(1) Grammar\n\nTo construct a working LL(1) parsing table, a grammar must satisfy these conditions:\n\n- No Left Recursion: Avoid recursive definitions like A -> A + b.\n- Unambiguous Grammar: Ensure each string can be derived in only one way.\n- Left Factoring: Make the grammar deterministic, so the parser can proceed without guessing.\n\n---\n\n## Algorithm to Construct LL(1) Parsing Table\n\nStep 1: First check all the essential conditions mentioned above and go to step 2.\n\nStep 2: Calculate First() and Follow() for all non-terminals.\n\n1.  First(): If there is a variable, and from that variable, if we try to drive all the strings then the beginning Terminal Symbol is called the First.\n2. Follow(): What is the Terminal Symbol which follows a variable in the process of derivation.\n\nStep 3: For each production A --> α. (A tends to alpha)\n\n1. Find First(α) and for each terminal in First(α), make entry A --> α in the table.\n2. If First(α) contains ε (epsilon) as terminal, then find the Follow(A) and for each terminal in Follow(A), make entry A --> ε in the table.\n3. If the First(α) contains ε and Follow(A) contains $ as terminal, then make entry A --> ε in the table for the $.\n\nTo construct the parsing table, we have two functions:\n\nIn the table, rows will contain the Non-Terminals and the column will contain the Terminal Symbols. All the Null Productions of the Grammars will go under the Follow elements and the remaining productions will lie under the elements of the First set.\n\nNow, let's understand with an example.\n\nExample 1: Consider the Grammar:\n```c\nE --> TE'\nE' --> +TE' | ε                \nT --> FT'\nT' --> *FT' | ε\nF --> id | (E)\n\n*ε denotes epsilon\n```\n\nStep 1: The grammar satisfies all properties in step 1.\n\nStep 2: Calculate first() and follow().\n\nFind their First and Follow sets:\n\n|  | First | Follow |\n| --- | --- | --- |\n| E --> TE' | { id, ( } | { $, ) } |\n| E' --> +TE'/ ε | { +, ε } | { $, ) } |\n| T --> FT' | { id, ( } | { +, $, ) } |\n| T' --> **FT'/ ε | {**, ε } | { +, $, ) } |\n| F --> id/(E) | { id, ( } | { **, +, $, ) } |\n\nStep 3: Make a parser table.\n\nNow, the LL(1) Parsing Table is:\n\n|  | id | + | * | ( | ) | $ |\n| --- | --- | --- | --- | --- | --- | --- |\n| E | E --> TE' |  |  | E --> TE' |  |  |\n| E' |  | E' --> +TE' |  |  | E' --> ε | E' --> ε |\n| T | T --> FT' |  |  | T --> FT' |  |  |\n| T' |  | T' --> ε | T' --> **FT' |  | T' --> ε | T' --> ε |\n| F | F --> id |  |  | F --> (E) |  |  |\n\nAs you can see that all the null productions are put under the Follow set of that symbol and all the remaining productions lie under the First of that symbol.\n\nNote: Every grammar is not feasible for LL(1) Parsing table. It may be possible that one cell may contain more than one production.\n\nLet's see an example.\n\nExample 2: Consider the Grammar\n```c\nS --> A | a\nA --> a \n```\n\nStep 1: The grammar does not satisfy all properties in step 1, as the grammar is ambiguous. Still, let's try to make the parser table and see what happens\n\nStep 2: Calculating first() and follow()\n\nFind their First and Follow sets:\n\n|  | First | Follow |\n| --- | --- | --- |\n| S --> A/a | { a } | { $ } |\n| A -->a | { a } | { $ } |\n\nStep 3: Make a parser table.\n\nParsing Table:\n\n|  | a | $ |\n| --- | --- | --- |\n| S | S --> A, S --> a |  |\n| A | A --> a |  |\n\n---\n\n---\n\n## Data Flow Analysis in Compiler Design\n\nData Flow Analysis is a technique used in compiler design to understand how data moves through a program. It focuses on identifying where variables are defined, used, and how their values change during program execution.This analysis helps the compiler perform several optimizations, such as eliminating unnecessary computations, detecting unused variables, and reusing previously calculated results. To perform data flow analysis, the program is usually represented using a Control Flow Graph (CFG). By examining how data moves through this graph, the compiler can determine how variables behave at different points in the program and apply appropriate optimizations.\n\n![Diagram](/seed-contents/cs-images/gfg-compi-c811a85c58ff.png)\n\n## Basic Terminologies\n\n-  Definition Point:  a point in a program containing some definition.\n-  Reference Point:  a point in a program containing a reference to a data item.\n-  Evaluation Point:  a point in a program containing evaluation of expression.\n\n## Types of Data Flow Analysis"
       },
       "examples": [
         {
@@ -195,7 +195,97 @@
       "skillTracking": {
         "key": "COMPILER-DESIGN.2-CORE-SYNTAX-DATA-HANDLING",
         "competency": "core"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-compiler-design-02-01-p1",
+          "title": "Construction of LL(1) Parsing Table",
+          "content": "## Construction of LL(1) Parsing Table\n\nParsing is an essential part of computer science, especially in compilers and interpreters. From the various parsing techniques, LL(1) parsing is best. It uses a predictive, top-down approach. This allows efficient parsing without backtracking. This article will explore parsing and LL(1) parsing. It will cover its structure, how to build an LL(1) parsing table and its benefits.\n\n## What is LL(1) Parsing?\n\nHere the 1st L represents that the scanning of the Input will be done from the Left to Right manner and the second L shows that in this parsing technique, we are going to use the Left most Derivation Tree. And finally, the 1 represents the number of look-ahead, which means how many symbols you will see when you want to make a decision.\n\n![LL(1) Parser](/seed-contents/cs-images/gfg-compi-34c7f49972ba.jpg)\n\n## Conditions for an LL(1) Grammar\n\nTo construct a working LL(1) parsing table, a grammar must satisfy these conditions:\n\n- No Left Recursion: Avoid recursive definitions like A -> A + b.\n- Unambiguous Grammar: Ensure each string can be derived in only one way.\n- Left Factoring: Make the grammar deterministic, so the parser can proceed without guessing.",
+          "checkpoint": {
+            "checkpointId": "cp-top-compiler-design-02-01-1",
+            "title": "Concept Check: 2. Core Syntax & Data Handling",
+            "question": "Consider the following expression grammar. The seman­tic rules for expression calculation are stated next to each grammar production. \n\n```\n E → number E.val = number. val | E '+' E E(1).val = E(2).val + E(3).val | E '×' E E(1).val = E(2).val × E(3).val \n```\n\n Assume the conflicts in Part (a) of this question are resolved and an LALR(1) parser is generated for parsing arithmetic expressions as per the given grammar. Consider an expression 3 × 2 + 1. What precedence and associativity properties does the generated parser realize?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Equal precedence and left associativity; ex­pression is evaluated to 7"
+              },
+              {
+                "id": "B",
+                "text": "Equal precedence and right associativity; ex­pression is evaluated to 9"
+              },
+              {
+                "id": "C",
+                "text": "Precedence of '×' is higher than that of '+', and both operators are left associative; expression is evaluated to 7"
+              },
+              {
+                "id": "D",
+                "text": "Precedence of '+' is higher than that of '×', and both operators are left associative; expression is evaluated to 9"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Answer is B as the productions belong to the same non-terminal and since YACC resolves by shift over reduce, the associativity will be right associative."
+          }
+        },
+        {
+          "pageId": "top-compiler-design-02-01-p2",
+          "title": "Algorithm to Construct LL(1) Parsing Table",
+          "content": "## Algorithm to Construct LL(1) Parsing Table\n\nStep 1: First check all the essential conditions mentioned above and go to step 2.\n\nStep 2: Calculate First() and Follow() for all non-terminals.\n\n1.  First(): If there is a variable, and from that variable, if we try to drive all the strings then the beginning Terminal Symbol is called the First.\n2. Follow(): What is the Terminal Symbol which follows a variable in the process of derivation.\n\nStep 3: For each production A --> α. (A tends to alpha)\n\n1. Find First(α) and for each terminal in First(α), make entry A --> α in the table.\n2. If First(α) contains ε (epsilon) as terminal, then find the Follow(A) and for each terminal in Follow(A), make entry A --> ε in the table.\n3. If the First(α) contains ε and Follow(A) contains $ as terminal, then make entry A --> ε in the table for the $.\n\nTo construct the parsing table, we have two functions:\n\nIn the table, rows will contain the Non-Terminals and the column will contain the Terminal Symbols. All the Null Productions of the Grammars will go under the Follow elements and the remaining productions will lie under the elements of the First set.\n\nNow, let's understand with an example.\n\nExample 1: Consider the Grammar:\n```c\nE --> TE'\nE' --> +TE' | ε                \nT --> FT'\nT' --> *FT' | ε\nF --> id | (E)\n\n*ε denotes epsilon\n```\n\nStep 1: The grammar satisfies all properties in step 1.\n\nStep 2: Calculate first() and follow().\n\nFind their First and Follow sets:\n\n|  | First | Follow |\n| --- | --- | --- |\n| E --> TE' | { id, ( } | { $, ) } |\n| E' --> +TE'/ ε | { +, ε } | { $, ) } |\n| T --> FT' | { id, ( } | { +, $, ) } |\n| T' --> **FT'/ ε | {**, ε } | { +, $, ) } |\n| F --> id/(E) | { id, ( } | { **, +, $, ) } |\n\nStep 3: Make a parser table.\n\nNow, the LL(1) Parsing Table is:\n\n|  | id | + | * | ( | ) | $ |\n| --- | --- | --- | --- | --- | --- | --- |\n| E | E --> TE' |  |  | E --> TE' |  |  |\n| E' |  | E' --> +TE' |  |  | E' --> ε | E' --> ε |\n| T | T --> FT' |  |  | T --> FT' |  |  |\n| T' |  | T' --> ε | T' --> **FT' |  | T' --> ε | T' --> ε |\n| F | F --> id |  |  | F --> (E) |  |  |\n\nAs you can see that all the null productions are put under the Follow set of that symbol and all the remaining productions lie under the First of that symbol.\n\nNote: Every grammar is not feasible for LL(1) Parsing table. It may be possible that one cell may contain more than one production.\n\nLet's see an example.\n\nExample 2: Consider the Grammar\n```c\nS --> A | a\nA --> a \n```\n\nStep 1: The grammar does not satisfy all properties in step 1, as the grammar is ambiguous. Still, let's try to make the parser table and see what happens\n\nStep 2: Calculating first() and follow()\n\nFind their First and Follow sets:\n\n|  | First | Follow |\n| --- | --- | --- |\n| S --> A/a | { a } | { $ } |\n| A -->a | { a } | { $ } |\n\nStep 3: Make a parser table.\n\nParsing Table:\n\n|  | a | $ |\n| --- | --- | --- |\n| S | S --> A, S --> a |  |\n| A | A --> a |  |\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-top-compiler-design-02-01-2",
+            "title": "Concept Check: 2. Core Syntax & Data Handling",
+            "question": "Consider the following expression grammar. The seman­tic rules for expression calculation are stated next to each grammar production. \n\n```\n E → number E.val = number. val | E '+' E E(1).val = E(2).val + E(3).val | E '×' E E(1).val = E(2).val × E(3).val\n```\n\n The above grammar and the semantic rules are fed to a yacc tool (which is an LALR (1) parser generator) for parsing and evaluating arithmetic expressions. Which one of the following is true about the action of yacc for the given grammar?",
+            "options": [
+              {
+                "id": "A",
+                "text": "It detects recursion and eliminates recursion"
+              },
+              {
+                "id": "B",
+                "text": "It detects reduce-reduce conflict, and resolves"
+              },
+              {
+                "id": "C",
+                "text": "It detects shift-reduce conflict, and resolves the conflict in favor of a shift over a reduce action"
+              },
+              {
+                "id": "D",
+                "text": "It detects shift-reduce conflict, and resolves the conflict in favor of a reduce over a shift action"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Background yacc conflict resolution is done using following rules: shift is preferred over reduce while shift/reduce conflict. first reduce is preferred over others while reduce/reduce conflict. You can answer to this question straightforward by constructing LALR(1) parse table, though its a time taking process. To answer it faster, one can see intuitively that this grammar will have a shift-reduce conflict for sure. In that case, given this is a single choice question, (C) option will be the right answer. Fool-proof explanation would be to generate LALR(1) parse table, which is a lengthy process. Once we have the parse table with us, we can clearly see that i. reduce/reduce conflict will not arise in the above given grammar ii. shift/reduce conflict will be resolved by giving preference to shift, hence making the expression calculator right associative. According to the above conclusions, only correct option seems to be (C)."
+          }
+        },
+        {
+          "pageId": "top-compiler-design-02-01-p3",
+          "title": "Data Flow Analysis in Compiler Design",
+          "content": "## Data Flow Analysis in Compiler Design\n\nData Flow Analysis is a technique used in compiler design to understand how data moves through a program. It focuses on identifying where variables are defined, used, and how their values change during program execution.This analysis helps the compiler perform several optimizations, such as eliminating unnecessary computations, detecting unused variables, and reusing previously calculated results. To perform data flow analysis, the program is usually represented using a Control Flow Graph (CFG). By examining how data moves through this graph, the compiler can determine how variables behave at different points in the program and apply appropriate optimizations.\n\n![Diagram](/seed-contents/cs-images/gfg-compi-c811a85c58ff.png)\n\n## Basic Terminologies\n\n-  Definition Point:  a point in a program containing some definition.\n-  Reference Point:  a point in a program containing a reference to a data item.\n-  Evaluation Point:  a point in a program containing evaluation of expression.\n\n## Types of Data Flow Analysis\n\n1.  Reaching Definitions Analysis: Determines which definitions of a variable may reach a particular point in the program without being overwritten. It helps in optimizations such as constant and copy propagation.\n2.  Live Variable Analysis: Determines whether a variable's value will be used in the future before it gets redefined. It is useful for register allocation and dead code elimination.\n3.  Available Expressions Analysis:  Determines expressions that have already been computed and whose operands have not changed. This helps in common subexpression elimination.\n4.  Constant Propagation Analysis: Tracks constant values of variables and replaces variables with their constant values whenever possible, improving efficiency."
+        },
+        {
+          "pageId": "top-compiler-design-02-01-p4",
+          "title": "Data Flow Properties",
+          "content": "## Data Flow Properties\n\n###  Available Expression\n\nAn expression is said to be available at a program point if its value has already been computed earlier and none of its operands have been modified afterward. This property helps in eliminating repeated computations through common subexpression elimination.\nExample -\n\n![Diagram](/seed-contents/cs-images/gfg-compi-fce72909a8dc.png)\n\nReaching Definition\n\nA definition of a variable is said to reach a point in the program if there exists a path from the definition to that point without the variable being redefined along the path. This information is useful in constant propagation and variable propagation optimizations.\n Example -\n\n![Diagram](/seed-contents/cs-images/gfg-compi-3a933107fb37.png)\n\nLive variable\n\nA variable is considered live at a program point if its value will be used later before being redefined; otherwise, it is called a dead variable. This property is useful in register allocation and dead code elimination.\n Example -\n\n![Diagram](/seed-contents/cs-images/gfg-compi-5caa8349f97d.png)\n\nBusy Expression\n\nAn expression is busy at a program point if its value will definitely be evaluated later before any of its operands are modified. This property is used in code movement optimization to place computations at more efficient positions in the program.\n\n## Features\n\n- Helps in code optimization such as common subexpression elimination and constant propagation.\n- Detects dead or unused code in programs.\n- Improves compiler efficiency and generated code performance.\n- Helps detect program errors such as uninitialized variables.\n- Provides a better understanding of program behavior and dependencies."
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-compiler-design-02-01-1",
+          "language": "c",
+          "label": "C",
+          "title": "Introduction of Lexical Analysis (Example 1)",
+          "code": "float abs_zero_Kelvin = 273;"
+        },
+        {
+          "exampleId": "ex-top-compiler-design-02-01-2",
+          "language": "c",
+          "label": "C",
+          "title": "Introduction of Lexical Analysis (Example 2)",
+          "code": "while (a >= b - 2);"
+        }
+      ]
     }
   ],
   "msa": {
@@ -203,6 +293,322 @@
     "title": "2. Core Syntax & Data Handling Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Core Computer Science MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-compi-02-q1",
+          "question": "Consider the following expression grammar. The seman­tic rules for expression calculation are stated next to each grammar production. \n\n```\n E → number E.val = number. val | E '+' E E(1).val = E(2).val + E(3).val | E '×' E E(1).val = E(2).val × E(3).val \n```\n\n Assume the conflicts in Part (a) of this question are resolved and an LALR(1) parser is generated for parsing arithmetic expressions as per the given grammar. Consider an expression 3 × 2 + 1. What precedence and associativity properties does the generated parser realize?",
+          "options": [
+            "Equal precedence and left associativity; ex­pression is evaluated to 7",
+            "Equal precedence and right associativity; ex­pression is evaluated to 9",
+            "Precedence of '×' is higher than that of '+', and both operators are left associative; expression is evaluated to 7",
+            "Precedence of '+' is higher than that of '×', and both operators are left associative; expression is evaluated to 9"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Answer is B as the productions belong to the same non-terminal and since YACC resolves by shift over reduce, the associativity will be right associative.",
+          "tags": [
+            "parsing-and-syntax-directed-translation-gq"
+          ]
+        },
+        {
+          "questionId": "msa-compi-02-q2",
+          "question": "Consider the following expression grammar. The seman­tic rules for expression calculation are stated next to each grammar production. \n\n```\n E → number E.val = number. val | E '+' E E(1).val = E(2).val + E(3).val | E '×' E E(1).val = E(2).val × E(3).val\n```\n\n The above grammar and the semantic rules are fed to a yacc tool (which is an LALR (1) parser generator) for parsing and evaluating arithmetic expressions. Which one of the following is true about the action of yacc for the given grammar?",
+          "options": [
+            "It detects recursion and eliminates recursion",
+            "It detects reduce-reduce conflict, and resolves",
+            "It detects shift-reduce conflict, and resolves the conflict in favor of a shift over a reduce action",
+            "It detects shift-reduce conflict, and resolves the conflict in favor of a reduce over a shift action"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Background yacc conflict resolution is done using following rules: shift is preferred over reduce while shift/reduce conflict. first reduce is preferred over others while reduce/reduce conflict. You can answer to this question straightforward by constructing LALR(1) parse table, though its a time taking process. To answer it faster, one can see intuitively that this grammar will have a shift-reduce conflict for sure. In that case, given this is a single choice question, (C) option will be the right answer. Fool-proof explanation would be to generate LALR(1) parse table, which is a lengthy process. Once we have the parse table with us, we can clearly see that i. reduce/reduce conflict will not arise in the above given grammar ii. shift/reduce conflict will be resolved by giving preference to shift, hence making the expression calculator right associative. According to the above conclusions, only correct option seems to be (C).",
+          "tags": [
+            "parsing-and-syntax-directed-translation-gq"
+          ]
+        },
+        {
+          "questionId": "msa-compi-02-q3",
+          "question": "In which parsing, the parser constructs the parse tree from the start symbol and transforms it into the input symbol.",
+          "options": [
+            "Bottom-up parsing",
+            "Top-down parsing",
+            "None of the above",
+            "Both a and b"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Top-down parsing is a technique which constructs the parse tree from the start symbol and transforms it to the input symbol. This type of parsing is also referred to as predictive or recursive parsing.",
+          "tags": [
+            "compiler-design"
+          ]
+        },
+        {
+          "questionId": "msa-compi-02-q4",
+          "question": "Assume that the SLR parser for a grammar G has n1 states and the LALR parser for G has n2 states.",
+          "options": [
+            "n1 is necessarily less than n2",
+            "n1 is necessarily equal to n2",
+            "n1 is necessarily greater than n2",
+            "none of the mentioned"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: n1 is necessarily equal to n2",
+          "tags": [
+            "compiler-design"
+          ]
+        },
+        {
+          "questionId": "msa-compi-02-q5",
+          "question": "Which of the following derivations does a top-down parser use while parsing an input string?",
+          "options": [
+            "Leftmost derivation",
+            "Leftmost derivation in reverse",
+            "Rightmost derivation",
+            "Rightmost derivation in reverse"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: Leftmost derivation",
+          "tags": [
+            "compiler-design"
+          ]
+        },
+        {
+          "questionId": "msa-compi-02-q6",
+          "question": "Suppose that a bus has 16 data lines and requires 4 cycles of 250 nests each to transfer data. The bandwidth of this bus would be 2 Megabytes/sec. If the cycle time of the bus was reduced to 125 nsecs and the number of cycles required for transfer stayed the same what would the bandwidth of the bus?",
+          "options": [
+            "1 Megabyte/sec",
+            "4 Megabytes/sec",
+            "8 Megabytes/sec",
+            "2 Megabytes/sec"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: 2 Megabytes/sec",
+          "tags": [
+            "compiler-design"
+          ]
+        },
+        {
+          "questionId": "msa-compi-02-q7",
+          "question": "For the grammar below, a partial LL(1) parsing table is also presented along with the grammar. Entries that need to be filled are indicated as E1, E2, and E3. \n[Tex]\\\\epsilon[/Tex]\n is the empty string, $ indicates end of input, and, | separates alternate right hand sides of productions.",
+          "options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "correctAnswer": 0,
+          "explanation": "First(X) - It is the set of terminals that begin the strings derivable from X. Follow(X) - It is the set of terminals that can appear immediately to the right of X in some sentential form. Now in the above question, FIRST(S) = { a, b, epsilon} FIRST(A) = FIRST(S) = { a, b, epsilon} FIRST(B) = FIRST(S) = { a, b, epsilon} FOLLOW (A) = { b , a } FOLLOW (S) = { $ } U FOLLOW (A) = { b , a , $ } FOLLOW (B) = FOLLOW (S) = { b ,a , $ } epsilon corresponds to empty string.",
+          "tags": [
+            "parsing-and-syntax-directed-translation-gq"
+          ]
+        },
+        {
+          "questionId": "msa-compi-02-q8",
+          "question": "Consider the following two sets of LR(1) items of an LR(1) grammar. \n\n```\nX -> c.X, c/d X -> .cX, c/d X -> .d, c/d X -> c.X, $ X -> .cX, $ X -> .d, $\n```\n\n Which of the following statements related to merging of the two sets in the corresponding LALR parser is/are FALSE? \nCannot be merged since look aheads are different. \nCan be merged but will result in S-R conflict. \nCan be merged but will result in R-R conflict. \nCannot be merged since goto on c will lead to two different sets.",
+          "options": [
+            "1 only",
+            "2 only",
+            "1 and 4 only",
+            "1, 2, 3, and 4"
+          ],
+          "correctAnswer": 3,
+          "explanation": "The given two LR(1) set of items are : X -> c.X, c/d X -> .cX, c/d X -> .d, c/d and X -> c.X, $ X -> .cX, $ X -> .d, $ The symbols/terminals after the comma are Look-Ahead symbols. These are the sets of LR(1) ( LR(1) is also called CLR(1) ) items. The LALR(1) parser combines those set of LR(1) items which are identical with respect to their 1st component but different with respect to their 2nd component. In a production rule of a LR(1) set of items, ( A -> B , c ) , A->B is the 1st component , and the Look-Ahead set of symbols, which is c here, is the second component. Now we can see that in the sets given, 1st component of the corresponding production rule is identical in both sets, and they only differ in 2nd component ( i.e. their look-ahead symbols) hence we can combine these sets to make a a single set which would be : X -> c.X, c/d/$ X -> .cX, c/d/$ X -> .d, c/d/$ This is done to reduce the total number of parser states. Now we can check the statements given. Statement 1 : The statement is false, as merging has been done because 2nd components i.e. look-ahead were different. Statement 2 : In the merged set, we can't see any Shift-Reduce conflict ( because no reduction even possible, reduction would be possible when a production of form P -> q. is present) Statement 3 : In the merged set, we can't see any Reduce-Reduce conflict ( same reason as above, no reduction even possible, so no chances of R-R conflict ) Statement 4: This statement is also wrong, because goto is carried on Non-Terminals symbols, not on terminal symbols, and c is a terminal symbol. Thus, all statements are wrong, hence option D.",
+          "tags": [
+            "parsing-and-syntax-directed-translation-gq"
+          ]
+        },
+        {
+          "questionId": "msa-compi-02-q9",
+          "question": "Consider the following context-free grammar where the set of terminals is {a,b,c,d,f}.\nThe following is a partially-filled LL(1) parsing table.\nWhich one of the following choices represents the correct combination for the numbered cells in the parsing table (“blank” denotes that the corresponding cell is empty)?",
+          "options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Let's Compute First and Follow of non terminals. First Follow S d,c,f c,f,$ T a,b,∈ c,f,$ R c,∈ f Now using first and follow we will construct LL(1) parsing table. 1. S ->Rf production entry will come under first of S terminals (c,f) in parsing table. 2. T->∈ production entry will come under follow of T terminals (c,f,$) in parsing table. a b c d f $ S S ->Rf S->daT S ->Rf T T->aS T->baT T->∈ T->∈ T->∈ R R->caTR R->∈",
+          "tags": [
+            "parsing-and-syntax-directed-translation-gq"
+          ]
+        },
+        {
+          "questionId": "msa-compi-02-q10",
+          "question": "Consider the following statements. \nS1:\n Every SLR(1) grammar is unambiguous but there are certain unambiguous grammars that are not SLR(1). \nS2:\n For any context-free grammar, there is a parser that takes at most O(n\n3\n) time to parse a string of length n. \n Which one of the following options is correct?",
+          "options": [
+            "S1 is true and S2 is false",
+            "S1 is false and S2 is true",
+            "S1 is true and S2 is true",
+            "S1 is false and S2 is false"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Types of Parsers : SLR(1) grammars (Simple LR grammars) are always unambiguous because they are specifically constructed to ensure deterministic parsing. However, the reverse is not true: there exist unambiguous grammars that are not SLR(1). So S1 is true. Now, The CYK (Cocke–Younger–Kasami) algorithm and other dynamic programming-based parsers can parse any context-free grammar in O(n 3 ) time. This upper bound holds true universally for all context-free grammars and specialized parsers like LR or LL parsers may be more efficient for specific subclasses. So S2 is true.",
+          "tags": [
+            "parsing-and-syntax-directed-translation-gq"
+          ]
+        },
+        {
+          "questionId": "msa-compi-02-q11",
+          "question": "Assume that the SLR parser for a grammar G has n1 states and the LALR parser for G has n2 states. The relationship between n1 and n2 is:",
+          "options": [
+            "n1 is necessarily less than n2",
+            "n1 is necessarily equal to n2",
+            "n1 is necessarily greater than n2",
+            "none of these"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: n1 is necessarily equal to n2",
+          "tags": [
+            "parsing-and-syntax-directed-translation-gq"
+          ]
+        },
+        {
+          "questionId": "msa-compi-02-q12",
+          "question": "Which of the following suffices to convert an arbitrary CFG to an LL(1) grammar?",
+          "options": [
+            "Removing left recursion alone",
+            "Factoring the grammar alone",
+            "Removing left recursion and factoring the grammar",
+            "None of these"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Removing left recursion and factoring the grammar do not suffice to convert an arbitrary CFG to LL(1) grammar.",
+          "tags": [
+            "parsing-and-syntax-directed-translation-gq"
+          ]
+        },
+        {
+          "questionId": "msa-compi-02-q13",
+          "question": "Consider the grammar \n\n```\nS → (S) | a\n```\n\n Let the number of states in SLR(1), LR(1) and LALR(1) parsers for the grammar be n1, n2 and n3 respectively. The following relationship holds good",
+          "options": [
+            "n1 < n2 < n3",
+            "n1 = n3 < n2",
+            "n1 = n2 = n3",
+            "n1 ≥ n3 ≥ n2"
+          ],
+          "correctAnswer": 1,
+          "explanation": "LALR(1) is formed by merging states of LR(1) ( also called CLR(1)), hence no of states in LALR(1) is less than no of states in LR(1), therefore n3 < n2. And SLR(1) and LALR(1) have same no of states, i.e ( n1 = n3). Hence n1 = n3 < n2",
+          "tags": [
+            "parsing-and-syntax-directed-translation-gq"
+          ]
+        },
+        {
+          "questionId": "msa-compi-02-q14",
+          "question": "Parsing is categorized into how many types?",
+          "options": [
+            "three types",
+            "four types",
+            "two types",
+            "five types"
+          ],
+          "correctAnswer": 2,
+          "explanation": "In the compiler design, the parser is mainly categorized into top-down parsing and bottom-up parsing.",
+          "tags": [
+            "compiler-design"
+          ]
+        },
+        {
+          "questionId": "msa-compi-02-q15",
+          "question": "Which derivation is generated by the top-down parser?",
+          "options": [
+            "Right-most derivation in reverse",
+            "Left-most derivation in reverse",
+            "Right-most derivation",
+            "Left-most derivation"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Top-down parser generates the left-most derivation. It constructs the parse tree from left to right and constructs the left-most derivation of the specified sentence.",
+          "tags": [
+            "compiler-design"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Systems & Design Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "id": "Q0.1",
+          "problemId": "Q0.1",
+          "seedQuestionId": "Q0.1",
+          "title": "Basic_level_0_Datatypes_1",
+          "difficulty": "Beginner",
+          "category": "Math",
+          "task": "Print the following output:\nLet's learn 'C' together with \"SEED\" Team",
+          "starterCode": "#include <stdio.h>\n\nint main() {\n    // your code goes here\n    return 0;\n}",
+          "sampleTestCases": [
+            {
+              "id": "sample_1",
+              "type": "reg",
+              "input": "",
+              "output": "Let's learn 'C' together with \"SEED\" Team",
+              "explanation": ""
+            }
+          ],
+          "isSeedQuestion": true
+        },
+        {
+          "id": "Q0.10",
+          "problemId": "Q0.10",
+          "seedQuestionId": "Q0.10",
+          "title": "Basic_level_0_Datatypes_10",
+          "difficulty": "Beginner",
+          "category": "Math",
+          "task": "Given a number,check whether it is \"Odd \" or \"Even\":",
+          "starterCode": "#include <stdio.h>\n\nint main() {\n    // your code goes here\n    return 0;\n}",
+          "sampleTestCases": [
+            {
+              "id": "sample_1",
+              "type": "reg",
+              "input": "12",
+              "output": "Even",
+              "explanation": ""
+            },
+            {
+              "id": "sample_2",
+              "type": "reg",
+              "input": "9",
+              "output": "Odd",
+              "explanation": ""
+            }
+          ],
+          "isSeedQuestion": true
+        },
+        {
+          "id": "Q0.100",
+          "problemId": "Q0.100",
+          "seedQuestionId": "Q0.100",
+          "title": "Basic_Level_0_Patterns_29",
+          "difficulty": "Beginner",
+          "category": "Math",
+          "task": "Write a program to accept the n value and display the below pattern",
+          "starterCode": "#include <stdio.h>\n\nint main() {\n    // your code goes here\n    return 0;\n}",
+          "sampleTestCases": [
+            {
+              "id": "sample_1",
+              "type": "reg",
+              "input": "5",
+              "output": "A\nBB\nCCC\nDDDD\nEEEEE\nFFFF\nGGG\nHH\nI",
+              "explanation": ""
+            },
+            {
+              "id": "sample_2",
+              "type": "reg",
+              "input": "4",
+              "output": "A\nBB\nCCC\nDDDD\nEEE\nFF\nG",
+              "explanation": ""
+            }
+          ],
+          "isSeedQuestion": true
+        }
+      ]
+    }
   }
 }

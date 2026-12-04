@@ -13,9 +13,9 @@
       "order": 1,
       "seriesId": "core",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 3. Intermediate Engineering Patterns.",
-        "content": "### Understanding 3. Intermediate Engineering Patterns\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **3. Intermediate Engineering Patterns**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "8 mins",
+        "summary": "Redis - Transactions Redis - Transactions Previous Quiz Next Redis transactions allow the execution of a group of commands in a single step. Following are the two properties of Transactions. All commands in a transaction...",
+        "content": "## Redis - Transactions\n\n## Redis - Transactions\n\n           Previous    Quiz   Next\n\nRedis transactions allow the execution of a group of commands in a single step. Following are the two properties of Transactions.\n\n-\n\nAll commands in a transaction are sequentially executed as a single isolated operation. It is not possible that a request issued by another client is served in the middle of the execution of a Redis transaction.\n-\n\nRedis transaction is also atomic. Atomic means either all of the commands or none are processed.\n\n## Sample\n\nRedis transaction is initiated by command **MULTI**and then you need to pass a list of commands that should be executed in the transaction, after which the entire transaction is executed by**EXEC** command.\n```bash\nredis 127.0.0.1:6379> MULTI \nOK \nList of commands here \nredis 127.0.0.1:6379> EXEC\n```\n\n### Example\n\nFollowing example explains how Redis transaction can be initiated and executed.\n```bash\nredis 127.0.0.1:6379> MULTI \nOK \nredis 127.0.0.1:6379> SET tutorial redis \nQUEUED \nredis 127.0.0.1:6379> GET tutorial \nQUEUED \nredis 127.0.0.1:6379> INCR visitors \nQUEUED \nredis 127.0.0.1:6379> EXEC  \n1) OK \n2) \"redis\" \n3) (integer) 1 \n```\n\n## Redis Transaction Commands\n\nFollowing table shows some basic commands related to Redis transactions.\n\n| Sr.No | Command & Description |\n| --- | --- |\n| 1 | DISCARD Discards all commands issued after MULTI |\n| 2 | EXEC Executes all commands issued after MULTI |\n| 3 | MULTI Marks the start of a transaction block |\n| 4 | UNWATCH Forgets about all watched keys |\n| 5 | WATCH key [key ...] Watches the given keys to determine the execution of the MULTI/EXEC block |\n\n---\n\n## Implementation of Redis Caching\n\nRedis caching can be implemented in a Python Flask application to reduce repeated database queries and improve data retrieval performance. In this implementation, SQLite stores product information, while Redis caches frequently requested data using the cache-aside pattern.\n\n- Demonstrates how to connect Flask with Redis and SQLite to implement product caching.\n- Covers cache hits, cache misses, TTL-based expiration, and cache verification through API requests.\n\n### Prerequisites\n\nBefore implementing Redis caching, make sure the following tools are available:\n\n- Python 3 installed on your system.\n- Redis Server installed and running.\n- Flask and the Redis Python client library.\n- Postman or a web browser for testing the API.\n\n---\n\n## Step-by-Step Implementation of Redis Caching\n\nThe following example implements Redis caching for an e-commerce product API using Python and Flask. It uses a local SQLite database for storing product details and Redis for caching frequently requested products.\n\n### Step 1: Install the Required Libraries\n\nInstall and start a Redis server. Next, install the required Python packages:\n\n> pip install flask redis\n\nSQLite is included with Python, so no additional database package is required.\n\nVerify that Redis is running:\n\n> redis-cli ping\n\nOutput:\n\n### Step 2: Create the Flask Application\n\nCreate a file named app.py and add the following code:\n```bash\nfrom flask import Flask, jsonify\nimport redis\nimport sqlite3\nimport json\n\napp = Flask(__name__)\n\n# Connect to Redis\ncache = redis.Redis(\n    host=\"localhost\",\n    port=6379,\n    db=0,\n    decode_responses=True\n)\n\nDB_NAME = \"products.db\"\n\n# Initialize SQLite database\ndef init_db():\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.execute(\"\"\"\n            CREATE TABLE IF NOT EXISTS products (\n                id INTEGER PRIMARY KEY,\n                name TEXT NOT NULL,\n                price INTEGER NOT NULL\n            )\n        \"\"\")\n\n        # Insert sample products\n        conn.executemany(\"\"\"\n            INSERT OR IGNORE INTO products\n            (id, name, price) VALUES (?, ?, ?)\n        \"\"\", [\n            (101, \"Laptop\", 55000),\n            (102, \"Smartphone\", 25000),\n            (103, \"Headphones\", 3000)\n        ])\n\n# Retrieve product from database\ndef get_product_from_db(product_id):\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.row_factory = sqlite3.Row\n\n        row = conn.execute(\n            \"SELECT * FROM products WHERE id = ?\",\n            (product_id,)\n        ).fetchone()\n\n        return dict(row) if row else None\n\n# Product API with Redis caching\n@app.route(\"/api/products/<int:product_id>\")\ndef get_product(product_id):\n\n    cache_key = f\"product:{product_id}\"\n\n    # Check Redis cache first\n    cached_product = cache.get(cache_key)\n\n    if cached_product is not None:\n        print(\"Cache Hit\")\n        return jsonify({\n            \"source\": \"Redis Cache\",\n            \"product\": json.loads(cached_product)\n        })\n\n    # Fetch from database on cache miss\n    print(\"Cache Miss\")\n    product = get_product_from_db(product_id)\n\n    if product is None:\n        return jsonify({\"error\": \"Product not found\"}), 404\n\n    # Store product in Redis for 60 seconds\n    cache.set(cache_key, json.dumps(product), ex=60)\n\n    return jsonify({\n        \"source\": \"Database\",\n        \"product\": product\n    })\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(debug=True)\n```\n\n` [/GFGTABS]\n\nExplanation:\n\n- init_db() creates a SQLite database and adds sample products.\n- cache.get() checks whether the requested product is present in Redis.\n- get_product_from_db() retrieves the product from SQLite on a cache miss.\n- cache.set(..., ex=60) stores product information in Redis for 60 seconds.\n- The API response includes the source of the retrieved data."
       },
       "examples": [
         {
@@ -67,7 +67,87 @@
       "skillTracking": {
         "key": "REDIS.3-INTERMEDIATE-ENGINEERING-PATTERNS",
         "competency": "core"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-redis-03-01-p1",
+          "title": "Redis - Transactions",
+          "content": "## Redis - Transactions\n\n## Redis - Transactions\n\n           Previous    Quiz   Next\n\nRedis transactions allow the execution of a group of commands in a single step. Following are the two properties of Transactions.\n\n-\n\nAll commands in a transaction are sequentially executed as a single isolated operation. It is not possible that a request issued by another client is served in the middle of the execution of a Redis transaction.\n-\n\nRedis transaction is also atomic. Atomic means either all of the commands or none are processed.\n\n## Sample\n\nRedis transaction is initiated by command **MULTI**and then you need to pass a list of commands that should be executed in the transaction, after which the entire transaction is executed by**EXEC** command.\n```bash\nredis 127.0.0.1:6379> MULTI \nOK \nList of commands here \nredis 127.0.0.1:6379> EXEC\n```\n\n### Example\n\nFollowing example explains how Redis transaction can be initiated and executed.\n```bash\nredis 127.0.0.1:6379> MULTI \nOK \nredis 127.0.0.1:6379> SET tutorial redis \nQUEUED \nredis 127.0.0.1:6379> GET tutorial \nQUEUED \nredis 127.0.0.1:6379> INCR visitors \nQUEUED \nredis 127.0.0.1:6379> EXEC  \n1) OK \n2) \"redis\" \n3) (integer) 1 \n```\n\n## Redis Transaction Commands\n\nFollowing table shows some basic commands related to Redis transactions.\n\n| Sr.No | Command & Description |\n| --- | --- |\n| 1 | DISCARD Discards all commands issued after MULTI |\n| 2 | EXEC Executes all commands issued after MULTI |\n| 3 | MULTI Marks the start of a transaction block |\n| 4 | UNWATCH Forgets about all watched keys |\n| 5 | WATCH key [key ...] Watches the given keys to determine the execution of the MULTI/EXEC block |\n\n---\n\n## Implementation of Redis Caching\n\nRedis caching can be implemented in a Python Flask application to reduce repeated database queries and improve data retrieval performance. In this implementation, SQLite stores product information, while Redis caches frequently requested data using the cache-aside pattern.\n\n- Demonstrates how to connect Flask with Redis and SQLite to implement product caching.\n- Covers cache hits, cache misses, TTL-based expiration, and cache verification through API requests.\n\n### Prerequisites\n\nBefore implementing Redis caching, make sure the following tools are available:\n\n- Python 3 installed on your system.\n- Redis Server installed and running.\n- Flask and the Redis Python client library.\n- Postman or a web browser for testing the API.",
+          "checkpoint": {
+            "checkpointId": "cp-top-redis-03-01-1",
+            "title": "Concept Check: 3. Intermediate Engineering Patterns",
+            "question": "What are transactions in Redis?",
+            "options": [
+              {
+                "id": "A",
+                "text": "A transaction in Redis allows a group of commands to be executed at once."
+              },
+              {
+                "id": "B",
+                "text": "A transaction in Redis is a group of properties that are commonly known as ACID properties."
+              },
+              {
+                "id": "C",
+                "text": "A transaction in Redis allows a group of commands to be executed at multiple steps."
+              },
+              {
+                "id": "D",
+                "text": "None of the above"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "A transaction in Redis allows a group of commands to be executed at once."
+          }
+        },
+        {
+          "pageId": "top-redis-03-01-p2",
+          "title": "Step-by-Step Implementation of Redis Caching",
+          "content": "## Step-by-Step Implementation of Redis Caching\n\nThe following example implements Redis caching for an e-commerce product API using Python and Flask. It uses a local SQLite database for storing product details and Redis for caching frequently requested products.\n\n### Step 1: Install the Required Libraries\n\nInstall and start a Redis server. Next, install the required Python packages:\n\n> pip install flask redis\n\nSQLite is included with Python, so no additional database package is required.\n\nVerify that Redis is running:\n\n> redis-cli ping\n\nOutput:\n\n### Step 2: Create the Flask Application\n\nCreate a file named app.py and add the following code:\n```bash\nfrom flask import Flask, jsonify\nimport redis\nimport sqlite3\nimport json\n\napp = Flask(__name__)\n\n# Connect to Redis\ncache = redis.Redis(\n    host=\"localhost\",\n    port=6379,\n    db=0,\n    decode_responses=True\n)\n\nDB_NAME = \"products.db\"\n\n# Initialize SQLite database\ndef init_db():\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.execute(\"\"\"\n            CREATE TABLE IF NOT EXISTS products (\n                id INTEGER PRIMARY KEY,\n                name TEXT NOT NULL,\n                price INTEGER NOT NULL\n            )\n        \"\"\")\n\n        # Insert sample products\n        conn.executemany(\"\"\"\n            INSERT OR IGNORE INTO products\n            (id, name, price) VALUES (?, ?, ?)\n        \"\"\", [\n            (101, \"Laptop\", 55000),\n            (102, \"Smartphone\", 25000),\n            (103, \"Headphones\", 3000)\n        ])\n\n# Retrieve product from database\ndef get_product_from_db(product_id):\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.row_factory = sqlite3.Row\n\n        row = conn.execute(\n            \"SELECT * FROM products WHERE id = ?\",\n            (product_id,)\n        ).fetchone()\n\n        return dict(row) if row else None\n\n# Product API with Redis caching\n@app.route(\"/api/products/<int:product_id>\")\ndef get_product(product_id):\n\n    cache_key = f\"product:{product_id}\"\n\n    # Check Redis cache first\n    cached_product = cache.get(cache_key)\n\n    if cached_product is not None:\n        print(\"Cache Hit\")\n        return jsonify({\n            \"source\": \"Redis Cache\",\n            \"product\": json.loads(cached_product)\n        })\n\n    # Fetch from database on cache miss\n    print(\"Cache Miss\")\n    product = get_product_from_db(product_id)\n\n    if product is None:\n        return jsonify({\"error\": \"Product not found\"}), 404\n\n    # Store product in Redis for 60 seconds\n    cache.set(cache_key, json.dumps(product), ex=60)\n\n    return jsonify({\n        \"source\": \"Database\",\n        \"product\": product\n    })\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(debug=True)\n```\n\n` [/GFGTABS]\n\nExplanation:\n\n- init_db() creates a SQLite database and adds sample products.\n- cache.get() checks whether the requested product is present in Redis.\n- get_product_from_db() retrieves the product from SQLite on a cache miss.\n- cache.set(..., ex=60) stores product information in Redis for 60 seconds.\n- The API response includes the source of the retrieved data.\n\n### Step 3: Run the Application\n\nStart the Flask server using:\n\n> python app.py\n\nOutput:\n\n### Step 4: Test Cache Miss\n\nClear the existing product cache to ensure the first request produces a cache miss:\n\n> redis-cli DEL product:101\n\nOpen the following URL in a browser or Postman:\n\n> http://127.0.0.1:5000/api/products/101",
+          "checkpoint": {
+            "checkpointId": "cp-top-redis-03-01-2",
+            "title": "Concept Check: 3. Intermediate Engineering Patterns",
+            "question": "Does Redis support all the ACID properties?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Yes"
+              },
+              {
+                "id": "B",
+                "text": "No"
+              },
+              {
+                "id": "C",
+                "text": "None of the above"
+              },
+              {
+                "id": "D",
+                "text": "None of the above"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "No, Redis does not support all the ACID properties as it is not able to accomplish consistency and durability."
+          }
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-redis-03-01-1",
+          "language": "bash",
+          "label": "Redis CLI",
+          "title": "Redis - Transactions (Example 1)",
+          "code": "redis 127.0.0.1:6379> MULTI \nOK \nredis 127.0.0.1:6379> SET tutorial redis \nQUEUED \nredis 127.0.0.1:6379> GET tutorial \nQUEUED \nredis 127.0.0.1:6379> INCR visitors \nQUEUED \nredis 127.0.0.1:6379> EXEC  \n1) OK \n2) \"redis\" \n3) (integer) 1 "
+        },
+        {
+          "exampleId": "ex-top-redis-03-01-2",
+          "language": "sql",
+          "label": "SQL",
+          "title": "Implementation of Redis Caching (Example 1)",
+          "code": "from flask import Flask, jsonify\nimport redis\nimport sqlite3\nimport json\n\napp = Flask(__name__)\n\n# Connect to Redis\ncache = redis.Redis(\n    host=\"localhost\",\n    port=6379,\n    db=0,\n    decode_responses=True\n)\n\nDB_NAME = \"products.db\"\n\n# Initialize SQLite database\ndef init_db():\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.execute(\"\"\"\n            CREATE TABLE IF NOT EXISTS products (\n                id INTEGER PRIMARY KEY,\n                name TEXT NOT NULL,\n                price INTEGER NOT NULL\n            )\n        \"\"\")\n\n        # Insert sample products\n        conn.executemany(\"\"\"\n            INSERT OR IGNORE INTO products\n            (id, name, price) VALUES (?, ?, ?)\n        \"\"\", [\n            (101, \"Laptop\", 55000),\n            (102, \"Smartphone\", 25000),\n            (103, \"Headphones\", 3000)\n        ])\n\n# Retrieve product from database\ndef get_product_from_db(product_id):\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.row_factory = sqlite3.Row\n\n        row = conn.execute(\n            \"SELECT * FROM products WHERE id = ?\",\n            (product_id,)\n        ).fetchone()\n\n        return dict(row) if row else None\n\n# Product API with Redis caching\n@app.route(\"/api/products/<int:product_id>\")\ndef get_product(product_id):\n\n    cache_key = f\"product:{product_id}\"\n\n    # Check Redis cache first\n    cached_product = cache.get(cache_key)\n\n    if cached_product is not None:\n        print(\"Cache Hit\")\n        return jsonify({\n            \"source\": \"Redis Cache\",\n            \"product\": json.loads(cached_product)\n        })\n\n    # Fetch from database on cache miss\n    print(\"Cache Miss\")\n    product = get_product_from_db(product_id)\n\n    if product is None:\n        return jsonify({\"error\": \"Product not found\"}), 404\n\n    # Store product in Redis for 60 seconds\n    cache.set(cache_key, json.dumps(product), ex=60)\n\n    return jsonify({\n        \"source\": \"Database\",\n        \"product\": product\n    })\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(debug=True)"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +155,311 @@
     "title": "3. Intermediate Engineering Patterns Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Database Concepts & Querying MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-redis-03-q1",
+          "question": "Does Redis support all the ACID properties?",
+          "options": [
+            "Yes",
+            "No",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "No, Redis does not support all the ACID properties as it is not able to accomplish consistency and durability.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-03-q2",
+          "question": "You need to create a pub/sub server. Which database do you use?",
+          "options": [
+            "Neo4j",
+            "Cassandra",
+            "Redis",
+            "MySQL"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: Redis",
+          "tags": [
+            "mongodb"
+          ]
+        },
+        {
+          "questionId": "msa-redis-03-q3",
+          "question": "On which of the following protocols does the Redis server run?",
+          "options": [
+            "RESP (Redis Serialization Protocol)",
+            "User Datagram Protocol (UDP)",
+            "Post office Protocol (POP)",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Clients in Redis basically use RESP (Redis Serialization Protocol) to communicate with servers.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-03-q4",
+          "question": "Does Redis follow UDP for connection?",
+          "options": [
+            "Yes",
+            "No",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Redis follows TCP for connection.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-03-q5",
+          "question": "How many types of partitioning are provided by Redis?",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Two types of partitioning are provided by Redis:",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-03-q6",
+          "question": "In which type of partitioning, specific Redis instances are mapped to ranges of objects?",
+          "options": [
+            "Range Partitioning",
+            "Hash Partitioning",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "In Range Partitioning, specific Redis instances are mapped to ranges of objects.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-03-q7",
+          "question": "Is Redis a NoSQL DB or a Relational management database?",
+          "options": [
+            "NoSQL",
+            "Relational management database",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Redis is a NoSQL DB.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-03-q8",
+          "question": "What is recommended size for Redis keys?",
+          "options": [
+            "medium",
+            "short",
+            "single bit",
+            "long"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: short",
+          "tags": [
+            "mongodb"
+          ]
+        },
+        {
+          "questionId": "msa-redis-03-q9",
+          "question": "Your query to verify that your Redis key is configured to support expiring user information on a defined interval returns -2, What does this value indicate?",
+          "options": [
+            "The queried key value expired in the last two seconds.",
+            "The queried key value exists, but has no associated expire value.",
+            "The queried key value does not exist.",
+            "There are two expired keys with this value."
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: The queried key value does not exist.",
+          "tags": [
+            "mongodb"
+          ]
+        },
+        {
+          "questionId": "msa-redis-03-q10",
+          "question": "You need to generate a unique, sequential identifier for each value stored in a Redis cluster. What do you do?",
+          "options": [
+            "Implement a SortedSet object to generate a value.",
+            "Use the GUID keyword to generate a value.",
+            "Implement a List object to generate a value.",
+            "Use the INCR keyword to generate a value"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: Use the INCR keyword to generate a value",
+          "tags": [
+            "mongodb"
+          ]
+        },
+        {
+          "questionId": "msa-redis-03-q11",
+          "question": "Which command do you use to add a value to a Redis stream named mystream?",
+          "options": [
+            "ADD mystream \\* sensor-id 1234 temperature 19.8 1518951480106-1",
+            "UPDATE mystream \\* sensor-id 1234 temperature 19.8 1518951480106-3",
+            "XADD mystream \\* sensor-id 1234 temperature 9.8 1518951480106-0",
+            "INSERT mystream \\* sensor-d 1234 temperature 19.8 15181480106-2"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: XADD mystream \\* sensor-id 1234 temperature 9.8 1518951480106-0",
+          "tags": [
+            "mongodb"
+          ]
+        },
+        {
+          "questionId": "msa-redis-03-q12",
+          "question": "Which command is used to select distinct subject (SUB) from the table (BOOK)?",
+          "options": [
+            "SELECT ALL FROM BOOK",
+            "SELECT DISTINCT SUB FROM BOOK",
+            "SELECT SUB FROM BOOK",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: SELECT DISTINCT SUB FROM BOOK",
+          "tags": [
+            "database-design"
+          ]
+        },
+        {
+          "questionId": "msa-redis-03-q13",
+          "question": "Which of the following commands is used to delete a key?",
+          "options": [
+            "Del",
+            "Dump",
+            "Expire",
+            "Delete"
+          ],
+          "correctAnswer": 0,
+          "explanation": "To delete a key in Redis DEL command is used.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-03-q14",
+          "question": "Which of the following commands will you use if you are asked to find all keys matching the specified pattern?",
+          "options": [
+            "Like pattern",
+            "Keys pattern",
+            "Like keys Pattern",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "If you are asked to find all keys matching with the specified pattern, then the keys pattern is the command you will use.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-03-q15",
+          "question": "Which of the following commands is used to check whether the key exists or not?",
+          "options": [
+            "Is_there",
+            "Is_key",
+            "Exist key",
+            "Key_exist"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Exist key command is used to check whether the key exists or not.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Database Query & Design Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "db-redis-m03-c1",
+          "questionId": "db-redis-m03-c1",
+          "title": "Redis: 3. Intermediate Engineering Patterns Query Challenge",
+          "difficulty": "Easy",
+          "description": "Write a clean Redis query or command sequence covering **redis ttl expiry pub sub** (3. Intermediate Engineering Patterns). Handle NULL/missing keys and return ordered, deterministic output.",
+          "problemStatement": "Write a clean Redis query or command sequence covering **redis ttl expiry pub sub** (3. Intermediate Engineering Patterns). Handle NULL/missing keys and return ordered, deterministic output.",
+          "constraints": [
+            "Ensure deterministic sorting where ties exist and handle NULL or missing values safely."
+          ],
+          "inputFormat": "Sample schema/collection definition and seed records provided in the workspace.",
+          "outputFormat": "Query result set or updated record state matching expected rows/keys.",
+          "starterCode": "# Write your Redis CLI commands\nSET session:101 active EX 3600\nGET session:101\n",
+          "sampleTestCases": [
+            {
+              "input": "seed_rows=5, filter='ACTIVE'",
+              "output": "matched_rows=3",
+              "explanation": "Filters and orders matching records accurately."
+            }
+          ]
+        },
+        {
+          "problemId": "db-redis-m03-c2",
+          "questionId": "db-redis-m03-c2",
+          "title": "Redis: Filtering, Constraints & Edge Cases",
+          "difficulty": "Medium",
+          "description": "Construct a Redis solution for `redis ttl expiry pub sub` that enforces data integrity, avoids duplicate or invalid records, and handles empty tables/collections cleanly.",
+          "problemStatement": "Construct a Redis solution for `redis ttl expiry pub sub` that enforces data integrity, avoids duplicate or invalid records, and handles empty tables/collections cleanly.",
+          "constraints": [
+            "Ensure deterministic sorting where ties exist and handle NULL or missing values safely."
+          ],
+          "inputFormat": "Sample schema/collection definition and seed records provided in the workspace.",
+          "outputFormat": "Query result set or updated record state matching expected rows/keys.",
+          "starterCode": "# Write your Redis CLI commands\nSET session:101 active EX 3600\nGET session:101\n",
+          "sampleTestCases": [
+            {
+              "input": "seed_rows=5, filter='ACTIVE'",
+              "output": "matched_rows=3",
+              "explanation": "Filters and orders matching records accurately."
+            }
+          ]
+        },
+        {
+          "problemId": "db-redis-m03-c3",
+          "questionId": "db-redis-m03-c3",
+          "title": "Redis: Indexing & Performance Refactoring",
+          "difficulty": "Medium",
+          "description": "Optimize a slow lookup or aggregation workflow related to **3. Intermediate Engineering Patterns** using appropriate indexes, keys, or query restructuring in Redis.",
+          "problemStatement": "Optimize a slow lookup or aggregation workflow related to **3. Intermediate Engineering Patterns** using appropriate indexes, keys, or query restructuring in Redis.",
+          "constraints": [
+            "Ensure deterministic sorting where ties exist and handle NULL or missing values safely."
+          ],
+          "inputFormat": "Sample schema/collection definition and seed records provided in the workspace.",
+          "outputFormat": "Query result set or updated record state matching expected rows/keys.",
+          "starterCode": "# Write your Redis CLI commands\nSET session:101 active EX 3600\nGET session:101\n",
+          "sampleTestCases": [
+            {
+              "input": "seed_rows=5, filter='ACTIVE'",
+              "output": "matched_rows=3",
+              "explanation": "Filters and orders matching records accurately."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -13,16 +13,22 @@
       "order": 1,
       "seriesId": "foundation",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 1. Foundations & Environment Setup.",
-        "content": "### Understanding 1. Foundations & Environment Setup\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **1. Foundations & Environment Setup**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "16 mins",
+        "summary": "URL Shortner System Design Designing a URL shortener means building a system that converts long URLs into short, unique links and redirects users to the original URL when they open them. In an interview, the main focus i...",
+        "content": "## URL Shortner System Design\n\nDesigning a URL shortener means building a system that converts long URLs into short, unique links and redirects users to the original URL when they open them. In an interview, the main focus is on fast redirection, unique short-code generation, and handling very high read traffic.\n\n- Users should be able to submit a long URL and receive a short, unique URL.\n- The system should redirect short URLs quickly and reliably while supporting millions of links and requests.\n\n## 1. Problem Statement\n\nWe need to design a URL-shortening system where users can convert long URLs into short links that are easy to share. When someone opens the short URL, the system should quickly redirect them to the original destination.\n\n- The system should generate unique short codes and correctly map them to original URLs.\n- It should handle high traffic, prevent collisions, support link expiration, and provide low-latency redirects.\n\n## 2. System Requirements\n\nBefore designing the system, we need to identify its functional and non-functional requirements. These requirements define what the URL shortener should do and how well it should perform.\n\n### Functional Requirements\n\n- Users should be able to submit a long URL and receive a unique short URL.\n- The system should redirect users from the short URL to the original URL.\n- Users should be able to create custom short aliases when available.\n- Short URLs may support expiration after a specified time.\n- The system should allow users to delete or disable their shortened URLs.\n- The system can track basic analytics such as click count and access time.\n\n---\n\n### Non-Functional Requirements\n\n- Low Latency: Redirect requests should be processed very quickly.\n- Scalability: The system should support millions of shortened URLs and very high read traffic.\n- Availability: Redirects should remain available with minimal downtime.\n- Reliability: Short URLs should always map to the correct original URLs.\n- Uniqueness: Generated short codes should avoid collisions.\n- Security: The system should protect against malicious links, abuse, and excessive requests.\n\n## 3. Capacity Estimation\n\nBefore designing the architecture, we estimate the expected number of URLs, redirect traffic, storage, and bandwidth. These estimates help us choose the right database, cache, and scaling strategy.\n\n### Assumptions\n\n| Parameter | Assumption |\n| --- | --- |\n| New URLs Created per Day | 10 Million |\n| Redirects per Day | 1 Billion |\n| Average URL Size | 500 Bytes |\n| Short Code Size | 7 Characters |\n| Read : Write Ratio | 100 : 1 |\n\n### 3.1 Storage Estimation\n\nAssume each URL record requires around 500 Bytes.\n\n> Daily Storage = 10 Million × 500 Bytes\n> ≈ 5 GB/day\n\nFor one year:\n\n> Yearly Storage ≈ 5 GB × 365\n> ≈ 1.8 TB/year\n\n### 3.2 Requests Per Second\n\nAssume around 1 billion redirects per day.\n\n> Redirect RPS = 1 Billion / 86,400\n> ≈ 11,600 requests/second\n\nFor URL creation:\n\n> Write RPS = 10 Million / 86,400\n> ≈ 116 requests/second\n\nEstimated Traffic: The system is highly read-heavy and should handle around 12K requests per second on average.\n\n---\n\n### 3.3 Peak Traffic\n\nDuring traffic spikes, redirect requests may increase several times above average.\n\n> Peak RPS ≈ 5 × Average\n> ≈ 60K requests/second\n\nThe system should be designed to scale horizontally and serve popular links directly from cache.\n\n## 4. High Level Design\n\nThe High-Level Design (HLD) shows how different components of the URL Shortener work together to create short URLs and redirect users quickly to the original links.\n\n![frame_3633](/seed-contents/projects-images/gfg-adva-bbf9b9b6aed8.webp)\n\nSystem Architecture\n\n### Core Components\n\n---\n\n## Architecture Case Study: Pastebin\n\n# Design Pastebin.com (or Bit.ly)\n\n*Note: This document links directly to relevant areas found in the [system design topics](https://github.com/donnemartin/system-design-primer#index-of-system-design-topics) to avoid duplication.  Refer to the linked content for general talking points, tradeoffs, and alternatives.*\n\n**Design Bit.ly** - is a similar question, except pastebin requires storing the paste contents instead of the original unshortened url.\n\n## Step 1: Outline use cases and constraints\n\n> Gather requirements and scope the problem.\n> Ask questions to clarify use cases and constraints.\n> Discuss assumptions.\n\nWithout an interviewer to address clarifying questions, we'll define some use cases and constraints.\n\n---\n\n### Use cases\n\n#### We'll scope the problem to handle only the following use cases\n\n* **User** enters a block of text and gets a randomly generated link\n    * Expiration\n        * Default setting does not expire\n        * Can optionally set a timed expiration\n* **User** enters a paste's url and views the contents\n* **User** is anonymous\n* **Service** tracks analytics of pages\n    * Monthly visit stats\n* **Service** deletes expired pastes\n* **Service** has high availability\n\n#### Out of scope\n\n* **User** registers for an account\n    * **User** verifies email\n* **User** logs into a registered account\n    * **User** edits the document\n* **User** can set visibility\n* **User** can set the shortlink\n\n### Constraints and assumptions\n\n#### State assumptions\n\n* Traffic is not evenly distributed\n* Following a short link should be fast\n* Pastes are text only\n* Page view analytics do not need to be realtime\n* 10 million users\n* 10 million paste writes per month\n* 100 million paste reads per month\n* 10:1 read to write ratio\n\n#### Calculate usage\n\n**Clarify with your interviewer if you should run back-of-the-envelope usage calculations.**"
       },
       "examples": [
         {
-          "exampleId": "ex-advanced-projects-01-1",
-          "title": "Canonical 1. Foundations & Environment Setup Implementation",
-          "explanation": "Step-by-step walk-through of the standard pattern.",
-          "code": "// 1. Foundations & Environment Setup Pattern Template\nfunction solvePattern() {\n  // 1. Initialize pointers & state\n  // 2. Traverse structure invariant\n  // 3. Return verified result\n  return true;\n}"
+          "exampleId": "ex-top-advanced-projects-01-01-1",
+          "title": "Architecture Case Study: Pastebin (Example 1)",
+          "explanation": "Applied advanced-projects implementation for 1. Foundations & Environment Setup.",
+          "code": "shortlink char(7) NOT NULL\nexpiration_length_in_minutes int NOT NULL\ncreated_at datetime NOT NULL\npaste_path varchar(255) NOT NULL\nPRIMARY KEY(shortlink)"
+        },
+        {
+          "exampleId": "ex-top-advanced-projects-01-01-2",
+          "title": "Architecture Case Study: Pastebin (Example 2)",
+          "explanation": "Applied advanced-projects implementation for 1. Foundations & Environment Setup.",
+          "code": "def base_encode(num, base=62):\n    digits = []\n    while num > 0\n      remainder = modulo(num, base)\n      digits.push(remainder)\n      num = divide(num, base)\n    digits = digits.reverse"
         }
       ],
       "practiceProblems": [
@@ -195,7 +201,97 @@
       "skillTracking": {
         "key": "ADVANCED-PROJECTS.1-FOUNDATIONS-ENVIRONMENT-SETUP",
         "competency": "foundation"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-advanced-projects-01-01-p1",
+          "title": "URL Shortner System Design",
+          "content": "## URL Shortner System Design\n\nDesigning a URL shortener means building a system that converts long URLs into short, unique links and redirects users to the original URL when they open them. In an interview, the main focus is on fast redirection, unique short-code generation, and handling very high read traffic.\n\n- Users should be able to submit a long URL and receive a short, unique URL.\n- The system should redirect short URLs quickly and reliably while supporting millions of links and requests.\n\n## 1. Problem Statement\n\nWe need to design a URL-shortening system where users can convert long URLs into short links that are easy to share. When someone opens the short URL, the system should quickly redirect them to the original destination.\n\n- The system should generate unique short codes and correctly map them to original URLs.\n- It should handle high traffic, prevent collisions, support link expiration, and provide low-latency redirects.\n\n## 2. System Requirements\n\nBefore designing the system, we need to identify its functional and non-functional requirements. These requirements define what the URL shortener should do and how well it should perform.\n\n### Functional Requirements\n\n- Users should be able to submit a long URL and receive a unique short URL.\n- The system should redirect users from the short URL to the original URL.\n- Users should be able to create custom short aliases when available.\n- Short URLs may support expiration after a specified time.\n- The system should allow users to delete or disable their shortened URLs.\n- The system can track basic analytics such as click count and access time.",
+          "checkpoint": {
+            "checkpointId": "cp-top-advanced-projects-01-01-1",
+            "title": "Concept Check: 1. Foundations & Environment Setup",
+            "question": "Which URL pattern is recommended when working with one resource and a collection of resources?",
+            "options": [
+              {
+                "id": "A",
+                "text": "`/companies/{id} and /company`"
+              },
+              {
+                "id": "B",
+                "text": "`/company/{id} and /companies`"
+              },
+              {
+                "id": "C",
+                "text": "`/companies/{id} and /companies`"
+              },
+              {
+                "id": "D",
+                "text": "`/company/{id} and /company`"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: `/companies/{id} and /companies`"
+          }
+        },
+        {
+          "pageId": "top-advanced-projects-01-01-p2",
+          "title": "Non-Functional Requirements",
+          "content": "### Non-Functional Requirements\n\n- Low Latency: Redirect requests should be processed very quickly.\n- Scalability: The system should support millions of shortened URLs and very high read traffic.\n- Availability: Redirects should remain available with minimal downtime.\n- Reliability: Short URLs should always map to the correct original URLs.\n- Uniqueness: Generated short codes should avoid collisions.\n- Security: The system should protect against malicious links, abuse, and excessive requests.\n\n## 3. Capacity Estimation\n\nBefore designing the architecture, we estimate the expected number of URLs, redirect traffic, storage, and bandwidth. These estimates help us choose the right database, cache, and scaling strategy.\n\n### Assumptions\n\n| Parameter | Assumption |\n| --- | --- |\n| New URLs Created per Day | 10 Million |\n| Redirects per Day | 1 Billion |\n| Average URL Size | 500 Bytes |\n| Short Code Size | 7 Characters |\n| Read : Write Ratio | 100 : 1 |\n\n### 3.1 Storage Estimation\n\nAssume each URL record requires around 500 Bytes.\n\n> Daily Storage = 10 Million × 500 Bytes\n> ≈ 5 GB/day\n\nFor one year:\n\n> Yearly Storage ≈ 5 GB × 365\n> ≈ 1.8 TB/year\n\n### 3.2 Requests Per Second\n\nAssume around 1 billion redirects per day.\n\n> Redirect RPS = 1 Billion / 86,400\n> ≈ 11,600 requests/second\n\nFor URL creation:\n\n> Write RPS = 10 Million / 86,400\n> ≈ 116 requests/second\n\nEstimated Traffic: The system is highly read-heavy and should handle around 12K requests per second on average.",
+          "checkpoint": {
+            "checkpointId": "cp-top-advanced-projects-01-01-2",
+            "title": "Concept Check: 1. Foundations & Environment Setup",
+            "question": "What is the recommended method and URL pattern for retrieving a specific user?",
+            "options": [
+              {
+                "id": "A",
+                "text": "`GET /user/{id}`"
+              },
+              {
+                "id": "B",
+                "text": "`GET /users/{id}`"
+              },
+              {
+                "id": "C",
+                "text": "`GET /user?id={id}`"
+              },
+              {
+                "id": "D",
+                "text": "`GET /users?id={id}`"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: `GET /users/{id}`"
+          }
+        },
+        {
+          "pageId": "top-advanced-projects-01-01-p3",
+          "title": "3.3 Peak Traffic",
+          "content": "### 3.3 Peak Traffic\n\nDuring traffic spikes, redirect requests may increase several times above average.\n\n> Peak RPS ≈ 5 × Average\n> ≈ 60K requests/second\n\nThe system should be designed to scale horizontally and serve popular links directly from cache.\n\n## 4. High Level Design\n\nThe High-Level Design (HLD) shows how different components of the URL Shortener work together to create short URLs and redirect users quickly to the original links.\n\n![frame_3633](/seed-contents/projects-images/gfg-adva-bbf9b9b6aed8.webp)\n\nSystem Architecture\n\n### Core Components\n\n---\n\n## Architecture Case Study: Pastebin\n\n# Design Pastebin.com (or Bit.ly)\n\n*Note: This document links directly to relevant areas found in the [system design topics](https://github.com/donnemartin/system-design-primer#index-of-system-design-topics) to avoid duplication.  Refer to the linked content for general talking points, tradeoffs, and alternatives.*\n\n**Design Bit.ly** - is a similar question, except pastebin requires storing the paste contents instead of the original unshortened url.\n\n## Step 1: Outline use cases and constraints\n\n> Gather requirements and scope the problem.\n> Ask questions to clarify use cases and constraints.\n> Discuss assumptions.\n\nWithout an interviewer to address clarifying questions, we'll define some use cases and constraints."
+        },
+        {
+          "pageId": "top-advanced-projects-01-01-p4",
+          "title": "Use cases",
+          "content": "### Use cases\n\n#### We'll scope the problem to handle only the following use cases\n\n* **User** enters a block of text and gets a randomly generated link\n    * Expiration\n        * Default setting does not expire\n        * Can optionally set a timed expiration\n* **User** enters a paste's url and views the contents\n* **User** is anonymous\n* **Service** tracks analytics of pages\n    * Monthly visit stats\n* **Service** deletes expired pastes\n* **Service** has high availability\n\n#### Out of scope\n\n* **User** registers for an account\n    * **User** verifies email\n* **User** logs into a registered account\n    * **User** edits the document\n* **User** can set visibility\n* **User** can set the shortlink\n\n### Constraints and assumptions\n\n#### State assumptions\n\n* Traffic is not evenly distributed\n* Following a short link should be fast\n* Pastes are text only\n* Page view analytics do not need to be realtime\n* 10 million users\n* 10 million paste writes per month\n* 100 million paste reads per month\n* 10:1 read to write ratio\n\n#### Calculate usage\n\n**Clarify with your interviewer if you should run back-of-the-envelope usage calculations.**\n\n* Size per paste\n    * 1 KB content per paste\n    * `shortlink` - 7 bytes\n    * `expiration_length_in_minutes` - 4 bytes\n    * `created_at` - 5 bytes\n    * `paste_path` - 255 bytes\n    * total = ~1.27 KB\n* 12.7 GB of new paste content per month\n    * 1.27 KB per paste * 10 million pastes per month\n    * ~450 GB of new paste content in 3 years\n    * 360 million shortlinks in 3 years\n    * Assume most are new pastes instead of updates to existing ones\n* 4 paste writes per second on average\n* 40 read requests per second on average\n\nHandy conversion guide:\n\n* 2.5 million seconds per month\n* 1 request per second = 2.5 million requests per month\n* 40 requests per second = 100 million requests per month\n* 400 requests per second = 1 billion requests per month\n\n## Step 2: Create a high level design\n\n> Outline a high level design with all important components.\n\n![Imgur](/seed-contents/projects-images/sdp-prj-73a03d1db575.png)\n\n## Step 3: Design core components\n\n> Dive into details for each core component.\n\n### Use case: User enters a block of text and gets a randomly generated link\n\nWe could use a [relational database](https://github.com/donnemartin/system-design-primer#relational-database-management-system-rdbms) as a large hash table, mapping the generated url to a file server and path containing the paste file.\n\nInstead of managing a file server, we could use a managed **Object Store** such as Amazon S3 or a [NoSQL document store](https://github.com/donnemartin/system-design-primer#document-store).\n\nAn alternative to a relational database acting as a large hash table, we could use a [NoSQL key-value store](https://github.com/donnemartin/system-design-primer#key-value-store).  We should discuss the [tradeoffs between choosing SQL or NoSQL](https://github.com/donnemartin/system-design-primer#sql-or-nosql).  The following discussion uses the relational database approach."
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-advanced-projects-01-01-1",
+          "language": "python",
+          "label": "Python",
+          "title": "Architecture Case Study: Pastebin (Example 1)",
+          "code": "shortlink char(7) NOT NULL\nexpiration_length_in_minutes int NOT NULL\ncreated_at datetime NOT NULL\npaste_path varchar(255) NOT NULL\nPRIMARY KEY(shortlink)"
+        },
+        {
+          "exampleId": "ex-top-advanced-projects-01-01-2",
+          "language": "python",
+          "label": "Python",
+          "title": "Architecture Case Study: Pastebin (Example 2)",
+          "code": "def base_encode(num, base=62):\n    digits = []\n    while num > 0\n      remainder = modulo(num, base)\n      digits.push(remainder)\n      num = divide(num, base)\n    digits = digits.reverse"
+        }
+      ]
     }
   ],
   "msa": {
@@ -203,6 +299,314 @@
     "title": "1. Foundations & Environment Setup Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: System Architecture & Stack Design MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-advan-01-q1",
+          "question": "Which URL pattern is recommended when working with one resource and a collection of resources?",
+          "options": [
+            "`/companies/{id} and /company`",
+            "`/company/{id} and /companies`",
+            "`/companies/{id} and /companies`",
+            "`/company/{id} and /company`"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: `/companies/{id} and /companies`",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-01-q2",
+          "question": "What is the recommended method and URL pattern for retrieving a specific user?",
+          "options": [
+            "`GET /user/{id}`",
+            "`GET /users/{id}`",
+            "`GET /user?id={id}`",
+            "`GET /users?id={id}`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `GET /users/{id}`",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-01-q3",
+          "question": "Which response header will tell the client that the response is cached for 1 minute ?",
+          "options": [
+            "`Expires: 1 minute`",
+            "`Cache-Control: max-age=60`",
+            "`Expires: 1 January 2020`",
+            "`Cache-Expires: max-age=60`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `Cache-Control: max-age=60`",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-01-q4",
+          "question": "Which URL pattern should you follow for accessing a subresource attached to a specific resource?",
+          "options": [
+            "/companies/employees/{companyId}/{employeeId}",
+            "/company/{companyId}/employees/{employeeId}",
+            "/companies/{companyId}/employees/{employeeId}",
+            "/companies/{companyId}/employee/{employeeId}"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: /companies/{companyId}/employees/{employeeId}",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-01-q5",
+          "question": "You need to implement the simplest possible scalable, in-memory cache for your AWS application. Which service do you select?",
+          "options": [
+            "Elasticache using Memcached.",
+            "DynamoDB.",
+            "DynamoDB Accelerator (DAX).",
+            "Elasticache using Redis."
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: Elasticache using Redis.",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-01-q6",
+          "question": "You need to design the primary key for DynamoDB based on three attributes. What do you do?",
+          "options": [
+            "Designate all three fields as the primary key.",
+            "Concatenate all three fields into one new field, then designate that new field as the primary key.",
+            "Designate two fields of the three fields as the primary key.",
+            "Concatenate two fields into one new field, then designate that new field and the remaining field as the primary key."
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Concatenate all three fields into one new field, then designate that new field as the primary key.",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-01-q7",
+          "question": "You need to design security for DynamoDB to allow users read-only access to certain items and attributes in a table. What do you do?",
+          "options": [
+            "Use IAM roles.",
+            "Use IAM policy conditions.",
+            "Use a VPC endpoint.",
+            "Use IAM policies."
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Use IAM policy conditions.",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-01-q8",
+          "question": "____ is a cloud registry service that allows you to obtain Docker images created by other communities.",
+          "options": [
+            "Container",
+            "Hub",
+            "Images",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Docker Hub is a cloud registry service that allows you to obtain Docker images created by other communities.",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-01-q9",
+          "question": "Which of the following command displays all of the pictures that are presently installed on the system?",
+          "options": [
+            "See images",
+            "Docker see images",
+            "Docker images",
+            "Docker pictures"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Docker Images command displays all of the pictures that are presently installed on the system.",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-01-q10",
+          "question": "What type of relationship is defined as one resource existing only if another parent resource exist-for example, pages in a book?",
+          "options": [
+            "`Partial`",
+            "`dependent`",
+            "`associative`",
+            "`linked`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `dependent`",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-01-q11",
+          "question": "When dealing with JSON web Tokens (JWTs), what is a claim?",
+          "options": [
+            "`data in the token`",
+            "`Ownership`",
+            "`a permission`",
+            "`and integer`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `data in the token`",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-01-q12",
+          "question": "Which REST constraint specifies that knowledge and understanding obtained from one component of the API should be generally applicable elsewhere in the API?",
+          "options": [
+            "`Uniform Interface`",
+            "`Client-Server`",
+            "`Stateless`",
+            "`Chacheable`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `Uniform Interface`",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-01-q13",
+          "question": "What would you enable to allow a browser on another site to make an AJAX request to your API?",
+          "options": [
+            "`HTTP`",
+            "`REST`",
+            "`OPTIONS`",
+            "`CORS`"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: `CORS`",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-01-q14",
+          "question": "APIs commonly use webhooks to **\\_**.",
+          "options": [
+            "`notify other systems of an event`",
+            "`catch error faster`",
+            "`improve error logging`",
+            "`log additional data`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `notify other systems of an event`",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-01-q15",
+          "question": "What is the underlying goal of all APIs?",
+          "options": [
+            "`to add new technologies to an organization's infrastructure.`",
+            "`to share features and functionality with other system.`",
+            "`to move infrastructure to the cloud.`",
+            "`to appease the latest digital transformation effort.`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `to share features and functionality with other system.`",
+          "tags": [
+            "advanced-projects"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Project Implementation & Architecture Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "prj-advan-m01-c1",
+          "questionId": "prj-advan-m01-c1",
+          "title": "Advanced Projects: 1. Foundations & Environment Setup Core Service",
+          "difficulty": "Easy",
+          "description": "Build the primary working module for **system design url shortening service** (`1. Foundations & Environment Setup`), structuring clean interfaces, input validation, and error responses.",
+          "problemStatement": "Build the primary working module for **system design url shortening service** (`1. Foundations & Environment Setup`), structuring clean interfaces, input validation, and error responses.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "import time\n\nclass TokenBucket:\n    def __init__(self, capacity: int, refill_per_sec: float):\n        self.capacity = capacity\n        self.tokens = float(capacity)\n        self.rate = refill_per_sec\n        self.last = time.monotonic()\n\n    def allow(self) -> bool:\n        now = time.monotonic()\n        self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)\n        self.last = now\n        if self.tokens >= 1.0:\n            self.tokens -= 1.0\n            return True\n        return False",
+          "sampleTestCases": [
+            {
+              "input": "action=create",
+              "output": "status=ok",
+              "explanation": "Verified Token Bucket Rate Limiter Service behavior for Advanced Projects."
+            }
+          ]
+        },
+        {
+          "problemId": "prj-advan-m01-c2",
+          "questionId": "prj-advan-m01-c2",
+          "title": "Advanced Projects: State, Persistence & Edge Cases",
+          "difficulty": "Medium",
+          "description": "Implement persistent state updates, validation rules, or failure recovery for `system design url shortening service` under malformed inputs and retries.",
+          "problemStatement": "Implement persistent state updates, validation rules, or failure recovery for `system design url shortening service` under malformed inputs and retries.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "import time\n\nclass TokenBucket:\n    def __init__(self, capacity: int, refill_per_sec: float):\n        self.capacity = capacity\n        self.tokens = float(capacity)\n        self.rate = refill_per_sec\n        self.last = time.monotonic()\n\n    def allow(self) -> bool:\n        now = time.monotonic()\n        self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)\n        self.last = now\n        if self.tokens >= 1.0:\n            self.tokens -= 1.0\n            return True\n        return False",
+          "sampleTestCases": [
+            {
+              "input": "retry=2",
+              "output": "idempotent=true",
+              "explanation": "Verified Token Bucket Rate Limiter Service behavior for Advanced Projects."
+            }
+          ]
+        },
+        {
+          "problemId": "prj-advan-m01-c3",
+          "questionId": "prj-advan-m01-c3",
+          "title": "Advanced Projects: End-to-End Integration & Scale",
+          "difficulty": "Medium",
+          "description": "Add performance tuning, caching/rate-limiting, or deployment readiness checks to **1. Foundations & Environment Setup** meeting production SLA expectations.",
+          "problemStatement": "Add performance tuning, caching/rate-limiting, or deployment readiness checks to **1. Foundations & Environment Setup** meeting production SLA expectations.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "import time\n\nclass TokenBucket:\n    def __init__(self, capacity: int, refill_per_sec: float):\n        self.capacity = capacity\n        self.tokens = float(capacity)\n        self.rate = refill_per_sec\n        self.last = time.monotonic()\n\n    def allow(self) -> bool:\n        now = time.monotonic()\n        self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)\n        self.last = now\n        if self.tokens >= 1.0:\n            self.tokens -= 1.0\n            return True\n        return False",
+          "sampleTestCases": [
+            {
+              "input": "load=burst",
+              "output": "p95_ms<120",
+              "explanation": "Verified Token Bucket Rate Limiter Service behavior for Advanced Projects."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -12,18 +12,9 @@
       "readingTimeMinutes": 25,
       "pages": [
         {
-          "pageId": "p-cs-m03-str-01",
-          "title": "String Immutability and Interpolation in C#",
-          "content": "### Understanding System.String in C#\n\nIn C#, the `string` keyword is an alias for `System.String`. Key properties of strings include:\n\n1. **Immutability**: Once created, a `string` object cannot be modified. Any method that appears to modify a string (such as `.ToUpper()` or `.Replace()`) returns a brand new string instance.\n2. **String Interpolation (`$\"\")**: Introduced in C# 6, prefixing a string with `$` allows embedding expressions directly inside curly braces: `$\"Hello, {name}! Today is {DateTime.Now:d}\"`.\n3. **Verbatim Strings (`@\"\"`)**: Prefixing a string with `@` disables escape sequence processing and preserves multiline formatting. Ideal for file paths: `@\"C:\\Projects\\App\\data.txt\"`.\n4. **System.Text.StringBuilder**: When concatenating strings inside loops, using repeated `+` creates $O(N^2)$ transient heap allocations. `StringBuilder` allocates an internal expandable buffer for efficient $O(1)$ amortized appends.",
-          "callout": {
-            "type": "TIP",
-            "title": "Verbatim Paths",
-            "text": "Use verbatim strings (@\"C:\\folder\\file\") so you do not need to double every backslash in Windows file paths."
-          },
-          "codeCard": {
-            "language": "csharp",
-            "code": "using System;\nusing System.Text;\n\nclass Program\n{\n    static void Main()\n    {\n        string name = \"Alice\";\n        int age = 25;\n        // String interpolation\n        Console.WriteLine($\"User: {name}, Age: {age}\");\n\n        // StringBuilder for loops\n        StringBuilder sb = new StringBuilder();\n        for (int i = 1; i <= 5; i++)\n        {\n            sb.Append(i).Append(\" \");\n        }\n        Console.WriteLine(sb.ToString());\n    }\n}"
-          },
+          "pageId": "t01-strings-p1",
+          "title": "String vs StringBuilder in C#",
+          "content": "## String vs StringBuilder in C#\n\nString and StringBuilder are used to store and manipulate text. The main difference is that String is immutable, whereas StringBuilder allows modifications to its existing content.\n\n- Both support zero-based indexing to access individual characters.\n- StringBuilder content can be converted into a String using the ToString() method.\n\n### String\n\nString represents an immutable sequence of characters. Operations that change its contents return a different string value without modifying the original object.\n\nExample: Combining two or more strings using the concatenation operator.\n```csharp\nusing System;\n\nclass Geeks {\n    static void Main()\n    {\n        string str = \"Hello\";\n        string result = str + \" World\";\n\n        Console.WriteLine(\"Original: \" + str);\n        Console.WriteLine(\"Modified: \" + result);\n    }\n}\n```\n\n` [/GFGTABS]\n**Output**\n```csharp\nOriginal: Hello\nModified: Hello World\n```\n\nExplanation: The concatenation operation produces a new string while the original string remains unchanged.\n\n### StringBuilder\n\nStringBuilder maintains expandable character storage and supports operations such as Append(), Insert(), Remove(), and Replace().\n\nExample: Modifying strings using the `StringBuilder` class.\n```csharp\nusing System;\nusing System.Text;\n\nclass Geeks {\n    static void Main()\n    {\n        StringBuilder sb = new StringBuilder(\"Hello\");\n\n        Console.WriteLine(\"Original: \" + sb);\n\n        sb.Append(\" World\");\n\n        Console.WriteLine(\"Modified: \" + sb);\n    }\n}\n```\n\n` [/GFGTABS]\n**Output**\n```csharp\nOriginal: Hello\nModified: Hello World\n```\n\nExplanation: The Append() method adds text to the existing StringBuilder object. Its internal storage may expand when additional capacity is required.\n\n### When to Use String and StringBuilder\n\n#### Use String when\n\n- Storing fixed text, constants, or configuration values.\n- Performing simple concatenation or text comparisons.\n\n#### Use StringBuilder when\n\n- Concatenating text repeatedly inside loops.\n- Generating large reports, dynamic messages, or text documents.\n\n### String Vs StringBuilder\n\n| Feature | String | StringBuilder |\n| --- | --- | --- |\n| Namespace | System | System.Text |\n| Mutability | Immutable; operations do not modify the original object. | Mutable; operations modify the existing object. |\n| Performance | May be more efficient for simple concatenation. | Generally more efficient for repeated modifications. |\n| Memory Allocation | Repeated changes may create intermediate strings. | Uses expandable character storage. |\n| Thread Safety | Concurrent reads are safe, but shared variable updates may require synchronization. | Concurrent modifications require synchronization. |\n| Concatenation | Uses + or Concat(). | Uses Append() or AppendLine(). |\n| Character Modification | Read-only indexer. | Read-write indexer. |\n\n> Note: Some String methods may return the original string object when no change is required.\n\n---",
           "checkpoint": {
             "checkpointId": "cp-cs-m03-str-cp1",
             "question": "Why does calling `myString.ToUpper();` without assigning the result not change `myString`?",
@@ -36,9 +27,34 @@
             "correctAnswer": 0,
             "explanation": "Strings in C# are immutable. Any operation that alters text returns a newly allocated string without altering the source string."
           }
+        },
+        {
+          "pageId": "t01-strings-p2",
+          "title": "C# String Concatenation",
+          "content": "## C# String Concatenation\n\n## C# String Concatenation\n\n    Share\n\n## String Concatenation\n\nThe `+` operator can be used between strings to combine them. This is called **concatenation**:\n\n### Example\n\n```csharp\nstring firstName = \"John \";\nstring lastName = \"Doe\";\nstring name = firstName + lastName;\nConsole.WriteLine(name);\n```\n\nNote that we have added a space after \"John\" to create a space between firstName and lastName on print.\n\nYou can also use the `string.Concat()` method to concatenate two strings:\n\n### Example\n\n```csharp\nstring firstName = \"John \";\nstring lastName = \"Doe\";\nstring name = string.Concat(firstName, lastName);\nConsole.WriteLine(name);\n```\n\n## Adding Numbers and Strings\n\nWARNING!\n\nC# uses the + operator for both addition and concatenation.\n\n**Remember:** Numbers are added. Strings are concatenated.\n\nIf you add two numbers, the result will be a number:\n\n### Example\n\n```csharp\nint x = 10;\nint y = 20;\nint z = x + y;  // z will be 30 (an integer/number)\n```\n\nIf you add two strings, the result will be a string concatenation:\n\n### Example\n\n```csharp\nstring x = \"10\";\nstring y = \"20\";\nstring z = x + y;  // z will be 1020 (a string)\n```"
+        },
+        {
+          "pageId": "t01-strings-notes",
+          "title": "Strings — Practical Walkthrough",
+          "content": "### Understanding System.String in C#\n\nIn C#, the `string` keyword is an alias for `System.String`. Key properties of strings include:\n\n1. **Immutability**: Once created, a `string` object cannot be modified. Any method that appears to modify a string (such as `.ToUpper()` or `.Replace()`) returns a brand new string instance.\n2. **String Interpolation (`$\"\")**: Introduced in C# 6, prefixing a string with `$` allows embedding expressions directly inside curly braces: `$\"Hello, {name}! Today is {DateTime.Now:d}\"`.\n3. **Verbatim Strings (`@\"\"`)**: Prefixing a string with `@` disables escape sequence processing and preserves multiline formatting. Ideal for file paths: `@\"C:\\Projects\\App\\data.txt\"`.\n4. **System.Text.StringBuilder**: When concatenating strings inside loops, using repeated `+` creates $O(N^2)$ transient heap allocations. `StringBuilder` allocates an internal expandable buffer for efficient $O(1)$ amortized appends."
         }
       ],
-      "codeExamples": [],
+      "codeExamples": [
+        {
+          "exampleId": "ex-t01-strings-1",
+          "language": "csharp",
+          "label": "C#",
+          "title": "String vs StringBuilder in C# (Example 1)",
+          "code": "using System;\n\nclass Geeks {\n    static void Main()\n    {\n        string str = \"Hello\";\n        string result = str + \" World\";\n\n        Console.WriteLine(\"Original: \" + str);\n        Console.WriteLine(\"Modified: \" + result);\n    }\n}"
+        },
+        {
+          "exampleId": "ex-t01-strings-2",
+          "language": "csharp",
+          "label": "C#",
+          "title": "String vs StringBuilder in C# (Example 2)",
+          "code": "using System;\nusing System.Text;\n\nclass Geeks {\n    static void Main()\n    {\n        StringBuilder sb = new StringBuilder(\"Hello\");\n\n        Console.WriteLine(\"Original: \" + sb);\n\n        sb.Append(\" World\");\n\n        Console.WriteLine(\"Modified: \" + sb);\n    }\n}"
+        }
+      ],
       "practiceProblems": [
         {
           "problemId": "CSB038",
@@ -307,7 +323,12 @@
         }
       ],
       "_sourceFile": "c-sharp.json",
-      "_moduleTitle": "Strings"
+      "_moduleTitle": "Strings",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "String vs StringBuilder in C# String and StringBuilder are used to store and manipulate text. The main difference is that String is immutable, whereas StringBuilder allows modifications to its existing content. Both supp...",
+        "content": "## String vs StringBuilder in C#\n\nString and StringBuilder are used to store and manipulate text. The main difference is that String is immutable, whereas StringBuilder allows modifications to its existing content.\n\n- Both support zero-based indexing to access individual characters.\n- StringBuilder content can be converted into a String using the ToString() method.\n\n### String\n\nString represents an immutable sequence of characters. Operations that change its contents return a different string value without modifying the original object.\n\nExample: Combining two or more strings using the concatenation operator.\n```csharp\nusing System;\n\nclass Geeks {\n    static void Main()\n    {\n        string str = \"Hello\";\n        string result = str + \" World\";\n\n        Console.WriteLine(\"Original: \" + str);\n        Console.WriteLine(\"Modified: \" + result);\n    }\n}\n```\n\n` [/GFGTABS]\n**Output**\n```csharp\nOriginal: Hello\nModified: Hello World\n```\n\nExplanation: The concatenation operation produces a new string while the original string remains unchanged.\n\n### StringBuilder\n\nStringBuilder maintains expandable character storage and supports operations such as Append(), Insert(), Remove(), and Replace().\n\nExample: Modifying strings using the `StringBuilder` class.\n```csharp\nusing System;\nusing System.Text;\n\nclass Geeks {\n    static void Main()\n    {\n        StringBuilder sb = new StringBuilder(\"Hello\");\n\n        Console.WriteLine(\"Original: \" + sb);\n\n        sb.Append(\" World\");\n\n        Console.WriteLine(\"Modified: \" + sb);\n    }\n}\n```\n\n` [/GFGTABS]\n**Output**\n```csharp\nOriginal: Hello\nModified: Hello World\n```\n\nExplanation: The Append() method adds text to the existing StringBuilder object. Its internal storage may expand when additional capacity is required.\n\n### When to Use String and StringBuilder\n\n#### Use String when\n\n- Storing fixed text, constants, or configuration values.\n- Performing simple concatenation or text comparisons.\n\n#### Use StringBuilder when\n\n- Concatenating text repeatedly inside loops.\n- Generating large reports, dynamic messages, or text documents.\n\n### String Vs StringBuilder\n\n| Feature | String | StringBuilder |\n| --- | --- | --- |\n| Namespace | System | System.Text |\n| Mutability | Immutable; operations do not modify the original object. | Mutable; operations modify the existing object. |\n| Performance | May be more efficient for simple concatenation. | Generally more efficient for repeated modifications. |\n| Memory Allocation | Repeated changes may create intermediate strings. | Uses expandable character storage. |\n| Thread Safety | Concurrent reads are safe, but shared variable updates may require synchronization. | Concurrent modifications require synchronization. |\n| Concatenation | Uses + or Concat(). | Uses Append() or AppendLine(). |\n| Character Modification | Read-only indexer. | Read-write indexer. |\n\n> Note: Some String methods may return the original string object when no change is required.\n\n---\n\n---\n\n## C# String Concatenation\n\n## C# String Concatenation\n\n    Share\n\n## String Concatenation\n\nThe `+` operator can be used between strings to combine them. This is called **concatenation**:\n\n### Example\n\n```csharp\nstring firstName = \"John \";\nstring lastName = \"Doe\";\nstring name = firstName + lastName;\nConsole.WriteLine(name);\n```\n\nNote that we have added a space after \"John\" to create a space between firstName and lastName on print.\n\nYou can also use the `string.Concat()` method to concatenate two strings:\n\n### Example\n\n```csharp\nstring firstName = \"John \";\nstring lastName = \"Doe\";\nstring name = string.Concat(firstName, lastName);\nConsole.WriteLine(name);\n```\n\n## Adding Numbers and Strings\n\nWARNING!\n\nC# uses the + operator for both addition and concatenation.\n\n**Remember:** Numbers are added. Strings are concatenated.\n\nIf you add two numbers, the result will be a number:\n\n### Example\n\n```csharp\nint x = 10;\nint y = 20;\nint z = x + y;  // z will be 30 (an integer/number)\n```\n\nIf you add two strings, the result will be a string concatenation:\n\n### Example\n\n```csharp\nstring x = \"10\";\nstring y = \"20\";\nstring z = x + y;  // z will be 1020 (a string)\n```\n\n---\n\n### Understanding System.String in C#\n\nIn C#, the `string` keyword is an alias for `System.String`. Key properties of strings include:\n\n1. **Immutability**: Once created, a `string` object cannot be modified. Any method that appears to modify a string (such as `.ToUpper()` or `.Replace()`) returns a brand new string instance.\n2. **String Interpolation (`$\"\")**: Introduced in C# 6, prefixing a string with `$` allows embedding expressions directly inside curly braces: `$\"Hello, {name}! Today is {DateTime.Now:d}\"`.\n3. **Verbatim Strings (`@\"\"`)**: Prefixing a string with `@` disables escape sequence processing and preserves multiline formatting. Ideal for file paths: `@\"C:\\Projects\\App\\data.txt\"`.\n4. **System.Text.StringBuilder**: When concatenating strings inside loops, using repeated `+` creates $O(N^2)$ transient heap allocations. `StringBuilder` allocates an internal expandable buffer for efficient $O(1)$ amortized appends."
+      }
     },
     {
       "topicId": "t02-review-problems",
@@ -319,7 +340,7 @@
         {
           "pageId": "p-CSB043",
           "title": "Multiple Choice Question",
-          "content": "What will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            int num1 = 2;\n            int num2 = 3;\n            Console.Write(num1 + num2);\n        }\n    }\n}\n```",
+          "content": "What will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            int num1 = 2;\n            int num2 = 3;\n            Console.Write(num1 + num2);\n        }\n    }\n}\n```\n\nWhat will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            int num1 = 2;\n            int num2 = 3;\n            Console.Write(\"num1 + num2\");\n        }\n    }\n}\n```",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Key concept",
@@ -330,36 +351,36 @@
             "code": "using System; class Program { static void Main() { string s=\"CSharp\"; Console.WriteLine(s.Length); } }"
           },
           "checkpoint": {
-            "checkpointId": "cp-CSB043",
-            "question": "Which statement best matches `c-sharp-m3-t2` (Review Problems)?",
+            "checkpointId": "cp-t02-review-problems-1",
+            "title": "Concept Check: Review Problems",
+            "question": "```\nstatic void Main(string[] args)\r\n{\r\n\tString str = \"SAMPLE\";\r\n\r\n\tchar ch = str[6];\r\n\r\n\tConsole.WriteLine(ch);\r\n}\n```",
             "options": [
-              "It applies the core C# rule taught by Review Problems.",
-              "It relies on undefined behavior.",
-              "It ignores valid constraints.",
-              "It replaces the concept with an unrelated algorithm."
+              {
+                "id": "A",
+                "text": "E"
+              },
+              {
+                "id": "B",
+                "text": "'E'"
+              },
+              {
+                "id": "C",
+                "text": "Runtime Exception"
+              },
+              {
+                "id": "D",
+                "text": "Syntax Error"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "The correct choice states the central lesson for Review Problems."
-          }
-        },
-        {
-          "pageId": "p-CSB044",
-          "title": "Multiple Choice Question",
-          "content": "What will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            int num1 = 2;\n            int num2 = 3;\n            Console.Write(\"num1 + num2\");\n        }\n    }\n}\n```",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "Core C# idea: Multiple Choice Question."
-          },
-          "codeCard": {
-            "language": "csharp",
-            "code": "using System; class Program { static void Main() { string s=\"CSharp\"; Console.WriteLine(s.Length); } }"
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "The above code will generate runtime exception ( IndexOutOfRangeException )."
           }
         },
         {
           "pageId": "p-CSB045",
           "title": "Multiple Choice Question",
-          "content": "What will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            string num1 = \"2\";\n            string num2 = \"3\";\n            Console.Write(num1 + num2);\n        }\n    }\n}\n```",
+          "content": "What will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            string num1 = \"2\";\n            string num2 = \"3\";\n            Console.Write(num1 + num2);\n        }\n    }\n}\n```\n\nWhat will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            string num1 = \"2 \";\n            string num2 = \"3\";\n            Console.Write(num1 + num2);\n        }\n    }\n}\n```\n\nSuppose you have a string variable called name. How would you output its length?\n\nWhat will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            string a = \"12345\";\n            Console.Write(a[1]);\n        }\n    }\n}\n```",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Key concept",
@@ -368,98 +389,59 @@
           "codeCard": {
             "language": "csharp",
             "code": "using System; class Program { static void Main() { string s=\"CSharp\"; Console.WriteLine(s.Length); } }"
-          }
-        },
-        {
-          "pageId": "p-CSB046",
-          "title": "Multiple Choice Question",
-          "content": "What will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            string num1 = \"2 \";\n            string num2 = \"3\";\n            Console.Write(num1 + num2);\n        }\n    }\n}\n```",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "Core C# idea: Multiple Choice Question."
           },
-          "codeCard": {
-            "language": "csharp",
-            "code": "using System; class Program { static void Main() { string s=\"CSharp\"; Console.WriteLine(s.Length); } }"
-          }
-        },
-        {
-          "pageId": "p-CSB047",
-          "title": "Multiple Choice Question",
-          "content": "Suppose you have a string variable called name. How would you output its length?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "Core C# idea: Multiple Choice Question."
-          },
-          "codeCard": {
-            "language": "csharp",
-            "code": "using System; class Program { static void Main() { string s=\"CSharp\"; Console.WriteLine(s.Length); } }"
-          }
-        },
-        {
-          "pageId": "p-CSB048",
-          "title": "Multiple Choice Question",
-          "content": "What will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            string a = \"12345\";\n            Console.Write(a[1]);\n        }\n    }\n}\n```",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "Core C# idea: Multiple Choice Question."
-          },
-          "codeCard": {
-            "language": "csharp",
-            "code": "using System; class Program { static void Main() { string s=\"CSharp\"; Console.WriteLine(s.Length); } }"
+          "checkpoint": {
+            "checkpointId": "cp-t02-review-problems-2",
+            "title": "Concept Check: Review Problems",
+            "question": "```\nstatic void Main(string[] args)\r\n{\r\n\tString str = \"CoronaVirus Covid-19\";\r\n\tString sub;\r\n\r\n\tsub = str.Substring(6, 11);\r\n\r\n\tConsole.WriteLine(sub);\r\n}\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "Virus"
+              },
+              {
+                "id": "B",
+                "text": "Virus Covid"
+              },
+              {
+                "id": "C",
+                "text": "Virus Covid-19"
+              },
+              {
+                "id": "D",
+                "text": "Runtime Exception"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "The above code will print \"Virus Covid\" on the console screen."
           }
         }
       ],
       "codeExamples": [
         {
-          "exampleId": "ex-CSB043-c",
-          "language": "c",
-          "label": "C",
-          "title": "Multiple Choice Question (C)",
-          "code": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}"
+          "exampleId": "ex-t02-review-problems-1",
+          "language": "csharp",
+          "label": "C#",
+          "title": "String vs StringBuilder in C# (Example 1)",
+          "code": "using System;\n\nclass Geeks {\n    static void Main()\n    {\n        string str = \"Hello\";\n        string result = str + \" World\";\n\n        Console.WriteLine(\"Original: \" + str);\n        Console.WriteLine(\"Modified: \" + result);\n    }\n}"
         },
         {
-          "exampleId": "ex-CSB044-c",
-          "language": "c",
-          "label": "C",
-          "title": "Multiple Choice Question (C)",
-          "code": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}"
-        },
-        {
-          "exampleId": "ex-CSB045-c",
-          "language": "c",
-          "label": "C",
-          "title": "Multiple Choice Question (C)",
-          "code": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}"
-        },
-        {
-          "exampleId": "ex-CSB046-c",
-          "language": "c",
-          "label": "C",
-          "title": "Multiple Choice Question (C)",
-          "code": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}"
-        },
-        {
-          "exampleId": "ex-CSB047-c",
-          "language": "c",
-          "label": "C",
-          "title": "Multiple Choice Question (C)",
-          "code": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}"
-        },
-        {
-          "exampleId": "ex-CSB048-c",
-          "language": "c",
-          "label": "C",
-          "title": "Multiple Choice Question (C)",
-          "code": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}"
+          "exampleId": "ex-t02-review-problems-2",
+          "language": "csharp",
+          "label": "C#",
+          "title": "String vs StringBuilder in C# (Example 2)",
+          "code": "using System;\nusing System.Text;\n\nclass Geeks {\n    static void Main()\n    {\n        StringBuilder sb = new StringBuilder(\"Hello\");\n\n        Console.WriteLine(\"Original: \" + sb);\n\n        sb.Append(\" World\");\n\n        Console.WriteLine(\"Modified: \" + sb);\n    }\n}"
         }
       ],
       "practiceProblems": [],
       "_sourceFile": "c-sharp.json",
-      "_moduleTitle": "Strings"
+      "_moduleTitle": "Strings",
+      "lesson": {
+        "readTime": "8 mins",
+        "summary": "What will be the output of this code? What will be the output of this code?",
+        "content": "What will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            int num1 = 2;\n            int num2 = 3;\n            Console.Write(num1 + num2);\n        }\n    }\n}\n```\n\nWhat will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            int num1 = 2;\n            int num2 = 3;\n            Console.Write(\"num1 + num2\");\n        }\n    }\n}\n```\n\n---\n\nWhat will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            string num1 = \"2\";\n            string num2 = \"3\";\n            Console.Write(num1 + num2);\n        }\n    }\n}\n```\n\nWhat will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            string num1 = \"2 \";\n            string num2 = \"3\";\n            Console.Write(num1 + num2);\n        }\n    }\n}\n```\n\nSuppose you have a string variable called name. How would you output its length?\n\nWhat will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            string a = \"12345\";\n            Console.Write(a[1]);\n        }\n    }\n}\n```"
+      }
     },
     {
       "topicId": "t03-modifying-strings",
@@ -469,60 +451,87 @@
       "readingTimeMinutes": 20,
       "pages": [
         {
-          "pageId": "p-CSB051",
-          "title": "Multiple Choice Question",
-          "content": "What will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            string s = \"abc\";\n            string x = s.Substring(0,2) + 'd';\n            Console.Write(x);\n        }\n    }\n}\n```",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "Core C# idea: Multiple Choice Question."
-          },
-          "codeCard": {
-            "language": "csharp",
-            "code": "using System; class Program { static void Main() { string s=\"CSharp\"; Console.WriteLine(s.Length); } }"
-          },
+          "pageId": "t03-modifying-strings-p1",
+          "title": "String vs StringBuilder in C#",
+          "content": "## String vs StringBuilder in C#\n\nString and StringBuilder are used to store and manipulate text. The main difference is that String is immutable, whereas StringBuilder allows modifications to its existing content.\n\n- Both support zero-based indexing to access individual characters.\n- StringBuilder content can be converted into a String using the ToString() method.\n\n### String\n\nString represents an immutable sequence of characters. Operations that change its contents return a different string value without modifying the original object.\n\nExample: Combining two or more strings using the concatenation operator.\n```csharp\nusing System;\n\nclass Geeks {\n    static void Main()\n    {\n        string str = \"Hello\";\n        string result = str + \" World\";\n\n        Console.WriteLine(\"Original: \" + str);\n        Console.WriteLine(\"Modified: \" + result);\n    }\n}\n```\n\n` [/GFGTABS]\n**Output**\n```csharp\nOriginal: Hello\nModified: Hello World\n```\n\nExplanation: The concatenation operation produces a new string while the original string remains unchanged.\n\n### StringBuilder\n\nStringBuilder maintains expandable character storage and supports operations such as Append(), Insert(), Remove(), and Replace().\n\nExample: Modifying strings using the `StringBuilder` class.\n```csharp\nusing System;\nusing System.Text;\n\nclass Geeks {\n    static void Main()\n    {\n        StringBuilder sb = new StringBuilder(\"Hello\");\n\n        Console.WriteLine(\"Original: \" + sb);\n\n        sb.Append(\" World\");\n\n        Console.WriteLine(\"Modified: \" + sb);\n    }\n}\n```\n\n` [/GFGTABS]\n**Output**\n```csharp\nOriginal: Hello\nModified: Hello World\n```\n\nExplanation: The Append() method adds text to the existing StringBuilder object. Its internal storage may expand when additional capacity is required.\n\n### When to Use String and StringBuilder\n\n#### Use String when\n\n- Storing fixed text, constants, or configuration values.\n- Performing simple concatenation or text comparisons.\n\n#### Use StringBuilder when\n\n- Concatenating text repeatedly inside loops.\n- Generating large reports, dynamic messages, or text documents.\n\n### String Vs StringBuilder\n\n| Feature | String | StringBuilder |\n| --- | --- | --- |\n| Namespace | System | System.Text |\n| Mutability | Immutable; operations do not modify the original object. | Mutable; operations modify the existing object. |\n| Performance | May be more efficient for simple concatenation. | Generally more efficient for repeated modifications. |\n| Memory Allocation | Repeated changes may create intermediate strings. | Uses expandable character storage. |\n| Thread Safety | Concurrent reads are safe, but shared variable updates may require synchronization. | Concurrent modifications require synchronization. |\n| Concatenation | Uses + or Concat(). | Uses Append() or AppendLine(). |\n| Character Modification | Read-only indexer. | Read-write indexer. |\n\n> Note: Some String methods may return the original string object when no change is required.\n\n---",
           "checkpoint": {
-            "checkpointId": "cp-CSB051",
-            "question": "Which statement best matches `c-sharp-m3-t3` (Modifying Strings)?",
+            "checkpointId": "cp-t03-modifying-strings-1",
+            "title": "Concept Check: Modifying Strings",
+            "question": "What is the correct output of given code snippets?\n\nstatic void Main(string[] args)\n \n{\n \nString str = \"SAMPLE\";\n\n char ch = str[6];\n\n Console.WriteLine(ch);\n \n}",
             "options": [
-              "It applies the core C# rule taught by Modifying Strings.",
-              "It relies on undefined behavior.",
-              "It ignores valid constraints.",
-              "It replaces the concept with an unrelated algorithm."
+              {
+                "id": "A",
+                "text": "E"
+              },
+              {
+                "id": "B",
+                "text": "'E'"
+              },
+              {
+                "id": "C",
+                "text": "Runtime Exception"
+              },
+              {
+                "id": "D",
+                "text": "Syntax Error"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "The correct choice states the central lesson for Modifying Strings."
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: Runtime Exception"
           }
         },
         {
-          "pageId": "p-CSB052",
-          "title": "Multiple Choice Question",
-          "content": "What will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            string s = \"hello\";\n            string x = 'j' + s.Substring(1);\n            Console.Write(x);\n        }\n    }\n}\n```",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key concept",
-            "text": "Core C# idea: Multiple Choice Question."
-          },
-          "codeCard": {
-            "language": "csharp",
-            "code": "using System; class Program { static void Main() { string s=\"CSharp\"; Console.WriteLine(s.Length); } }"
+          "pageId": "t03-modifying-strings-p2",
+          "title": "C# String Concatenation",
+          "content": "## C# String Concatenation\n\n## C# String Concatenation\n\n    Share\n\n## String Concatenation\n\nThe `+` operator can be used between strings to combine them. This is called **concatenation**:\n\n### Example\n\n```csharp\nstring firstName = \"John \";\nstring lastName = \"Doe\";\nstring name = firstName + lastName;\nConsole.WriteLine(name);\n```\n\nNote that we have added a space after \"John\" to create a space between firstName and lastName on print.\n\nYou can also use the `string.Concat()` method to concatenate two strings:\n\n### Example\n\n```csharp\nstring firstName = \"John \";\nstring lastName = \"Doe\";\nstring name = string.Concat(firstName, lastName);\nConsole.WriteLine(name);\n```\n\n## Adding Numbers and Strings\n\nWARNING!\n\nC# uses the + operator for both addition and concatenation.\n\n**Remember:** Numbers are added. Strings are concatenated.\n\nIf you add two numbers, the result will be a number:\n\n### Example\n\n```csharp\nint x = 10;\nint y = 20;\nint z = x + y;  // z will be 30 (an integer/number)\n```\n\nIf you add two strings, the result will be a string concatenation:\n\n### Example\n\n```csharp\nstring x = \"10\";\nstring y = \"20\";\nstring z = x + y;  // z will be 1020 (a string)\n```",
+          "checkpoint": {
+            "checkpointId": "cp-t03-modifying-strings-2",
+            "title": "Concept Check: Modifying Strings",
+            "question": "What is the correct output of given code snippets?\n\nstatic void Main(string[] args)\n \n{\n \nString str = \"CoronaVirus Covid-19\";\n \nString sub;\n\n sub = str.Substring(6, 11);\n\n Console.WriteLine(sub);\n \n}",
+            "options": [
+              {
+                "id": "A",
+                "text": "Virus"
+              },
+              {
+                "id": "B",
+                "text": "Virus Covid"
+              },
+              {
+                "id": "C",
+                "text": "Virus Covid-19"
+              },
+              {
+                "id": "D",
+                "text": "Runtime Exception"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: Virus Covid"
           }
+        },
+        {
+          "pageId": "t03-modifying-strings-notes",
+          "title": "Modifying Strings — Practical Walkthrough",
+          "content": "What will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            string s = \"abc\";\n            string x = s.Substring(0,2) + 'd';\n            Console.Write(x);\n        }\n    }\n}\n```\n\nWhat will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            string s = \"hello\";\n            string x = 'j' + s.Substring(1);\n            Console.Write(x);\n        }\n    }\n}\n```"
         }
       ],
       "codeExamples": [
         {
-          "exampleId": "ex-CSB051-c",
-          "language": "c",
-          "label": "C",
-          "title": "Multiple Choice Question (C)",
-          "code": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}"
+          "exampleId": "ex-t03-modifying-strings-1",
+          "language": "csharp",
+          "label": "C#",
+          "title": "String vs StringBuilder in C# (Example 1)",
+          "code": "using System;\n\nclass Geeks {\n    static void Main()\n    {\n        string str = \"Hello\";\n        string result = str + \" World\";\n\n        Console.WriteLine(\"Original: \" + str);\n        Console.WriteLine(\"Modified: \" + result);\n    }\n}"
         },
         {
-          "exampleId": "ex-CSB052-c",
-          "language": "c",
-          "label": "C",
-          "title": "Multiple Choice Question (C)",
-          "code": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}"
+          "exampleId": "ex-t03-modifying-strings-2",
+          "language": "csharp",
+          "label": "C#",
+          "title": "String vs StringBuilder in C# (Example 2)",
+          "code": "using System;\nusing System.Text;\n\nclass Geeks {\n    static void Main()\n    {\n        StringBuilder sb = new StringBuilder(\"Hello\");\n\n        Console.WriteLine(\"Original: \" + sb);\n\n        sb.Append(\" World\");\n\n        Console.WriteLine(\"Modified: \" + sb);\n    }\n}"
         }
       ],
       "practiceProblems": [
@@ -634,19 +643,24 @@
         }
       ],
       "_sourceFile": "c-sharp.json",
-      "_moduleTitle": "Strings"
+      "_moduleTitle": "Strings",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "String vs StringBuilder in C# String and StringBuilder are used to store and manipulate text. The main difference is that String is immutable, whereas StringBuilder allows modifications to its existing content. Both supp...",
+        "content": "## String vs StringBuilder in C#\n\nString and StringBuilder are used to store and manipulate text. The main difference is that String is immutable, whereas StringBuilder allows modifications to its existing content.\n\n- Both support zero-based indexing to access individual characters.\n- StringBuilder content can be converted into a String using the ToString() method.\n\n### String\n\nString represents an immutable sequence of characters. Operations that change its contents return a different string value without modifying the original object.\n\nExample: Combining two or more strings using the concatenation operator.\n```csharp\nusing System;\n\nclass Geeks {\n    static void Main()\n    {\n        string str = \"Hello\";\n        string result = str + \" World\";\n\n        Console.WriteLine(\"Original: \" + str);\n        Console.WriteLine(\"Modified: \" + result);\n    }\n}\n```\n\n` [/GFGTABS]\n**Output**\n```csharp\nOriginal: Hello\nModified: Hello World\n```\n\nExplanation: The concatenation operation produces a new string while the original string remains unchanged.\n\n### StringBuilder\n\nStringBuilder maintains expandable character storage and supports operations such as Append(), Insert(), Remove(), and Replace().\n\nExample: Modifying strings using the `StringBuilder` class.\n```csharp\nusing System;\nusing System.Text;\n\nclass Geeks {\n    static void Main()\n    {\n        StringBuilder sb = new StringBuilder(\"Hello\");\n\n        Console.WriteLine(\"Original: \" + sb);\n\n        sb.Append(\" World\");\n\n        Console.WriteLine(\"Modified: \" + sb);\n    }\n}\n```\n\n` [/GFGTABS]\n**Output**\n```csharp\nOriginal: Hello\nModified: Hello World\n```\n\nExplanation: The Append() method adds text to the existing StringBuilder object. Its internal storage may expand when additional capacity is required.\n\n### When to Use String and StringBuilder\n\n#### Use String when\n\n- Storing fixed text, constants, or configuration values.\n- Performing simple concatenation or text comparisons.\n\n#### Use StringBuilder when\n\n- Concatenating text repeatedly inside loops.\n- Generating large reports, dynamic messages, or text documents.\n\n### String Vs StringBuilder\n\n| Feature | String | StringBuilder |\n| --- | --- | --- |\n| Namespace | System | System.Text |\n| Mutability | Immutable; operations do not modify the original object. | Mutable; operations modify the existing object. |\n| Performance | May be more efficient for simple concatenation. | Generally more efficient for repeated modifications. |\n| Memory Allocation | Repeated changes may create intermediate strings. | Uses expandable character storage. |\n| Thread Safety | Concurrent reads are safe, but shared variable updates may require synchronization. | Concurrent modifications require synchronization. |\n| Concatenation | Uses + or Concat(). | Uses Append() or AppendLine(). |\n| Character Modification | Read-only indexer. | Read-write indexer. |\n\n> Note: Some String methods may return the original string object when no change is required.\n\n---\n\n---\n\n## C# String Concatenation\n\n## C# String Concatenation\n\n    Share\n\n## String Concatenation\n\nThe `+` operator can be used between strings to combine them. This is called **concatenation**:\n\n### Example\n\n```csharp\nstring firstName = \"John \";\nstring lastName = \"Doe\";\nstring name = firstName + lastName;\nConsole.WriteLine(name);\n```\n\nNote that we have added a space after \"John\" to create a space between firstName and lastName on print.\n\nYou can also use the `string.Concat()` method to concatenate two strings:\n\n### Example\n\n```csharp\nstring firstName = \"John \";\nstring lastName = \"Doe\";\nstring name = string.Concat(firstName, lastName);\nConsole.WriteLine(name);\n```\n\n## Adding Numbers and Strings\n\nWARNING!\n\nC# uses the + operator for both addition and concatenation.\n\n**Remember:** Numbers are added. Strings are concatenated.\n\nIf you add two numbers, the result will be a number:\n\n### Example\n\n```csharp\nint x = 10;\nint y = 20;\nint z = x + y;  // z will be 30 (an integer/number)\n```\n\nIf you add two strings, the result will be a string concatenation:\n\n### Example\n\n```csharp\nstring x = \"10\";\nstring y = \"20\";\nstring z = x + y;  // z will be 1020 (a string)\n```\n\n---\n\nWhat will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            string s = \"abc\";\n            string x = s.Substring(0,2) + 'd';\n            Console.Write(x);\n        }\n    }\n}\n```\n\nWhat will be the output of this code?\n\n```csharp\nusing System;\n\nnamespace MyApplication\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            string s = \"hello\";\n            string x = 'j' + s.Substring(1);\n            Console.Write(x);\n        }\n    }\n}\n```"
+      }
     }
   ],
   "msa": {
     "assessmentId": "msa-m03-strings",
     "title": "Module Assessment: Strings",
     "durationMinutes": 45,
-    "passPercent": 80,
+    "passPercent": 90,
     "mcqSection": {
       "sectionTitle": "Section 1: Conceptual & Technical MCQs",
-      "totalQuestions": 10,
+      "totalQuestions": 15,
       "durationMinutes": 20,
-      "passCutoffPercent": 80,
+      "passCutoffPercent": 90,
       "questions": [
         {
           "questionId": "cs-m03-q01",
@@ -767,6 +781,81 @@
           ],
           "correctAnswer": 0,
           "explanation": "C# strings support indexer notation: str[0] returns the char at 0-indexed position 0."
+        },
+        {
+          "questionId": "msa-csharp-03-q11",
+          "question": "```\nstatic void Main(string[] args)\r\n{\r\n\tString str = \"SAMPLE\";\r\n\r\n\tchar ch = str[6];\r\n\r\n\tConsole.WriteLine(ch);\r\n}\n```",
+          "options": [
+            "E",
+            "'E'",
+            "Runtime Exception",
+            "Syntax Error"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The above code will generate runtime exception ( IndexOutOfRangeException ).",
+          "tags": [
+            "csharp-strings-aptitude-questions-and-answers-2"
+          ]
+        },
+        {
+          "questionId": "msa-csharp-03-q12",
+          "question": "```\nstatic void Main(string[] args)\r\n{\r\n\tString str = \"CoronaVirus Covid-19\";\r\n\tString sub;\r\n\r\n\tsub = str.Substring(6, 11);\r\n\r\n\tConsole.WriteLine(sub);\r\n}\n```",
+          "options": [
+            "Virus",
+            "Virus Covid",
+            "Virus Covid-19",
+            "Runtime Exception"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The above code will print \"Virus Covid\" on the console screen.",
+          "tags": [
+            "csharp-strings-aptitude-questions-and-answers-5"
+          ]
+        },
+        {
+          "questionId": "msa-csharp-03-q13",
+          "question": "What is the correct output of given code snippets?\n\nstatic void Main(string[] args)\n \n{\n \nString str = \"SAMPLE\";\n\n char ch = str[6];\n\n Console.WriteLine(ch);\n \n}",
+          "options": [
+            "E",
+            "'E'",
+            "Runtime Exception",
+            "Syntax Error"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: Runtime Exception",
+          "tags": [
+            "strings-in-c-sharp"
+          ]
+        },
+        {
+          "questionId": "msa-csharp-03-q14",
+          "question": "What is the correct output of given code snippets?\n\nstatic void Main(string[] args)\n \n{\n \nString str = \"CoronaVirus Covid-19\";\n \nString sub;\n\n sub = str.Substring(6, 11);\n\n Console.WriteLine(sub);\n \n}",
+          "options": [
+            "Virus",
+            "Virus Covid",
+            "Virus Covid-19",
+            "Runtime Exception"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Virus Covid",
+          "tags": [
+            "strings-in-c-sharp"
+          ]
+        },
+        {
+          "questionId": "msa-csharp-03-q15",
+          "question": "What will be the output of the following C# code?\n\n static void Main(string[] args)\n\n {\n\n string s1 = \"Hello I Love Csharp \";\n\n Console.WriteLine(Convert.ToChar( (s1.IndexOf('I') - s1.IndexOf('l')) * s1.IndexOf('p'));\n\n Console.ReadLine();\n\n }",
+          "options": [
+            "I",
+            "Hello I",
+            "Love",
+            "H"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: H",
+          "tags": [
+            "strings-in-c-sharp"
+          ]
         }
       ]
     },

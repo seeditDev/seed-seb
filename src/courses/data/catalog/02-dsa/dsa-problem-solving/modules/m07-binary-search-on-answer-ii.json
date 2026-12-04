@@ -12,55 +12,71 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m7-t1-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "Candidate threshold -> greedy partition count -> binary search minimum threshold.",
-          "teachingGoal": "Explain why Partitioning is useful."
-        },
-        {
-          "pageId": "binary-search-new-m7-t1-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for Partitioning.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m7-t1-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Partition",
-          "teachingGoal": "Trace the first example of Partitioning.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    long[] a={7,2,5,10,8};long cap=18,sum=0;int parts=1;for(long x:a){if(sum+x>cap){parts++;sum=0;}sum+=x;}System.out.println(parts);\n  }\n}\n"
+          "pageId": "t01-partitioning-p1",
+          "title": "Binary search",
+          "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t01-partitioning-1",
+            "title": "Concept Check: Partitioning",
+            "question": "Which of the following is the self-balancing binary search tree?",
+            "options": [
+              {
+                "id": "A",
+                "text": "AVL Tree"
+              },
+              {
+                "id": "B",
+                "text": "Red Black Tree"
+              },
+              {
+                "id": "C",
+                "text": "Splay Tree"
+              },
+              {
+                "id": "D",
+                "text": "All of the Above"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Self-Balancing Binary Search Tree s are height-balanced binary search trees that automatically keep the height as small as possible when insertion and deletion operations are performed on the tree. Examples: The most common examples of self-balancing binary search trees are AVL Tree Red Black Tree and Splay Tree Hence Option(D) is the correct answer."
           }
         },
         {
-          "pageId": "binary-search-new-m7-t1-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Partition",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    long[] a={7,2,5,10,8};long cap=18,sum=0;int parts=1;for(long x:a){if(sum+x>cap){parts++;sum=0;}sum+=x;}System.out.println(parts);\n  }\n}\n"
+          "pageId": "t01-partitioning-p2",
+          "title": "Binary Search Tree",
+          "content": "## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods      View all                            Python online compiler      JavaScript online compiler      SQL online compiler      Java online compiler      HTML online compiler      C online compiler      C++ online compiler      C# online compiler      PHP online compiler      Swift online compiler      Kotlin online compiler      TypeScript online compiler      Go online compiler      Rust online compiler      Scala online compiler      Dart online compiler      R online compiler      Ruby online compiler\n\n### Related Tutorials\n\nDS & Algorithms\n\nLinked list Data Structure\n\nDS & Algorithms\n\nPrim's Algorithm\n\nDS & Algorithms\n\nHeap Data Structure\n\nDS & Algorithms\n\nDeque Data Structure",
+          "checkpoint": {
+            "checkpointId": "cp-t01-partitioning-2",
+            "title": "Concept Check: Partitioning",
+            "question": "The recurrence relation that arises in relation with the complexity of binary search is:",
+            "options": [
+              {
+                "id": "A",
+                "text": "T(n) = 2T(n/ 2) + k , where k is constant"
+              },
+              {
+                "id": "B",
+                "text": "T(n) = T(n / 2) + k , where k is constant"
+              },
+              {
+                "id": "C",
+                "text": "T(n) = T(n / 2) + log n"
+              },
+              {
+                "id": "D",
+                "text": "T(n) = T(n / 2) + n"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Binary Search is a linear searching algorithm and takes O(log n) when array is sorted. Refer: Binary Search T(n) = T(n / 2) + k , where k is constant produces a complexity of O(log n) Hence Option(B) is the correct answer."
           }
         },
         {
-          "pageId": "binary-search-new-m7-t1-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common Partitioning failures."
-        },
-        {
-          "pageId": "binary-search-new-m7-t1-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for Partitioning."
+          "pageId": "t01-partitioning-notes",
+          "title": "Partitioning — Worked Notes",
+          "content": "Candidate threshold -> greedy partition count -> binary search minimum threshold.\n\nStart from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -189,7 +205,12 @@
         }
       ],
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Binary Search on Answer II"
+      "_moduleTitle": "Binary Search on Answer II",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Binary search Last update: September 19, 2026 Created: June 3, 2022 Original Binary search Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most commo...",
+        "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---\n\n---\n\n## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials"
+      }
     },
     {
       "topicId": "t02-minimum-time-scheduling",
@@ -199,55 +220,71 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m7-t2-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "Search over time and count completed jobs/trips at a candidate time.",
-          "teachingGoal": "Explain why Minimum Time & Scheduling is useful."
-        },
-        {
-          "pageId": "binary-search-new-m7-t2-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for Minimum Time & Scheduling.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m7-t2-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Trips",
-          "teachingGoal": "Trace the first example of Minimum Time & Scheduling.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    long[] t={1,2,3};long time=5,trips=0;for(long x:t)trips+=time/x;System.out.println(trips);\n  }\n}\n"
+          "pageId": "t02-minimum-time-scheduling-p1",
+          "title": "Time and Space Complexity Analysis of Binary Search Algorithm",
+          "content": "## Time and Space Complexity Analysis of Binary Search Algorithm\n\nTime complexity of Binary Search is O(log n), where n is the number of elements in the array. It divides the array in half at each step. Space complexity is O(1) as it uses a constant amount of extra space. Example of Binary Search Algorithm\n\n| Aspect | Complexity |\n| --- | --- |\n| Time Complexity | O(log n) |\n| Space Complexity | O(1) |\n\nThe time and space complexities of the binary search algorithm are mentioned below.\n\n## Time Complexity of Binary Search Algorithm:\n\n### Best Case Time Complexity of Binary Search Algorithm: O(1)\n\n> Best case is when the element is at the middle index of the array. It takes only one comparison to find the target element. So the best case complexity is O(1).\n\n### Average Case Time Complexity of Binary Search Algorithm: O(log N)\n\n> Consider array arr[] of length N and element X to be found. There can be two cases:\n> - Case1: Element is present in the array\n> - Case2: Element is not present in the array.\n> There are N Case1 and 1 Case2. So total number of cases = N+1. Now notice the following:\n> - An element at index N/2 can be found in 1 comparison\n> - Elements at index N/4 and 3N/4 can be found in 2 comparisons.\n> - Elements at indices N/8, 3N/8, 5N/8 and 7N/8 can be found in 3 comparisons and so on.\n> Based on this we can conclude that elements that require:\n> - 1 comparison = 1\n> - 2 comparisons = 2\n> - 3 comparisons = 4\n> - x comparisons = 2**^**x-1 where x belongs to the range [1, logN] because maximum comparisons = maximum time N can be halved = maximum comparisons to reach 1st element = logN.\n> So, total comparisons\n> = 1*(elements requiring 1 comparisons) + 2*(elements requiring 2 comparisons) + . . . + logN*(elements requiring logN comparisons)\n> = 1*1 + 2*2 + 3*4 + . . . + logN * (2^logN-1)\n> = 2^logN * (logN - 1) + 1\n> = N ** (logN - 1) + 1\n> Total number of cases = N+1.\n> Therefore, the average complexity = (N**(logN - 1) + 1)/N+1 = N**logN / (N+1) + 1/(N+1). Here the dominant term is N**logN/(N+1) which is approximately logN. So the average case complexity is O(logN)\n\n### Worst Case Time Complexity of Binary Search Algorithm: O(log N)\n\n> The worst case will be when the element is present in the first position. As seen in the average case, the comparison required to reach the first element is logN. So the time complexity for the worst case is O(logN).\n\n## Auxiliary Space Complexity of Binary Search Algorithm\n\nThe auxiliary space complexity of the Binary Search Algorithm is O(1), which means it requires a constant amount of extra space regardless of the size of the input array. This is because Binary Search is an iterative algorithm that does not require any additional data structures or recursion that grows with the input size. Although, we can also implement Binary Search recursively.\n\n---\n\n## DSA Linear Search Time Complexity",
+          "checkpoint": {
+            "checkpointId": "cp-t02-minimum-time-scheduling-1",
+            "title": "Concept Check: Minimum Time & Scheduling",
+            "question": "The worst case running time to search for an element in a balanced in a binary search tree with n2^n elements is \n(A) [Tex]\\\\Theta(n log n) [/Tex]\n(B) [Tex]\\\\Theta (n2^n) [/Tex]\n(C) [Tex]\\\\Theta (n) [/Tex]\n(D) [Tex]\\\\Theta (log n) [/Tex]",
+            "options": [
+              {
+                "id": "A",
+                "text": "A"
+              },
+              {
+                "id": "B",
+                "text": "B"
+              },
+              {
+                "id": "C",
+                "text": "C"
+              },
+              {
+                "id": "D",
+                "text": "D"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Time taken to search an element is [Tex]\\\\Theta (h) [/Tex]where h is the height of Binary Search Tree (BST). The growth of height of a balanced BST is logarithmic in terms of number of nodes. So the worst case time to search an element would be [Tex]\\\\Theta (Log(n*2^n)) [/Tex]which is [Tex]\\\\Theta (Log(n) + Log(2^n)) [/Tex]Which is [Tex]\\\\Theta (Log(n) + n) [/Tex]which can be written as [Tex]\\\\Theta (n) [/Tex]."
           }
         },
         {
-          "pageId": "binary-search-new-m7-t2-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Trips",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    long[] t={1,2,3};long time=5,trips=0;for(long x:t)trips+=time/x;System.out.println(trips);\n  }\n}\n"
+          "pageId": "t02-minimum-time-scheduling-p2",
+          "title": "DSA Linear Search Time Complexity",
+          "content": "## DSA Linear Search Time Complexity\n\nSee this page for a general explanation of what time complexity is.    Share\n\n## Linear Search Time Complexity\n\nFor a general explanation of what time complexity is, visit this page.\n\nFor a more thorough and detailed explanation of Insertion Sort time complexity, visit this page.\n\nLinear Search compares each value with the value it is looking for. If the value is found, the index is returned, and if it is not found -1 is returned.\n\nTo find the time complexity for Linear Search, let's see if we can find out how many compare operations are needed to find a value in an array with \\(n\\) values.\n\n**Best Case Scenario** is if the value we are looking for is the first value in the array. In such a case only one compare is needed and the time complexity is \\(O(1)\\).**Worst Case Scenario** is if the whole array is looked through without finding the target value. In such a case all values in the array are compared with the target value, and the time complexity is \\(O(n)\\).**Average Case Scenario** is not so easy to pinpoint. What is the possibility to finding the target value? That depends on the values in the array right? But if we assume that exactly one of the values in the array is equal to the target value, and that the position of that value can be anywhere, the average time needed for Linear Search is half of the time time needed in the worst case scenario.\n\nTime complexity for Linear Search is \\(O(n)\\).\n\nIf we draw how much time Linear Search needs to find a value in an array of \\(n\\) values, we get this graph:\n\n![Time Complexity](/seed-contents/dsa-images/w3-dsa-5a4b53b15ab7.png)\n\n## Linear Search Simulation\n\nRun the simulation for different number of values in an array, and see how many compares are needed for Linear Search to find a value in an array of \\(n\\) values:\n\nSet values:  {{ this.userX }}\n\n Random\n\n Descending\n\n Ascending\n\n 10 Random\n\nOperations: {{ operations }}\nNot found!\n\nAs you can see when running simulations of Linear Search, the search requires few compares if the value is found fast, but if the value we are looking for is not found, the maximum of compares are done.",
+          "checkpoint": {
+            "checkpointId": "cp-t02-minimum-time-scheduling-2",
+            "title": "Concept Check: Minimum Time & Scheduling",
+            "question": "What is the best-case TIme complexity of Binary search to find an element?",
+            "options": [
+              {
+                "id": "A",
+                "text": "O(LogN)"
+              },
+              {
+                "id": "B",
+                "text": "O(N)"
+              },
+              {
+                "id": "C",
+                "text": "O(N^2)"
+              },
+              {
+                "id": "D",
+                "text": "O(1)"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "The best case is when the element is at the middle index of the array. It takes only one comparison to find the target element. So the best case complexity is O(1). Hence Option(D) is the correct answer."
           }
         },
         {
-          "pageId": "binary-search-new-m7-t2-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common Minimum Time & Scheduling failures."
-        },
-        {
-          "pageId": "binary-search-new-m7-t2-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for Minimum Time & Scheduling."
+          "pageId": "t02-minimum-time-scheduling-notes",
+          "title": "Minimum Time & Scheduling — Worked Notes",
+          "content": "Search over time and count completed jobs/trips at a candidate time.\n\nStart from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -453,7 +490,12 @@
         }
       ],
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Binary Search on Answer II"
+      "_moduleTitle": "Binary Search on Answer II",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Time and Space Complexity Analysis of Binary Search Algorithm Time complexity of Binary Search is O(log n), where n is the number of elements in the array. It divides the array in half at each step. Space complexity is O...",
+        "content": "## Time and Space Complexity Analysis of Binary Search Algorithm\n\nTime complexity of Binary Search is O(log n), where n is the number of elements in the array. It divides the array in half at each step. Space complexity is O(1) as it uses a constant amount of extra space. Example of Binary Search Algorithm\n\n| Aspect | Complexity |\n| --- | --- |\n| Time Complexity | O(log n) |\n| Space Complexity | O(1) |\n\nThe time and space complexities of the binary search algorithm are mentioned below.\n\n## Time Complexity of Binary Search Algorithm:\n\n### Best Case Time Complexity of Binary Search Algorithm: O(1)\n\n> Best case is when the element is at the middle index of the array. It takes only one comparison to find the target element. So the best case complexity is O(1).\n\n### Average Case Time Complexity of Binary Search Algorithm: O(log N)\n\n> Consider array arr[] of length N and element X to be found. There can be two cases:\n> - Case1: Element is present in the array\n> - Case2: Element is not present in the array.\n> There are N Case1 and 1 Case2. So total number of cases = N+1. Now notice the following:\n> - An element at index N/2 can be found in 1 comparison\n> - Elements at index N/4 and 3N/4 can be found in 2 comparisons.\n> - Elements at indices N/8, 3N/8, 5N/8 and 7N/8 can be found in 3 comparisons and so on.\n> Based on this we can conclude that elements that require:\n> - 1 comparison = 1\n> - 2 comparisons = 2\n> - 3 comparisons = 4\n> - x comparisons = 2**^**x-1 where x belongs to the range [1, logN] because maximum comparisons = maximum time N can be halved = maximum comparisons to reach 1st element = logN.\n> So, total comparisons\n> = 1*(elements requiring 1 comparisons) + 2*(elements requiring 2 comparisons) + . . . + logN*(elements requiring logN comparisons)\n> = 1*1 + 2*2 + 3*4 + . . . + logN * (2^logN-1)\n> = 2^logN * (logN - 1) + 1\n> = N ** (logN - 1) + 1\n> Total number of cases = N+1.\n> Therefore, the average complexity = (N**(logN - 1) + 1)/N+1 = N**logN / (N+1) + 1/(N+1). Here the dominant term is N**logN/(N+1) which is approximately logN. So the average case complexity is O(logN)\n\n### Worst Case Time Complexity of Binary Search Algorithm: O(log N)\n\n> The worst case will be when the element is present in the first position. As seen in the average case, the comparison required to reach the first element is logN. So the time complexity for the worst case is O(logN).\n\n## Auxiliary Space Complexity of Binary Search Algorithm\n\nThe auxiliary space complexity of the Binary Search Algorithm is O(1), which means it requires a constant amount of extra space regardless of the size of the input array. This is because Binary Search is an iterative algorithm that does not require any additional data structures or recursion that grows with the input size. Although, we can also implement Binary Search recursively.\n\n---\n\n## DSA Linear Search Time Complexity\n\n---\n\n## DSA Linear Search Time Complexity\n\nSee this page for a general explanation of what time complexity is.    Share\n\n## Linear Search Time Complexity\n\nFor a general explanation of what time complexity is, visit this page.\n\nFor a more thorough and detailed explanation of Insertion Sort time complexity, visit this page.\n\nLinear Search compares each value with the value it is looking for. If the value is found, the index is returned, and if it is not found -1 is returned.\n\nTo find the time complexity for Linear Search, let's see if we can find out how many compare operations are needed to find a value in an array with \\(n\\) values.\n\n**Best Case Scenario** is if the value we are looking for is the first value in the array. In such a case only one compare is needed and the time complexity is \\(O(1)\\).**Worst Case Scenario** is if the whole array is looked through without finding the target value. In such a case all values in the array are compared with the target value, and the time complexity is \\(O(n)\\).**Average Case Scenario** is not so easy to pinpoint. What is the possibility to finding the target value? That depends on the values in the array right? But if we assume that exactly one of the values in the array is equal to the target value, and that the position of that value can be anywhere, the average time needed for Linear Search is half of the time time needed in the worst case scenario.\n\nTime complexity for Linear Search is \\(O(n)\\).\n\nIf we draw how much time Linear Search needs to find a value in an array of \\(n\\) values, we get this graph:\n\n![Time Complexity](/seed-contents/dsa-images/w3-dsa-5a4b53b15ab7.png)\n\n## Linear Search Simulation\n\nRun the simulation for different number of values in an array, and see how many compares are needed for Linear Search to find a value in an array of \\(n\\) values:\n\nSet values:  {{ this.userX }}\n\n Random\n\n Descending\n\n Ascending\n\n 10 Random\n\nOperations: {{ operations }}\nNot found!\n\nAs you can see when running simulations of Linear Search, the search requires few compares if the value is found fast, but if the value we are looking for is not found, the maximum of compares are done.\n\n---\n\nSearch over time and count completed jobs/trips at a candidate time.\n\nStart from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant."
+      }
     },
     {
       "topicId": "t03-maximum-spacing-placement",
@@ -463,55 +505,71 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m7-t3-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "Search a distance and greedily place as many items as possible.",
-          "teachingGoal": "Explain why Maximum Spacing / Placement is useful."
-        },
-        {
-          "pageId": "binary-search-new-m7-t3-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for Maximum Spacing / Placement.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m7-t3-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Spacing",
-          "teachingGoal": "Trace the first example of Maximum Spacing / Placement.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    long[] p={1,2,4,8,9};long d=3,last=p[0];int used=1;for(int i=1;i<p.length;i++)if(p[i]-last>=d){used++;last=p[i];}System.out.println(used);\n  }\n}\n"
+          "pageId": "t03-maximum-spacing-placement-p1",
+          "title": "Binary search",
+          "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t03-maximum-spacing-placement-1",
+            "title": "Concept Check: Maximum Spacing / Placement",
+            "question": "What is the maximum height of any AVL-tree with 7 nodes? Assume that the height of a tree with a single node is 0.",
+            "options": [
+              {
+                "id": "A",
+                "text": "2"
+              },
+              {
+                "id": "B",
+                "text": "3"
+              },
+              {
+                "id": "C",
+                "text": "4"
+              },
+              {
+                "id": "D",
+                "text": "5"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "AVL trees are binary trees with the following restrictions. 1) the height difference of the children is at most 1. 2) both children are AVL trees Following is the most unbalanced AVL tree that we can get with 7 nodes a \n / \\\\ \n / \\\\ \n b c \n / \\\\ / \n / \\\\ / \n d e g \n / \n / \n h"
           }
         },
         {
-          "pageId": "binary-search-new-m7-t3-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Spacing",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    long[] p={1,2,4,8,9};long d=3,last=p[0];int used=1;for(int i=1;i<p.length;i++)if(p[i]-last>=d){used++;last=p[i];}System.out.println(used);\n  }\n}\n"
+          "pageId": "t03-maximum-spacing-placement-p2",
+          "title": "Binary Search Tree",
+          "content": "## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods      View all                            Python online compiler      JavaScript online compiler      SQL online compiler      Java online compiler      HTML online compiler      C online compiler      C++ online compiler      C# online compiler      PHP online compiler      Swift online compiler      Kotlin online compiler      TypeScript online compiler      Go online compiler      Rust online compiler      Scala online compiler      Dart online compiler      R online compiler      Ruby online compiler\n\n### Related Tutorials\n\nDS & Algorithms\n\nLinked list Data Structure\n\nDS & Algorithms\n\nPrim's Algorithm\n\nDS & Algorithms\n\nHeap Data Structure\n\nDS & Algorithms\n\nDeque Data Structure",
+          "checkpoint": {
+            "checkpointId": "cp-t03-maximum-spacing-placement-2",
+            "title": "Concept Check: Maximum Spacing / Placement",
+            "question": "The following numbers are inserted into an empty binary search tree in the given order: 10, 1, 3, 5, 15, 12, 16. What is the height of the binary search tree (the height is the maximum distance of a leaf node from the root)? (GATE CS 2004)",
+            "options": [
+              {
+                "id": "A",
+                "text": "2"
+              },
+              {
+                "id": "B",
+                "text": "3"
+              },
+              {
+                "id": "C",
+                "text": "4"
+              },
+              {
+                "id": "D",
+                "text": "6"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Constructed binary search tree will be."
           }
         },
         {
-          "pageId": "binary-search-new-m7-t3-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common Maximum Spacing / Placement failures."
-        },
-        {
-          "pageId": "binary-search-new-m7-t3-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for Maximum Spacing / Placement."
+          "pageId": "t03-maximum-spacing-placement-notes",
+          "title": "Maximum Spacing / Placement — Worked Notes",
+          "content": "Search a distance and greedily place as many items as possible.\n\nStart from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -640,7 +698,455 @@
         }
       ],
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Binary Search on Answer II"
+      "_moduleTitle": "Binary Search on Answer II",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Binary search Last update: September 19, 2026 Created: June 3, 2022 Original Binary search Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most commo...",
+        "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---\n\n---\n\n## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m07-binary-search-on-answer-ii",
+    "title": "Module Assessment: Binary Search on Answer II",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Algorithmic MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-dsa-problem-solving-07-q1",
+          "question": "The tightest lower bound on the number of comparisons, in the worst case, for comparison-based sorting is of the order of",
+          "options": [
+            "N",
+            "N^2",
+            "NlogN",
+            "N(logN)^2"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The number of comparisons that a comparison sort algorithm requires increases in proportion to Nlog(N), where N is the number of elements to sort. This bound is asymptotically tight: \n \nGiven a list of distinct numbers (we can assume this because this is a worst-case analysis), there are N factorial permutations exactly one of which is the list in sorted order. The sort algorithm must gain enough information from the comparisons to identify the correct permutations. If the algorithm always completes after at most f(N) steps, it cannot distinguish more than 2^f(N) cases because the keys are distinct and each comparison has only two possible outcomes. Therefore, \n \n2^f(N) >= N! or equivalently f(N) >= log(N!). \nSince log(N!) is Omega(NlogN), the answer is NlogN. \nFor more details, read here",
+          "tags": [
+            "top-mcqs-on-complexity-analysis-of-algorithms-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-07-q2",
+          "question": "An unordered list contains n distinct elements. The number of comparisons to find an element in this list that is neither maximum nor minimum is",
+          "options": [
+            "Θ(nlogn)",
+            "Θ(n)",
+            "Θ(logn)",
+            "Θ(1)"
+          ],
+          "correctAnswer": 3,
+          "explanation": "We only need to consider any 3 elements and compare them. So the number of comparisons is constants, that makes time complexity as Θ(1). The catch here is, we need to return any element that is neither maximum not minimum. Let us take an array {10, 20, 15, 7, 90}. Output can be 10 or 15 or 20 Pick any three elements from given liar. Let the three elements be 10, 20 and 7. Using 3 comparisons, we can find that the middle element is 10.",
+          "tags": [
+            "top-mcqs-on-complexity-analysis-of-algorithms-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-07-q3",
+          "question": "Suppose we want to arrange the ii numbers stored in an array such that all negative values occur before all positive ones. Minimum number of exchanges required in the worst case is:",
+          "options": [
+            "n-1",
+            "n",
+            "n+1",
+            "None of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "When we have 'i' numbers stored in an array, we have to swap all positive numbers with negative and in worst case positive numbers will be i/2.",
+          "tags": [
+            "top-mcqs-on-complexity-analysis-of-algorithms-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-07-q4",
+          "question": "The time complexity of computing the transitive closure of a binary relation on a set of n elements is known to be:",
+          "options": [
+            "O(n)",
+            "O(nLogn)",
+            "O(n ^ (3/2))",
+            "O(n^3)"
+          ],
+          "correctAnswer": 3,
+          "explanation": "The time complexity of computing the transitive closure of a binary relation on a set of n elements is O(n^3) using the Floyd-Warshall algorithm.",
+          "tags": [
+            "top-mcqs-on-graph-data-strcuture-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-07-q5",
+          "question": "Let G = (V, G) be a weighted undirected graph and let T be a Minimum Spanning Tree (MST) of G maintained using adjacency lists. Suppose a new weighed edge (u, v) ∈ V×V is added to G. The worst case time complexity of determining if T is still an MST of the resultant graph is",
+          "options": [
+            "Θ(∣E∣ + ∣V∣)",
+            "Θ(∣E∣.∣V∣)",
+            "Θ(E∣ log ∣V∣)",
+            "Θ(∣V∣)"
+          ],
+          "correctAnswer": 3,
+          "explanation": "In a graph with distinct edge weights, BFS cannot be directly applied for this purpose. Here's an alternative approach: For a minimum spanning tree (MST) with V vertices, there are V−1 edges. Traversing the adjacency list has a time complexity of O(V+E), and since we are dealing with V−1 edges, the traversal effectively takes O(V) time. The tree is given instead of the Entire graph and in a tree E=V-1, Hence TC = [Tex]\\theta[/Tex] (V + E) = [Tex]\\Theta[/Tex] (V + V-1) = Θ(V) While traversing the adjacency list of T, compare the weight of the newly added edge with the weights of the edges in the MST. If the new edge has a smaller weight, the MST will be updated. Otherwise, no changes are needed. Thus, the time complexity of this process is O(V).",
+          "tags": [
+            "top-mcqs-on-graph-traversals-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-07-q6",
+          "question": "What is the time complexity for performing Jump search?",
+          "options": [
+            "O(LogN)",
+            "O(N)",
+            "O(N^2)",
+            "O(√N)"
+          ],
+          "correctAnswer": 3,
+          "explanation": "The time complexity of Jump Search is between Linear Search ((O(n)) and Binary Search (O(Log n)) which is O(√N). Refer this for reference: https://www.geeksforgeeks.org/jump-search/ Hence Option(D) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-searching-algorithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-07-q7",
+          "question": "Which of the following correctly defines the worst-case time complexity of Linear Search Algorithm?",
+          "options": [
+            "O(n)",
+            "O(1)",
+            "O(nlogn)",
+            "O(n2)"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Linear Search, searches an element sequentially in a list. In the worst case, where an element is not present, the linear search algorithm has to scan all elements leading to O(n).",
+          "tags": [
+            "data-structure-and-algorithms-dsa-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-07-q8",
+          "question": "What is the tightest upper bound time complexity for this approach?",
+          "options": [
+            "O(R × C)",
+            "O(N!) Exponential Factorial",
+            "O(N^3) Cubic",
+            "O(1) Constant Time"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The algorithm operates in O(R × C) because: Each cell in the R × C grid is visited at most a constant number of times (once when explored and 4 neighbor checks).",
+          "tags": [
+            "Graphs 1: Learn DFS Through LeetCode 200 | Number of Islands Explained (DFS)"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-07-q9",
+          "question": "What is the maximum height of any AVL tree with 7 nodes? Assume that height of tree with single node is 0.",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: 3",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-07-q10",
+          "question": "Suppose you are given a binary tree with n nodes, such that each node has exactly either zero or two children. The maximum height of the tree will be",
+          "options": [
+            "n / 2 - 1",
+            "n / 2 + 1",
+            "(n – 1) / 2",
+            "(n + 1) / 2"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: (n – 1) / 2",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-07-q11",
+          "question": "The maximum number of binary trees that can be formed with three unlabelled nodes is:",
+          "options": [
+            "1",
+            "5",
+            "4",
+            "3"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Certainly, here's the revised presentation of the unlabeled binary trees: Note that nodes are unlabeled. If the nodes are labeled, we get more trees. We can find the number of binary tree by Catalan numbers. Here n = 3 Number of binary tree = ( 2n C n )/ n+1 = ( 2*3 C 3 )/ 3+1 = 5. So, option (B) is correct.",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-07-q12",
+          "question": "The height of a binary tree is the maximum number of edges in any root to leaf path. The maximum number of nodes in a binary tree of height h is:",
+          "options": [
+            "2^h -1",
+            "2^(h-1) – 1",
+            "2^(h+1) -1",
+            "2*(h+1)"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Maximum number of nodes will be there for a complete tree. \nNumber of nodes in a complete tree of height h = 1 + 2 + 2^2 + 2*3 + …. 2^h = 2^(h+1) – 1",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-07-q13",
+          "question": "A binary search tree contains the values 1, 2, 3, 4, 5, 6, 7, 8. The tree is traversed in pre-order and the values are printed out. Which of the following sequences is a valid output?",
+          "options": [
+            "53124786",
+            "53126487",
+            "53241678",
+            "53124768"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: 53124768",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-07-q14",
+          "question": "What is the output of the below code for input num = 15?\n\nC++\n\n```\nunsigned int fun(unsigned int n)\n{\n unsigned int count = 0;\n while (n) {\n count += n & 1;\n n >>= 1;\n }\n return count;\n}\n\n```\n\nC\n\n```\nunsigned int fun(unsigned int n) {\n unsigned int count = 0;\n while (n) {\n count += n & 1;\n n >>= 1;\n }\n return count;\n}\n\n```\n\nJava\n\n```\npublic class Main {\n public static int fun(int n) {\n int count = 0;\n while (n != 0) {\n count += n & 1;\n n >>= 1;\n }\n return count;\n }\n}\n\n```\n\nPython\n\n```\ndef fun(n):\n count = 0\n while n:\n count += n & 1\n n >>= 1\n return count\n\n```\n\nJavaScript\n\n```\nfunction fun(n) {\n let count = 0;\n while (n) {\n count += n & 1;\n n >>= 1;\n }\n return count;\n}\n\n```",
+          "options": [
+            "15",
+            "5",
+            "4",
+            "3"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The above program will count the number of 1 present in the binary representation of the num. num = 15 = 1111 Here the number of 1 =4. Hence (C) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-bitwise-algorithms-and-bit-manipulations-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-07-q15",
+          "question": "Which is the Bit Toggling operator below.?",
+          "options": [
+            "Bitwise OR operator( | )",
+            "Bitwise XOR Operator (^)",
+            "Bitwise AND Operator(&)",
+            "TILDE operator(~)"
+          ],
+          "correctAnswer": 3,
+          "explanation": "TILDE operator(~) is bit toggling operator , Toggling bits refers to the process of changing the state of individual bits in a binary number, which involves flipping or inverting the bit's value. A bit can have two possible states: 0 or 1. Toggling a bit means changing its value from 0 to 1 or from 1 to 0. In bitwise operations, you can toggle specific bits in a binary number using the bitwise NOT operator (~) in combination with the bitwise AND operator (&) or the bitwise XOR operator (^). Hence Option(D) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-bitwise-algorithms-and-bit-manipulations-with-answers"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Coding Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "LC410-ADAPT",
+          "questionId": "LC410-ADAPT",
+          "title": "Split Array Largest Sum",
+          "difficulty": "Hard",
+          "description": "Split a non-negative array into k non-empty contiguous groups while minimizing the largest group sum.",
+          "problemStatement": "Split a non-negative array into k non-empty contiguous groups while minimizing the largest group sum.",
+          "constraints": [
+            "Follow the stated input size and complexity target."
+          ],
+          "inputFormat": "N, k, array.",
+          "outputFormat": "Minimum possible maximum sum.",
+          "sampleTestCases": [
+            {
+              "input": "5 2\n7 2 5 10 8",
+              "output": "18",
+              "explanation": "The best threshold is 18."
+            }
+          ],
+          "hiddenTestCases": [
+            {
+              "input": "5 2\n1 2 3 4 5",
+              "output": "9",
+              "explanation": "Split as [1,2,3] and [4,5]."
+            }
+          ],
+          "boilerPlates": {
+            "Java": "import java.util.*;\npublic class Main { public static void main(String[] args) { } }"
+          },
+          "referenceSolution": {
+            "language": "Java",
+            "version": "17",
+            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Scanner s=new Scanner(System.in); int n=s.nextInt(),k=s.nextInt(); long[] a=new long[n];long l=0,r=0;for(int i=0;i<n;i++){a[i]=s.nextLong();l=Math.max(l,a[i]);r+=a[i];}while(l<r){long cap=l+(r-l)/2;int parts=1;long sum=0;for(long x:a){if(sum+x>cap){parts++;sum=0;}sum+=x;}if(parts<=k)r=cap;else l=cap+1;}System.out.println(l);\n  }\n}\n"
+          },
+          "editorial": "Candidate maximum sum -> greedy number of segments -> minimize threshold.",
+          "learningSequence": [
+            "Understand",
+            "Identify search space",
+            "Write invariant",
+            "Dry run",
+            "Implement",
+            "Test boundaries",
+            "Explain complexity"
+          ],
+          "hints": [
+            "What remains possible?",
+            "Why is the predicate ordered or monotonic?",
+            "Which bound should move?"
+          ],
+          "tags": [
+            "answer-space",
+            "partitioning"
+          ],
+          "source": {
+            "platform": "LeetCode",
+            "problemNumber": 410,
+            "problemTitle": "Split Array Largest Sum",
+            "url": "https://leetcode.com/problems/split-array-largest-sum/",
+            "pattern": "answer-space",
+            "integration": "Paraphrased practice adaptation; solve the SEED version first, then compare the approach with the original LeetCode problem.",
+            "adaptationId": "LC410-ADAPT"
+          }
+        },
+        {
+          "problemId": "LC2187-ADAPT",
+          "questionId": "LC2187-ADAPT",
+          "title": "Minimum Time to Complete Trips",
+          "difficulty": "Medium",
+          "description": "Find the minimum time in which buses collectively complete a required number of trips.",
+          "problemStatement": "Find the minimum time in which buses collectively complete a required number of trips.",
+          "constraints": [
+            "Follow the stated input size and complexity target."
+          ],
+          "inputFormat": "N, target, bus times.",
+          "outputFormat": "Minimum time.",
+          "sampleTestCases": [
+            {
+              "input": "3 5\n1 2 3",
+              "output": "3",
+              "explanation": "At time 3, the buses complete 3 + 1 + 1 = 5 trips."
+            }
+          ],
+          "hiddenTestCases": [
+            {
+              "input": "1 10\n5",
+              "output": "50",
+              "explanation": "One bus needs time 50."
+            }
+          ],
+          "boilerPlates": {
+            "Java": "import java.util.*;\npublic class Main { public static void main(String[] args) { } }"
+          },
+          "referenceSolution": {
+            "language": "Java",
+            "version": "17",
+            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Scanner s=new Scanner(System.in);int n=s.nextInt();long target=s.nextLong();long[] t=new long[n]; long hi=Long.MAX_VALUE;for(int i=0;i<n;i++){t[i]=s.nextLong();hi=Math.min(hi,t[i]);}hi*=target;long l=0,r=hi;while(l<r){long m=l+(r-l)/2,trips=0;for(long v:t){trips+=m/v;if(trips>=target)break;}if(trips>=target)r=m;else l=m+1;}System.out.println(l);\n  }\n}\n"
+          },
+          "editorial": "Time is the search space; at each candidate time, count completed trips.",
+          "learningSequence": [
+            "Understand",
+            "Identify search space",
+            "Write invariant",
+            "Dry run",
+            "Implement",
+            "Test boundaries",
+            "Explain complexity"
+          ],
+          "hints": [
+            "What remains possible?",
+            "Why is the predicate ordered or monotonic?",
+            "Which bound should move?"
+          ],
+          "tags": [
+            "answer-space",
+            "counting"
+          ],
+          "source": {
+            "platform": "LeetCode",
+            "problemNumber": 2187,
+            "problemTitle": "Minimum Time to Complete Trips",
+            "url": "https://leetcode.com/problems/minimum-time-to-complete-trips/",
+            "pattern": "answer-space",
+            "integration": "Paraphrased practice adaptation; solve the SEED version first, then compare the approach with the original LeetCode problem.",
+            "adaptationId": "LC2187-ADAPT"
+          }
+        },
+        {
+          "problemId": "LC1482-ADAPT",
+          "questionId": "LC1482-ADAPT",
+          "title": "Minimum Number of Days to Make m Bouquets",
+          "difficulty": "Medium",
+          "description": "Find the first day on which at least m disjoint bouquets of k adjacent flowers can be made from bloom days.",
+          "problemStatement": "Find the first day on which at least m disjoint bouquets of k adjacent flowers can be made from bloom days.",
+          "constraints": [
+            "1<=n<=100000",
+            "If m*k>n, answer is -1."
+          ],
+          "inputFormat": "N M K, then N bloom days.",
+          "outputFormat": "Minimum day or -1.",
+          "sampleTestCases": [
+            {
+              "input": "5 3 1\n1 10 3 10 2",
+              "output": "3",
+              "explanation": "Three individual flowers are ready by day 3."
+            }
+          ],
+          "hiddenTestCases": [
+            {
+              "input": "5 3 2\n1 10 3 10 2",
+              "output": "-1",
+              "explanation": "Six flowers are required but only five exist."
+            },
+            {
+              "input": "3 1 3\n2 2 2",
+              "output": "2",
+              "explanation": "All three adjacent flowers bloom by day 2."
+            }
+          ],
+          "boilerPlates": {
+            "Java": "import java.util.*; public class Main { public static void main(String[] args) {} }"
+          },
+          "referenceSolution": {
+            "language": "Java",
+            "version": "17",
+            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Scanner s=new Scanner(System.in); int n=s.nextInt(),m=s.nextInt(),k=s.nextInt(); int[] a=new int[n]; int lo=Integer.MAX_VALUE,hi=Integer.MIN_VALUE; for(int i=0;i<n;i++){a[i]=s.nextInt();lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);} if((long)m*k>n){System.out.println(-1);return;} while(lo<hi){int mid=lo+(hi-lo)/2,run=0,bq=0; for(int v:a){ if(v<=mid){run++; if(run==k){bq++;run=0;}} else run=0;} if(bq>=m)hi=mid; else lo=mid+1;} System.out.println(lo);\n  }\n}"
+          },
+          "editorial": "Binary-search the day. For a candidate day, greedily count consecutive ready flowers and form bouquets of size k. The feasibility result is monotonic.",
+          "learningSequence": [
+            "Read constraints",
+            "Define candidate day range",
+            "Define feasibility",
+            "Dry run",
+            "Implement",
+            "Test boundaries",
+            "Explain complexity"
+          ],
+          "hints": [
+            "What is the earliest and latest possible day?",
+            "How do you count adjacent groups of k?",
+            "Does feasibility change only once?"
+          ],
+          "tags": [
+            "answer-space",
+            "adjacency"
+          ],
+          "source": {
+            "platform": "LeetCode",
+            "problemNumber": 1482,
+            "problemTitle": "Minimum Number of Days to Make m Bouquets",
+            "url": "https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/",
+            "pattern": "answer-space",
+            "difficulty": "Medium",
+            "integration": "Paraphrased practice adaptation; solve the SEED version first, then compare with the original LeetCode problem.",
+            "adaptationId": "LC1482-ADAPT"
+          }
+        }
+      ]
+    }
+  }
 }

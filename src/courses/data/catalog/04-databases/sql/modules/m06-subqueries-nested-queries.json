@@ -253,18 +253,9 @@
       "miniProjectPrompt": "Find customer lifecycle segments such as never ordered, high-value ordered, and inactive.",
       "pages": [
         {
-          "pageId": "sql-m8-t1-p1",
-          "title": "Understand the idea",
-          "content": "`EXISTS` asks whether a subquery returns at least one row. It is often the cleanest way to express “has at least one” or “has none”.\n\n```sql\nSELECT c.customer_name\nFROM customers c\nWHERE EXISTS (\n  SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id\n);\n```",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "EXISTS tests whether the subquery returns any row."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT * FROM customers ORDER BY customer_id;"
-          },
+          "pageId": "t01-exists-not-exists-p1",
+          "title": "SQL Nested Queries",
+          "content": "## SQL Nested Queries\n\nA nested query (or subquery) is a SQL query written inside another query to solve complex data problems. The inner query executes first and passes its result to the main query. Used for filtering, updating and retrieving data from related tables.\n\nWe will use the following sample tables to demonstrate nested queries:\n\n#### 1. student table\n\nThe student table stores information about students, including their unique s_id, s_name, s_address, s_phone and s_age.student\n\n#### 2. course table\n\nThe course table stores course details, including a unique course c_id and c_name.course\n\n#### 3. student_course table\n\nThis table maps students to the courses they have enrolled in, with columns for student ID (s_id) and course ID (c_id):student_course\n\n### Types of Nested Queries in SQL\n\nThere are two primary types of nested queries in SQL:\n\n#### Independent Nested Queries\n\nIn an independent nested query, the execution of the inner query is independent of the outer query. The inner query runs first and its result is used directly by the outer query. Operators like IN, NOT IN, ANY and ALL are commonly used with independent nested query.\n\nExample 1: Using IN\n\nIn this example, we will find the s_id of students who are enrolled in the courses ‘DSA’ or ‘DBMS’. We can break the query into two parts:\n\nStep 1: Find the c_id of the courses:\n\nThis query retrieves the IDs of the courses named 'DSA' or 'DBMS' from the course table.\n```sql\nSELECT c_id FROM course\nWHERE c_name IN ('DSA', 'DBMS');\n```\n\nOutput:\n\nStep 2: Use the result of Step 1 to find the corresponding s_id values:\n\nThe inner query finds the course IDs and the outer query retrieves the student IDs associated with those courses from the student_course table.\n```sql\nSELECT s_id FROM student_course\nWHERE c_id IN (\n    SELECT c_id\n    FROM course\n    WHERE c_name IN ('DSA', 'DBMS')\n);\n```\n\nOutput\n\n#### 2. Correlated Nested Queries\n\nA correlated nested query depends on the outer query and is executed once for each row processed by it. The inner query references columns from the outer query and is often used with the EXISTS keyword.\n\nExample 2: Using EXISTS\n\nIn this Example, we will find the names of students who are enrolled in the course with c_id = 'C1':\n```sql\nSELECT s.s_name FROM student s\nWHERE EXISTS (\n    SELECT 1 FROM student_course sc\n    WHERE s.s_id = sc.s_id\n      AND sc.c_id = 'C1'\n);\n```\n\nOutput\n\nExplanation: For each student, the inner query checks if they are enrolled in C1. If yes, that student’s name is returned.\n\n### Common SQL Operators for Nested Queries\n\nSQL provides several operators that can be used with nested queries to filter, compare and perform conditional checks.\n\n1. IN Operator\n\nThe `IN` operator checks whether a column value matches any value returned by a subquery, eliminating the need for multiple `OR` conditions.\n\nExample: Retrieve student names who enrolled in ‘DSA’ or ‘DBMS’:\n```sql\nSELECT s_name FROM student\nWHERE s_id IN (\n    SELECT s_id FROM student_course\n    WHERE c_id IN (\n        SELECT c_id FROM course\n        WHERE c_name IN ('DSA', 'DBMS')\n    )\n);\n```\n\nOutput:\n\n2. NOT IN Operator\n\nThe NOT IN operator excludes rows whose values match those returned by a subquery, helping filter out unwanted records.\n\nExample: Retrieve student IDs not enrolled in ‘DSA’ or ‘DBMS’:\n```sql\nSELECT s_id FROM student\nWHERE s_id NOT IN (\n    SELECT s_id FROM student_course\n    WHERE c_id IN (\n        SELECT c_id FROM course\n        WHERE c_name IN ('DSA', 'DBMS')\n    )\n);\n```\n\nOutput:\n\n> Note: If the subquery contains NULL values, NOT IN may not work as expected. Use IS NOT NULL to exclude NULL values.\n\n3. ANY Operator\n\nThe ANY operator compares a value with the results of a subquery and returns TRUE if the condition is satisfied for at least one value. It is commonly used with comparison operators such as =, >, <, >=, <= and <>.\n\nExample: Retrieve student names whose age is greater than at least one student from\n```sql\nSELECT s_name FROM student\nWHERE s_age > ANY (\n    SELECT s_age FROM student\n    WHERE s_address = 'LONDON'\n);\n```\n\nOutput:\n\n4. ALL Operator\n\n---",
           "checkpoint": {
             "checkpointId": "cp-sql-m8-t1-p1",
             "question": "Which condition finds customers who have at least one order?",
@@ -279,80 +270,24 @@
           }
         },
         {
-          "pageId": "sql-m8-t1-p2",
-          "title": "Worked reasoning",
-          "content": "The subquery is logically evaluated for each customer row.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "EXISTS tests whether the subquery returns any row."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT c.customer_name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id) ORDER BY c.customer_id;"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m8-t1-p2",
-            "question": "What is the main difference between EXISTS and a scalar subquery?",
-            "options": [
-              "EXISTS checks existence; a scalar subquery produces a value",
-              "They are identical",
-              "EXISTS always returns a table",
-              "A scalar subquery cannot appear in WHERE"
-            ],
-            "correctAnswer": 0,
-            "explanation": "EXISTS tests whether the subquery returns any row."
-          }
+          "pageId": "t01-exists-not-exists-p2",
+          "title": "SQL NOT Operator",
+          "content": "## SQL NOT Operator\n\n## SQL NOT Operator\n\n     Share\n\n## The NOT Operator\n\nThe `NOT` operator is used in the `WHERE` clause to return all records that DO NOT match the specified criteria. It reverses the result of a condition from true to false and vice-versa.\n\nThe following SQL selects all customers that are NOT from Spain:\n\n### Example\n\nSelect only the customers that are NOT from Spain:\n```sql\nSELECT * FROM Customers\n\n WHERE NOT Country = 'Spain';\n```\n\nIn the example above, the `NOT` operator is used in combination with the `=` operator.\n\nThe `NOT` operator is also used in combination with other operators to exclude data, such as:\n\n-  `NOT LIKE`\n-  `NOT BETWEEN`\n-  `NOT IN`\n-  `IS NOT NULL`\n-  `NOT EXISTS`\n\n## NOT Syntax\n\n` SELECT *column1*,* column2, ...*\n FROM *table_name*\n WHERE NOT *condition*; `\n\n## Demo Database\n\nBelow is a selection from the **Customers** table used in the examples:\n\n| CustomerID | CustomerName | ContactName | Address | City | PostalCode | Country |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | Alfreds Futterkiste | Maria Anders | Obere Str. 57 | Berlin | 12209 | Germany |\n| 2 | Ana Trujillo Emparedados y helados | Ana Trujillo | Avda. de la Constitución 2222 | México D.F. | 05021 | Mexico |\n| 3 | Antonio Moreno Taquería | Antonio Moreno | Mataderos 2312 | México D.F. | 05023 | Mexico |\n| 4 | Around the Horn | Thomas Hardy | 120 Hanover Sq. | London | WA1 1DP | UK |\n| 5 | Berglunds snabbköp | Christina Berglund | Berguvsvägen 8 | Luleå | S-958 22 | Sweden |\n\n## The NOT LIKE Operator\n\nThe `NOT LIKE` operator is used in the `WHERE` clause to exclude rows that match a specified character pattern.\n\nThere are two wildcards often used in conjunction with the `NOT LIKE` operator:\n\n- A percent sign `%` - represents zero, one, or multiple characters\n- A underscore sign `_` - represents a single character\n\nThe following SQL selects all customers that do NOT start with the letter \"A\":\n\n### Example\n\nSelect customers that does not start with the letter 'A':\n```sql\nSELECT * FROM Customers\n\n WHERE CustomerName NOT LIKE 'A%';\n```\n\n## The NOT BETWEEN Operator\n\nThe `NOT BETWEEN` operator is used in the `WHERE` clause to select rows where a value falls outside a specified inclusive range.\n\nThe `NOT BETWEEN` operator can be used with numeric, text, or date values.\n\nThe following SQL selects all customers with a CustomerID NOT between 10 and 60:\n\n### Example\n\nSelect customers with a customerID not between 10 and 60:\n```sql\nSELECT * FROM Customers\n\n WHERE CustomerID NOT BETWEEN 10 AND 60;\n```"
         },
         {
-          "pageId": "sql-m8-t1-p3",
-          "title": "Predict before you run",
-          "content": "EXISTS is boolean-style logic; scalar subqueries return one value.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "EXISTS tests whether the subquery returns any row."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "Which query finds customers with no orders?"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m8-t1-p3",
-            "question": [
-              "EXISTS",
-              "NOT EXISTS",
-              "NOT IN TABLE",
-              "COUNT ONLY"
-            ],
-            "options": 1,
-            "correctAnswer": "NOT EXISTS is a natural anti-join pattern.",
-            "explanation": "EXISTS tests whether the subquery returns any row."
-          }
+          "pageId": "t01-exists-not-exists-p3",
+          "title": "The NOT IN Operator",
+          "content": "## The NOT IN Operator\n\nThe `NOT IN` operator is used in the `WHERE` clause to exclude rows that match any value in a specified list or a subquery result set.\n\nThe following SQL selects all customers with City NOT IN \"Paris\" or \"London\":\n\n### Example\n\nSelect customers that are not from Paris or London:\n```sql\nSELECT * FROM Customers\n\n WHERE City NOT IN ('Paris', 'London');\n```\n\n## NOT Greater Than\n\nThe \"NOT Greater Than\" condition is expressed with the `NOT` operator in conjunction with the standard greater than or equal to (>=) operator.\n\nThe following SQL selects all customers with a CustomerID not greater than 50:\n\n### Example\n\nSelect customers with a CustomerId not greater than 50:\n```sql\nSELECT * FROM Customers\n\n WHERE NOT CustomerID > 50;\n```\n\n## NOT Less Than\n\nThe \"NOT Less Than\" condition is expressed with the `NOT` operator in conjunction with the standard less than or equal to (<=) operator.\n\nThe following SQL selects all customers with a CustomerID not less than 50:\n\n### Example\n\nSelect customers with a CustomerID not less than 50:\n```sql\nSELECT * FROM Customers\n\n WHERE NOT CustomerId < 50;\n```\n\n## Video: SQL NOT Operator\n\n![SQL Tutorial on YouTube](/seed-contents/db-images/w3-sql-36647643259d.png)"
         },
         {
-          "pageId": "sql-m8-t1-p4",
-          "title": "Debugging checklist",
-          "content": "A frequent mistake is joining only to find existence and accidentally multiplying rows when duplicates exist.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "EXISTS tests whether the subquery returns any row."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "EXISTS (SELECT 1 ... )\nNOT EXISTS (SELECT 1 ... )"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m8-t1-p4",
-            "question": [
-              "When is EXISTS clearer than JOIN?",
-              "How would you express “has never ordered”?"
-            ],
-            "options": "Prefer EXISTS when the question is about presence rather than retrieving child rows.",
-            "correctAnswer": "## EXISTS and NOT EXISTS\n\nUse `EXISTS` when you only care whether a related row exists. Use `NOT EXISTS` for anti-joins.\n\n```sql\nSELECT c.customer_name\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id\n);\n```\n\nThis pattern is especially useful for “customers with no orders”, “students with no submission”, or “products never purchased”.",
-            "explanation": "EXISTS tests whether the subquery returns any row."
-          }
+          "pageId": "t01-exists-not-exists-notes",
+          "title": "EXISTS & NOT EXISTS — Practical Walkthrough",
+          "content": "`EXISTS` asks whether a subquery returns at least one row. It is often the cleanest way to express “has at least one” or “has none”.\n\n```sql\nSELECT c.customer_name\nFROM customers c\nWHERE EXISTS (\n  SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id\n);\n```\n\nEXISTS is boolean-style logic; scalar subqueries return one value.\n\nA frequent mistake is joining only to find existence and accidentally multiplying rows when duplicates exist."
+        },
+        {
+          "pageId": "t01-exists-not-exists-kh-ref",
+          "title": "Official Reference: What is SQL?",
+          "content": "## What is SQL?\n\nIntroduction to SQL\n\nWelcome to SQLBolt, a series of interactive lessons and exercises designed to help you quickly learn SQL right in your browser.\n\n## What is SQL?\n\nSQL, or Structured Query Language, is a language designed to allow both technical and non-technical users to query, manipulate, and transform data from a relational database. And due to its simplicity, SQL databases provide safe and scalable storage for millions of websites and mobile applications.  Did you know?\n\n There are many popular SQL databases including SQLite, MySQL, Postgres, Oracle and Microsoft SQL Server. All of them support the common SQL language standard, which is what this site will be teaching, but each implementation can differ in the additional features and storage types it supports.\n\n## Relational databases\n\nBefore learning the SQL syntax, it's important to have a model for what a relational database actually is. A relational database represents a collection of related (two-dimensional) tables. Each of the tables are similar to an Excel spreadsheet, with a fixed number of named columns (the attributes or properties of the table) and any number of rows of data.\n\nFor example, if the Department of Motor Vehicles had a database, you might find a table containing all the known vehicles that people in the state are driving. This table might need to store the model name, type, number of wheels, and number of doors of each vehicle for example.  Table: Vehicles\n\n| Id | Make/Model | # Wheels | # Doors | Type |\n| --- | --- | --- | --- | --- |\n| 1 | Ford Focus | 4 | 4 | Sedan |\n| 2 | Tesla Roadster | 4 | 2 | Sports |\n| 3 | Kawakasi Ninja | 2 | 0 | Motorcycle |\n| 4 | McLaren Formula 1 | 4 | 0 | Race |\n| 5 | Tesla S | 4 | 4 | Sedan |\n\nIn such a database, you might find additional related tables containing information such as a list of all registered drivers in the state, the types of driving licenses that can be granted, or even driving violations for each driver.\n\nBy learning SQL, the goal is to learn how to answer specific questions about this data, like *\"What types of vehicles are on the road have less than four wheels?\"*, or *\"How many models of cars does Tesla produce?\"*, to help us make better decisions down the road.\n\n## About the lessons\n\nSince most users will be learning SQL to interact with an existing database, the lessons begin by introducing you to the various parts of an SQL query. The later lessons will then show you how to alter a table (or schema) and create new tables from scratch.\n\n- Official Reference: [Sqlbolt — What is SQL?](https://sqlbolt.com/lesson/introduction)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
         }
       ],
       "codeExamples": [
@@ -393,7 +328,12 @@
       "scenario": "Customer lifecycle",
       "_sourceFile": "sql-interactive.json",
       "_moduleTitle": "Module 8: Advanced Querying & Set Logic",
-      "practiceProblems": []
+      "practiceProblems": [],
+      "lesson": {
+        "readTime": "20 mins",
+        "summary": "SQL Nested Queries A nested query (or subquery) is a SQL query written inside another query to solve complex data problems. The inner query executes first and passes its result to the main query. Used for filtering, upda...",
+        "content": "## SQL Nested Queries\n\nA nested query (or subquery) is a SQL query written inside another query to solve complex data problems. The inner query executes first and passes its result to the main query. Used for filtering, updating and retrieving data from related tables.\n\nWe will use the following sample tables to demonstrate nested queries:\n\n#### 1. student table\n\nThe student table stores information about students, including their unique s_id, s_name, s_address, s_phone and s_age.student\n\n#### 2. course table\n\nThe course table stores course details, including a unique course c_id and c_name.course\n\n#### 3. student_course table\n\nThis table maps students to the courses they have enrolled in, with columns for student ID (s_id) and course ID (c_id):student_course\n\n### Types of Nested Queries in SQL\n\nThere are two primary types of nested queries in SQL:\n\n#### Independent Nested Queries\n\nIn an independent nested query, the execution of the inner query is independent of the outer query. The inner query runs first and its result is used directly by the outer query. Operators like IN, NOT IN, ANY and ALL are commonly used with independent nested query.\n\nExample 1: Using IN\n\nIn this example, we will find the s_id of students who are enrolled in the courses ‘DSA’ or ‘DBMS’. We can break the query into two parts:\n\nStep 1: Find the c_id of the courses:\n\nThis query retrieves the IDs of the courses named 'DSA' or 'DBMS' from the course table.\n```sql\nSELECT c_id FROM course\nWHERE c_name IN ('DSA', 'DBMS');\n```\n\nOutput:\n\nStep 2: Use the result of Step 1 to find the corresponding s_id values:\n\nThe inner query finds the course IDs and the outer query retrieves the student IDs associated with those courses from the student_course table.\n```sql\nSELECT s_id FROM student_course\nWHERE c_id IN (\n    SELECT c_id\n    FROM course\n    WHERE c_name IN ('DSA', 'DBMS')\n);\n```\n\nOutput\n\n#### 2. Correlated Nested Queries\n\nA correlated nested query depends on the outer query and is executed once for each row processed by it. The inner query references columns from the outer query and is often used with the EXISTS keyword.\n\nExample 2: Using EXISTS\n\nIn this Example, we will find the names of students who are enrolled in the course with c_id = 'C1':\n```sql\nSELECT s.s_name FROM student s\nWHERE EXISTS (\n    SELECT 1 FROM student_course sc\n    WHERE s.s_id = sc.s_id\n      AND sc.c_id = 'C1'\n);\n```\n\nOutput\n\nExplanation: For each student, the inner query checks if they are enrolled in C1. If yes, that student’s name is returned.\n\n### Common SQL Operators for Nested Queries\n\nSQL provides several operators that can be used with nested queries to filter, compare and perform conditional checks.\n\n1. IN Operator\n\nThe `IN` operator checks whether a column value matches any value returned by a subquery, eliminating the need for multiple `OR` conditions.\n\nExample: Retrieve student names who enrolled in ‘DSA’ or ‘DBMS’:\n```sql\nSELECT s_name FROM student\nWHERE s_id IN (\n    SELECT s_id FROM student_course\n    WHERE c_id IN (\n        SELECT c_id FROM course\n        WHERE c_name IN ('DSA', 'DBMS')\n    )\n);\n```\n\nOutput:\n\n2. NOT IN Operator\n\nThe NOT IN operator excludes rows whose values match those returned by a subquery, helping filter out unwanted records.\n\nExample: Retrieve student IDs not enrolled in ‘DSA’ or ‘DBMS’:\n```sql\nSELECT s_id FROM student\nWHERE s_id NOT IN (\n    SELECT s_id FROM student_course\n    WHERE c_id IN (\n        SELECT c_id FROM course\n        WHERE c_name IN ('DSA', 'DBMS')\n    )\n);\n```\n\nOutput:\n\n> Note: If the subquery contains NULL values, NOT IN may not work as expected. Use IS NOT NULL to exclude NULL values.\n\n3. ANY Operator\n\nThe ANY operator compares a value with the results of a subquery and returns TRUE if the condition is satisfied for at least one value. It is commonly used with comparison operators such as =, >, <, >=, <= and <>.\n\nExample: Retrieve student names whose age is greater than at least one student from\n```sql\nSELECT s_name FROM student\nWHERE s_age > ANY (\n    SELECT s_age FROM student\n    WHERE s_address = 'LONDON'\n);\n```\n\nOutput:\n\n4. ALL Operator\n\n---\n\n---\n\n## SQL NOT Operator\n\n## SQL NOT Operator\n\n     Share\n\n## The NOT Operator\n\nThe `NOT` operator is used in the `WHERE` clause to return all records that DO NOT match the specified criteria. It reverses the result of a condition from true to false and vice-versa.\n\nThe following SQL selects all customers that are NOT from Spain:\n\n### Example\n\nSelect only the customers that are NOT from Spain:\n```sql\nSELECT * FROM Customers\n\n WHERE NOT Country = 'Spain';\n```\n\nIn the example above, the `NOT` operator is used in combination with the `=` operator.\n\nThe `NOT` operator is also used in combination with other operators to exclude data, such as:\n\n-  `NOT LIKE`\n-  `NOT BETWEEN`\n-  `NOT IN`\n-  `IS NOT NULL`\n-  `NOT EXISTS`\n\n## NOT Syntax\n\n` SELECT *column1*,* column2, ...*\n FROM *table_name*\n WHERE NOT *condition*; `\n\n## Demo Database\n\nBelow is a selection from the **Customers** table used in the examples:\n\n| CustomerID | CustomerName | ContactName | Address | City | PostalCode | Country |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | Alfreds Futterkiste | Maria Anders | Obere Str. 57 | Berlin | 12209 | Germany |\n| 2 | Ana Trujillo Emparedados y helados | Ana Trujillo | Avda. de la Constitución 2222 | México D.F. | 05021 | Mexico |\n| 3 | Antonio Moreno Taquería | Antonio Moreno | Mataderos 2312 | México D.F. | 05023 | Mexico |\n| 4 | Around the Horn | Thomas Hardy | 120 Hanover Sq. | London | WA1 1DP | UK |\n| 5 | Berglunds snabbköp | Christina Berglund | Berguvsvägen 8 | Luleå | S-958 22 | Sweden |\n\n## The NOT LIKE Operator\n\nThe `NOT LIKE` operator is used in the `WHERE` clause to exclude rows that match a specified character pattern."
+      }
     },
     {
       "topicId": "t02-correlated-subqueries-comparisons",
@@ -767,18 +707,9 @@
       "miniProjectPrompt": "Build a people analytics report comparing employees with peers and managers.",
       "pages": [
         {
-          "pageId": "sql-m8-t4-p1",
-          "title": "Understand the idea",
-          "content": "A correlated subquery references a column from the outer query. This allows each outer row to use a different inner calculation.\n\n```sql\nSELECT e.employee_name, e.salary\nFROM employees e\nWHERE e.salary > (\n  SELECT AVG(x.salary)\n  FROM employees x\n  WHERE x.department = e.department\n);\n```\n\nThe inner query computes the department-specific average for the current employee's department.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "A correlated subquery depends on the current outer row."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT * FROM employees ORDER BY employee_id;"
-          },
+          "pageId": "t02-correlated-subqueries-comparisons-p1",
+          "title": "SQL Nested Queries",
+          "content": "## SQL Nested Queries\n\nA nested query (or subquery) is a SQL query written inside another query to solve complex data problems. The inner query executes first and passes its result to the main query. Used for filtering, updating and retrieving data from related tables.\n\nWe will use the following sample tables to demonstrate nested queries:\n\n#### 1. student table\n\nThe student table stores information about students, including their unique s_id, s_name, s_address, s_phone and s_age.student\n\n#### 2. course table\n\nThe course table stores course details, including a unique course c_id and c_name.course\n\n#### 3. student_course table\n\nThis table maps students to the courses they have enrolled in, with columns for student ID (s_id) and course ID (c_id):student_course\n\n### Types of Nested Queries in SQL\n\nThere are two primary types of nested queries in SQL:\n\n#### Independent Nested Queries\n\nIn an independent nested query, the execution of the inner query is independent of the outer query. The inner query runs first and its result is used directly by the outer query. Operators like IN, NOT IN, ANY and ALL are commonly used with independent nested query.\n\nExample 1: Using IN\n\nIn this example, we will find the s_id of students who are enrolled in the courses ‘DSA’ or ‘DBMS’. We can break the query into two parts:\n\nStep 1: Find the c_id of the courses:\n\nThis query retrieves the IDs of the courses named 'DSA' or 'DBMS' from the course table.\n```sql\nSELECT c_id FROM course\nWHERE c_name IN ('DSA', 'DBMS');\n```\n\nOutput:\n\nStep 2: Use the result of Step 1 to find the corresponding s_id values:\n\nThe inner query finds the course IDs and the outer query retrieves the student IDs associated with those courses from the student_course table.\n```sql\nSELECT s_id FROM student_course\nWHERE c_id IN (\n    SELECT c_id\n    FROM course\n    WHERE c_name IN ('DSA', 'DBMS')\n);\n```\n\nOutput\n\n#### 2. Correlated Nested Queries\n\nA correlated nested query depends on the outer query and is executed once for each row processed by it. The inner query references columns from the outer query and is often used with the EXISTS keyword.\n\nExample 2: Using EXISTS\n\nIn this Example, we will find the names of students who are enrolled in the course with c_id = 'C1':\n```sql\nSELECT s.s_name FROM student s\nWHERE EXISTS (\n    SELECT 1 FROM student_course sc\n    WHERE s.s_id = sc.s_id\n      AND sc.c_id = 'C1'\n);\n```\n\nOutput\n\nExplanation: For each student, the inner query checks if they are enrolled in C1. If yes, that student’s name is returned.\n\n### Common SQL Operators for Nested Queries\n\nSQL provides several operators that can be used with nested queries to filter, compare and perform conditional checks.\n\n1. IN Operator\n\nThe `IN` operator checks whether a column value matches any value returned by a subquery, eliminating the need for multiple `OR` conditions.\n\nExample: Retrieve student names who enrolled in ‘DSA’ or ‘DBMS’:\n```sql\nSELECT s_name FROM student\nWHERE s_id IN (\n    SELECT s_id FROM student_course\n    WHERE c_id IN (\n        SELECT c_id FROM course\n        WHERE c_name IN ('DSA', 'DBMS')\n    )\n);\n```\n\nOutput:\n\n2. NOT IN Operator\n\nThe NOT IN operator excludes rows whose values match those returned by a subquery, helping filter out unwanted records.\n\nExample: Retrieve student IDs not enrolled in ‘DSA’ or ‘DBMS’:\n```sql\nSELECT s_id FROM student\nWHERE s_id NOT IN (\n    SELECT s_id FROM student_course\n    WHERE c_id IN (\n        SELECT c_id FROM course\n        WHERE c_name IN ('DSA', 'DBMS')\n    )\n);\n```\n\nOutput:\n\n> Note: If the subquery contains NULL values, NOT IN may not work as expected. Use IS NOT NULL to exclude NULL values.\n\n3. ANY Operator\n\nThe ANY operator compares a value with the results of a subquery and returns TRUE if the condition is satisfied for at least one value. It is commonly used with comparison operators such as =, >, <, >=, <= and <>.\n\nExample: Retrieve student names whose age is greater than at least one student from\n```sql\nSELECT s_name FROM student\nWHERE s_age > ANY (\n    SELECT s_age FROM student\n    WHERE s_address = 'LONDON'\n);\n```\n\nOutput:\n\n4. ALL Operator\n\n---",
           "checkpoint": {
             "checkpointId": "cp-sql-m8-t4-p1",
             "question": "What makes a subquery correlated?",
@@ -793,80 +724,19 @@
           }
         },
         {
-          "pageId": "sql-m8-t4-p2",
-          "title": "Worked reasoning",
-          "content": "Use aliases to make the relationship explicit.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "A correlated subquery depends on the current outer row."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT e.employee_name, e.department, e.salary FROM employees e WHERE e.salary > (SELECT AVG(x.salary) FROM employees x WHERE x.department = e.department) ORDER BY e.employee_id;"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m8-t4-p2",
-            "question": "What does the inner query compute in this example?",
-            "options": [
-              "Global average salary",
-              "Department average salary",
-              "Maximum salary overall",
-              "Count of employees"
-            ],
-            "correctAnswer": 1,
-            "explanation": "A correlated subquery depends on the current outer row."
-          }
+          "pageId": "t02-correlated-subqueries-comparisons-p2",
+          "title": "SQL UNION ALL Operator",
+          "content": "## SQL UNION ALL Operator\n\n## SQL UNION ALL Operator\n\n     Share\n\n## The SQL UNION ALL Operator\n\nThe `UNION ALL` operator is used to combine the result-set of two or more `SELECT` statements.\n\nThe `UNION ALL` operator includes all rows from each statement, **including any duplicates**.\n\nRequirements for `UNION ALL`:\n\n- Every `SELECT` statement within `UNION ALL` must have the same number of columns\n- The columns must also have similar data types\n- The columns in every `SELECT` statement must also be in the same order\n\n### UNION ALL Syntax\n\n```sql\nSELECT \ncolumn_name(s)\n FROM \ntable1\n\n UNION ALL\n\n SELECT \ncolumn_name(s)\n FROM \ntable2\n;\n```\n\n**Note:** The column names in the result-set are usually equal to the column names in the first `SELECT` statement.\n\n## Demo Database\n\nBelow is a selection from the \"Customers\" table:\n\n| CustomerID | CustomerName | ContactName | Address | City | PostalCode | Country |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | Alfreds Futterkiste | Maria Anders | Obere Str. 57 | Berlin | 12209 | Germany |\n| 2 | Ana Trujillo Emparedados y helados | Ana Trujillo | Avda. de la Constitución 2222 | México D.F. | 05021 | Mexico |\n| 3 | Antonio Moreno Taquería | Antonio Moreno | Mataderos 2312 | México D.F. | 05023 | Mexico |\n\nAnd a selection from the \"Suppliers\" table:\n\n| SupplierID | SupplierName | ContactName | Address | City | PostalCode | Country |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | Exotic Liquid | Charlotte Cooper | 49 Gilbert St. | London | EC1 4SD | UK |\n| 2 | New Orleans Cajun Delights | Shelley Burke | P.O. Box 78934 | New Orleans | 70117 | USA |\n| 3 | Grandma Kelly's Homestead | Regina Murphy | 707 Oxford Rd. | Ann Arbor | 48104 | USA |\n\n## SQL UNION ALL Example\n\nThe following SQL returns all the countries (also duplicate values) from both the \"Customers\" and the \"Suppliers\" table:\n\n### Example\n\n```sql\nSELECT Country FROM Customers\nUNION ALL\nSELECT Country FROM Suppliers\n\n ORDER BY Country;\n```\n\n## SQL UNION ALL With WHERE\n\nHere we add a `WHERE` clause to return all the German cities from both the \"Customers\" and the \"Suppliers\" table:\n\n### Example\n\n```sql\nSELECT City, Country FROM Customers\nWHERE Country='Germany'\nUNION ALL\n\n SELECT City, Country FROM Suppliers\nWHERE Country='Germany'\nORDER BY City;\n```"
         },
         {
-          "pageId": "sql-m8-t4-p3",
-          "title": "Predict before you run",
-          "content": "The inner WHERE ties the inner rows to the outer employee department.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "A correlated subquery depends on the current outer row."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "How would you find employees earning more than their manager?"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m8-t4-p3",
-            "question": [
-              "Compare with a correlated manager lookup",
-              "Use LIMIT 1",
-              "Use DISTINCT only",
-              "Use UNION"
-            ],
-            "options": 0,
-            "correctAnswer": "A self-correlated lookup can retrieve the manager salary for comparison.",
-            "explanation": "A correlated subquery depends on the current outer row."
-          }
+          "pageId": "t02-correlated-subqueries-comparisons-notes",
+          "title": "Correlated Subqueries & Comparisons — Practical Walkthrough",
+          "content": "A correlated subquery references a column from the outer query. This allows each outer row to use a different inner calculation.\n\n```sql\nSELECT e.employee_name, e.salary\nFROM employees e\nWHERE e.salary > (\n  SELECT AVG(x.salary)\n  FROM employees x\n  WHERE x.department = e.department\n);\n```\n\nThe inner query computes the department-specific average for the current employee's department.\n\nThe inner WHERE ties the inner rows to the outer employee department.\n\nCorrelated queries can be harder to read or optimize than equivalent joins or window functions; use them when they express the business rule clearly."
         },
         {
-          "pageId": "sql-m8-t4-p4",
-          "title": "Debugging checklist",
-          "content": "Correlated queries can be harder to read or optimize than equivalent joins or window functions; use them when they express the business rule clearly.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "A correlated subquery depends on the current outer row."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "Outer alias + inner reference\nWHERE inner.column = outer.column\nCompare scalar result"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m8-t4-p4",
-            "question": [
-              "When is correlation necessary?",
-              "Could a JOIN or window function be clearer?"
-            ],
-            "options": "Always identify the outer row and the value the inner query should calculate for that row.",
-            "correctAnswer": "## Correlated subqueries\n\nA correlated subquery is evaluated in the context of the current outer row.\n\nUse them for rules like:\n- salary above department average\n- order above customer average\n- employee compared with manager\n\nThey are powerful but should be replaced by clearer set-based patterns when that makes the query easier to reason about.",
-            "explanation": "A correlated subquery depends on the current outer row."
-          }
+          "pageId": "t02-correlated-subqueries-comparisons-kh-ref",
+          "title": "Official Reference: What is SQL?",
+          "content": "## What is SQL?\n\nIntroduction to SQL\n\nWelcome to SQLBolt, a series of interactive lessons and exercises designed to help you quickly learn SQL right in your browser.\n\n## What is SQL?\n\nSQL, or Structured Query Language, is a language designed to allow both technical and non-technical users to query, manipulate, and transform data from a relational database. And due to its simplicity, SQL databases provide safe and scalable storage for millions of websites and mobile applications.  Did you know?\n\n There are many popular SQL databases including SQLite, MySQL, Postgres, Oracle and Microsoft SQL Server. All of them support the common SQL language standard, which is what this site will be teaching, but each implementation can differ in the additional features and storage types it supports.\n\n## Relational databases\n\nBefore learning the SQL syntax, it's important to have a model for what a relational database actually is. A relational database represents a collection of related (two-dimensional) tables. Each of the tables are similar to an Excel spreadsheet, with a fixed number of named columns (the attributes or properties of the table) and any number of rows of data.\n\nFor example, if the Department of Motor Vehicles had a database, you might find a table containing all the known vehicles that people in the state are driving. This table might need to store the model name, type, number of wheels, and number of doors of each vehicle for example.  Table: Vehicles\n\n| Id | Make/Model | # Wheels | # Doors | Type |\n| --- | --- | --- | --- | --- |\n| 1 | Ford Focus | 4 | 4 | Sedan |\n| 2 | Tesla Roadster | 4 | 2 | Sports |\n| 3 | Kawakasi Ninja | 2 | 0 | Motorcycle |\n| 4 | McLaren Formula 1 | 4 | 0 | Race |\n| 5 | Tesla S | 4 | 4 | Sedan |\n\nIn such a database, you might find additional related tables containing information such as a list of all registered drivers in the state, the types of driving licenses that can be granted, or even driving violations for each driver.\n\nBy learning SQL, the goal is to learn how to answer specific questions about this data, like *\"What types of vehicles are on the road have less than four wheels?\"*, or *\"How many models of cars does Tesla produce?\"*, to help us make better decisions down the road.\n\n## About the lessons\n\nSince most users will be learning SQL to interact with an existing database, the lessons begin by introducing you to the various parts of an SQL query. The later lessons will then show you how to alter a table (or schema) and create new tables from scratch.\n\n- Official Reference: [Sqlbolt — What is SQL?](https://sqlbolt.com/lesson/introduction)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
         }
       ],
       "codeExamples": [
@@ -907,7 +777,12 @@
       "scenario": "Organization analytics",
       "_sourceFile": "sql-interactive.json",
       "_moduleTitle": "Module 8: Advanced Querying & Set Logic",
-      "practiceProblems": []
+      "practiceProblems": [],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "SQL Nested Queries A nested query (or subquery) is a SQL query written inside another query to solve complex data problems. The inner query executes first and passes its result to the main query. Used for filtering, upda...",
+        "content": "## SQL Nested Queries\n\nA nested query (or subquery) is a SQL query written inside another query to solve complex data problems. The inner query executes first and passes its result to the main query. Used for filtering, updating and retrieving data from related tables.\n\nWe will use the following sample tables to demonstrate nested queries:\n\n#### 1. student table\n\nThe student table stores information about students, including their unique s_id, s_name, s_address, s_phone and s_age.student\n\n#### 2. course table\n\nThe course table stores course details, including a unique course c_id and c_name.course\n\n#### 3. student_course table\n\nThis table maps students to the courses they have enrolled in, with columns for student ID (s_id) and course ID (c_id):student_course\n\n### Types of Nested Queries in SQL\n\nThere are two primary types of nested queries in SQL:\n\n#### Independent Nested Queries\n\nIn an independent nested query, the execution of the inner query is independent of the outer query. The inner query runs first and its result is used directly by the outer query. Operators like IN, NOT IN, ANY and ALL are commonly used with independent nested query.\n\nExample 1: Using IN\n\nIn this example, we will find the s_id of students who are enrolled in the courses ‘DSA’ or ‘DBMS’. We can break the query into two parts:\n\nStep 1: Find the c_id of the courses:\n\nThis query retrieves the IDs of the courses named 'DSA' or 'DBMS' from the course table.\n```sql\nSELECT c_id FROM course\nWHERE c_name IN ('DSA', 'DBMS');\n```\n\nOutput:\n\nStep 2: Use the result of Step 1 to find the corresponding s_id values:\n\nThe inner query finds the course IDs and the outer query retrieves the student IDs associated with those courses from the student_course table.\n```sql\nSELECT s_id FROM student_course\nWHERE c_id IN (\n    SELECT c_id\n    FROM course\n    WHERE c_name IN ('DSA', 'DBMS')\n);\n```\n\nOutput\n\n#### 2. Correlated Nested Queries\n\nA correlated nested query depends on the outer query and is executed once for each row processed by it. The inner query references columns from the outer query and is often used with the EXISTS keyword.\n\nExample 2: Using EXISTS\n\nIn this Example, we will find the names of students who are enrolled in the course with c_id = 'C1':\n```sql\nSELECT s.s_name FROM student s\nWHERE EXISTS (\n    SELECT 1 FROM student_course sc\n    WHERE s.s_id = sc.s_id\n      AND sc.c_id = 'C1'\n);\n```\n\nOutput\n\nExplanation: For each student, the inner query checks if they are enrolled in C1. If yes, that student’s name is returned.\n\n### Common SQL Operators for Nested Queries\n\nSQL provides several operators that can be used with nested queries to filter, compare and perform conditional checks.\n\n1. IN Operator\n\nThe `IN` operator checks whether a column value matches any value returned by a subquery, eliminating the need for multiple `OR` conditions.\n\nExample: Retrieve student names who enrolled in ‘DSA’ or ‘DBMS’:\n```sql\nSELECT s_name FROM student\nWHERE s_id IN (\n    SELECT s_id FROM student_course\n    WHERE c_id IN (\n        SELECT c_id FROM course\n        WHERE c_name IN ('DSA', 'DBMS')\n    )\n);\n```\n\nOutput:\n\n2. NOT IN Operator\n\nThe NOT IN operator excludes rows whose values match those returned by a subquery, helping filter out unwanted records.\n\nExample: Retrieve student IDs not enrolled in ‘DSA’ or ‘DBMS’:\n```sql\nSELECT s_id FROM student\nWHERE s_id NOT IN (\n    SELECT s_id FROM student_course\n    WHERE c_id IN (\n        SELECT c_id FROM course\n        WHERE c_name IN ('DSA', 'DBMS')\n    )\n);\n```\n\nOutput:\n\n> Note: If the subquery contains NULL values, NOT IN may not work as expected. Use IS NOT NULL to exclude NULL values.\n\n3. ANY Operator\n\nThe ANY operator compares a value with the results of a subquery and returns TRUE if the condition is satisfied for at least one value. It is commonly used with comparison operators such as =, >, <, >=, <= and <>.\n\nExample: Retrieve student names whose age is greater than at least one student from\n```sql\nSELECT s_name FROM student\nWHERE s_age > ANY (\n    SELECT s_age FROM student\n    WHERE s_address = 'LONDON'\n);\n```\n\nOutput:\n\n4. ALL Operator\n\n---\n\n---\n\n## SQL UNION ALL Operator\n\n## SQL UNION ALL Operator\n\n     Share\n\n## The SQL UNION ALL Operator\n\nThe `UNION ALL` operator is used to combine the result-set of two or more `SELECT` statements.\n\nThe `UNION ALL` operator includes all rows from each statement, **including any duplicates**.\n\nRequirements for `UNION ALL`:\n\n- Every `SELECT` statement within `UNION ALL` must have the same number of columns\n- The columns must also have similar data types\n- The columns in every `SELECT` statement must also be in the same order\n\n### UNION ALL Syntax\n\n```sql\nSELECT \ncolumn_name(s)\n FROM \ntable1\n\n UNION ALL\n\n SELECT \ncolumn_name(s)\n FROM \ntable2\n;\n```\n\n**Note:** The column names in the result-set are usually equal to the column names in the first `SELECT` statement.\n\n## Demo Database\n\nBelow is a selection from the \"Customers\" table:\n\n| CustomerID | CustomerName | ContactName | Address | City | PostalCode | Country |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | Alfreds Futterkiste | Maria Anders | Obere Str. 57 | Berlin | 12209 | Germany |\n| 2 | Ana Trujillo Emparedados y helados | Ana Trujillo | Avda. de la Constitución 2222 | México D.F. | 05021 | Mexico |\n| 3 | Antonio Moreno Taquería | Antonio Moreno | Mataderos 2312 | México D.F. | 05023 | Mexico |\n\nAnd a selection from the \"Suppliers\" table:"
+      }
     },
     {
       "topicId": "t03-subqueries",
@@ -915,8 +790,91 @@
       "description": "Study concepts and solve targeted engineering problems for Subqueries.",
       "mode": "PRACTICE",
       "readingTimeMinutes": 25,
-      "pages": [],
-      "codeExamples": [],
+      "pages": [
+        {
+          "pageId": "t03-subqueries-p1",
+          "title": "SQL Nested Queries",
+          "content": "## SQL Nested Queries\n\nA nested query (or subquery) is a SQL query written inside another query to solve complex data problems. The inner query executes first and passes its result to the main query. Used for filtering, updating and retrieving data from related tables.\n\nWe will use the following sample tables to demonstrate nested queries:\n\n#### 1. student table\n\nThe student table stores information about students, including their unique s_id, s_name, s_address, s_phone and s_age.student\n\n#### 2. course table\n\nThe course table stores course details, including a unique course c_id and c_name.course\n\n#### 3. student_course table\n\nThis table maps students to the courses they have enrolled in, with columns for student ID (s_id) and course ID (c_id):student_course\n\n### Types of Nested Queries in SQL\n\nThere are two primary types of nested queries in SQL:\n\n#### Independent Nested Queries\n\nIn an independent nested query, the execution of the inner query is independent of the outer query. The inner query runs first and its result is used directly by the outer query. Operators like IN, NOT IN, ANY and ALL are commonly used with independent nested query.\n\nExample 1: Using IN\n\nIn this example, we will find the s_id of students who are enrolled in the courses ‘DSA’ or ‘DBMS’. We can break the query into two parts:\n\nStep 1: Find the c_id of the courses:\n\nThis query retrieves the IDs of the courses named 'DSA' or 'DBMS' from the course table.\n```sql\nSELECT c_id FROM course\nWHERE c_name IN ('DSA', 'DBMS');\n```\n\nOutput:\n\nStep 2: Use the result of Step 1 to find the corresponding s_id values:\n\nThe inner query finds the course IDs and the outer query retrieves the student IDs associated with those courses from the student_course table.\n```sql\nSELECT s_id FROM student_course\nWHERE c_id IN (\n    SELECT c_id\n    FROM course\n    WHERE c_name IN ('DSA', 'DBMS')\n);\n```\n\nOutput\n\n#### 2. Correlated Nested Queries\n\nA correlated nested query depends on the outer query and is executed once for each row processed by it. The inner query references columns from the outer query and is often used with the EXISTS keyword.\n\nExample 2: Using EXISTS\n\nIn this Example, we will find the names of students who are enrolled in the course with c_id = 'C1':\n```sql\nSELECT s.s_name FROM student s\nWHERE EXISTS (\n    SELECT 1 FROM student_course sc\n    WHERE s.s_id = sc.s_id\n      AND sc.c_id = 'C1'\n);\n```\n\nOutput\n\nExplanation: For each student, the inner query checks if they are enrolled in C1. If yes, that student’s name is returned.\n\n### Common SQL Operators for Nested Queries\n\nSQL provides several operators that can be used with nested queries to filter, compare and perform conditional checks.\n\n1. IN Operator\n\nThe `IN` operator checks whether a column value matches any value returned by a subquery, eliminating the need for multiple `OR` conditions.\n\nExample: Retrieve student names who enrolled in ‘DSA’ or ‘DBMS’:\n```sql\nSELECT s_name FROM student\nWHERE s_id IN (\n    SELECT s_id FROM student_course\n    WHERE c_id IN (\n        SELECT c_id FROM course\n        WHERE c_name IN ('DSA', 'DBMS')\n    )\n);\n```\n\nOutput:\n\n2. NOT IN Operator\n\nThe NOT IN operator excludes rows whose values match those returned by a subquery, helping filter out unwanted records.\n\nExample: Retrieve student IDs not enrolled in ‘DSA’ or ‘DBMS’:\n```sql\nSELECT s_id FROM student\nWHERE s_id NOT IN (\n    SELECT s_id FROM student_course\n    WHERE c_id IN (\n        SELECT c_id FROM course\n        WHERE c_name IN ('DSA', 'DBMS')\n    )\n);\n```\n\nOutput:\n\n> Note: If the subquery contains NULL values, NOT IN may not work as expected. Use IS NOT NULL to exclude NULL values.\n\n3. ANY Operator\n\nThe ANY operator compares a value with the results of a subquery and returns TRUE if the condition is satisfied for at least one value. It is commonly used with comparison operators such as =, >, <, >=, <= and <>.\n\nExample: Retrieve student names whose age is greater than at least one student from\n```sql\nSELECT s_name FROM student\nWHERE s_age > ANY (\n    SELECT s_age FROM student\n    WHERE s_address = 'LONDON'\n);\n```\n\nOutput:\n\n4. ALL Operator\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t03-subqueries-1",
+            "title": "Concept Check: Subqueries",
+            "question": "Consider the following ORACLE relations : \nOne (x, y) = {<2, 5>, <1, 6>, <1, 6>, <1, 6>, <4, 8>, <4, 8>} \nTwo (x, y) = {<2, 55>, <1, 1>, <4, 4>, <1, 6>, <4, 8>, <4, 8>, <9, 9>, <1, 6>} \nConsider the following two SQL queries SQ1 and SQ2 : \n\n```\nSQ1 : SELECT * FROM One) \n EXCEPT \n (SELECT * FROM Two); \nSQ2 : SELECT * FROM One) \n EXCEPT ALL \n (SELECT * FROM Two);\n```\n\n \nFor each of the SQL queries, what is the cardinality (number of rows) of the result obtained when applied to the instances above ?",
+            "options": [
+              {
+                "id": "A",
+                "text": "2 and 1 respectively"
+              },
+              {
+                "id": "B",
+                "text": "1 and 2 respectively"
+              },
+              {
+                "id": "C",
+                "text": "2 and 2 respectively"
+              },
+              {
+                "id": "D",
+                "text": "1 and 1 respectively"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "SQ1 : SELECT * FROM One) \n EXCEPT \n (SELECT * FROM Two); \nIt will result into single tuple (2, 5) because all duplicate tuples will be removed. \nSQ2 : SELECT * FROM One) \n EXCEPT ALL \n (SELECT * FROM Two); \nIt will result into 2 tuples <(2,5), (1.6)> because it will not remove duplicate. \nSo, option (B) is correct."
+          }
+        },
+        {
+          "pageId": "t03-subqueries-p2",
+          "title": "SQL UNION ALL Operator",
+          "content": "## SQL UNION ALL Operator\n\n## SQL UNION ALL Operator\n\n     Share\n\n## The SQL UNION ALL Operator\n\nThe `UNION ALL` operator is used to combine the result-set of two or more `SELECT` statements.\n\nThe `UNION ALL` operator includes all rows from each statement, **including any duplicates**.\n\nRequirements for `UNION ALL`:\n\n- Every `SELECT` statement within `UNION ALL` must have the same number of columns\n- The columns must also have similar data types\n- The columns in every `SELECT` statement must also be in the same order\n\n### UNION ALL Syntax\n\n```sql\nSELECT \ncolumn_name(s)\n FROM \ntable1\n\n UNION ALL\n\n SELECT \ncolumn_name(s)\n FROM \ntable2\n;\n```\n\n**Note:** The column names in the result-set are usually equal to the column names in the first `SELECT` statement.\n\n## Demo Database\n\nBelow is a selection from the \"Customers\" table:\n\n| CustomerID | CustomerName | ContactName | Address | City | PostalCode | Country |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | Alfreds Futterkiste | Maria Anders | Obere Str. 57 | Berlin | 12209 | Germany |\n| 2 | Ana Trujillo Emparedados y helados | Ana Trujillo | Avda. de la Constitución 2222 | México D.F. | 05021 | Mexico |\n| 3 | Antonio Moreno Taquería | Antonio Moreno | Mataderos 2312 | México D.F. | 05023 | Mexico |\n\nAnd a selection from the \"Suppliers\" table:\n\n| SupplierID | SupplierName | ContactName | Address | City | PostalCode | Country |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | Exotic Liquid | Charlotte Cooper | 49 Gilbert St. | London | EC1 4SD | UK |\n| 2 | New Orleans Cajun Delights | Shelley Burke | P.O. Box 78934 | New Orleans | 70117 | USA |\n| 3 | Grandma Kelly's Homestead | Regina Murphy | 707 Oxford Rd. | Ann Arbor | 48104 | USA |\n\n## SQL UNION ALL Example\n\nThe following SQL returns all the countries (also duplicate values) from both the \"Customers\" and the \"Suppliers\" table:\n\n### Example\n\n```sql\nSELECT Country FROM Customers\nUNION ALL\nSELECT Country FROM Suppliers\n\n ORDER BY Country;\n```\n\n## SQL UNION ALL With WHERE\n\nHere we add a `WHERE` clause to return all the German cities from both the \"Customers\" and the \"Suppliers\" table:\n\n### Example\n\n```sql\nSELECT City, Country FROM Customers\nWHERE Country='Germany'\nUNION ALL\n\n SELECT City, Country FROM Suppliers\nWHERE Country='Germany'\nORDER BY City;\n```",
+          "checkpoint": {
+            "checkpointId": "cp-t03-subqueries-2",
+            "title": "Concept Check: Subqueries",
+            "question": "Consider the table employee(empId, name, department, salary) and the two queries Q1 ,Q2 below. Assuming that department 5 has more than one employee, and we want to find the employees who get higher salary than anyone in the department 5, which one of the statements is TRUE for any arbitrary employee table? \n\n```\nQ1 : Select e.empId\n From employee e\n Where not exists\n (Select * From employee s where s.department = “5” and \n s.salary >=e.salary)\nQ2 : Select e.empId\n From employee e\n Where e.salary > Any\n (Select distinct salary From employee s Where s.department = “5”)\n\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "Q1 is the correct query"
+              },
+              {
+                "id": "B",
+                "text": "Q2 is the correct query"
+              },
+              {
+                "id": "C",
+                "text": "Both Q1 and Q2 produce the same answer."
+              },
+              {
+                "id": "D",
+                "text": "Neither Q1 nor Q2 is the correct query"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "First note that they asked for Anyone (= All) not for Any Here, Everyone means all of the group. Anyone means all or any part of the group. Let the employee(empId, name, department, salary) have the following instance. empId name department salary e1 ------- A-------- 1---------10000\ne2 -------B ------- 5 ---------5000\ne3 -------C ------- 5----------7000\ne4 -------D ------- 2----------2000\ne5 -------E ------- 3----------6000 Now the actual result should contain empId : e1 , e3 and e5 ( because they have salary greater than anyone employee in the department '5') -------------------------------------------------------- Now Q1 : Note : EXISTS(empty set) gives FALSE, and NOT EXISTS(empty set) gives TRUE. Select e.empId\nFrom employee e\nWhere not exists\n(Select * From employee s where s.department = “5” and\ns.salary >=e.salary) Q1 will result only empId e1. --------------------------------------------------------- whereas Q2 : Select e.empId\nFrom employee e\nWhere e.salary > Any\n(Select distinct salary From employee s Where s.department = “5”) Q2 will result empId e1, e3 and e5. -------------------------------------------------------- Hence Q1 is the correct query. Note that if we use ALL in place of Any in second query then this will be correct. Option (A) is correct."
+          }
+        },
+        {
+          "pageId": "t03-subqueries-kh-ref",
+          "title": "Official Reference: What is SQL?",
+          "content": "## What is SQL?\n\nIntroduction to SQL\n\nWelcome to SQLBolt, a series of interactive lessons and exercises designed to help you quickly learn SQL right in your browser.\n\n## What is SQL?\n\nSQL, or Structured Query Language, is a language designed to allow both technical and non-technical users to query, manipulate, and transform data from a relational database. And due to its simplicity, SQL databases provide safe and scalable storage for millions of websites and mobile applications.  Did you know?\n\n There are many popular SQL databases including SQLite, MySQL, Postgres, Oracle and Microsoft SQL Server. All of them support the common SQL language standard, which is what this site will be teaching, but each implementation can differ in the additional features and storage types it supports.\n\n## Relational databases\n\nBefore learning the SQL syntax, it's important to have a model for what a relational database actually is. A relational database represents a collection of related (two-dimensional) tables. Each of the tables are similar to an Excel spreadsheet, with a fixed number of named columns (the attributes or properties of the table) and any number of rows of data.\n\nFor example, if the Department of Motor Vehicles had a database, you might find a table containing all the known vehicles that people in the state are driving. This table might need to store the model name, type, number of wheels, and number of doors of each vehicle for example.  Table: Vehicles\n\n| Id | Make/Model | # Wheels | # Doors | Type |\n| --- | --- | --- | --- | --- |\n| 1 | Ford Focus | 4 | 4 | Sedan |\n| 2 | Tesla Roadster | 4 | 2 | Sports |\n| 3 | Kawakasi Ninja | 2 | 0 | Motorcycle |\n| 4 | McLaren Formula 1 | 4 | 0 | Race |\n| 5 | Tesla S | 4 | 4 | Sedan |\n\nIn such a database, you might find additional related tables containing information such as a list of all registered drivers in the state, the types of driving licenses that can be granted, or even driving violations for each driver.\n\nBy learning SQL, the goal is to learn how to answer specific questions about this data, like *\"What types of vehicles are on the road have less than four wheels?\"*, or *\"How many models of cars does Tesla produce?\"*, to help us make better decisions down the road.\n\n## About the lessons\n\nSince most users will be learning SQL to interact with an existing database, the lessons begin by introducing you to the various parts of an SQL query. The later lessons will then show you how to alter a table (or schema) and create new tables from scratch.\n\n- Official Reference: [Sqlbolt — What is SQL?](https://sqlbolt.com/lesson/introduction)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-t03-subqueries-1",
+          "language": "sql",
+          "label": "SQL",
+          "title": "SQL Nested Queries (Example 1)",
+          "code": "SELECT c_id FROM course\nWHERE c_name IN ('DSA', 'DBMS');"
+        },
+        {
+          "exampleId": "ex-t03-subqueries-2",
+          "language": "sql",
+          "label": "SQL",
+          "title": "SQL Nested Queries (Example 2)",
+          "code": "SELECT s_id FROM student_course\nWHERE c_id IN (\n    SELECT c_id\n    FROM course\n    WHERE c_name IN ('DSA', 'DBMS')\n);"
+        }
+      ],
       "practiceProblems": [
         {
           "problemId": "GSQ69",
@@ -1075,7 +1033,12 @@
         }
       ],
       "_sourceFile": "sql-intermediate.json",
-      "_moduleTitle": "Subqueries"
+      "_moduleTitle": "Subqueries",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "SQL Nested Queries A nested query (or subquery) is a SQL query written inside another query to solve complex data problems. The inner query executes first and passes its result to the main query. Used for filtering, upda...",
+        "content": "## SQL Nested Queries\n\nA nested query (or subquery) is a SQL query written inside another query to solve complex data problems. The inner query executes first and passes its result to the main query. Used for filtering, updating and retrieving data from related tables.\n\nWe will use the following sample tables to demonstrate nested queries:\n\n#### 1. student table\n\nThe student table stores information about students, including their unique s_id, s_name, s_address, s_phone and s_age.student\n\n#### 2. course table\n\nThe course table stores course details, including a unique course c_id and c_name.course\n\n#### 3. student_course table\n\nThis table maps students to the courses they have enrolled in, with columns for student ID (s_id) and course ID (c_id):student_course\n\n### Types of Nested Queries in SQL\n\nThere are two primary types of nested queries in SQL:\n\n#### Independent Nested Queries\n\nIn an independent nested query, the execution of the inner query is independent of the outer query. The inner query runs first and its result is used directly by the outer query. Operators like IN, NOT IN, ANY and ALL are commonly used with independent nested query.\n\nExample 1: Using IN\n\nIn this example, we will find the s_id of students who are enrolled in the courses ‘DSA’ or ‘DBMS’. We can break the query into two parts:\n\nStep 1: Find the c_id of the courses:\n\nThis query retrieves the IDs of the courses named 'DSA' or 'DBMS' from the course table.\n```sql\nSELECT c_id FROM course\nWHERE c_name IN ('DSA', 'DBMS');\n```\n\nOutput:\n\nStep 2: Use the result of Step 1 to find the corresponding s_id values:\n\nThe inner query finds the course IDs and the outer query retrieves the student IDs associated with those courses from the student_course table.\n```sql\nSELECT s_id FROM student_course\nWHERE c_id IN (\n    SELECT c_id\n    FROM course\n    WHERE c_name IN ('DSA', 'DBMS')\n);\n```\n\nOutput\n\n#### 2. Correlated Nested Queries\n\nA correlated nested query depends on the outer query and is executed once for each row processed by it. The inner query references columns from the outer query and is often used with the EXISTS keyword.\n\nExample 2: Using EXISTS\n\nIn this Example, we will find the names of students who are enrolled in the course with c_id = 'C1':\n```sql\nSELECT s.s_name FROM student s\nWHERE EXISTS (\n    SELECT 1 FROM student_course sc\n    WHERE s.s_id = sc.s_id\n      AND sc.c_id = 'C1'\n);\n```\n\nOutput\n\nExplanation: For each student, the inner query checks if they are enrolled in C1. If yes, that student’s name is returned.\n\n### Common SQL Operators for Nested Queries\n\nSQL provides several operators that can be used with nested queries to filter, compare and perform conditional checks.\n\n1. IN Operator\n\nThe `IN` operator checks whether a column value matches any value returned by a subquery, eliminating the need for multiple `OR` conditions.\n\nExample: Retrieve student names who enrolled in ‘DSA’ or ‘DBMS’:\n```sql\nSELECT s_name FROM student\nWHERE s_id IN (\n    SELECT s_id FROM student_course\n    WHERE c_id IN (\n        SELECT c_id FROM course\n        WHERE c_name IN ('DSA', 'DBMS')\n    )\n);\n```\n\nOutput:\n\n2. NOT IN Operator\n\nThe NOT IN operator excludes rows whose values match those returned by a subquery, helping filter out unwanted records.\n\nExample: Retrieve student IDs not enrolled in ‘DSA’ or ‘DBMS’:\n```sql\nSELECT s_id FROM student\nWHERE s_id NOT IN (\n    SELECT s_id FROM student_course\n    WHERE c_id IN (\n        SELECT c_id FROM course\n        WHERE c_name IN ('DSA', 'DBMS')\n    )\n);\n```\n\nOutput:\n\n> Note: If the subquery contains NULL values, NOT IN may not work as expected. Use IS NOT NULL to exclude NULL values.\n\n3. ANY Operator\n\nThe ANY operator compares a value with the results of a subquery and returns TRUE if the condition is satisfied for at least one value. It is commonly used with comparison operators such as =, >, <, >=, <= and <>.\n\nExample: Retrieve student names whose age is greater than at least one student from\n```sql\nSELECT s_name FROM student\nWHERE s_age > ANY (\n    SELECT s_age FROM student\n    WHERE s_address = 'LONDON'\n);\n```\n\nOutput:\n\n4. ALL Operator\n\n---\n\n---\n\n## SQL UNION ALL Operator\n\n## SQL UNION ALL Operator\n\n     Share\n\n## The SQL UNION ALL Operator\n\nThe `UNION ALL` operator is used to combine the result-set of two or more `SELECT` statements.\n\nThe `UNION ALL` operator includes all rows from each statement, **including any duplicates**.\n\nRequirements for `UNION ALL`:\n\n- Every `SELECT` statement within `UNION ALL` must have the same number of columns\n- The columns must also have similar data types\n- The columns in every `SELECT` statement must also be in the same order\n\n### UNION ALL Syntax\n\n```sql\nSELECT \ncolumn_name(s)\n FROM \ntable1\n\n UNION ALL\n\n SELECT \ncolumn_name(s)\n FROM \ntable2\n;\n```\n\n**Note:** The column names in the result-set are usually equal to the column names in the first `SELECT` statement.\n\n## Demo Database\n\nBelow is a selection from the \"Customers\" table:\n\n| CustomerID | CustomerName | ContactName | Address | City | PostalCode | Country |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | Alfreds Futterkiste | Maria Anders | Obere Str. 57 | Berlin | 12209 | Germany |\n| 2 | Ana Trujillo Emparedados y helados | Ana Trujillo | Avda. de la Constitución 2222 | México D.F. | 05021 | Mexico |\n| 3 | Antonio Moreno Taquería | Antonio Moreno | Mataderos 2312 | México D.F. | 05023 | Mexico |\n\nAnd a selection from the \"Suppliers\" table:"
+      }
     },
     {
       "topicId": "t04-project",
@@ -1085,39 +1048,87 @@
       "readingTimeMinutes": 20,
       "pages": [
         {
-          "pageId": "p-GSQ73C",
-          "title": "Project - Correlated and non-correlated subqueries",
-          "content": "Choose the correct option from the statement regarding Corelated and Non Corelated subqueries.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Project - Correlated and non-correlated subqueries in Project is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "-- Write your SQL query here\n"
-          },
+          "pageId": "t04-project-p1",
+          "title": "SQL Nested Queries",
+          "content": "## SQL Nested Queries\n\nA nested query (or subquery) is a SQL query written inside another query to solve complex data problems. The inner query executes first and passes its result to the main query. Used for filtering, updating and retrieving data from related tables.\n\nWe will use the following sample tables to demonstrate nested queries:\n\n#### 1. student table\n\nThe student table stores information about students, including their unique s_id, s_name, s_address, s_phone and s_age.student\n\n#### 2. course table\n\nThe course table stores course details, including a unique course c_id and c_name.course\n\n#### 3. student_course table\n\nThis table maps students to the courses they have enrolled in, with columns for student ID (s_id) and course ID (c_id):student_course\n\n### Types of Nested Queries in SQL\n\nThere are two primary types of nested queries in SQL:\n\n#### Independent Nested Queries\n\nIn an independent nested query, the execution of the inner query is independent of the outer query. The inner query runs first and its result is used directly by the outer query. Operators like IN, NOT IN, ANY and ALL are commonly used with independent nested query.\n\nExample 1: Using IN\n\nIn this example, we will find the s_id of students who are enrolled in the courses ‘DSA’ or ‘DBMS’. We can break the query into two parts:\n\nStep 1: Find the c_id of the courses:\n\nThis query retrieves the IDs of the courses named 'DSA' or 'DBMS' from the course table.\n```sql\nSELECT c_id FROM course\nWHERE c_name IN ('DSA', 'DBMS');\n```\n\nOutput:\n\nStep 2: Use the result of Step 1 to find the corresponding s_id values:\n\nThe inner query finds the course IDs and the outer query retrieves the student IDs associated with those courses from the student_course table.\n```sql\nSELECT s_id FROM student_course\nWHERE c_id IN (\n    SELECT c_id\n    FROM course\n    WHERE c_name IN ('DSA', 'DBMS')\n);\n```\n\nOutput\n\n#### 2. Correlated Nested Queries\n\nA correlated nested query depends on the outer query and is executed once for each row processed by it. The inner query references columns from the outer query and is often used with the EXISTS keyword.\n\nExample 2: Using EXISTS\n\nIn this Example, we will find the names of students who are enrolled in the course with c_id = 'C1':\n```sql\nSELECT s.s_name FROM student s\nWHERE EXISTS (\n    SELECT 1 FROM student_course sc\n    WHERE s.s_id = sc.s_id\n      AND sc.c_id = 'C1'\n);\n```\n\nOutput\n\nExplanation: For each student, the inner query checks if they are enrolled in C1. If yes, that student’s name is returned.\n\n### Common SQL Operators for Nested Queries\n\nSQL provides several operators that can be used with nested queries to filter, compare and perform conditional checks.\n\n1. IN Operator\n\nThe `IN` operator checks whether a column value matches any value returned by a subquery, eliminating the need for multiple `OR` conditions.\n\nExample: Retrieve student names who enrolled in ‘DSA’ or ‘DBMS’:\n```sql\nSELECT s_name FROM student\nWHERE s_id IN (\n    SELECT s_id FROM student_course\n    WHERE c_id IN (\n        SELECT c_id FROM course\n        WHERE c_name IN ('DSA', 'DBMS')\n    )\n);\n```\n\nOutput:\n\n2. NOT IN Operator\n\nThe NOT IN operator excludes rows whose values match those returned by a subquery, helping filter out unwanted records.\n\nExample: Retrieve student IDs not enrolled in ‘DSA’ or ‘DBMS’:\n```sql\nSELECT s_id FROM student\nWHERE s_id NOT IN (\n    SELECT s_id FROM student_course\n    WHERE c_id IN (\n        SELECT c_id FROM course\n        WHERE c_name IN ('DSA', 'DBMS')\n    )\n);\n```\n\nOutput:\n\n> Note: If the subquery contains NULL values, NOT IN may not work as expected. Use IS NOT NULL to exclude NULL values.\n\n3. ANY Operator\n\nThe ANY operator compares a value with the results of a subquery and returns TRUE if the condition is satisfied for at least one value. It is commonly used with comparison operators such as =, >, <, >=, <= and <>.\n\nExample: Retrieve student names whose age is greater than at least one student from\n```sql\nSELECT s_name FROM student\nWHERE s_age > ANY (\n    SELECT s_age FROM student\n    WHERE s_address = 'LONDON'\n);\n```\n\nOutput:\n\n4. ALL Operator\n\n---",
           "checkpoint": {
-            "checkpointId": "cp-GSQ73C",
-            "question": "In Project, what is the key consideration regarding Project - Correlated and non-correlated subqueries?",
+            "checkpointId": "cp-t04-project-1",
+            "title": "Concept Check: Project",
+            "question": "SQL allows tuples in relations, and correspondingly defines the multiplicity of tuples in the result of joins. Which one of the following queries always gives the same answer as the nested query shown below: \n\n```\n select * from R where a in (select S.a from S) \n```",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": "select R.* from R, S where R.a=S.a (D)"
+              },
+              {
+                "id": "B",
+                "text": "select distinct R.* from R,S where R.a=S.a"
+              },
+              {
+                "id": "C",
+                "text": "select R.* from R,(select distinct a from S) as S1 where R.a=S1.a"
+              },
+              {
+                "id": "D",
+                "text": "select R.* from R,S where R.a=S.a and is unique R"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "The solution of this question lies in the data set(tuples) of Relations R and S we define. If we miss some case then we may get wrong answer. Let's say, Relation R(BCA) with attributes B, C and A contains the following tuples. B C A --------- 7 2 1 7 2 1 8 9 5 8 9 5 And Relation S(AMN) with attributes A, M, and N contains the following tuples. A M N --------- 1 6 7 2 8 4 5 9 6 5 5 3 ----------------------------------------------------------------------------------------------------------- Now ,the original Query will give result as: \"select * from R where a in (select S.a from S) \" - The query asks to display every tuple of Relation R where R.a is present in the complete set S.a. B C A --------- 7 2 1 7 2 1 8 9 5 8 9 5 ----------------------------------------------------------------------------------------------------------- Option A query will result in : \"select R.* from R, S where R.a=S.a\" B C A --------- 7 2 1 7 2 1 8 9 5 8 9 5 8 9 5 8 9 5 ----------------------------------------------------------------------------------------------------------- Option B query will result in : \" select distinct R.* from R,S where R.a=S.a\" B C A --------- 7 2 1 8 9 5 ----------------------------------------------------------------------------------------------------------- Option C query will result in : \"select R.* from R,(select distinct a from S) as S1 where R.a=S1.a\" B C A --------- 7 2 1 7 2 1 8 9 5 8 9 5 ----------------------------------------------------------------------------------------------------------- Option D query will result in : NULL set \"select R.* from R,S where R.a=S.a and is unique R\" ---------------------------------------------------------------------------------------------------------- Hence option C query matches the original result set. Note : As mentioned earlier, we should take those data sets which can show us the difference in different queries. Suppose in R if you don't put identical tuples then you will get wrong answers. (Try this yourself, this is left as an exercise for you )."
           }
+        },
+        {
+          "pageId": "t04-project-p2",
+          "title": "SQL UNION ALL Operator",
+          "content": "## SQL UNION ALL Operator\n\n## SQL UNION ALL Operator\n\n     Share\n\n## The SQL UNION ALL Operator\n\nThe `UNION ALL` operator is used to combine the result-set of two or more `SELECT` statements.\n\nThe `UNION ALL` operator includes all rows from each statement, **including any duplicates**.\n\nRequirements for `UNION ALL`:\n\n- Every `SELECT` statement within `UNION ALL` must have the same number of columns\n- The columns must also have similar data types\n- The columns in every `SELECT` statement must also be in the same order\n\n### UNION ALL Syntax\n\n```sql\nSELECT \ncolumn_name(s)\n FROM \ntable1\n\n UNION ALL\n\n SELECT \ncolumn_name(s)\n FROM \ntable2\n;\n```\n\n**Note:** The column names in the result-set are usually equal to the column names in the first `SELECT` statement.\n\n## Demo Database\n\nBelow is a selection from the \"Customers\" table:\n\n| CustomerID | CustomerName | ContactName | Address | City | PostalCode | Country |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | Alfreds Futterkiste | Maria Anders | Obere Str. 57 | Berlin | 12209 | Germany |\n| 2 | Ana Trujillo Emparedados y helados | Ana Trujillo | Avda. de la Constitución 2222 | México D.F. | 05021 | Mexico |\n| 3 | Antonio Moreno Taquería | Antonio Moreno | Mataderos 2312 | México D.F. | 05023 | Mexico |\n\nAnd a selection from the \"Suppliers\" table:\n\n| SupplierID | SupplierName | ContactName | Address | City | PostalCode | Country |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | Exotic Liquid | Charlotte Cooper | 49 Gilbert St. | London | EC1 4SD | UK |\n| 2 | New Orleans Cajun Delights | Shelley Burke | P.O. Box 78934 | New Orleans | 70117 | USA |\n| 3 | Grandma Kelly's Homestead | Regina Murphy | 707 Oxford Rd. | Ann Arbor | 48104 | USA |\n\n## SQL UNION ALL Example\n\nThe following SQL returns all the countries (also duplicate values) from both the \"Customers\" and the \"Suppliers\" table:\n\n### Example\n\n```sql\nSELECT Country FROM Customers\nUNION ALL\nSELECT Country FROM Suppliers\n\n ORDER BY Country;\n```\n\n## SQL UNION ALL With WHERE\n\nHere we add a `WHERE` clause to return all the German cities from both the \"Customers\" and the \"Suppliers\" table:\n\n### Example\n\n```sql\nSELECT City, Country FROM Customers\nWHERE Country='Germany'\nUNION ALL\n\n SELECT City, Country FROM Suppliers\nWHERE Country='Germany'\nORDER BY City;\n```",
+          "checkpoint": {
+            "checkpointId": "cp-t04-project-2",
+            "title": "Concept Check: Project",
+            "question": "What makes a subquery correlated?",
+            "options": [
+              {
+                "id": "A",
+                "text": "It references an outer-query column"
+              },
+              {
+                "id": "B",
+                "text": "It uses GROUP BY"
+              },
+              {
+                "id": "C",
+                "text": "It returns multiple columns"
+              },
+              {
+                "id": "D",
+                "text": "It is always recursive"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "A correlated subquery depends on the current outer row."
+          }
+        },
+        {
+          "pageId": "t04-project-kh-ref",
+          "title": "Official Reference: What is SQL?",
+          "content": "## What is SQL?\n\nIntroduction to SQL\n\nWelcome to SQLBolt, a series of interactive lessons and exercises designed to help you quickly learn SQL right in your browser.\n\n## What is SQL?\n\nSQL, or Structured Query Language, is a language designed to allow both technical and non-technical users to query, manipulate, and transform data from a relational database. And due to its simplicity, SQL databases provide safe and scalable storage for millions of websites and mobile applications.  Did you know?\n\n There are many popular SQL databases including SQLite, MySQL, Postgres, Oracle and Microsoft SQL Server. All of them support the common SQL language standard, which is what this site will be teaching, but each implementation can differ in the additional features and storage types it supports.\n\n## Relational databases\n\nBefore learning the SQL syntax, it's important to have a model for what a relational database actually is. A relational database represents a collection of related (two-dimensional) tables. Each of the tables are similar to an Excel spreadsheet, with a fixed number of named columns (the attributes or properties of the table) and any number of rows of data.\n\nFor example, if the Department of Motor Vehicles had a database, you might find a table containing all the known vehicles that people in the state are driving. This table might need to store the model name, type, number of wheels, and number of doors of each vehicle for example.  Table: Vehicles\n\n| Id | Make/Model | # Wheels | # Doors | Type |\n| --- | --- | --- | --- | --- |\n| 1 | Ford Focus | 4 | 4 | Sedan |\n| 2 | Tesla Roadster | 4 | 2 | Sports |\n| 3 | Kawakasi Ninja | 2 | 0 | Motorcycle |\n| 4 | McLaren Formula 1 | 4 | 0 | Race |\n| 5 | Tesla S | 4 | 4 | Sedan |\n\nIn such a database, you might find additional related tables containing information such as a list of all registered drivers in the state, the types of driving licenses that can be granted, or even driving violations for each driver.\n\nBy learning SQL, the goal is to learn how to answer specific questions about this data, like *\"What types of vehicles are on the road have less than four wheels?\"*, or *\"How many models of cars does Tesla produce?\"*, to help us make better decisions down the road.\n\n## About the lessons\n\nSince most users will be learning SQL to interact with an existing database, the lessons begin by introducing you to the various parts of an SQL query. The later lessons will then show you how to alter a table (or schema) and create new tables from scratch.\n\n- Official Reference: [Sqlbolt — What is SQL?](https://sqlbolt.com/lesson/introduction)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
         }
       ],
       "codeExamples": [
         {
-          "exampleId": "ex-GSQ73C-sql",
+          "exampleId": "ex-t04-project-1",
           "language": "sql",
           "label": "SQL",
-          "title": "Project - Correlated and non-correlated subqueries (SQL)",
-          "code": "-- Write your SQL query here\n"
+          "title": "SQL Nested Queries (Example 1)",
+          "code": "SELECT c_id FROM course\nWHERE c_name IN ('DSA', 'DBMS');"
+        },
+        {
+          "exampleId": "ex-t04-project-2",
+          "language": "sql",
+          "label": "SQL",
+          "title": "SQL Nested Queries (Example 2)",
+          "code": "SELECT s_id FROM student_course\nWHERE c_id IN (\n    SELECT c_id\n    FROM course\n    WHERE c_name IN ('DSA', 'DBMS')\n);"
         }
       ],
       "practiceProblems": [
@@ -1216,7 +1227,352 @@
         }
       ],
       "_sourceFile": "sql-intermediate.json",
-      "_moduleTitle": "Subqueries"
+      "_moduleTitle": "Subqueries",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "SQL Nested Queries A nested query (or subquery) is a SQL query written inside another query to solve complex data problems. The inner query executes first and passes its result to the main query. Used for filtering, upda...",
+        "content": "## SQL Nested Queries\n\nA nested query (or subquery) is a SQL query written inside another query to solve complex data problems. The inner query executes first and passes its result to the main query. Used for filtering, updating and retrieving data from related tables.\n\nWe will use the following sample tables to demonstrate nested queries:\n\n#### 1. student table\n\nThe student table stores information about students, including their unique s_id, s_name, s_address, s_phone and s_age.student\n\n#### 2. course table\n\nThe course table stores course details, including a unique course c_id and c_name.course\n\n#### 3. student_course table\n\nThis table maps students to the courses they have enrolled in, with columns for student ID (s_id) and course ID (c_id):student_course\n\n### Types of Nested Queries in SQL\n\nThere are two primary types of nested queries in SQL:\n\n#### Independent Nested Queries\n\nIn an independent nested query, the execution of the inner query is independent of the outer query. The inner query runs first and its result is used directly by the outer query. Operators like IN, NOT IN, ANY and ALL are commonly used with independent nested query.\n\nExample 1: Using IN\n\nIn this example, we will find the s_id of students who are enrolled in the courses ‘DSA’ or ‘DBMS’. We can break the query into two parts:\n\nStep 1: Find the c_id of the courses:\n\nThis query retrieves the IDs of the courses named 'DSA' or 'DBMS' from the course table.\n```sql\nSELECT c_id FROM course\nWHERE c_name IN ('DSA', 'DBMS');\n```\n\nOutput:\n\nStep 2: Use the result of Step 1 to find the corresponding s_id values:\n\nThe inner query finds the course IDs and the outer query retrieves the student IDs associated with those courses from the student_course table.\n```sql\nSELECT s_id FROM student_course\nWHERE c_id IN (\n    SELECT c_id\n    FROM course\n    WHERE c_name IN ('DSA', 'DBMS')\n);\n```\n\nOutput\n\n#### 2. Correlated Nested Queries\n\nA correlated nested query depends on the outer query and is executed once for each row processed by it. The inner query references columns from the outer query and is often used with the EXISTS keyword.\n\nExample 2: Using EXISTS\n\nIn this Example, we will find the names of students who are enrolled in the course with c_id = 'C1':\n```sql\nSELECT s.s_name FROM student s\nWHERE EXISTS (\n    SELECT 1 FROM student_course sc\n    WHERE s.s_id = sc.s_id\n      AND sc.c_id = 'C1'\n);\n```\n\nOutput\n\nExplanation: For each student, the inner query checks if they are enrolled in C1. If yes, that student’s name is returned.\n\n### Common SQL Operators for Nested Queries\n\nSQL provides several operators that can be used with nested queries to filter, compare and perform conditional checks.\n\n1. IN Operator\n\nThe `IN` operator checks whether a column value matches any value returned by a subquery, eliminating the need for multiple `OR` conditions.\n\nExample: Retrieve student names who enrolled in ‘DSA’ or ‘DBMS’:\n```sql\nSELECT s_name FROM student\nWHERE s_id IN (\n    SELECT s_id FROM student_course\n    WHERE c_id IN (\n        SELECT c_id FROM course\n        WHERE c_name IN ('DSA', 'DBMS')\n    )\n);\n```\n\nOutput:\n\n2. NOT IN Operator\n\nThe NOT IN operator excludes rows whose values match those returned by a subquery, helping filter out unwanted records.\n\nExample: Retrieve student IDs not enrolled in ‘DSA’ or ‘DBMS’:\n```sql\nSELECT s_id FROM student\nWHERE s_id NOT IN (\n    SELECT s_id FROM student_course\n    WHERE c_id IN (\n        SELECT c_id FROM course\n        WHERE c_name IN ('DSA', 'DBMS')\n    )\n);\n```\n\nOutput:\n\n> Note: If the subquery contains NULL values, NOT IN may not work as expected. Use IS NOT NULL to exclude NULL values.\n\n3. ANY Operator\n\nThe ANY operator compares a value with the results of a subquery and returns TRUE if the condition is satisfied for at least one value. It is commonly used with comparison operators such as =, >, <, >=, <= and <>.\n\nExample: Retrieve student names whose age is greater than at least one student from\n```sql\nSELECT s_name FROM student\nWHERE s_age > ANY (\n    SELECT s_age FROM student\n    WHERE s_address = 'LONDON'\n);\n```\n\nOutput:\n\n4. ALL Operator\n\n---\n\n---\n\n## SQL UNION ALL Operator\n\n## SQL UNION ALL Operator\n\n     Share\n\n## The SQL UNION ALL Operator\n\nThe `UNION ALL` operator is used to combine the result-set of two or more `SELECT` statements.\n\nThe `UNION ALL` operator includes all rows from each statement, **including any duplicates**.\n\nRequirements for `UNION ALL`:\n\n- Every `SELECT` statement within `UNION ALL` must have the same number of columns\n- The columns must also have similar data types\n- The columns in every `SELECT` statement must also be in the same order\n\n### UNION ALL Syntax\n\n```sql\nSELECT \ncolumn_name(s)\n FROM \ntable1\n\n UNION ALL\n\n SELECT \ncolumn_name(s)\n FROM \ntable2\n;\n```\n\n**Note:** The column names in the result-set are usually equal to the column names in the first `SELECT` statement.\n\n## Demo Database\n\nBelow is a selection from the \"Customers\" table:\n\n| CustomerID | CustomerName | ContactName | Address | City | PostalCode | Country |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | Alfreds Futterkiste | Maria Anders | Obere Str. 57 | Berlin | 12209 | Germany |\n| 2 | Ana Trujillo Emparedados y helados | Ana Trujillo | Avda. de la Constitución 2222 | México D.F. | 05021 | Mexico |\n| 3 | Antonio Moreno Taquería | Antonio Moreno | Mataderos 2312 | México D.F. | 05023 | Mexico |\n\nAnd a selection from the \"Suppliers\" table:"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m06-subqueries-nested-queries",
+    "title": "Module Assessment: Subqueries & Nested Queries",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Database Concepts & Querying MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-sql-06-q1",
+          "question": "What makes a subquery correlated?",
+          "options": [
+            "It references an outer-query column",
+            "It uses GROUP BY",
+            "It returns multiple columns",
+            "It is always recursive"
+          ],
+          "correctAnswer": 0,
+          "explanation": "A correlated subquery depends on the current outer row.",
+          "tags": [
+            "Correlated Subqueries & Comparisons"
+          ]
+        },
+        {
+          "questionId": "msa-sql-06-q2",
+          "question": "Though not currently a requirement, what will a future release of SQL Server require of all SQL statements?Though not currently a requirement, what will a future release of SQL Server require of all SQL statements?",
+          "options": [
+            "`All statements must end with a semicolon.`",
+            "`All statements must operate on a table of data.`",
+            "`All statements must always be written in uppercase letters.`",
+            "`All statements must include more than one variable.`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `All statements must end with a semicolon.`",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-06-q3",
+          "question": "What is the main difference between EXISTS and a scalar subquery?",
+          "options": [
+            "EXISTS checks existence; a scalar subquery produces a value",
+            "They are identical",
+            "EXISTS always returns a table",
+            "A scalar subquery cannot appear in WHERE"
+          ],
+          "correctAnswer": 0,
+          "explanation": "EXISTS tests whether the subquery returns any row.",
+          "tags": [
+            "EXISTS & NOT EXISTS"
+          ]
+        },
+        {
+          "questionId": "msa-sql-06-q4",
+          "question": "What does the inner query compute in this example?",
+          "options": [
+            "Global average salary",
+            "Department average salary",
+            "Maximum salary overall",
+            "Count of employees"
+          ],
+          "correctAnswer": 1,
+          "explanation": "A correlated subquery depends on the current outer row.",
+          "tags": [
+            "Correlated Subqueries & Comparisons"
+          ]
+        },
+        {
+          "questionId": "msa-sql-06-q5",
+          "question": "To remove all of the content from the Students table but keep the schema, which statement should you use?",
+          "options": [
+            "`TRUNCATE TABLE Students;`",
+            "`TRUNCATE * FROM Students;`",
+            "`DROP TABLE Students;`",
+            "`REMOVE * FROM Students;`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `TRUNCATE TABLE Students;`",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-06-q6",
+          "question": "Which of the following is not a valid SQL type?",
+          "options": [
+            "FLOAT",
+            "NUMERIC",
+            "DECIMAL",
+            "CHARACTER"
+          ],
+          "correctAnswer": 2,
+          "explanation": "DECIMAL is not a valid SQL type because it is nothing but numeric only in SQL. NUMERIC has fixed precision, and scale numbers range from -10^38+1 to 10^38-1. FLOAT has floating precision number ranges from -1.79E + 308 to 1.79E + 308. CHARACTER is a fixed-width character string data type that can be up to 8000 characters.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-06-q7",
+          "question": "Which of the following is not a DDL command?",
+          "options": [
+            "TRUNCATE",
+            "ALTER",
+            "CREATE",
+            "UPDATE"
+          ],
+          "correctAnswer": 3,
+          "explanation": "DDL commands are used to define the structure of the database, table, schemas, etc. It enables us to perform the operations like CREATE, DROP, ALTER, RENAME, and TRUNCATE schema objects. An UPDATE command is used for managing the data stored in a database. It is an example of a DML command that also includes the INSERT and DELETE commands.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-06-q8",
+          "question": "Which of the following is not Constraint in SQL?",
+          "options": [
+            "Primary Key",
+            "Not Null",
+            "Check",
+            "Union"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Constraint specifies the rule to allow or restrict what data will be stored in a table. The PRIMARY KEY, NOT NULL, and CHECK are the constraints that specify rules for data insertion. UNION is an operator that combines two or more results from multiple SELECT queries into a single result set.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-06-q9",
+          "question": "In which of the following cases a DML statement is not executed?",
+          "options": [
+            "When existing rows are modified.",
+            "When a table is deleted.",
+            "When some rows are deleted.",
+            "All of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The DML statement is used to access and manipulate the data in an existing table. Therefore, it cannot be used in table deletion.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-06-q10",
+          "question": "______ is NOT a type of constraint in SQL language?",
+          "options": [
+            "FOREIGN KEY",
+            "PRIMARY KEY",
+            "UNIQUE",
+            "ALTERNATE KEY"
+          ],
+          "correctAnswer": 3,
+          "explanation": "ALTERNATE KEY is a key associated with one or more columns to identify each row in a table uniquely. If a table with one or more candidate keys, then the keys other than the primary key is an alternate key. Since the alternate key is a part of the candidate key, it is not a constraint in SQL. Hence, option D is the correct choice.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-06-q11",
+          "question": "Modify \"SELECT NVL(Salary, 'Not Provided') FROM Contractors;\" syntax problem.",
+          "options": [
+            "No error",
+            "Replace 'Not Provided' with '0'",
+            "Change 'NVL' to 'COALESCE'",
+            "Add 'AS SalaryStatus' for clarity"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Adding an alias to the NVL output improves readability. The intended use of the result column is made plain by the proper expression, \"SELECT NVL(Salary, 'Not Provided') AS SalaryStatus FROM Contractors;\".",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-06-q12",
+          "question": "Which SQL constraint is used to ensure that all values in a column are unique?",
+          "options": [
+            "PRIMARY KEY",
+            "UNIQUE",
+            "CHECK",
+            "FOREIGN KEY"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The UNIQUE constraint ensures that all values in a column are unique, meaning no two rows in that column can have the same value.",
+          "tags": [
+            "sql-aggregation-functions-constraints-quiz"
+          ]
+        },
+        {
+          "questionId": "msa-sql-06-q13",
+          "question": "What does the SQL operator \"NOT\" do?",
+          "options": [
+            "Negates a condition",
+            "Checks if a value is NULL",
+            "Performs pattern matching on a string value",
+            "Compares two values for equality"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The NOT operator is used to negate a condition in SQL.",
+          "tags": [
+            "sql-operators-quiz"
+          ]
+        },
+        {
+          "questionId": "msa-sql-06-q14",
+          "question": "What does the SQL operator \"EXISTS\" do?",
+          "options": [
+            "Checks if a value is NULL",
+            "Checks if a subquery returns any rows",
+            "Performs pattern matching on a string value",
+            "Compares two values for equality"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The EXISTS operator is used to check if a subquery returns any rows.",
+          "tags": [
+            "sql-operators-quiz"
+          ]
+        },
+        {
+          "questionId": "msa-sql-06-q15",
+          "question": "Write an SQL query to retrieve all columns from the \"employees\" table.",
+          "options": [
+            "SELECT * FROM employees;",
+            "SELECT ALL employees;",
+            "SELECT COLUMN employees;",
+            "SELECT employees;"
+          ],
+          "correctAnswer": 0,
+          "explanation": "This query selects all columns from the \"employees\" table.",
+          "tags": [
+            "sql-query-based-questions-quiz"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Database Query & Design Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "GSQ69",
+          "questionId": "GSQ69",
+          "title": "Data Transformation",
+          "difficulty": "Easy",
+          "description": "In this module we'll learn the concept of data transformation using 'Subqueries'. Subqueries (also known as nested queries or inner queries) are used to transform data in a table by creating a new table that is based on the results of a subquery.\\\nThis new table can be used as a source for further analysis or used to create a new table.\nThis is referred to as data transformation or table transformation.\n\nHere are some examples of table transformation using subqueries:\n - Filtering based on subquery: A subquery can be used to filter rows from a table based on a condition.\n - Creating a new table using subquery: A subquery can be used to create a new table based on the results of a query. \n - Updating a table using subquery: A subquery can be used to update a table by setting the values of one or more columns based on a condition. \n\n\nWe'll use restaurant database to learn about subqueries.\n\n### Task\nWrite a query to output the first 3 rows of the table 'food'\n```sql\nExpected output\n┌──────┬────────────┬────────┬─────────────┐\n│ f_id │ f_name │ f_cost │ f_type │\n├──────┼────────────┼────────┼─────────────┤\n│ 1 │ Pizza │ 10 │ Continental │\n│ 2 │ Burger │ 8 │ Continental │\n│ 3 │ Fried Rice │ 12 │ Chinese │\n└──────┴────────────┴────────┴─────────────┘\n```\n\n#### Video Explanation:",
+          "problemStatement": "In this module we'll learn the concept of data transformation using 'Subqueries'. Subqueries (also known as nested queries or inner queries) are used to transform data in a table by creating a new table that is based on the results of a subquery.\\\nThis new table can be used as a source for further analysis or used to create a new table.\nThis is referred to as data transformation or table transformation.\n\nHere are some examples of table transformation using subqueries:\n - Filtering based on subquery: A subquery can be used to filter rows from a table based on a condition.\n - Creating a new table using subquery: A subquery can be used to create a new table based on the results of a query. \n - Updating a table using subquery: A subquery can be used to update a table by setting the values of one or more columns based on a condition. \n\n\nWe'll use restaurant database to learn about subqueries.\n\n### Task\nWrite a query to output the first 3 rows of the table 'food'\n```sql\nExpected output\n┌──────┬────────────┬────────┬─────────────┐\n│ f_id │ f_name │ f_cost │ f_type │\n├──────┼────────────┼────────┼─────────────┤\n│ 1 │ Pizza │ 10 │ Continental │\n│ 2 │ Burger │ 8 │ Continental │\n│ 3 │ Fried Rice │ 12 │ Chinese │\n└──────┴────────────┴────────┴─────────────┘\n```\n\n#### Video Explanation:",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "GSQ70",
+          "questionId": "GSQ70",
+          "title": "Non-Correlated Subqueries",
+          "difficulty": "Easy",
+          "description": "A subquery is a query nested inside another query. \n\nA **non-correlated** subquery is a subquery that can be executed independently of the outer query.\n- The subquery does not depend on the outer query for its results. \n- Non-correlated subqueries are typically used to retrieve a single value or a set of values that are used in the WHERE clause or the HAVING clause of the outer query.\n\nLet us take an example for a **non-correlated** subquery\n- Suppose you have customer information in the table 'customers' and their restaurant order information in the table 'orders'\n- Below is the query to get the customer information of those who have placed an order with order value >1000.\n\nQuery:\n```sql\nSELECT * \nFROM customers\nWHERE customer_id IN ( \n SELECT customer_id \n FROM orders\n WHERE order_value >1000);\n```\n\n### Task\nWrite a query to fetch Name and type of the food from the table 'food' which has got rating less than 3 in the table 'ratings'.\n```sql\nExpected output\n┌────────┬─────────┐\n│ f_name │ f_type │\n├────────┼─────────┤\n│ Tacos │ Mexican │\n└────────┴─────────┘\n```\n\nTable 'food' has the following columns: \n- f_id (int)\n- f_name (text)\n- f_cost (int)\n- f_type (int).\n\nTable 'ratings' has the following columns: \n- f_id (int)\n- f_rating (text).",
+          "problemStatement": "A subquery is a query nested inside another query. \n\nA **non-correlated** subquery is a subquery that can be executed independently of the outer query.\n- The subquery does not depend on the outer query for its results. \n- Non-correlated subqueries are typically used to retrieve a single value or a set of values that are used in the WHERE clause or the HAVING clause of the outer query.\n\nLet us take an example for a **non-correlated** subquery\n- Suppose you have customer information in the table 'customers' and their restaurant order information in the table 'orders'\n- Below is the query to get the customer information of those who have placed an order with order value >1000.\n\nQuery:\n```sql\nSELECT * \nFROM customers\nWHERE customer_id IN ( \n SELECT customer_id \n FROM orders\n WHERE order_value >1000);\n```\n\n### Task\nWrite a query to fetch Name and type of the food from the table 'food' which has got rating less than 3 in the table 'ratings'.\n```sql\nExpected output\n┌────────┬─────────┐\n│ f_name │ f_type │\n├────────┼─────────┤\n│ Tacos │ Mexican │\n└────────┴─────────┘\n```\n\nTable 'food' has the following columns: \n- f_id (int)\n- f_name (text)\n- f_cost (int)\n- f_type (int).\n\nTable 'ratings' has the following columns: \n- f_id (int)\n- f_rating (text).",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "GSQ71",
+          "questionId": "GSQ71",
+          "title": "Problem - Non-Correlated Subqueries",
+          "difficulty": "Easy",
+          "description": "Write a query to do the following\n- Find the dishes which cost more than the average cost of all the dishes at the restaurant\n- You need to output f_name, f_cost, f_type for such dishes\n- **Hint:** You need to use a subquery on the table 'food'\n```sql\nExpected output\n┌──────────────────┬────────┬──────────┐\n│ f_name │ f_cost │ f_type │\n├──────────────────┼────────┼──────────┤\n│ Sushi │ 20 │ Japanese │\n│ Tandoori Chicken │ 15 │ Indian │\n│ Beef Stroganoff │ 18 │ Russian │\n│ Paella │ 25 │ Spanish │\n│ Moussaka │ 16 │ Greek │\n└──────────────────┴────────┴──────────┘\n```\n\n### Table Format\nTable 'food' has the following columns: \n- f_id (int)\n- f_name (text)\n- f_cost (int)\n- f_type (int).\n\nTable 'ratings' has the following columns: \n- f_id (int)\n- f_rating (text).",
+          "problemStatement": "Write a query to do the following\n- Find the dishes which cost more than the average cost of all the dishes at the restaurant\n- You need to output f_name, f_cost, f_type for such dishes\n- **Hint:** You need to use a subquery on the table 'food'\n```sql\nExpected output\n┌──────────────────┬────────┬──────────┐\n│ f_name │ f_cost │ f_type │\n├──────────────────┼────────┼──────────┤\n│ Sushi │ 20 │ Japanese │\n│ Tandoori Chicken │ 15 │ Indian │\n│ Beef Stroganoff │ 18 │ Russian │\n│ Paella │ 25 │ Spanish │\n│ Moussaka │ 16 │ Greek │\n└──────────────────┴────────┴──────────┘\n```\n\n### Table Format\nTable 'food' has the following columns: \n- f_id (int)\n- f_name (text)\n- f_cost (int)\n- f_type (int).\n\nTable 'ratings' has the following columns: \n- f_id (int)\n- f_rating (text).",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        }
+      ]
+    }
+  }
 }

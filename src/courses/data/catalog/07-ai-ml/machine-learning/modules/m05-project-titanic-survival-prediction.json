@@ -10,8 +10,96 @@
       "description": "Study concepts and solve targeted engineering problems for Titanic Survival Prediction.",
       "mode": "PRACTICE",
       "readingTimeMinutes": 10,
-      "pages": [],
-      "codeExamples": [],
+      "pages": [
+        {
+          "pageId": "t01-titanic-survival-prediction-p1",
+          "title": "Bounding Box Prediction using PyTorch",
+          "content": "## Bounding Box Prediction using PyTorch\n\nBounding Box Prediction is a computer vision technique used to detect and locate objects within an image by drawing rectangular boxes around them. Unlike image classification, which only identifies the object, it also determines the object's position and size within the image.\n\n- Predicts the location of objects using bounding box coordinates.\n- Supports detection of multiple objects in a single image.\n- Provides both object classification and localization.\n- Widely used in object detection applications.\n\n## Working of Bounding Box Prediction\n\nBounding box prediction follows a sequence of steps to detect and localize objects in an image.\n\n1. Image Input: The input image is loaded into the system for processing.\n\n2. Image Preprocessing: The image is converted into a tensor and transformed into a format suitable for the deep learning model.\n\n3. Feature Extraction: A Convolutional Neural Network (CNN) extracts important features such as edges, textures and object shapes.\n\n4. Bounding Box Prediction: The object detection model predicts:\n\n- Bounding box coordinates\n- Confidence scores\n- Object class labels\n\n5. Filtering Predictions: Predictions with confidence scores below a specified threshold are removed.\n\n6. Object Localization: Bounding boxes and labels are drawn on the image to indicate detected objects.",
+          "checkpoint": {
+            "checkpointId": "cp-t01-titanic-survival-prediction-1",
+            "title": "Concept Check: Titanic Survival Prediction",
+            "question": "In traditional computer programming, you input commands. What do you input with machine learning?",
+            "options": [
+              {
+                "id": "A",
+                "text": "patterns"
+              },
+              {
+                "id": "B",
+                "text": "programs"
+              },
+              {
+                "id": "C",
+                "text": "rules"
+              },
+              {
+                "id": "D",
+                "text": "data"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Correct answer: data"
+          }
+        },
+        {
+          "pageId": "t01-titanic-survival-prediction-p2",
+          "title": "Implementation",
+          "content": "## Implementation\n\nThis implementation uses the pre-trained SSD300 VGG16 object detection model available in PyTorch.\n\n### 1. Import Required Libraries\n\n- torch provides deep learning functionality from Pytorch.\n- torchvision provides pre-trained computer vision models.\n- transforms is used for image preprocessing.\n- cv2 is used for image handling and visualization.\n```python\nimport torch\nimport torchvision\nfrom torchvision import transforms as T\nimport cv2\n```\n\n` [/GFGTABS]\n\n### 2. Load the Pre-trained SSD Model\n\n- SSD (Single Shot Multibox Detector) performs object detection in a single forward pass.\n- model.eval() sets the model to evaluation mode for inference.\n```python\nmodel = torchvision.models.detection.ssd300_vgg16(\n    pretrained=True\n)\n\nmodel.eval()\n```\n\n` [/GFGTABS]\n\n### 3. Define Class Names\n\n- Stores object class names used for labeling detected objects.\n- These correspond to the labels predicted by the model.\n```python\nclassnames = [\n    \"person\",\"bicycle\",\"car\",\"motorcycle\",\"airplane\",\n    \"bus\",\"train\",\"truck\",\"boat\",\"traffic light\",\n    \"fire hydrant\",\"stop sign\",\"parking meter\",\n    \"bench\",\"bird\",\"cat\",\"Dog\",\"horse\",\"sheep\",\n    \"cow\"\n]\n```\n\n` [/GFGTABS]\n\n### 4. Load and Transform the Image\n\n- load_image() reads the image using OpenCV.\n- transform_image() converts the image into a PyTorch tensor.\n```python\ndef load_image(image_path):\n\n    return cv2.imread(image_path)\n\ndef transform_image(image):\n\n    return T.ToTensor()(image)\n```\n\n` [/GFGTABS]\n\n### 5. Detect Objects\n\n- Performs object detection using the SSD model.\n- Extracts bounding boxes, confidence scores and labels.\n- Keeps only predictions above the confidence threshold.\n```python\ndef detect_objects(\n        model,\n        image_tensor,\n        confidence_threshold=0.80):\n\n    with torch.no_grad():\n\n        predictions = model(\n            [image_tensor]\n        )\n\n    bbox = predictions[0][\"boxes\"]\n    scores = predictions[0][\"scores\"]\n    labels = predictions[0][\"labels\"]\n\n    indices = torch.nonzero(\n        scores > confidence_threshold\n    ).squeeze(1)\n\n    return (\n        bbox[indices],\n        scores[indices],\n        labels[indices]\n    )\n```\n\n` [/GFGTABS]\n\n### 6. Draw Bounding Boxes and Labels\n\n- Draws rectangles around detected objects.\n- Retrieves the corresponding class name.\n- Displays the label above the bounding box.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t01-titanic-survival-prediction-2",
+            "title": "Concept Check: Titanic Survival Prediction",
+            "question": "`____` looks at the relationship between predictors and your outcome.",
+            "options": [
+              {
+                "id": "A",
+                "text": "Regression analysis"
+              },
+              {
+                "id": "B",
+                "text": "K-means clustering"
+              },
+              {
+                "id": "C",
+                "text": "Big data"
+              },
+              {
+                "id": "D",
+                "text": "Unsupervised learning"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Correct answer: Regression analysis"
+          }
+        },
+        {
+          "pageId": "t01-titanic-survival-prediction-p3",
+          "title": "Actor-Critic Algorithm in Reinforcement Learning",
+          "content": "## Actor-Critic Algorithm in Reinforcement Learning\n\nActor-Critic is a policy gradient reinforcement learning algorithm that combines two learning components: an Actor, which learns the policy for selecting actions and a Critic, which evaluates those actions by estimating the value of the current state.\n\n- By learning both the policy and value function simultaneously, the Actor-Critic algorithm achieves more stable and efficient learning than pure policy-based or value-based methods.\n- The Actor updates the policy to maximize long-term rewards, while the Critic provides feedback using value estimates that guide the Actor toward better decisions.\n\n## Components\n\n### 1. Policy (Actor)\n\n- The policy denoted as \\pi(a|s), represents the probability of taking action a in state s.\n- The actor seeks to maximize the expected return by optimizing this policy.\n- The policy is modeled by the actor network and its parameters are denoted by \\theta\n\n### 2. Value Function (Critic)\n\n- The value function, denoted as V(s), estimates the expected cumulative reward starting from state s.\n- The value function is modeled by the critic network and its parameters are denoted by w.\n\n## Working\n\n### Policy Gradient (Actor)\n\n> \\nabla_\\theta J(\\theta)\\approx \\frac{1}{N} \\sum_{i=0}^{N} \\nabla_\\theta \\log\\pi_\\theta (a_i|s_i)\\cdot A(s_i,a_i)\n\nHere,\n\n- J(θ) represents the expected return under the policy parameterized by θ\n- π_\\theta (a∣s) is the policy function\n- N is the number of sampled experiences.\n- A(s,a) is the advantage function representing the advantage of taking action a in state s.\n- **i** represents the index of the sample\n\n### Value Function Update (Critic)\n\n> \\nabla_w J(w) \\approx \\frac{1}{N}\\sum_{i=1}^{N} \\nabla_w (V_{w}(s_i)- Q_{w}(s_i , a_i))^2\n\nHere,\n\n- \\nabla_w J(w) is the gradient of the loss function with respect to the critic's parameters w.\n- N is number of samples\n- V_w(s_i) is the critic's estimate of value of state s with parameter w\n- Q_w (s_i , a_i)  is the critic's estimate of the action-value of taking action a\n- **i** represents the index of the sample\n\n### Update Rules\n\nThe update rules for the actor and critic involve adjusting their respective parameters using gradient ascent (for the actor) and gradient descent (for the critic).\n\nActor Update\n\n> \\theta_{t+1}= \\theta_t + \\alpha \\nabla_\\theta J(\\theta_t)\n\nHere,\n\n- \\alpha: learning rate for the actor\n- t is the time step within an episode\n\nCritic Update\n\n> w_{t} = w_t -\\beta \\nabla_w J(w_t)\n\nHere\n\n- w represents the parameters of the critic network\n- \\beta is the learning rate for the critic\n\n![Actor-Critic-Method](/seed-contents/ai-images/gfg-ai-96d1da46d05f.webp)\n\n### Advantage Function\n\nThe advantage function, A(s,a) measures the advantage of taking action a in state s over the expected value of the state under the current policy.\n\n> A(s,a)=Q(s,a)−V(s)\n\nA positive advantage indicates that the selected action performs better than expected, whereas a negative advantage suggests that another action would likely produce a better outcome."
+        },
+        {
+          "pageId": "t01-titanic-survival-prediction-p4",
+          "title": "Training Agent: Actor-Critic Algorithm",
+          "content": "## Training Agent: Actor-Critic Algorithm\n\nLet's understand how the Actor-Critic algorithm works in practice. Below is an implementation of a simple Actor-Critic algorithm using TensorFlow and OpenAI Gym to train an agent in the CartPole environment.\n\n### Step 1: Import Libraries\n```python\nimport numpy as np\nimport tensorflow as tf\nimport gymnasium as gym\n```\n\n` [/GFGTABS]\n\n### Step 2: Creating CartPole Environment\n\nCreate the CartPole environment using the gym.make() function from the Gym library because it provides a standardized and convenient way to interact with various reinforcement learning tasks.\n```python\n# Create the CartPole Environment\nenv = gym.make(\"CartPole-v1\")\n```\n\n` [/GFGTABS]\n\n### Step 3: Defining Actor and Critic Networks"
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-t01-titanic-survival-prediction-1",
+          "language": "python",
+          "label": "Python",
+          "title": "Bounding Box Prediction using PyTorch (Example 1)",
+          "code": "import torch\nimport torchvision\nfrom torchvision import transforms as T\nimport cv2"
+        },
+        {
+          "exampleId": "ex-t01-titanic-survival-prediction-2",
+          "language": "python",
+          "label": "Python",
+          "title": "Bounding Box Prediction using PyTorch (Example 2)",
+          "code": "model = torchvision.models.detection.ssd300_vgg16(\n    pretrained=True\n)\n\nmodel.eval()"
+        }
+      ],
       "practiceProblems": [
         {
           "problemId": "MLPROB201",
@@ -77,7 +165,321 @@
         }
       ],
       "_sourceFile": "machine-learning.json",
-      "_moduleTitle": "Project : Titanic Survival Prediction"
+      "_moduleTitle": "Project : Titanic Survival Prediction",
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Bounding Box Prediction using PyTorch Bounding Box Prediction is a computer vision technique used to detect and locate objects within an image by drawing rectangular boxes around them. Unlike image classification, which ...",
+        "content": "## Bounding Box Prediction using PyTorch\n\nBounding Box Prediction is a computer vision technique used to detect and locate objects within an image by drawing rectangular boxes around them. Unlike image classification, which only identifies the object, it also determines the object's position and size within the image.\n\n- Predicts the location of objects using bounding box coordinates.\n- Supports detection of multiple objects in a single image.\n- Provides both object classification and localization.\n- Widely used in object detection applications.\n\n## Working of Bounding Box Prediction\n\nBounding box prediction follows a sequence of steps to detect and localize objects in an image.\n\n1. Image Input: The input image is loaded into the system for processing.\n\n2. Image Preprocessing: The image is converted into a tensor and transformed into a format suitable for the deep learning model.\n\n3. Feature Extraction: A Convolutional Neural Network (CNN) extracts important features such as edges, textures and object shapes.\n\n4. Bounding Box Prediction: The object detection model predicts:\n\n- Bounding box coordinates\n- Confidence scores\n- Object class labels\n\n5. Filtering Predictions: Predictions with confidence scores below a specified threshold are removed.\n\n6. Object Localization: Bounding boxes and labels are drawn on the image to indicate detected objects.\n\n---\n\n## Implementation\n\nThis implementation uses the pre-trained SSD300 VGG16 object detection model available in PyTorch.\n\n### 1. Import Required Libraries\n\n- torch provides deep learning functionality from Pytorch.\n- torchvision provides pre-trained computer vision models.\n- transforms is used for image preprocessing.\n- cv2 is used for image handling and visualization.\n```python\nimport torch\nimport torchvision\nfrom torchvision import transforms as T\nimport cv2\n```\n\n` [/GFGTABS]\n\n### 2. Load the Pre-trained SSD Model\n\n- SSD (Single Shot Multibox Detector) performs object detection in a single forward pass.\n- model.eval() sets the model to evaluation mode for inference.\n```python\nmodel = torchvision.models.detection.ssd300_vgg16(\n    pretrained=True\n)\n\nmodel.eval()\n```\n\n` [/GFGTABS]\n\n### 3. Define Class Names\n\n- Stores object class names used for labeling detected objects.\n- These correspond to the labels predicted by the model.\n```python\nclassnames = [\n    \"person\",\"bicycle\",\"car\",\"motorcycle\",\"airplane\",\n    \"bus\",\"train\",\"truck\",\"boat\",\"traffic light\",\n    \"fire hydrant\",\"stop sign\",\"parking meter\",\n    \"bench\",\"bird\",\"cat\",\"Dog\",\"horse\",\"sheep\",\n    \"cow\"\n]\n```\n\n` [/GFGTABS]\n\n### 4. Load and Transform the Image\n\n- load_image() reads the image using OpenCV.\n- transform_image() converts the image into a PyTorch tensor.\n```python\ndef load_image(image_path):\n\n    return cv2.imread(image_path)\n\ndef transform_image(image):\n\n    return T.ToTensor()(image)\n```\n\n` [/GFGTABS]\n\n### 5. Detect Objects\n\n- Performs object detection using the SSD model.\n- Extracts bounding boxes, confidence scores and labels.\n- Keeps only predictions above the confidence threshold.\n```python\ndef detect_objects(\n        model,\n        image_tensor,\n        confidence_threshold=0.80):\n\n    with torch.no_grad():\n\n        predictions = model(\n            [image_tensor]\n        )\n\n    bbox = predictions[0][\"boxes\"]\n    scores = predictions[0][\"scores\"]\n    labels = predictions[0][\"labels\"]\n\n    indices = torch.nonzero(\n        scores > confidence_threshold\n    ).squeeze(1)\n\n    return (\n        bbox[indices],\n        scores[indices],\n        labels[indices]\n    )\n```\n\n` [/GFGTABS]\n\n### 6. Draw Bounding Boxes and Labels\n\n- Draws rectangles around detected objects.\n- Retrieves the corresponding class name.\n- Displays the label above the bounding box.\n\n---\n\n---\n\n## Actor-Critic Algorithm in Reinforcement Learning\n\nActor-Critic is a policy gradient reinforcement learning algorithm that combines two learning components: an Actor, which learns the policy for selecting actions and a Critic, which evaluates those actions by estimating the value of the current state.\n\n- By learning both the policy and value function simultaneously, the Actor-Critic algorithm achieves more stable and efficient learning than pure policy-based or value-based methods.\n- The Actor updates the policy to maximize long-term rewards, while the Critic provides feedback using value estimates that guide the Actor toward better decisions.\n\n## Components\n\n### 1. Policy (Actor)\n\n- The policy denoted as \\pi(a|s), represents the probability of taking action a in state s.\n- The actor seeks to maximize the expected return by optimizing this policy.\n- The policy is modeled by the actor network and its parameters are denoted by \\theta\n\n### 2. Value Function (Critic)\n\n- The value function, denoted as V(s), estimates the expected cumulative reward starting from state s.\n- The value function is modeled by the critic network and its parameters are denoted by w.\n\n## Working\n\n### Policy Gradient (Actor)\n\n> \\nabla_\\theta J(\\theta)\\approx \\frac{1}{N} \\sum_{i=0}^{N} \\nabla_\\theta \\log\\pi_\\theta (a_i|s_i)\\cdot A(s_i,a_i)\n\nHere,\n\n- J(θ) represents the expected return under the policy parameterized by θ\n- π_\\theta (a∣s) is the policy function\n- N is the number of sampled experiences.\n- A(s,a) is the advantage function representing the advantage of taking action a in state s.\n- **i** represents the index of the sample\n\n### Value Function Update (Critic)\n\n> \\nabla_w J(w) \\approx \\frac{1}{N}\\sum_{i=1}^{N} \\nabla_w (V_{w}(s_i)- Q_{w}(s_i , a_i))^2"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m05-project-titanic-survival-prediction",
+    "title": "Module Assessment: Project : Titanic Survival Prediction",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: AI/ML Conceptual & Mathematical MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-machi-05-q1",
+          "question": "Why is naive Bayes called naive?",
+          "options": [
+            "It naively assumes that you will have no data.",
+            "It does not even try to create accurate predictions.",
+            "It naively assumes that the predictors are independent from one another.",
+            "It naively assumes that all the predictors depend on one another."
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: It naively assumes that the predictors are independent from one another.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-05-q2",
+          "question": "What is stacking?",
+          "options": [
+            "The predictions of one model become the inputs another.",
+            "You use different versions of machine learning algorithms.",
+            "You use several machine learning algorithms to boost your results.",
+            "You stack your training set and testing set together."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: The predictions of one model become the inputs another.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-05-q3",
+          "question": "Which statement about K-means clustering is true?",
+          "options": [
+            "In K-means clustering, the initial centroids are sometimes randomly selected.",
+            "K-means clustering is often used in supervised machine learning.",
+            "The number of clusters are always randomly selected.",
+            "To be accurate, you want your centroids outside of the cluster."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: In K-means clustering, the initial centroids are sometimes randomly selected.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-05-q4",
+          "question": "In K-nearest neighbor, the closer you are to neighbor, the more likely you are to",
+          "options": [
+            "share common characteristics",
+            "be part of the root node",
+            "have a Euclidean connection",
+            "be part of the same cluster"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: share common characteristics",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-05-q5",
+          "question": "(Mostly) whenever we see kernel visualizations online (or some other reference) we are actually seeing:",
+          "options": [
+            "What kernels extract",
+            "Feature Maps",
+            "How kernels Look",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: What kernels extract",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-05-q6",
+          "question": "What is ensemble modeling?",
+          "options": [
+            "when you create an ensemble of your training and test data set",
+            "when you create an ensemble of different servers to run the algorithms",
+            "when you find the one best algorithm for your ensemble",
+            "when you use several ensembles of machine learning algorithms"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: when you use several ensembles of machine learning algorithms",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-05-q7",
+          "question": "When is a decision tree most commonly used?",
+          "options": [
+            "with big data products",
+            "for supervised machine learning binary classification challenges",
+            "to find thd best data cluster",
+            "to determine \"Q\" in Q-learning reinforcement learning"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: for supervised machine learning binary classification challenges",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-05-q8",
+          "question": "To optimize your objective function, you are performing full batch gradient descent using the entire training set (not stochastic gradient descent). Is it required to shuffle your training set?",
+          "options": [
+            "Yes. If you don't, the optimization will oscillate around the minimum at the end of training.",
+            "Yes, in order to help the model generalize to the test dataset.",
+            "No, it is not necessary because the dataset can already be considered shuffled from the data collection process.",
+            "No, because each update passes through the entire dataset anyway and the order doesn't matter. **Explanation**: At every iteration, full batch gradient descent uses the entire training set to compute a gradient. The order in which data is processed doesn't impact the gradient value. At every iteration, full batch gradient descent uses the entire tr"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: No, because each update passes through the entire dataset anyway and the order doesn't matter. **Explanation**: At every iteration, full batch gradient descent uses the entire training set to compute a gradient. The order in which data is processed doesn't impact the gradient value. At every iteration, full batch gradient descent uses the entire tr",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-05-q9",
+          "question": "What is a well-designed/well-fitted model?",
+          "options": [
+            "one that has been trained and tested with the same data",
+            "one that has a high degree of accuracy and is able to accurately predict results",
+            "one that has been trained with labeled training data",
+            "one that has been trained with an exhaustive set of all conditions and permutations in the training data"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: one that has a high degree of accuracy and is able to accurately predict results",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-05-q10",
+          "question": "What is a top-down parser?",
+          "options": [
+            "Begins by hypothesizing a sentence (the symbol S) and successively predicting lower level constituents until individual preterminal symbols are written",
+            "Begins by hypothesizing a sentence (the symbol S) and successively predicting upper level constituents until individual preterminal symbols are written",
+            "Begins by hypothesizing lower level constituents and successively predicting a sentence (the symbol S)",
+            "Begins by hypothesizing upper level constituents and successively predicting a sentence (the symbol S)"
+          ],
+          "correctAnswer": 0,
+          "explanation": "A top-down parser begins by hypothesizing a sentence (the symbol S) and successively predicting lower level constituents until individual preterminal symbols are written.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-05-q11",
+          "question": "Which search method will expand the node that is closest to the goal?",
+          "options": [
+            "Best-first search",
+            "Greedy best-first search",
+            "A\\* search",
+            "None of the mentioned"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Greedy best-first search is an informed search algorithm where the evaluation function is strictly equal to the heuristic function, disregarding the edge weights in a weighted graph. [Source](https://www.codecademy.com/resources/docs/ai/search-algorithms/greedy-best-first-search)",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-05-q12",
+          "question": "Who created GAN?",
+          "options": [
+            "Danial Smilkov",
+            "Shan Carter",
+            "Yann LeCun",
+            "Ian J. Goodfellow"
+          ],
+          "correctAnswer": 3,
+          "explanation": "GAN was created by Ian J. Goodfellow.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-05-q13",
+          "question": "What is GAN?",
+          "options": [
+            "GAN is a machine learning model in which two neural networks compete to provide the most accurate and best prediction",
+            "GAN is a machine learning model which is made to support a neural network",
+            "GAN is a machine learning model which is used to only analyze and process the data with the help of a neural network",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "GAN is a machine learning model in which two neural networks compete to provide the most accurate and best prediction.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-05-q14",
+          "question": "What are the applications of GAN?",
+          "options": [
+            "Generating images",
+            "Face aging",
+            "Image modification",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Generating images, Face aging, and Image modification are the applications of GAN.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-05-q15",
+          "question": "Who is better at statistics than any programmer?",
+          "options": [
+            "Data Scientist",
+            "Machine Learning",
+            "Data Science",
+            "None of the mentioned above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "A data scientist is someone who is more skilled at statistics than any programmer and more skilled at programming than any statistician. Math and Statistics are vital for Data Science since they form the foundation of all Machine Learning Algorithms. Indeed, mathematics is everything around us, from forms, patterns, and colors to the number of petals in a flower. Mathematics is present in every part of our existence.",
+          "tags": [
+            "machine-learning"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On ML & Python Implementation",
+      "totalProblems": 2,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "MLPROB201",
+          "questionId": "MLPROB201",
+          "title": "Part 1 - Titanic Survival Prediction",
+          "difficulty": "Easy",
+          "description": "Predicting survival on the Titanic is one of the most classic and beginner-friendly machine learning problems. You'll work with real passenger data, including age, gender, ticket class, and more, to build models that can predict whether a passenger would survive or not.\n\n\n- **This project gives you hands-on experience with the complete ML pipeline, including:**\n - Understanding the problem\n - Preparing the data\n - Building a predictive model\n - Evaluating and improving model performance\n\nYou'll start with a basic implementation, and then take ownership by improving it, just like a real data scientist would.\n\n---\n\n**Project Breakdown:** This project is divided into two parts - ```part1``` where I will walk you through a simple machine learning model using Logistic Regression and ```part2``` where your task is to build a better model.\n \n**Part 1: Demonstration (Logistic Regression)**\n In this part, you'll explore a basic implementation of the Titanic prediction problem using Logistic Regression, one of the classification algorithms.\n\n - You’ll be provided with:\n - The Titanic (CSV)\n - Fully functional starter code\n\nThe baseline model is expected to reach around 78.91% accuracy.\n\n---\n\n**Expected Output**\n\n```code\nBaseline Accuracy: 78.91%\n```",
+          "problemStatement": "Predicting survival on the Titanic is one of the most classic and beginner-friendly machine learning problems. You'll work with real passenger data, including age, gender, ticket class, and more, to build models that can predict whether a passenger would survive or not.\n\n\n- **This project gives you hands-on experience with the complete ML pipeline, including:**\n - Understanding the problem\n - Preparing the data\n - Building a predictive model\n - Evaluating and improving model performance\n\nYou'll start with a basic implementation, and then take ownership by improving it, just like a real data scientist would.\n\n---\n\n**Project Breakdown:** This project is divided into two parts - ```part1``` where I will walk you through a simple machine learning model using Logistic Regression and ```part2``` where your task is to build a better model.\n \n**Part 1: Demonstration (Logistic Regression)**\n In this part, you'll explore a basic implementation of the Titanic prediction problem using Logistic Regression, one of the classification algorithms.\n\n - You’ll be provided with:\n - The Titanic (CSV)\n - Fully functional starter code\n\nThe baseline model is expected to reach around 78.91% accuracy.\n\n---\n\n**Expected Output**\n\n```code\nBaseline Accuracy: 78.91%\n```",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "MLPROB202",
+          "questionId": "MLPROB202",
+          "title": "Part 2 - Build a Better Titanic Prediction Model",
+          "difficulty": "Easy",
+          "description": "In Part 1, you explored a simple **Logistic Regression** model and achieved a baseline accuracy of **~78.91%**. \n\nNow, your task is to **build a better predictive model** and **beat this baseline accuracy** using **any algorithm of your choice** (Decision Tree, Random Forest, etc.).\n\n---\n\n**What You Need to Do**\n\n1. **Use the provided datasets:**\n - `Titanic_train.csv` → training data with features and labels (`Survived`).\n - `Titanic_test.csv` → test data **without labels**. You’ll generate predictions for this file.\n\n2. **Implement your model inside the `train_and_evaluate()` function:**\n - Load the training data.\n - Preprocess the data (handle missing values, encode categorical variables, scale features, etc.).\n - Train your model on the training data.\n - Load the test data and apply the same preprocessing.\n - Generate predictions for the test set.\n - **Return the predictions** as a **list or NumPy array**. \n\n---\n\n**Goal:** Your model must **beat the baseline accuracy of 78.91%**. The grader will automatically check your predictions against the hidden test file.",
+          "problemStatement": "In Part 1, you explored a simple **Logistic Regression** model and achieved a baseline accuracy of **~78.91%**. \n\nNow, your task is to **build a better predictive model** and **beat this baseline accuracy** using **any algorithm of your choice** (Decision Tree, Random Forest, etc.).\n\n---\n\n**What You Need to Do**\n\n1. **Use the provided datasets:**\n - `Titanic_train.csv` → training data with features and labels (`Survived`).\n - `Titanic_test.csv` → test data **without labels**. You’ll generate predictions for this file.\n\n2. **Implement your model inside the `train_and_evaluate()` function:**\n - Load the training data.\n - Preprocess the data (handle missing values, encode categorical variables, scale features, etc.).\n - Train your model on the training data.\n - Load the test data and apply the same preprocessing.\n - Generate predictions for the test set.\n - **Return the predictions** as a **list or NumPy array**. \n\n---\n\n**Goal:** Your model must **beat the baseline accuracy of 78.91%**. The grader will automatically check your predictions against the hidden test file.",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        }
+      ]
+    }
+  }
 }

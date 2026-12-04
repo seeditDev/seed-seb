@@ -13,16 +13,22 @@
       "order": 1,
       "seriesId": "intermediate",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 4. Advanced Architecture & Performance.",
-        "content": "### Understanding 4. Advanced Architecture & Performance\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **4. Advanced Architecture & Performance**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "16 mins",
+        "summary": "Docker Compose Docker Compose makes it easier to define and manage multi-container applications from a single configuration file. It helps simplify the setup, networking, and management of services such as web servers, A...",
+        "content": "## Docker Compose\n\nDocker Compose makes it easier to define and manage multi-container applications from a single configuration file. It helps simplify the setup, networking, and management of services such as web servers, APIs, databases, and caches.\n\n- Define multiple services and manage them as a single application.\n- Store container settings such as images, ports, volumes, networks, and environment variables in a `compose.yaml` file.\n- Compose automatically creates a network, allowing containers to communicate using service names instead of manually managing IP addresses.\n- Start, stop, rebuild, and remove multiple services using simple Docker Compose commands.\n- Eliminates the need to maintain long and repetitive `docker run` commands for each container.\n\n![frame_3725](/seed-contents/devops-images/gfg-dock-0be0861a594f.webp)\n\n---\n\n### Example: docker-compose.yml\n\nHere’s a sample Compose file that defines two services, a shared network, and a volume:\n```dockerfile\nversion: '3.8'\n\nservices: \n  web:    \n    image: nginx:latest   \n    ports:     \n      - \"80:80\"   \n    networks:      \n      - frontend    \n    volumes:      \n      - shared-volume:/usr/share/nginx/html\n    depends_on:\n      - app\n\n  app:   \n    image: node:14   \n    working_dir: /app  \n    command: node server.js   # Specify a command\n    networks:     \n      - frontend    \n    volumes:      \n      - shared-volume:/app/data\n\nnetworks:  \n  frontend:   \n    driver: bridge\n\nvolumes:  \n  shared-volume:  # Remove incorrect syntax\n```\n\n![docker-compose-output](/seed-contents/devops-images/gfg-dock-84c38912440d.jpg)\n\nExplanation:\n\n- The web service runs an Nginx container, and app runs a Node.js container.\n- Both services connect through the frontend network, allowing them to communicate.\n- The shared-volume volume is mounted in both containers, providing shared storage for files.\n\n## Docker Compose Services\n\n- In Docker Compose, every component of your application operates as a separate service, with each service running a single container tailored to a specific role—such as a database, web server, or cache.\n- These services are defined within the `services` section of the `docker-compose.yml` file. This section lets you configure each service individually, specifying details like the Docker image to pull, environment variables, network connections, and storage options.\n- Through this setup, you can control how each part of your application interacts, ensuring smooth communication and resource management across the services.\n\n---\n\n### Key Service Configuration Options\n\n- Image: Image option defines which Docker image we are going to use by the service from the Docker Hub or any other registry.\n- Build: Instead of pulling an image, you can build one locally by specifying a directory containing a Dockerfile. The build is ideal for including custom code in your application.\n- Ports: This setting maps a container's internal ports to those on the host machine, enabling access to services from outside the container.\n- Volumes: Volumes attach persistent storage to a service ensuring that the data remains accessible even when a container restart.\n- Environment: Environment variables allow you to pass configurations or sensitive information, like database credentials or API keys, to the service.\n- Depends_on: Depends_on controls the startup order of services, ensuring that certain containers are running before others begin.\n\n### Example of docker-compose.yml Configuration\n\nHere’s a sample configuration that demonstrates how these options are used:\n```dockerfile\nversion: '3.8'\nservices:    \n    db:         \n         image: postgres:13        \n         environment:             \n             - POSTGRES_USER=user            \n             - POSTGRES_PASSWORD=pass        \n    volumes:           \n        - db_data:/var/lib/postgresql/data   \n\n    web:         \n         build: ./web        \n         ports:            \n             - \"5000:5000\"        \n   volumes:             \n       - web_data:/usr/src/app         \n   environment:             \n       - DATABASE_URL=postgres://user:pass@db:5432/mydb        \n   depends_on:             \n        - db\n\nvolumes:  \n    db_data:  \n    web_data:\n```\n\nExplanation:\n\n---\n\n---\n\n## Creating a Network in Docker and Connecting a Container to That Network\n\nNetworks are created so that the devices which are inside that network can connect to each other and transfer of files can take place. In docker also, we can create a network and can create a container and connect to the respective network and two containers that are connected to the same network can communicate with each other.\n\nThese containers can also communicate with the host in which the docker is deployed. The communication will take place by using the IP address of each other. A container can connect to one or more networks in that docker host.\n\n1: In the first step we run a command to see the list of networks in your docker host.\n```dockerfile\n  sudo docker network ls\n```\n\n![nwlsh](/seed-contents/devops-images/gfg-dock-93ff599c1762.png)\n\n 2: Creating a Network\n\nWhile you can use the default `bridge` network, it's a best practice to create your own for better isolation and automatic service discovery (containers can find each other by name).\n\nLet's create a new bridge network:\n```dockerfile\ndocker network create my-app-network\n```\n\nThis command creates a new network of the `bridge` driver type named `my-app-network`.\n\n![imagenw](/seed-contents/devops-images/gfg-dock-6fe812dcfca1.png)\n\nNotice that there is no container currently connected to the bridge driver as the brackets are empty.\n\n3. Running Containers on a Network\n\nNow, let's run two Nginx containers and attach them to our new network."
       },
       "examples": [
         {
-          "exampleId": "ex-docker-04-1",
-          "title": "Canonical 4. Advanced Architecture & Performance Implementation",
-          "explanation": "Step-by-step walk-through of the standard pattern.",
-          "code": "// 4. Advanced Architecture & Performance Pattern Template\nfunction solvePattern() {\n  // 1. Initialize pointers & state\n  // 2. Traverse structure invariant\n  // 3. Return verified result\n  return true;\n}"
+          "exampleId": "ex-top-docker-04-01-1",
+          "title": "Docker Compose (Example 1)",
+          "explanation": "Applied docker engineering pattern for 4. Advanced Architecture & Performance.",
+          "code": "version: '3.8'\n\nservices: \n  web:    \n    image: nginx:latest   \n    ports:     \n      - \"80:80\"   \n    networks:      \n      - frontend    \n    volumes:      \n      - shared-volume:/usr/share/nginx/html\n    depends_on:\n      - app\n\n  app:   \n    image: node:14   \n    working_dir: /app  \n    command: node server.js   # Specify a command\n    networks:     \n      - frontend    \n    volumes:      \n      - shared-volume:/app/data\n\nnetworks:  \n  frontend:   \n    driver: bridge\n\nvolumes:  \n  shared-volume:  # Remove incorrect syntax"
+        },
+        {
+          "exampleId": "ex-top-docker-04-01-2",
+          "title": "Docker Compose (Example 2)",
+          "explanation": "Applied docker engineering pattern for 4. Advanced Architecture & Performance.",
+          "code": "version: '3.8'\nservices:    \n    db:         \n         image: postgres:13        \n         environment:             \n             - POSTGRES_USER=user            \n             - POSTGRES_PASSWORD=pass        \n    volumes:           \n        - db_data:/var/lib/postgresql/data   \n\n    web:         \n         build: ./web        \n         ports:            \n             - \"5000:5000\"        \n   volumes:             \n       - web_data:/usr/src/app         \n   environment:             \n       - DATABASE_URL=postgres://user:pass@db:5432/mydb        \n   depends_on:             \n        - db\n\nvolumes:  \n    db_data:  \n    web_data:"
         }
       ],
       "practiceProblems": [
@@ -67,7 +73,97 @@
       "skillTracking": {
         "key": "DOCKER.4-ADVANCED-ARCHITECTURE-PERFORMANCE",
         "competency": "intermediate"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-docker-04-01-p1",
+          "title": "Docker Compose",
+          "content": "## Docker Compose\n\nDocker Compose makes it easier to define and manage multi-container applications from a single configuration file. It helps simplify the setup, networking, and management of services such as web servers, APIs, databases, and caches.\n\n- Define multiple services and manage them as a single application.\n- Store container settings such as images, ports, volumes, networks, and environment variables in a `compose.yaml` file.\n- Compose automatically creates a network, allowing containers to communicate using service names instead of manually managing IP addresses.\n- Start, stop, rebuild, and remove multiple services using simple Docker Compose commands.\n- Eliminates the need to maintain long and repetitive `docker run` commands for each container.\n\n![frame_3725](/seed-contents/devops-images/gfg-dock-0be0861a594f.webp)",
+          "checkpoint": {
+            "checkpointId": "cp-top-docker-04-01-1",
+            "title": "Concept Check: 4. Advanced Architecture & Performance",
+            "question": "Which command correctly maps port 8080 on the host to port 80 on a container?",
+            "options": [
+              {
+                "id": "A",
+                "text": "docker run -d -p 8080:80 nginx"
+              },
+              {
+                "id": "B",
+                "text": "docker container port nginx 8080:80"
+              },
+              {
+                "id": "C",
+                "text": "docker exec -p 8080:80 nginx"
+              },
+              {
+                "id": "D",
+                "text": "docker run -p 80:8080 nginx"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Syntax is -p <host_port>:<container_port> . So 8080 (host) → 80 (container). Option (a) reverses mapping. Option (c) is invalid (exec doesn’t map ports)."
+          }
+        },
+        {
+          "pageId": "top-docker-04-01-p2",
+          "title": "Example: docker-compose.yml",
+          "content": "### Example: docker-compose.yml\n\nHere’s a sample Compose file that defines two services, a shared network, and a volume:\n```dockerfile\nversion: '3.8'\n\nservices: \n  web:    \n    image: nginx:latest   \n    ports:     \n      - \"80:80\"   \n    networks:      \n      - frontend    \n    volumes:      \n      - shared-volume:/usr/share/nginx/html\n    depends_on:\n      - app\n\n  app:   \n    image: node:14   \n    working_dir: /app  \n    command: node server.js   # Specify a command\n    networks:     \n      - frontend    \n    volumes:      \n      - shared-volume:/app/data\n\nnetworks:  \n  frontend:   \n    driver: bridge\n\nvolumes:  \n  shared-volume:  # Remove incorrect syntax\n```\n\n![docker-compose-output](/seed-contents/devops-images/gfg-dock-84c38912440d.jpg)\n\nExplanation:\n\n- The web service runs an Nginx container, and app runs a Node.js container.\n- Both services connect through the frontend network, allowing them to communicate.\n- The shared-volume volume is mounted in both containers, providing shared storage for files.\n\n## Docker Compose Services\n\n- In Docker Compose, every component of your application operates as a separate service, with each service running a single container tailored to a specific role—such as a database, web server, or cache.\n- These services are defined within the `services` section of the `docker-compose.yml` file. This section lets you configure each service individually, specifying details like the Docker image to pull, environment variables, network connections, and storage options.\n- Through this setup, you can control how each part of your application interacts, ensuring smooth communication and resource management across the services.",
+          "checkpoint": {
+            "checkpointId": "cp-top-docker-04-01-2",
+            "title": "Concept Check: 4. Advanced Architecture & Performance",
+            "question": "____ allows you to connect specified filesystem paths of the container back to the host computer.",
+            "options": [
+              {
+                "id": "A",
+                "text": "Volumes"
+              },
+              {
+                "id": "B",
+                "text": "Images"
+              },
+              {
+                "id": "C",
+                "text": "Containers"
+              },
+              {
+                "id": "D",
+                "text": "None of the above"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Volumes allow you to connect specified filesystem paths of the container back to the host computer."
+          }
+        },
+        {
+          "pageId": "top-docker-04-01-p3",
+          "title": "Key Service Configuration Options",
+          "content": "### Key Service Configuration Options\n\n- Image: Image option defines which Docker image we are going to use by the service from the Docker Hub or any other registry.\n- Build: Instead of pulling an image, you can build one locally by specifying a directory containing a Dockerfile. The build is ideal for including custom code in your application.\n- Ports: This setting maps a container's internal ports to those on the host machine, enabling access to services from outside the container.\n- Volumes: Volumes attach persistent storage to a service ensuring that the data remains accessible even when a container restart.\n- Environment: Environment variables allow you to pass configurations or sensitive information, like database credentials or API keys, to the service.\n- Depends_on: Depends_on controls the startup order of services, ensuring that certain containers are running before others begin.\n\n### Example of docker-compose.yml Configuration\n\nHere’s a sample configuration that demonstrates how these options are used:\n```dockerfile\nversion: '3.8'\nservices:    \n    db:         \n         image: postgres:13        \n         environment:             \n             - POSTGRES_USER=user            \n             - POSTGRES_PASSWORD=pass        \n    volumes:           \n        - db_data:/var/lib/postgresql/data   \n\n    web:         \n         build: ./web        \n         ports:            \n             - \"5000:5000\"        \n   volumes:             \n       - web_data:/usr/src/app         \n   environment:             \n       - DATABASE_URL=postgres://user:pass@db:5432/mydb        \n   depends_on:             \n        - db\n\nvolumes:  \n    db_data:  \n    web_data:\n```\n\nExplanation:\n\n---"
+        },
+        {
+          "pageId": "top-docker-04-01-p4",
+          "title": "Creating a Network in Docker and Connecting a Container to That Network",
+          "content": "## Creating a Network in Docker and Connecting a Container to That Network\n\nNetworks are created so that the devices which are inside that network can connect to each other and transfer of files can take place. In docker also, we can create a network and can create a container and connect to the respective network and two containers that are connected to the same network can communicate with each other.\n\nThese containers can also communicate with the host in which the docker is deployed. The communication will take place by using the IP address of each other. A container can connect to one or more networks in that docker host.\n\n1: In the first step we run a command to see the list of networks in your docker host.\n```dockerfile\n  sudo docker network ls\n```\n\n![nwlsh](/seed-contents/devops-images/gfg-dock-93ff599c1762.png)\n\n 2: Creating a Network\n\nWhile you can use the default `bridge` network, it's a best practice to create your own for better isolation and automatic service discovery (containers can find each other by name).\n\nLet's create a new bridge network:\n```dockerfile\ndocker network create my-app-network\n```\n\nThis command creates a new network of the `bridge` driver type named `my-app-network`.\n\n![imagenw](/seed-contents/devops-images/gfg-dock-6fe812dcfca1.png)\n\nNotice that there is no container currently connected to the bridge driver as the brackets are empty.\n\n3. Running Containers on a Network\n\nNow, let's run two Nginx containers and attach them to our new network.\n\n```dockerfile\ndocker run -d --name web-server-1 --network my-app-network nginx\n```\n\n```dockerfile\ndocker run -d --name web-server-2 --network my-app-network nginx\n```\n\n![imagenw](/seed-contents/devops-images/gfg-dock-2fb826b26459.png)\n\nThe `--network` flag tells Docker which network to attach the container to.\n\n4. Inspecting a Network\n\nThe `inspect` command gives you detailed information about a network, including which containers are connected to it and their IP addresses.\n```dockerfile\ndocker network inspect my-app-network\n```\n\n![imagennwl](/seed-contents/devops-images/gfg-dock-6cda4e6d3b7f.png)\n\nYou'll see a JSON output. Look for the \"Containers\" section to see `web-server-1` and `web-server-2` listed.\n\n5. Testing Container-to-Container Communication\n\nBecause these containers are on a user-defined bridge network, they can communicate using their names. Let's test this by pinging `web-server-2` from `web-server-1`.\n```dockerfile\ndocker exec -it web-server-1 curl http://web-server-2\n```\n\n![imagetest](/seed-contents/devops-images/gfg-dock-9d72d4abcc72.png)\n\n#### 6. Connecting a Running Container to a Network\n\nYou can also attach a container that is already running to a network.\n```dockerfile\ndocker network connect my-app-network <container-name-or-id>\n```\n\n![imaget](/seed-contents/devops-images/gfg-dock-7ccc38637e7f.png)\n\n7. Disconnecting a Container\n\nTo remove a container from a network:\n```dockerfile\ndocker network disconnect my-app-network web-server-1\n```\n\n![imagetgt](/seed-contents/devops-images/gfg-dock-0b460bdaebb7.png)"
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-docker-04-01-1",
+          "language": "yaml",
+          "label": "YAML",
+          "title": "Docker Compose (Example 1)",
+          "code": "version: '3.8'\n\nservices: \n  web:    \n    image: nginx:latest   \n    ports:     \n      - \"80:80\"   \n    networks:      \n      - frontend    \n    volumes:      \n      - shared-volume:/usr/share/nginx/html\n    depends_on:\n      - app\n\n  app:   \n    image: node:14   \n    working_dir: /app  \n    command: node server.js   # Specify a command\n    networks:     \n      - frontend    \n    volumes:      \n      - shared-volume:/app/data\n\nnetworks:  \n  frontend:   \n    driver: bridge\n\nvolumes:  \n  shared-volume:  # Remove incorrect syntax"
+        },
+        {
+          "exampleId": "ex-top-docker-04-01-2",
+          "language": "yaml",
+          "label": "YAML",
+          "title": "Docker Compose (Example 2)",
+          "code": "version: '3.8'\nservices:    \n    db:         \n         image: postgres:13        \n         environment:             \n             - POSTGRES_USER=user            \n             - POSTGRES_PASSWORD=pass        \n    volumes:           \n        - db_data:/var/lib/postgresql/data   \n\n    web:         \n         build: ./web        \n         ports:            \n             - \"5000:5000\"        \n   volumes:             \n       - web_data:/usr/src/app         \n   environment:             \n       - DATABASE_URL=postgres://user:pass@db:5432/mydb        \n   depends_on:             \n        - db\n\nvolumes:  \n    db_data:  \n    web_data:"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +171,314 @@
     "title": "4. Advanced Architecture & Performance Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Cloud, Containers & DevOps MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-docke-04-q1",
+          "question": "Given this code, which CSS declaration of .overlay will span the entire width and height of its container?\n\n```css\n<style>\n.container {\n  position: relative;\n  height: 200px;\n  width: 200px;\n  border: 1px solid black;\n}\n</style>\n<div class=\"container\"><div class=\"overlay\"></div></div>\n```",
+          "options": [
+            "A .overlay { position: static; top: 200px; bottom: 200px; right: 200px; left: 200px; background-color: rgba(0, 0, 0, 0.5); }",
+            "B .overlay { position: absolute; top: 200px; bottom: 200px; right: 200px; left: 200px; background-color: rgba(0, 0, 0, 0.5); }",
+            "C .overlay { position: static; top: 0; bottom: 0; right: 0; left: 0; background-color: rgba(0, 0, 0, 0.5); }",
+            "D .overlay { position: absolute; top: 0; bottom: 0; right: 0; left: 0; background-color: rgba(0, 0, 0, 0.5); }"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: D .overlay { position: absolute; top: 0; bottom: 0; right: 0; left: 0; background-color: rgba(0, 0, 0, 0.5); }",
+          "tags": [
+            "docker"
+          ]
+        },
+        {
+          "questionId": "msa-docke-04-q2",
+          "question": "In which of the following volume type docker chooses the host location?",
+          "options": [
+            "Named volumes",
+            "Bind Mounts",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "In the Named volume type docker chooses the host location, whereas you decide the host location in the bind mount type of volume.",
+          "tags": [
+            "docker"
+          ]
+        },
+        {
+          "questionId": "msa-docke-04-q3",
+          "question": "To list all the networks linked with Docker on the host, the ____ command is used.",
+          "options": [
+            "docker network list",
+            "docker network ls",
+            "docker ls",
+            "network ls"
+          ],
+          "correctAnswer": 1,
+          "explanation": "To list all the networks linked with Docker on the host, the docker network ls command is used.",
+          "tags": [
+            "docker"
+          ]
+        },
+        {
+          "questionId": "msa-docke-04-q4",
+          "question": "Which of the following architecture does Docker uses?",
+          "options": [
+            "Client-server",
+            "Master-slave",
+            "Layered",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Docker uses a client-server architecture.",
+          "tags": [
+            "docker"
+          ]
+        },
+        {
+          "questionId": "msa-docke-04-q5",
+          "question": "Which missing line of code would place the text on top of the image?\n\n```js\n<div class=\"container\">\n  <img src=\"grumpy-cat.gif\" />\n  <p>The z-index property is cool!</p>\n</div>\n```\n\n```css\nimg {\n  position: absolute;\n  left: 0px;\n  top: 0px;\n  // Missing line\n}\n```",
+          "options": [
+            "`z-index: 1;`",
+            "`z-index: -1;`",
+            "`z-index: 0;`",
+            "`z-index: true;`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `z-index: -1;`",
+          "tags": [
+            "docker"
+          ]
+        },
+        {
+          "questionId": "msa-docke-04-q6",
+          "question": "To make the font size of an element one size smaller than the font size of the element's container, which style property would you apply?",
+          "options": [
+            "`font-size: reduce;`",
+            "`font-size: 8px;`",
+            "`font-size: -1em;`",
+            "`font-size: smaller;`"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: `font-size: smaller;`",
+          "tags": [
+            "docker"
+          ]
+        },
+        {
+          "questionId": "msa-docke-04-q7",
+          "question": "How would you absolutely position an element of the logo class inside of a relatively positioned container?",
+          "options": [
+            "A .logo { position: absolute; padding-left: 100px; padding-top: 150px; }",
+            "B .logo { position: absolute; left: 100px; top: 150px; }",
+            "C .logo { position: absolute; left-padding: 100px; top-padding: 150px; }",
+            "D .logo { position: absolute; margin-left: 100px; margin-top: 150px; }"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: D .logo { position: absolute; margin-left: 100px; margin-top: 150px; }",
+          "tags": [
+            "docker"
+          ]
+        },
+        {
+          "questionId": "msa-docke-04-q8",
+          "question": "How would the `<div>` with the class .child be positioned within its container?\n\n```HTML\n<style>\n  .container {\n    height: 200px;\n    width: 200px;\n  }\n  .child {\n    margin: auto 0;\n    height: 100px;\n  }\n</style>\n<div class=\"container\">\n  <div class=\"child\">...</div>\n</div>\n```",
+          "options": [
+            "horizontally centered",
+            "vertically centered, spanning the container's width",
+            "at the bottom of the container, spanning the container's width",
+            "at the top of the container, spanning the container's width"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: at the top of the container, spanning the container's width",
+          "tags": [
+            "docker"
+          ]
+        },
+        {
+          "questionId": "msa-docke-04-q9",
+          "question": "Which CSS property is used to create a grid container?",
+          "options": [
+            "`grid-template`",
+            "`display: grid`",
+            "`grid-container`",
+            "`grid-layout`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `display: grid`",
+          "tags": [
+            "docker"
+          ]
+        },
+        {
+          "questionId": "msa-docke-04-q10",
+          "question": "How can you rewrite this markup so the div container is not needed in the final DOM render\n\n```html\n<div *ngIf=\"location\">\n  <h1>{{ location.name }}</h1>\n  <p>{{ location.description }}</p>\n</div>\n```",
+          "options": [
+            "A <div *ngIf=\"location\"> <h1>{{ location.name }}</h1> <p>{{ location.description }}</p> {{ endNgIf }} </div>",
+            "B <ng-template *ngIf=\"location\"> <h1>{{ location.name }}</h1> <p>{{ location.description }}</p> </ng-template>",
+            "C <div *ngIf=\"location\" [display]=\" ' hidden' \"> <h1>{{ location.name }}</h1> <p>{{ location.description }}</p> </div>",
+            "D <ng-container *ngIf=\"location\"> <h1>{{ location.name }}</h1> <p>{{ location.description }}</p> </ng-container>"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: D <ng-container *ngIf=\"location\"> <h1>{{ location.name }}</h1> <p>{{ location.description }}</p> </ng-container>",
+          "tags": [
+            "docker"
+          ]
+        },
+        {
+          "questionId": "msa-docke-04-q11",
+          "question": "What is the root interface for accessing a Spring bean container?",
+          "options": [
+            "SpringInitContainer",
+            "ResourceLoader",
+            "ApplicationEventPublisher",
+            "BeanFactory"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: BeanFactory",
+          "tags": [
+            "docker"
+          ]
+        },
+        {
+          "questionId": "msa-docke-04-q12",
+          "question": "What is the purpose of the Spring IoC (Inversion of Control) container?",
+          "options": [
+            "It instantiates and configures objects, supplied at runtime, to classes that define them as a dependency.",
+            "It allows the front-end code to manage the ResponseBody objects provided by a back-end REST API.",
+            "It allows a database to define business objects via a shared schema at compile time.",
+            "It facilitates a remote server to configure a local application."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: It instantiates and configures objects, supplied at runtime, to classes that define them as a dependency.",
+          "tags": [
+            "docker"
+          ]
+        },
+        {
+          "questionId": "msa-docke-04-q13",
+          "question": "____ are the objects that constitute the backbone of your application and are maintained by the Spring IoC container?",
+          "options": [
+            "Threads",
+            "Process",
+            "Beans",
+            "Application"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Beans are the objects that constitute the backbone of your application and are maintained by the Spring IoC container.",
+          "tags": [
+            "docker"
+          ]
+        },
+        {
+          "questionId": "msa-docke-04-q14",
+          "question": "Which of the following scope, restricts the bean specification to a single instance per Spring IoC container?",
+          "options": [
+            "Singleton",
+            "Prototype",
+            "Session",
+            "Global-session"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Singleton scope, restricts the bean specification to a single instance per Spring IoC container.",
+          "tags": [
+            "docker"
+          ]
+        },
+        {
+          "questionId": "msa-docke-04-q15",
+          "question": "Which image matches the flex layout defined in this style rule?\n\n```css\n.container {\n  display: flex;\n}\n\n.container div:last-child {\n  margin-left: auto;\n}\n```",
+          "options": [
+            "![A](images/Q1-A.jpg)",
+            "![B](images/Q1-B.jpg)",
+            "![C](images/Q1-C.jpg)",
+            "![D](images/Q1-D.jpg)"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: ![B](images/Q1-B.jpg)",
+          "tags": [
+            "docker"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On CLI, IaC & Pipeline Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "devops-docke-m04-c1",
+          "questionId": "devops-docke-m04-c1",
+          "title": "Docker: 4. Advanced Architecture & Performan Configuration Challenge",
+          "difficulty": "Easy",
+          "description": "Author a clean, idempotent configuration or CLI script for **docker networking bridge host overlay** (`4. Advanced Architecture & Performance`) using least-privilege defaults and zero hardcoded secrets.",
+          "problemStatement": "Author a clean, idempotent configuration or CLI script for **docker networking bridge host overlay** (`4. Advanced Architecture & Performance`) using least-privilege defaults and zero hardcoded secrets.",
+          "constraints": [
+            "Must avoid plain-text secrets, root execution where unnecessary, and unpinned mutable tags.",
+            "Commands/manifests must be idempotent when re-applied."
+          ],
+          "inputFormat": "Structured CLI flags or environment key=value configuration matching sample scenarios.",
+          "outputFormat": "Verified resource status or deterministic CLI/YAML validation output.",
+          "starterCode": "FROM node:20-alpine AS builder\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM nginx:1.27-alpine\nCOPY --from=builder /app/dist /usr/share/nginx/html\nEXPOSE 80",
+          "sampleTestCases": [
+            {
+              "input": "env=staging",
+              "output": "status=verified",
+              "explanation": "Verified Multi-Stage Production Dockerfile output for Docker."
+            }
+          ]
+        },
+        {
+          "problemId": "devops-docke-m04-c2",
+          "questionId": "devops-docke-m04-c2",
+          "title": "Docker: Troubleshooting & Health Validation",
+          "difficulty": "Medium",
+          "description": "Diagnose and repair misconfigured endpoints, permissions, or container probes in `docker networking bridge host overlay` and output deterministic status verification.",
+          "problemStatement": "Diagnose and repair misconfigured endpoints, permissions, or container probes in `docker networking bridge host overlay` and output deterministic status verification.",
+          "constraints": [
+            "Must avoid plain-text secrets, root execution where unnecessary, and unpinned mutable tags.",
+            "Commands/manifests must be idempotent when re-applied."
+          ],
+          "inputFormat": "Structured CLI flags or environment key=value configuration matching sample scenarios.",
+          "outputFormat": "Verified resource status or deterministic CLI/YAML validation output.",
+          "starterCode": "FROM node:20-alpine AS builder\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM nginx:1.27-alpine\nCOPY --from=builder /app/dist /usr/share/nginx/html\nEXPOSE 80",
+          "sampleTestCases": [
+            {
+              "input": "check=readiness",
+              "output": "healthy=true",
+              "explanation": "Verified Multi-Stage Production Dockerfile output for Docker."
+            }
+          ]
+        },
+        {
+          "problemId": "devops-docke-m04-c3",
+          "questionId": "devops-docke-m04-c3",
+          "title": "Docker: Production Hardening & Rollout Scenario",
+          "difficulty": "Medium",
+          "description": "Implement automated rollback, scaling bounds, or backup verification for **4. Advanced Architecture & Performance** meeting production reliability SLA targets.",
+          "problemStatement": "Implement automated rollback, scaling bounds, or backup verification for **4. Advanced Architecture & Performance** meeting production reliability SLA targets.",
+          "constraints": [
+            "Must avoid plain-text secrets, root execution where unnecessary, and unpinned mutable tags.",
+            "Commands/manifests must be idempotent when re-applied."
+          ],
+          "inputFormat": "Structured CLI flags or environment key=value configuration matching sample scenarios.",
+          "outputFormat": "Verified resource status or deterministic CLI/YAML validation output.",
+          "starterCode": "FROM node:20-alpine AS builder\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM nginx:1.27-alpine\nCOPY --from=builder /app/dist /usr/share/nginx/html\nEXPOSE 80",
+          "sampleTestCases": [
+            {
+              "input": "rollout=canary",
+              "output": "promoted=true",
+              "explanation": "Verified Multi-Stage Production Dockerfile output for Docker."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

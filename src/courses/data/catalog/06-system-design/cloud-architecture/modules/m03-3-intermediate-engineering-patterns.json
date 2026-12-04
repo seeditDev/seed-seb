@@ -13,9 +13,9 @@
       "order": 1,
       "seriesId": "core",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 3. Intermediate Engineering Patterns.",
-        "content": "### Understanding 3. Intermediate Engineering Patterns\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **3. Intermediate Engineering Patterns**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "10 mins",
+        "summary": "Consistent Hashing - System Design Consistent hashing is a technique used in distributed systems to distribute data or requests across multiple servers while minimizing key reassignment when servers are added or removed....",
+        "content": "## Consistent Hashing - System Design\n\nConsistent hashing is a technique used in distributed systems to distribute data or requests across multiple servers while minimizing key reassignment when servers are added or removed. It uses a logical hash ring to manage server membership changes efficiently.\n\n- It assigns keys to servers based on their positions in a circular hash space.\n- Virtual nodes help distribute keys more evenly across physical servers.\n\n> For example, in a distributed cache, adding a new server using traditional hashing may change the assignments of many cached keys. Consistent hashing reduces this disruption by reassigning only the keys in the affected ranges.\n\n### Issues with Traditional Hashing\n\nTraditional hash-based distribution commonly uses the modulo operation to assign keys to servers.\n\n> serverIndex = hash(key) % numberOfServers\n\nThis works when the number of servers remains fixed. However, changing the server count can cause many existing keys to map to different servers.\n\n- Large-Scale Remapping: Adding or removing servers can change the assignments of many keys.\n- Increased Data Movement: Reassigned keys may require data migration between servers.\n- Cache Misses: Existing cached data may become unavailable at the newly assigned locations, reducing cache hit rates.\n\nConsistent hashing reduces these problems by limiting reassignment to affected portions of the hash space.\n\n### How Consistent Hashing Works\n\nConsistent hashing organizes servers and data keys in a circular hash space called a hash ring. A deterministic hash function maps both server identifiers and data keys to positions on this ring.\n\nThe process involves the following steps:\n\n- Create the Hash Ring: Define a circular range of possible hash values.\n- Place Servers: Hash each server identifier to determine its position on the ring.\n- Map Keys: Apply the same hash function to each data key.\n- Assign Keys: Move clockwise from a key's position and assign it to the first server encountered.\n- Handle Server Changes: Update the ring when servers join or leave, reassigning only the affected key ranges.\n\n![frame_1000002553](/seed-contents/sd-images/gfg-sd-86fd865acff9.webp)\n\n### Adding and Removing Servers\n\nConsistent hashing handles changes in server membership by transferring responsibility for specific key ranges.\n\n#### Adding a Server\n\nWhen a new server joins, it is placed at its hashed position on the ring.\n\n- The new server takes responsibility for keys between its predecessor and its own position.\n- These keys were previously assigned to the next server clockwise.\n- Keys outside the affected range retain their assignments.\n\n#### Removing a Server\n\nWhen a server is removed, its assigned keys move to the next available server clockwise.\n\n- The removed server's hash position is deleted from the ring.\n- Its assigned key range is transferred to its clockwise successor.\n- Other key ranges remain unchanged.\n\nFor configurations using virtual nodes, each virtual-node position is handled separately. Consistent hashing determines key ownership but does not itself guarantee data recovery when a server fails.\n\n![frame_1000002552](/seed-contents/sd-images/gfg-sd-4eb4ab1f0a7e.webp)\n\n### Virtual Nodes in Consistent Hashing\n\nA basic consistent-hashing ring may distribute keys unevenly because each physical server occupies only one position. Virtual nodes (vnodes) address this problem by representing each physical server at multiple positions on the ring.\n\nFor example, a physical server named Node_A can have three virtual nodes: Node_A_0, Node_A_1, and Node_A_2.\n\n- Multiple positions help distribute key ranges more evenly.\n- Different numbers of virtual nodes can support servers with different capacities.\n- Server additions and removals affect multiple smaller ranges instead of one large range.\n\nVirtual nodes improve statistical distribution, but balanced request traffic is not guaranteed because some keys may be accessed more frequently than others.\n\n### Implementation of Consistent Hashing Algorithm\n\nConsistent hashing can be implemented in C++, Java, and Python using a deterministic hash function, virtual nodes, and a sorted data structure to manage the hash ring.\n\n---\n\n---\n\n## Difference between Forward Proxy and Reverse Proxy\n\nA proxy is an intermediary that handles communication between clients and servers. Forward proxies manage requests on behalf of clients, while reverse proxies handle requests on behalf of backend servers.\n\n- Both can process requests and responses according to configured network policies.\n- They can reduce direct exposure between clients and destination servers.\n\n### Forward Proxy\n\nA forward proxy receives requests from clients and forwards them to external servers. The destination server returns the response to the proxy, which then delivers it to the requesting client.\n\n#### Use Cases\n\n- Allowing employees to access only approved websites in corporate networks.\n- Monitoring outbound network activity for auditing and compliance.\n- Reducing repeated downloads of shared resources in organizational networks.\n\n### Reverse Proxy\n\nA reverse proxy receives incoming client requests and forwards them to appropriate backend servers. It acts as a single entry point, allowing clients to access services without directly interacting with the backend infrastructure.\n\n#### Use Cases"
       },
       "examples": [
         {
@@ -67,7 +67,87 @@
       "skillTracking": {
         "key": "CLOUD-ARCHITECTURE.3-INTERMEDIATE-ENGINEERING-PATTERNS",
         "competency": "core"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-cloud-architecture-03-01-p1",
+          "title": "Consistent Hashing - System Design",
+          "content": "## Consistent Hashing - System Design\n\nConsistent hashing is a technique used in distributed systems to distribute data or requests across multiple servers while minimizing key reassignment when servers are added or removed. It uses a logical hash ring to manage server membership changes efficiently.\n\n- It assigns keys to servers based on their positions in a circular hash space.\n- Virtual nodes help distribute keys more evenly across physical servers.\n\n> For example, in a distributed cache, adding a new server using traditional hashing may change the assignments of many cached keys. Consistent hashing reduces this disruption by reassigning only the keys in the affected ranges.\n\n### Issues with Traditional Hashing\n\nTraditional hash-based distribution commonly uses the modulo operation to assign keys to servers.\n\n> serverIndex = hash(key) % numberOfServers\n\nThis works when the number of servers remains fixed. However, changing the server count can cause many existing keys to map to different servers.\n\n- Large-Scale Remapping: Adding or removing servers can change the assignments of many keys.\n- Increased Data Movement: Reassigned keys may require data migration between servers.\n- Cache Misses: Existing cached data may become unavailable at the newly assigned locations, reducing cache hit rates.\n\nConsistent hashing reduces these problems by limiting reassignment to affected portions of the hash space.\n\n### How Consistent Hashing Works\n\nConsistent hashing organizes servers and data keys in a circular hash space called a hash ring. A deterministic hash function maps both server identifiers and data keys to positions on this ring.\n\nThe process involves the following steps:\n\n- Create the Hash Ring: Define a circular range of possible hash values.\n- Place Servers: Hash each server identifier to determine its position on the ring.\n- Map Keys: Apply the same hash function to each data key.\n- Assign Keys: Move clockwise from a key's position and assign it to the first server encountered.\n- Handle Server Changes: Update the ring when servers join or leave, reassigning only the affected key ranges.\n\n![frame_1000002553](/seed-contents/sd-images/gfg-sd-86fd865acff9.webp)\n\n### Adding and Removing Servers\n\nConsistent hashing handles changes in server membership by transferring responsibility for specific key ranges.\n\n#### Adding a Server\n\nWhen a new server joins, it is placed at its hashed position on the ring.\n\n- The new server takes responsibility for keys between its predecessor and its own position.\n- These keys were previously assigned to the next server clockwise.\n- Keys outside the affected range retain their assignments.\n\n#### Removing a Server\n\nWhen a server is removed, its assigned keys move to the next available server clockwise.\n\n- The removed server's hash position is deleted from the ring.\n- Its assigned key range is transferred to its clockwise successor.\n- Other key ranges remain unchanged.\n\nFor configurations using virtual nodes, each virtual-node position is handled separately. Consistent hashing determines key ownership but does not itself guarantee data recovery when a server fails.\n\n![frame_1000002552](/seed-contents/sd-images/gfg-sd-4eb4ab1f0a7e.webp)\n\n### Virtual Nodes in Consistent Hashing\n\nA basic consistent-hashing ring may distribute keys unevenly because each physical server occupies only one position. Virtual nodes (vnodes) address this problem by representing each physical server at multiple positions on the ring.\n\nFor example, a physical server named Node_A can have three virtual nodes: Node_A_0, Node_A_1, and Node_A_2.\n\n- Multiple positions help distribute key ranges more evenly.\n- Different numbers of virtual nodes can support servers with different capacities.\n- Server additions and removals affect multiple smaller ranges instead of one large range.\n\nVirtual nodes improve statistical distribution, but balanced request traffic is not guaranteed because some keys may be accessed more frequently than others.\n\n### Implementation of Consistent Hashing Algorithm\n\nConsistent hashing can be implemented in C++, Java, and Python using a deterministic hash function, virtual nodes, and a sorted data structure to manage the hash ring.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-top-cloud-architecture-03-01-1",
+            "title": "Architecture Check: 3. Intermediate Engineering Patterns",
+            "question": "You have a UDP load balancer that is created by an instance that is running an NGINX proxy. Your application performance management (APM) solution can detect failures in your load balancer instance and transfer the Elastic IP to a passive standby instance. Using the AWS CLI, which script do you program into your APM to move the Elastic IP?",
+            "options": [
+              {
+                "id": "A",
+                "text": "A aws ec2 disassociate-address --association-id eipassoc-2bebb712 aws ec2 associate-address --instance-id i-8b953 --allocation-id eipalloc-02d021a"
+              },
+              {
+                "id": "B",
+                "text": "B aws ec2 release-address --association-id eipassoc-2bebb712 aws ec2 assign-address --instance-id i-8b953 --allocation-id eipalloc-02d021a"
+              },
+              {
+                "id": "C",
+                "text": "C aws ec2 stop-instances --instance-ids i-8b953 wait 30 aws ec2 disassociate-address --association-id eipassoc-2bebb712 aws ec2 associate-address --instance-id i-8b953 --allocation-id eipalloc-02d021a aws ec2 start-instances --instance-ids i-8b953"
+              },
+              {
+                "id": "D",
+                "text": "D aws ec2 release-address --association-id eipassoc-2bebb712 aws ec2 associate-address --instance-id i-8b953 --allocation-id eipalloc-02d021a"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Correct answer: A aws ec2 disassociate-address --association-id eipassoc-2bebb712 aws ec2 associate-address --instance-id i-8b953 --allocation-id eipalloc-02d021a"
+          }
+        },
+        {
+          "pageId": "top-cloud-architecture-03-01-p2",
+          "title": "Difference between Forward Proxy and Reverse Proxy",
+          "content": "## Difference between Forward Proxy and Reverse Proxy\n\nA proxy is an intermediary that handles communication between clients and servers. Forward proxies manage requests on behalf of clients, while reverse proxies handle requests on behalf of backend servers.\n\n- Both can process requests and responses according to configured network policies.\n- They can reduce direct exposure between clients and destination servers.\n\n### Forward Proxy\n\nA forward proxy receives requests from clients and forwards them to external servers. The destination server returns the response to the proxy, which then delivers it to the requesting client.\n\n#### Use Cases\n\n- Allowing employees to access only approved websites in corporate networks.\n- Monitoring outbound network activity for auditing and compliance.\n- Reducing repeated downloads of shared resources in organizational networks.\n\n### Reverse Proxy\n\nA reverse proxy receives incoming client requests and forwards them to appropriate backend servers. It acts as a single entry point, allowing clients to access services without directly interacting with the backend infrastructure.\n\n#### Use Cases\n\n- Distributing incoming requests across multiple backend servers to prevent overloading.\n- Routing requests to different services in a microservices architecture.\n- Hosting multiple applications under a single domain.\n\n![frame_1000002613](/seed-contents/sd-images/gfg-sd-1d31ca1e391f.webp)\n\n> Note: Forward and reverse proxies can operate independently. The diagram illustrates a network architecture where both proxies are used together.\n\n### Forward Proxy Vs Reverse Proxy\n\n| Feature | Forward Proxy | Reverse Proxy |\n| --- | --- | --- |\n| Acts on behalf of | Clients | Backend servers |\n| Traffic management | Manages outbound client requests. | Manages incoming requests to backend services. |\n| Configuration | Configured on client devices or within the client-side network. | Configured within the service provider's infrastructure. |\n| IP address handling | Can hide client IP addresses from destination servers but does not guarantee complete anonymity. | Can hide backend server IP addresses from clients. |\n| Caching | Caches eligible content retrieved from external servers. | Caches eligible backend responses to reduce server load. |\n| Security | Can enforce outbound access and content filtering policies. | Can protect backend services through rate limiting, request filtering and WAF integration. |\n| HTTPS handling | Can tunnel HTTPS traffic or intercept TLS when appropriately configured and trusted. | Can terminate TLS and optionally re-encrypt traffic before forwarding it to backend servers. |",
+          "checkpoint": {
+            "checkpointId": "cp-top-cloud-architecture-03-01-2",
+            "title": "Architecture Check: 3. Intermediate Engineering Patterns",
+            "question": "What option is best for Auto Scaling your EC2 instances for predictable traffic patterns?",
+            "options": [
+              {
+                "id": "A",
+                "text": "scale based on a schedule"
+              },
+              {
+                "id": "B",
+                "text": "manual scaling"
+              },
+              {
+                "id": "C",
+                "text": "scale based on demand"
+              },
+              {
+                "id": "D",
+                "text": "maintain current levels at all times"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Correct answer: scale based on a schedule"
+          }
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-cloud-architecture-03-01-1",
+          "language": "python",
+          "label": "Python",
+          "title": "3. Intermediate Engineering Patterns — Circuit Breaker Resilience Pattern",
+          "code": "import time\n\nclass CircuitBreaker:\n    def __init__(self, failure_threshold: int = 3, recovery_sec: float = 30.0):\n        self.threshold = failure_threshold\n        self.recovery_sec = recovery_sec\n        self.failures = 0\n        self.opened_at = 0.0\n\n    def can_attempt(self) -> bool:\n        if self.failures < self.threshold:\n            return True\n        return (time.monotonic() - self.opened_at) >= self.recovery_sec\n\n    def record_failure(self):\n        self.failures += 1\n        if self.failures >= self.threshold:\n            self.opened_at = time.monotonic()\n"
+        },
+        {
+          "exampleId": "ex-top-cloud-architecture-03-01-2",
+          "language": "javascript",
+          "label": "JavaScript",
+          "title": "Consistent Hashing - System Design (Reference)",
+          "code": "#include <cstdint>\n#include <iostream>\n#include <map>\n#include <set>\n#include <stdexcept>\n#include <string>\n#include <utility>\nusing namespace std;\n\nclass ConsistentHashRing\n{\n  private:\n    using RingPosition = pair<uint64_t, string>;\n\n    map<RingPosition, string> ring;\n    set<string> servers;\n    int virtualNodes;\n\n    // Generate a stable 64-bit FNV-1a hash\n    static uint64_t getHash(const string &value)\n    {\n        uint64_t result = 14695981039346656037ULL;\n\n        for (unsigned char ch : value)\n        {\n            result ^= ch;\n            result *= 1099511628211ULL;\n        }\n\n        return result;\n    }\n\n    // Generate a unique identifier for each virtual node\n    static string replicaId(const string &server, int index)\n    {\n        return to_string(server.size()) + \":\" + server + \":\" + to_string(index);\n    }\n\n  public:\n    explicit ConsistentHashRing(int count = 3) : virtualNodes(count)\n    {\n        if (count <= 0)\n        {\n            throw invalid_argument(\"Virtual node count must be positive\");\n        }\n    }\n\n    // Add a server and its virtual nodes\n    void addServer(const string &server)\n    {\n        if (!servers.insert(server).second)\n            return;\n\n        for (int i = 0; i < virtualNodes; ++i)\n        {\n            string id = replicaId(server, i);\n\n            // Composite key preserves hash collisions\n            ring.emplace(RingPosition{getHash(id), id}, server);\n        }\n    }\n\n    // Remove a server and its virtual nodes\n    void removeServer(const string &server)\n    {\n        if (servers.erase(server) == 0)\n            return;\n\n        for (int i = 0; i < virtualNodes; ++i)\n        {\n            string id = replicaId(server, i);\n\n            ring.erase(RingPosition{getHash(id), id});\n        }\n    }\n\n    // Find the server responsible for a key\n    string getServer(const string &key) const\n    {\n        if (ring.empty())\n            return \"\";\n\n        auto it = ring.lower_bound(RingPosition{getHash(key), \"\"});\n\n        // Wrap around to the beginning of the ring\n        if (it == ring.end())\n            it = ring.begin();\n\n        return it->second;\n    }\n};\n\nint main()\n{\n    ConsistentHashRing hashRing(3);\n\n    // Add three servers\n    hashRing.addServer(\"Node_A\");\n    hashRing.addServer(\"Node_B\");\n    hashRing.addServer(\"Node_C\");\n\n    const string key1 = \"key_0\";\n    const string key2 = \"key_600\";\n\n    // Display assignments for both keys\n    auto printAssignments = [&]() {\n        cout << key1 << \" -> \" << hashRing.getServer(key1) << '\\n';\n        cout << key2 << \" -> \" << hashRing.getServer(key2) << '\\n';\n    };\n\n    cout << \"Initial ring:\\n\";\n    printAssignments();\n\n    // Add a new server\n    hashRing.addServer(\"Node_D\");\n\n    cout << \"After adding Node_D:\\n\";\n    printAssignments();\n\n    // Remove an existing server\n    hashRing.removeServer(\"Node_B\");\n\n    cout << \"After removing Node_B:\\n\";\n    printAssignments();\n\n    return 0;\n}"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +155,314 @@
     "title": "3. Intermediate Engineering Patterns Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Architecture & Trade-Off Analysis MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-cloud-03-q1",
+          "question": "You have a UDP load balancer that is created by an instance that is running an NGINX proxy. Your application performance management (APM) solution can detect failures in your load balancer instance and transfer the Elastic IP to a passive standby instance. Using the AWS CLI, which script do you program into your APM to move the Elastic IP?",
+          "options": [
+            "A aws ec2 disassociate-address --association-id eipassoc-2bebb712 aws ec2 associate-address --instance-id i-8b953 --allocation-id eipalloc-02d021a",
+            "B aws ec2 release-address --association-id eipassoc-2bebb712 aws ec2 assign-address --instance-id i-8b953 --allocation-id eipalloc-02d021a",
+            "C aws ec2 stop-instances --instance-ids i-8b953 wait 30 aws ec2 disassociate-address --association-id eipassoc-2bebb712 aws ec2 associate-address --instance-id i-8b953 --allocation-id eipalloc-02d021a aws ec2 start-instances --instance-ids i-8b953",
+            "D aws ec2 release-address --association-id eipassoc-2bebb712 aws ec2 associate-address --instance-id i-8b953 --allocation-id eipalloc-02d021a"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: A aws ec2 disassociate-address --association-id eipassoc-2bebb712 aws ec2 associate-address --instance-id i-8b953 --allocation-id eipalloc-02d021a",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-cloud-03-q2",
+          "question": "What option is best for Auto Scaling your EC2 instances for predictable traffic patterns?",
+          "options": [
+            "scale based on a schedule",
+            "manual scaling",
+            "scale based on demand",
+            "maintain current levels at all times"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: scale based on a schedule",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-cloud-03-q3",
+          "question": "You have an analytics suite that produces reports about the usage patterns of your web application. After completing your migration to AWS and using Application Load Balancer to balance the load across your web application, your marketing department noticed that location-based reports on the web traffic only show traffic originating from a single location. What is the problem?",
+          "options": [
+            "Use a Classic Load Balancer, not Application Load Balancer.",
+            "Application Load Balancer does not preserve the original source IP address. The analytics software needs to be configured to look at the 'X-Forwarded-For' HTTP request header for the correct source IP address.",
+            "Application Load Balancer has to be configured to retain the source IP address of the traffic it is forwarding. Create a policy that enables ProxyProtocol support and attach it to the ALB using the AWS CLI.",
+            "Configure the web server EC2 instances to only have private IP addresses. The public IP addresses of the instances are being recorded into the web server logs, bug only ALB should have a public interface and it will route traffic to instances via the private interface."
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Application Load Balancer does not preserve the original source IP address. The analytics software needs to be configured to look at the 'X-Forwarded-For' HTTP request header for the correct source IP address.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-cloud-03-q4",
+          "question": "You have four front-end web servers behind a load balancer, which use NFS to access another EC2 instance that resizes and stores images for the front-end application. What security group policies should be assigned to these servers?",
+          "options": [
+            "Assign Elastic IPs to all of the instances and create a group that allows all traffic to pass between each of the five Elastic IP addresses and allow all inbound HTTPS traffic.",
+            "Front-end web servers should allow HTTPS. Assign another group to all of the instances that allows all traffic to pass between instances using that group.",
+            "Create a security group that allows inbound NFS, HTTP, and HTTPS traffic from all IP addresses. Apply this group to all of the servers.",
+            "Create a security group that allows inbound HTTP and HTTPS traffic from all IP addresses and apply this to the web servers. Create a second security group for the NFS filestore that allows outbound NFS traffic to the private IP range of the front-end web servers."
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Front-end web servers should allow HTTPS. Assign another group to all of the instances that allows all traffic to pass between instances using that group.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-cloud-03-q5",
+          "question": "Application Load Balancer can route traffic to several different target groups based upon several conditions. Which of these use cases is not supported by Application Load Balancer?",
+          "options": [
+            "A request with a HTTP header of X-Requested-With: staging can be routed to a target group for an ECS service in your staging environment.",
+            "Source IPs matching 192.0.2.0/24 on a listener port of 1433 can be routed to a target group for an RDS for SQL Server cluster.",
+            "A path of /signup\\* can be routed to a target group for a Lambda function that processes new user registrations.",
+            "An Http POST query string of ? action=createuser can be routed to a target group for an ECS service."
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: An Http POST query string of ? action=createuser can be routed to a target group for an ECS service.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-cloud-03-q6",
+          "question": "A form in web application is sending sign-up data to \"http://example.com/signup/new?source=web\" and this data needs to be handled by an ECS service behind Application Load Balancer (ALB). Which ALB rule will route this request?\n\n![image](images/004.png?raw=png)",
+          "options": [
+            "A IF (all match) Path is /signup* Query string is signup:new Then Forward to ecs-cluse-service <there is a typo - yes!",
+            "B IF (all match) Path is /sign/new/& Query request method is POST Then Forward to ecs-cluse-service",
+            "C ...One more with POST",
+            "D ...Only one with Get"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: D ...Only one with Get",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-cloud-03-q7",
+          "question": "Which AWS database service is a fully managed, serverless, multi-model database that supports document, key-value, and wide-column data models?",
+          "options": [
+            "Amazon RDS",
+            "Amazon Redshift",
+            "Amazon DynamoDB",
+            "Amazon Neptune"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: Amazon DynamoDB",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-cloud-03-q8",
+          "question": "You have set of SQL databases used with various PaaS applications with predictable usage patterns. You are planning to move these databases to Azure SQL and need to choose the right deployment option. Your priorities are minimizing costs, and having the ability to assign CPU and resources to individual databases. Which option should you choose?",
+          "options": [
+            "Azure SQL elastic pool",
+            "SQL on Azure VMs",
+            "Azure SQL Database",
+            "SQL Managed Instance"
+          ],
+          "correctAnswer": 0,
+          "explanation": "For many businesses and applications, creating individual databases and scaling performance up or down as needed is sufficient, especially when usage patterns are relatively predictable. Unpredictable usage patterns can make it difficult to manage costs and your business model. Elastic pools aim to solve this problem. Performance resources are allocated to a pool, not to a single database. You pay for the collective performance resources of the pool, not for the performance of a single database.\n\n1. [Reference](https://docs.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings?tabs=csharp)\n2. [Reference](https://learn.microsoft.com/en-us/azure/azure-sql/database/elastic-pool-overview?view=azuresql)",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-cloud-03-q9",
+          "question": "You develop a serverless application using several Azure Functions. These functions connect to data from within the code.\n\nYou want to configure tracing for an Azure Function App project. You need to change configuration settings in the hostjson file. Which tool should you use?",
+          "options": [
+            "Azure porta",
+            "Azure PowerShell",
+            "Azure Functions Core Tools (Azure CLI)",
+            "Visual Studio Explanation: The function editor built into the Azure portal lets you update the function.json file and the code file for a function. The host.json file, which contains some runtime\u0002specific configurations, is in the root folder of the function app"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: Azure porta",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-cloud-03-q10",
+          "question": "How many types of google cloud load balancers are there?",
+          "options": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Google cloud load balancers are of 6 types, which are again divided into two types: global type and regional type.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-cloud-03-q11",
+          "question": "How many types of global load balancers are there in GCP?",
+          "options": [
+            "4",
+            "5",
+            "3",
+            "6"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Global load balancers are: HTTP Load Balancer, the SSL Proxy, and the TCP Proxy.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-cloud-03-q12",
+          "question": "How many types of regional load balancers are there in GCP?",
+          "options": [
+            "4",
+            "5",
+            "3",
+            "6"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Regional load balancers are: Internal HTTP(S), External network TCP/UDP, and Internal TCP/UDP.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-cloud-03-q13",
+          "question": "Which Elastic Load Balancing option supports Lambda as a target?",
+          "options": [
+            "Network Load Balancer",
+            "Lambda can not be called directly by incoming web requests. You must use API Gateway.",
+            "Classic Load Balancer",
+            "Application Load Balancer"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: Application Load Balancer",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-cloud-03-q14",
+          "question": "When designing a serverless web application using Lambda, what key concept must you factor into your design?",
+          "options": [
+            "Serverless web applications run within the web browser of the user, so you will need to store any data the user changes directly in a database.",
+            "Lambda only allows you to write functions in JavaScript.",
+            "Lambda does not use servers, so it can only return the same request to every user.",
+            "Lambda is stateless, so it won't remember who a user is in between requests."
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: Lambda is stateless, so it won't remember who a user is in between requests.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        },
+        {
+          "questionId": "msa-cloud-03-q15",
+          "question": "You have several on-premise servers and would like to store your offsite backups on AWS. What fully managed backup service can you use to ship your backups to AWS?",
+          "options": [
+            "Windows Server 2016 supports S3 as a target when using storage replicas.",
+            "Use Storage Gateway.",
+            "Sync files directly to S3 with the AWS CLI.",
+            "Use the RDS console to force a reboot of the database instance so that the primary server becomes the master server again."
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Use Storage Gateway.",
+          "tags": [
+            "cloud-architecture"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Architecture Implementation Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "sd-cloud-m03-c1",
+          "questionId": "sd-cloud-m03-c1",
+          "title": "Cloud Architecture: Core Mechanism for 3. Intermediate Engineering Patterns",
+          "difficulty": "Easy",
+          "description": "Implement a thread-safe or deterministic building block covering **managed databases serverless functions auto** (`3. Intermediate Engineering Patterns`), handling scale constraints and edge cases cleanly.",
+          "problemStatement": "Implement a thread-safe or deterministic building block covering **managed databases serverless functions auto** (`3. Intermediate Engineering Patterns`), handling scale constraints and edge cases cleanly.",
+          "constraints": [
+            "O(1) or O(log N) per request operation",
+            "Deterministic behavior on boundary inputs."
+          ],
+          "inputFormat": "Sequence of operations or traffic events.",
+          "outputFormat": "Operation return values or aggregated system metrics.",
+          "starterCode": "class SystemComponent:\n    def handle(self, event):\n        return event\n",
+          "sampleTestCases": [
+            {
+              "input": "requests=100, capacity=10",
+              "output": "handled=10, rejected=90",
+              "explanation": "Enforces capacity & latency invariants."
+            }
+          ]
+        },
+        {
+          "problemId": "sd-cloud-m03-c2",
+          "questionId": "sd-cloud-m03-c2",
+          "title": "Cloud Architecture: Capacity & Failure Handling Drill",
+          "difficulty": "Medium",
+          "description": "Design and implement state transitions, eviction/sharding logic, or retry-with-backoff handling for `managed databases serverless functions auto` under node/partition failures.",
+          "problemStatement": "Design and implement state transitions, eviction/sharding logic, or retry-with-backoff handling for `managed databases serverless functions auto` under node/partition failures.",
+          "constraints": [
+            "O(1) or O(log N) per request operation",
+            "Deterministic behavior on boundary inputs."
+          ],
+          "inputFormat": "Sequence of operations or traffic events.",
+          "outputFormat": "Operation return values or aggregated system metrics.",
+          "starterCode": "class SystemComponent:\n    def handle(self, event):\n        return event\n",
+          "sampleTestCases": [
+            {
+              "input": "requests=100, capacity=10",
+              "output": "handled=10, rejected=90",
+              "explanation": "Enforces capacity & latency invariants."
+            }
+          ]
+        },
+        {
+          "problemId": "sd-cloud-m03-c3",
+          "questionId": "sd-cloud-m03-c3",
+          "title": "Cloud Architecture: Low-Latency Optimization Challenge",
+          "difficulty": "Medium",
+          "description": "Optimize lookup and routing throughput for **3. Intermediate Engineering Patterns** to maintain P99 latency bounds under skewed traffic.",
+          "problemStatement": "Optimize lookup and routing throughput for **3. Intermediate Engineering Patterns** to maintain P99 latency bounds under skewed traffic.",
+          "constraints": [
+            "O(1) or O(log N) per request operation",
+            "Deterministic behavior on boundary inputs."
+          ],
+          "inputFormat": "Sequence of operations or traffic events.",
+          "outputFormat": "Operation return values or aggregated system metrics.",
+          "starterCode": "class SystemComponent:\n    def handle(self, event):\n        return event\n",
+          "sampleTestCases": [
+            {
+              "input": "requests=100, capacity=10",
+              "output": "handled=10, rejected=90",
+              "explanation": "Enforces capacity & latency invariants."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

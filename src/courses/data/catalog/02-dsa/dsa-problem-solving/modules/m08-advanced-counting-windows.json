@@ -12,55 +12,76 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m8-t1-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "Search the numeric value rather than the index, using count <= mid.",
-          "teachingGoal": "Explain why K-th Value by Counting is useful."
-        },
-        {
-          "pageId": "binary-search-new-m8-t1-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for K-th Value by Counting.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m8-t1-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Count",
-          "teachingGoal": "Trace the first example of K-th Value by Counting.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={1,5,9};int x=5,c=0;for(int v:a)if(v<=x)c++;System.out.println(c);\n  }\n}\n"
+          "pageId": "t01-k-th-value-by-counting-p1",
+          "title": "Lowest Number by Removing k digits",
+          "content": "## Lowest Number by Removing k digits\n\nGiven a non-negative integer s represented as a string and an integer k, remove exactly k digits from the string so that the resulting number is the smallest possible, while maintaining the relative order of the remaining digits.\n\nNote : The resulting number must not contain any leading zeros. If the resulting number is an empty string after the removal, return \"0\".\n\nExamples:\n\n> Input: s = \"4325043\", k = 3\n> Output: \"2043\"\n> Explanation: By removing three digits (4, 3, 5) while preserving the order of the remaining digits, we obtain \"2043\", which is the smallest possible number.\n> Input: s = \"765028321\", k = 5\n> Output: \"221\"\n> Explanation: Removing five digits (7, 6, 5, 8, 3) results in \"0221\". Since the number should not contain leading zeros, the final answer is \"221\".\n\nTable of Content\n\n- [Naive Approach] Greedy Removal - O(n * k) Time and O(n) Space\n- [Better Approach] Stack - O(n) Time and O(n) Space\n- [Expected Approach] In-Place Digit Removal - O(n) Time and O(1) Space\n\n### [Naive Approach] Greedy Removal - O(n * k) Time and O(n) Space\n\n> We run two nested loop where\n> - The outer loops runs through the current string\n> - And the inner loop removes the first digit that is greater than its next digit, since removing a larger digit earlier leads to a smaller number. If no such digit exists, remove the last digit.\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nstring removeKdig(string s, int k)\n{\n    while (k--)\n    {\n        int i = 0;\n\n        // Find first digit greater than next\n        while (i < s.size() - 1 && s[i] <= s[i + 1])\n        {\n            i++;\n        }\n\n        // Remove that digit\n        s.erase(i, 1);\n    }\n\n    // Remove leading zeros\n    int i = 0;\n    while (i < s.size() && s[i] == '0')\n        i++;\n\n    s = s.substr(i);\n\n    return s.empty() ? \"0\" : s;\n}\n\nint main()\n{\n    string s = \"765028321\";\n    int k = 5;\n    cout << removeKdig(s, k);\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nimport java.util.*;\n\nclass GFG {\n    public static String removeKdig(String s, int k) {\n\n        while (k-- > 0) {\n            int i = 0;\n\n            // Find first digit greater than next\n            while (i < s.length() - 1 && s.charAt(i) <= s.charAt(i + 1)) {\n                i++;\n            }\n\n            // Remove that digit\n            s = s.substring(0, i) + s.substring(i + 1);\n        }\n\n        // Remove leading zeros\n        int i = 0;\n        while (i < s.length() && s.charAt(i) == '0') i++;\n\n        // Return result directly\n        String result = (i == s.length()) ? \"\" : s.substring(i);\n        return result.isEmpty() ? \"0\" : result;\n    }\n\n    public static void main(String[] args) {\n        String s = \"765028321\";\n        int k = 5;\n        System.out.println(removeKdig(s, k));\n    }\n}\n```\n\n`  Python  `\n```cpp\ndef removeKdig(s: str, k: int) -> str:\n    while k > 0:\n        i = 0\n\n        # Find first digit greater than next\n        while i < len(s) - 1 and s[i] <= s[i + 1]:\n            i += 1\n\n        # Remove that digit\n        s = s[:i] + s[i + 1:]\n        k -= 1\n\n    # Remove leading zeros\n    i = 0\n    while i < len(s) and s[i] == '0':\n        i += 1\n\n    # Return result\n    result = s[i:]\n    return result if result else \"0\"\n\nif __name__ == \"__main__\":\n    s = \"765028321\"\n    k = 5\n    print(removeKdig(s, k))\n```\n\n`  C#  `\n```cpp\nusing System;\n\nclass GFG {\n    static string removeKdig(string s, int k)\n    {\n        while (k-- > 0) {\n            int i = 0;\n\n            // Find first digit greater than next\n            while (i < s.Length - 1 && s[i] <= s[i + 1]) {\n                i++;\n            }\n\n            // Remove that digit\n            s = s.Remove(i, 1);\n        }\n\n        // Remove leading zeros\n        int i2 = 0;\n        while (i2 < s.Length && s[i2] == '0')\n            i2++;\n\n        s = s.Substring(i2);\n\n        return string.IsNullOrEmpty(s) ? \"0\" : s;\n    }\n\n    static void Main()\n    {\n        string s = \"765028321\";\n        int k = 5;\n        Console.WriteLine(removeKdig(s, k));\n    }\n}\n```\n\n`  JavaScript  `\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t01-k-th-value-by-counting-1",
+            "title": "Concept Check: K-th Value by Counting",
+            "question": "In the following C program fragment, j, k n and TwoLog_n are integer variables, and A is an array of integers. The variable n is initialized to an integer ≥ 3, and TwoLog_n is initialized to the value of 2*⌈log2(n)⌉ \n\nC\n\n```\nfor (k = 3; k < = n; k++)\n A[k] = 0;\nfor (k = 2; k < = TwoLog_n; k++)\n for (j = k + 1; j < = n; j++)\n A[j] = A[j] || (j % k);\nfor (j = 3; j < = n; j++)\n if (!A[j]) printf(\"%d\", j);\n\n```\n\nThe set of numbers printed by this program fragment is",
+            "options": [
+              {
+                "id": "A",
+                "text": "{m | m ≤ n, (∃ i) [m = i!]} Here i! mean factorial of i"
+              },
+              {
+                "id": "B",
+                "text": "{m | m ≤ n, (∃ i) [m = i 2 ]}"
+              },
+              {
+                "id": "C",
+                "text": "{m | m ≤ n, m is prime}"
+              },
+              {
+                "id": "D",
+                "text": "Last print never executes"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Option (D) is correct because if take n=4 then TwoLog_n value 4. first loop initially A[3]=A[4]=0; then two loop k = 2 to 4 and j = 3 to 4 if k=2 j=3 A[3] = A[3] || (3%2) = 0 || 1 A[3] = 1 j=4 A[4] = A[4] || (4%2) = 0 || 0 A[4] = 0 K=3 j=4 A[4] = A[4] || (4%3) = 0 || 1 A[4] = 1 K=4 J=5 condition false means terminate A[3] = A[4] = 1 Means last print loop never execute."
           }
         },
         {
-          "pageId": "binary-search-new-m8-t1-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Count",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={1,5,9};int x=5,c=0;for(int v:a)if(v<=x)c++;System.out.println(c);\n  }\n}\n"
+          "pageId": "t01-k-th-value-by-counting-p2",
+          "title": "Solve RMQ (Range Minimum Query) by finding LCA (Lowest Common Ancestor)",
+          "content": "## Solve RMQ (Range Minimum Query) by finding LCA (Lowest Common Ancestor)\n\nLast update: May 24, 2026 Created: February 3, 2018    Translated   From: e-maxx.ru\n\n## Solve RMQ (Range Minimum Query) by finding LCA (Lowest Common Ancestor)\n\nGiven an array `A[0..N-1]`. For each query of the form `[L, R]` we want to find the minimum in the array `A` starting from position `L` and ending with position `R`. We will assume that the array `A` doesn't change in the process, i.e. this article describes a solution to the static RMQ problem\n\nHere is a description of an asymptotically optimal solution. It stands apart from other solutions for the RMQ problem, since it is very different from them: it reduces the RMQ problem to the LCA problem, and then uses the Farach-Colton and Bender algorithm, which reduces the LCA problem back to a specialized RMQ problem and solves that.\n\n## Algorithm\n\nWe construct a **Cartesian tree** from the array `A`. A Cartesian tree of an array `A` is a binary tree with the min-heap property (the value of parent node has to be smaller or equal than the value of its children) such that the in-order traversal of the tree visits the nodes in the same order as they are in the array `A`.\n\nIn other words, a Cartesian tree is a recursive data structure. The array `A` will be partitioned into 3 parts: the prefix of the array up to the minimum, the minimum, and the remaining suffix. The root of the tree will be a node corresponding to the minimum element of the array `A`, the left subtree will be the Cartesian tree of the prefix, and the right subtree will be a Cartesian tree of the suffix.\n\nIn the following image you can see one array of length 10 and the corresponding Cartesian tree.\n\n![Image of Cartesian Tree](/seed-contents/dsa-images/cpa-dsa-7d09d93e1333.png)\n\nThe range minimum query `[l, r]` is equivalent to the lowest common ancestor query `[l', r']`, where `l'` is the node corresponding to the element `A[l]` and `r'` the node corresponding to the element `A[r]`. Indeed the node corresponding to the smallest element in the range has to be an ancestor of all nodes in the range, therefore also from `l'` and `r'`. This automatically follows from the min-heap property. And is also has to be the lowest ancestor, because otherwise `l'` and `r'` would be both in the left or in the right subtree, which generates a contradiction since in such a case the minimum wouldn't even be in the range.\n\nIn the following image you can see the LCA queries for the RMQ queries `[1, 3]` and `[5, 9]`. In the first query the LCA of the nodes `A[1]` and `A[3]` is the node corresponding to `A[2]` which has the value 2, and in the second query the LCA of `A[5]` and `A[9]` is the node corresponding to `A[8]` which has the value 3.\n\n![LCA queries in the Cartesian Tree](/seed-contents/dsa-images/cpa-dsa-39bb144279db.png)\n\nSuch a tree can be built in $O(N)$ time and the Farach-Colton and Benders algorithm can preprocess the tree in $O(N)$ and find the LCA in $O(1)$.",
+          "checkpoint": {
+            "checkpointId": "cp-t01-k-th-value-by-counting-2",
+            "title": "Concept Check: K-th Value by Counting",
+            "question": "Consider the following C function in which size is the number of elements in the array E: The value returned by the function MyX is the \n\nC\n\n```\nint MyX(int *E, unsigned int size)\n{\n int Y = 0;\n int Z;\n int i, j, k;\n for(i = 0; i < size; i++)\n Y = Y + E[i];\n for(i = 0; i < size; i++)\n for(j = i; j < size; j++)\n {\n Z = 0;\n for(k = i; k <= j; k++)\n Z = Z + E[k];\n if (Z > Y)\n Y = Z;\n }\n return Y;\n}\n\n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "maximum possible sum of elements in any sub-array of array E."
+              },
+              {
+                "id": "B",
+                "text": "maximum element in any sub-array of array E."
+              },
+              {
+                "id": "C",
+                "text": "sum of the maximum elements in all possible sub-arrays of array E"
+              },
+              {
+                "id": "D",
+                "text": "the sum of all the elements in the array E."
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Explanation: The function does following Y is used to store maximum sum seen so far and Z is used to store current sum 1) Initialize Y as sum of all elements 2) For every element, calculate sum of all subarrays starting with arr[i]. Store the current sum in Z. If Z is greater than Y, then update Y."
           }
         },
         {
-          "pageId": "binary-search-new-m8-t1-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common K-th Value by Counting failures."
+          "pageId": "t01-k-th-value-by-counting-p3",
+          "title": "Construction of a Cartesian tree¶",
+          "content": "## Construction of a Cartesian tree\n\nWe will build the Cartesian tree by adding the elements one after another. In each step we maintain a valid Cartesian tree of all the processed elements. It is easy to see, that adding an element `s[i]` can only change the nodes in the most right path - starting at the root and repeatedly taking the right child - of the tree. The subtree of the node with the smallest, but greater or equal than `s[i]`, value becomes the left subtree of `s[i]`, and the tree with root `s[i]` will become the new right subtree of the node with the biggest, but smaller than `s[i]` value.\n\nThis can be implemented by using a stack to store the indices of the most right nodes.\n```cpp\nvector<int> parent(n, -1);\nstack<int> s;\nfor (int i = 0; i < n; i++) {\n    int last = -1;\n    while (!s.empty() && A[s.top()] >= A[i]) {\n        last = s.top();\n        s.pop();\n    }\n    if (!s.empty())\n        parent[i] = s.top();\n    if (last >= 0)\n        parent[last] = i;\n    s.push(i);\n}\n```\n\n Contributors:\n\n  - jakobkogler (80.88%)\n  - mhayter (8.82%)\n  - adamant-pwn (8.82%)\n  - whyvineet (1.47%)"
         },
         {
-          "pageId": "binary-search-new-m8-t1-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for K-th Value by Counting."
+          "pageId": "t01-k-th-value-by-counting-notes",
+          "title": "K-th Value by Counting — Worked Notes",
+          "content": "Search the numeric value rather than the index, using count <= mid.\n\nStart from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -189,7 +210,12 @@
         }
       ],
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Advanced Counting & Windows"
+      "_moduleTitle": "Advanced Counting & Windows",
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Lowest Number by Removing k digits Given a non-negative integer s represented as a string and an integer k, remove exactly k digits from the string so that the resulting number is the smallest possible, while maintaining...",
+        "content": "## Lowest Number by Removing k digits\n\nGiven a non-negative integer s represented as a string and an integer k, remove exactly k digits from the string so that the resulting number is the smallest possible, while maintaining the relative order of the remaining digits.\n\nNote : The resulting number must not contain any leading zeros. If the resulting number is an empty string after the removal, return \"0\".\n\nExamples:\n\n> Input: s = \"4325043\", k = 3\n> Output: \"2043\"\n> Explanation: By removing three digits (4, 3, 5) while preserving the order of the remaining digits, we obtain \"2043\", which is the smallest possible number.\n> Input: s = \"765028321\", k = 5\n> Output: \"221\"\n> Explanation: Removing five digits (7, 6, 5, 8, 3) results in \"0221\". Since the number should not contain leading zeros, the final answer is \"221\".\n\nTable of Content\n\n- [Naive Approach] Greedy Removal - O(n * k) Time and O(n) Space\n- [Better Approach] Stack - O(n) Time and O(n) Space\n- [Expected Approach] In-Place Digit Removal - O(n) Time and O(1) Space\n\n### [Naive Approach] Greedy Removal - O(n * k) Time and O(n) Space\n\n> We run two nested loop where\n> - The outer loops runs through the current string\n> - And the inner loop removes the first digit that is greater than its next digit, since removing a larger digit earlier leads to a smaller number. If no such digit exists, remove the last digit.\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nstring removeKdig(string s, int k)\n{\n    while (k--)\n    {\n        int i = 0;\n\n        // Find first digit greater than next\n        while (i < s.size() - 1 && s[i] <= s[i + 1])\n        {\n            i++;\n        }\n\n        // Remove that digit\n        s.erase(i, 1);\n    }\n\n    // Remove leading zeros\n    int i = 0;\n    while (i < s.size() && s[i] == '0')\n        i++;\n\n    s = s.substr(i);\n\n    return s.empty() ? \"0\" : s;\n}\n\nint main()\n{\n    string s = \"765028321\";\n    int k = 5;\n    cout << removeKdig(s, k);\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nimport java.util.*;\n\nclass GFG {\n    public static String removeKdig(String s, int k) {\n\n        while (k-- > 0) {\n            int i = 0;\n\n            // Find first digit greater than next\n            while (i < s.length() - 1 && s.charAt(i) <= s.charAt(i + 1)) {\n                i++;\n            }\n\n            // Remove that digit\n            s = s.substring(0, i) + s.substring(i + 1);\n        }\n\n        // Remove leading zeros\n        int i = 0;\n        while (i < s.length() && s.charAt(i) == '0') i++;\n\n        // Return result directly\n        String result = (i == s.length()) ? \"\" : s.substring(i);\n        return result.isEmpty() ? \"0\" : result;\n    }\n\n    public static void main(String[] args) {\n        String s = \"765028321\";\n        int k = 5;\n        System.out.println(removeKdig(s, k));\n    }\n}\n```\n\n`  Python  `\n```cpp\ndef removeKdig(s: str, k: int) -> str:\n    while k > 0:\n        i = 0\n\n        # Find first digit greater than next\n        while i < len(s) - 1 and s[i] <= s[i + 1]:\n            i += 1\n\n        # Remove that digit\n        s = s[:i] + s[i + 1:]\n        k -= 1\n\n    # Remove leading zeros\n    i = 0\n    while i < len(s) and s[i] == '0':\n        i += 1\n\n    # Return result\n    result = s[i:]\n    return result if result else \"0\"\n\nif __name__ == \"__main__\":\n    s = \"765028321\"\n    k = 5\n    print(removeKdig(s, k))\n```\n\n`  C#  `\n```cpp\nusing System;\n\nclass GFG {\n    static string removeKdig(string s, int k)\n    {\n        while (k-- > 0) {\n            int i = 0;\n\n            // Find first digit greater than next\n            while (i < s.Length - 1 && s[i] <= s[i + 1]) {\n                i++;\n            }\n\n            // Remove that digit\n            s = s.Remove(i, 1);\n        }\n\n        // Remove leading zeros\n        int i2 = 0;\n        while (i2 < s.Length && s[i2] == '0')\n            i2++;\n\n        s = s.Substring(i2);\n\n        return string.IsNullOrEmpty(s) ? \"0\" : s;\n    }\n\n    static void Main()\n    {\n        string s = \"765028321\";\n        int k = 5;\n        Console.WriteLine(removeKdig(s, k));\n    }\n}\n```\n\n`  JavaScript  `\n\n---\n\n---\n\n## Solve RMQ (Range Minimum Query) by finding LCA (Lowest Common Ancestor)\n\nLast update: May 24, 2026 Created: February 3, 2018    Translated   From: e-maxx.ru\n\n## Solve RMQ (Range Minimum Query) by finding LCA (Lowest Common Ancestor)\n\nGiven an array `A[0..N-1]`. For each query of the form `[L, R]` we want to find the minimum in the array `A` starting from position `L` and ending with position `R`. We will assume that the array `A` doesn't change in the process, i.e. this article describes a solution to the static RMQ problem\n\nHere is a description of an asymptotically optimal solution. It stands apart from other solutions for the RMQ problem, since it is very different from them: it reduces the RMQ problem to the LCA problem, and then uses the Farach-Colton and Bender algorithm, which reduces the LCA problem back to a specialized RMQ problem and solves that.\n\n## Algorithm\n\nWe construct a **Cartesian tree** from the array `A`. A Cartesian tree of an array `A` is a binary tree with the min-heap property (the value of parent node has to be smaller or equal than the value of its children) such that the in-order traversal of the tree visits the nodes in the same order as they are in the array `A`."
+      }
     },
     {
       "topicId": "t02-closest-window-search",
@@ -199,55 +225,71 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "binary-search-new-m8-t2-p1",
-          "title": "Why This Topic Matters",
-          "sectionType": "CONCEPT",
-          "content": "Binary-search the best start of a fixed-size window in sorted data.",
-          "teachingGoal": "Explain why Closest Window Search is useful."
-        },
-        {
-          "pageId": "binary-search-new-m8-t2-p2",
-          "title": "Intuition",
-          "sectionType": "INTUITION",
-          "content": "Start from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.",
-          "teachingGoal": "Explain the intuition for Closest Window Search.",
-          "suggestedVisual": "Candidate interval shrinking from two sides."
-        },
-        {
-          "pageId": "binary-search-new-m8-t2-p3",
-          "title": "Worked Example 1",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Window",
-          "teachingGoal": "Trace the first example of Closest Window Search.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={1,2,3,4,5};int k=4,x=3,l=0,r=1;while(l<r){int m=(l+r)/2;if((long)x-a[m]>(long)a[m+k]-x)l=m+1;else r=m;}System.out.println(l);\n  }\n}\n"
+          "pageId": "t02-closest-window-search-p1",
+          "title": "Binary search",
+          "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t02-closest-window-search-1",
+            "title": "Concept Check: Closest Window Search",
+            "question": "The average depth of a binary search tree is:",
+            "options": [
+              {
+                "id": "A",
+                "text": "O(n 0.5 )"
+              },
+              {
+                "id": "B",
+                "text": "O(n)"
+              },
+              {
+                "id": "C",
+                "text": "O(log n)"
+              },
+              {
+                "id": "D",
+                "text": "O(n log n)"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "The average height of a Binary Search tree is log(n)"
           }
         },
         {
-          "pageId": "binary-search-new-m8-t2-p4",
-          "title": "Worked Example 2",
-          "sectionType": "WORKED_EXAMPLE",
-          "content": "Window",
-          "teachingGoal": "Trace a second variation and compare its boundary rule.",
-          "codeCard": {
-            "language": "java",
-            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] a={1,2,3,4,5};int k=4,x=3,l=0,r=1;while(l<r){int m=(l+r)/2;if((long)x-a[m]>(long)a[m+k]-x)l=m+1;else r=m;}System.out.println(l);\n  }\n}\n"
+          "pageId": "t02-closest-window-search-p2",
+          "title": "Binary Search Tree",
+          "content": "## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods      View all                            Python online compiler      JavaScript online compiler      SQL online compiler      Java online compiler      HTML online compiler      C online compiler      C++ online compiler      C# online compiler      PHP online compiler      Swift online compiler      Kotlin online compiler      TypeScript online compiler      Go online compiler      Rust online compiler      Scala online compiler      Dart online compiler      R online compiler      Ruby online compiler\n\n### Related Tutorials\n\nDS & Algorithms\n\nLinked list Data Structure\n\nDS & Algorithms\n\nPrim's Algorithm\n\nDS & Algorithms\n\nHeap Data Structure\n\nDS & Algorithms\n\nDeque Data Structure",
+          "checkpoint": {
+            "checkpointId": "cp-t02-closest-window-search-2",
+            "title": "Concept Check: Closest Window Search",
+            "question": "Is the following statement valid? \n \n\nA Red-Black Tree which is also a perfect Binary Tree can have all black nodes",
+            "options": [
+              {
+                "id": "A",
+                "text": "Yes"
+              },
+              {
+                "id": "B",
+                "text": "No"
+              },
+              {
+                "id": "C",
+                "text": "None of the above"
+              },
+              {
+                "id": "D",
+                "text": "None of the above"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "A perfect BST with all black nodes doesn't violate any of the Red-Black tree properties."
           }
         },
         {
-          "pageId": "binary-search-new-m8-t2-p5",
-          "title": "Debugging Clinic",
-          "sectionType": "DEBUGGING",
-          "content": "Test empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.",
-          "teachingGoal": "Debug common Closest Window Search failures."
-        },
-        {
-          "pageId": "binary-search-new-m8-t2-p6",
-          "title": "Mastery Gate",
-          "sectionType": "MASTERY",
-          "content": "Explain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code.",
-          "teachingGoal": "Pass the mastery gate for Closest Window Search."
+          "pageId": "t02-closest-window-search-notes",
+          "title": "Closest Window Search — Worked Notes",
+          "content": "Binary-search the best start of a fixed-size window in sorted data.\n\nStart from a brute-force mental model, then ask what structure lets us remove half the candidates. State the invariant before writing the loop.\n\nTest empty/small input where allowed, target at an endpoint, target absent, repeated values where relevant, and the largest numeric answer. Never change a pointer without preserving the invariant.\n\nExplain the candidate space, predicate/order, boundary convention, termination, and complexity. Then solve one nearby problem without looking at the worked code."
         }
       ],
       "codeExamples": [
@@ -376,7 +418,385 @@
         }
       ],
       "_sourceFile": "binary-search-new.json",
-      "_moduleTitle": "Advanced Counting & Windows"
+      "_moduleTitle": "Advanced Counting & Windows",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Binary search Last update: September 19, 2026 Created: June 3, 2022 Original Binary search Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most commo...",
+        "content": "## Binary search\n\nLast update: September 19, 2026 Created: June 3, 2022    Original\n\n## Binary search\n\n**Binary search** is a method that allows for quicker search of something by splitting the search interval into two. Its most common application is searching values in sorted arrays, however the splitting idea is crucial in many other typical tasks.\n\n## Search in sorted arrays\n\nThe most typical problem that leads to the binary search is as follows. You're given a sorted array $A_0 \\leq A_1 \\leq \\dots \\leq A_{n-1}$, check if $k$ is present within the sequence. The simplest solution would be to check every element one by one and compare it with $k$ (a so-called linear search). This approach works in $O(n)$, but doesn't utilize the fact that the array is sorted.\n\n![Diagram](/seed-contents/dsa-images/cpa-dsa-370bc7378974.svg)\n\n *Binary search of the value $7$ in an array*.\n *The image by AlwaysAngry is distributed under CC BY-SA 4.0* license.\n\nNow assume that we know two indices $L < R$ such that $A_L \\leq k \\leq A_R$. Because the array is sorted, we can deduce that $k$ either occurs among $A_L, A_{L+1}, \\dots, A_R$ or doesn't occur in the array at all. If we pick an arbitrary index $M$ such that $L < M < R$ and check whether $k$ is less or greater than $A_M$. We have two possible cases:\n\n1. $A_L \\leq k \\leq A_M$. In this case, we reduce the problem from $[L, R]$ to $[L, M]$;\n2. $A_M \\leq k \\leq A_R$. In this case, we reduce the problem from $[L, R]$ to $[M, R]$.\n\nWhen it is impossible to pick $M$, that is, when $R = L + 1$, we directly compare $k$ with $A_L$ and $A_R$. Otherwise we would want to pick $M$ in such manner that it reduces the active segment to a single element as quickly as possible *in the worst case*.\n\nSince in the worst case we will always reduce to larger segment of $[L, M]$ and $[M, R]$. Thus, in the worst case scenario the reduction would be from $R-L$ to $\\max(M-L, R-M)$. To minimize this value, we should pick $M \\approx \\frac{L+R}{2}$, then $$ M-L \\approx \\frac{R-L}{2} \\approx R-M. $$\n\nIn other words, from the worst-case scenario perspective it is optimal to always pick $M$ in the middle of $[L, R]$ and split it in half. Thus, the active segment halves on each step until it becomes of size $1$. So, if the process needs $h$ steps, in the end it reduces the difference between $R$ and $L$ from $R-L$ to $\\frac{R-L}{2^h} \\approx 1$, giving us the equation $2^h \\approx R-L$.\n\nTaking $\\log_2$ on both sides, we get $h \\approx \\log_2(R-L) \\in O(\\log n)$.\n\nLogarithmic number of steps is drastically better than that of linear search. For example, for $n \\approx 2^{20} \\approx 10^6$ you'd need to make approximately a million operations for linear search, but only around $20$ operations with the binary search.\n\n### Lower bound and upper bound\n\nIt is often convenient to find the position of the first element that is greater or equal than $k$ (called the lower bound of $k$ in the array) or the position of the first element that is greater than $k$ (called the upper bound of $k$) rather than the exact position of the element.\n\nTogether, lower and upper bounds produce a possibly empty half-interval of the array elements that are equal to $k$. To check whether $k$ is present in the array it's enough to find its lower bound and check if the corresponding element equates to $k$.\n\n### Implementation\n\nThe explanation above provides a rough description of the algorithm. For the implementation details, we'd need to be more precise.\n\nWe will maintain a pair $L < R$ such that $A_L \\leq k < A_R$. Meaning that the active search interval is $[L, R)$. We use half-interval here instead of a segment $[L, R]$ as it turns out to require less corner case work.\n\nWhen $R = L+1$, we can deduce from definitions above that $R$ is the upper bound of $k$. It is convenient to initialize $R$ with past-the-end index, that is $R=n$ and $L$ with before-the-beginning index, that is $L=-1$. It is fine as long as we never evaluate $A_L$ and $A_R$ in our algorithm directly, formally treating it as $A_L = -\\infty$ and $A_R = +\\infty$.\n\nFinally, to be specific about the value of $M$ we pick, we will stick with $M = \\lfloor \\frac{L+R}{2} \\rfloor$.\n\n---\n\n---\n\n## Binary Search Tree\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m08-advanced-counting-windows",
+    "title": "Module Assessment: Advanced Counting & Windows",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Algorithmic MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-dsa-problem-solving-08-q1",
+          "question": "Consider the following C function in which size is the number of elements in the array E: The value returned by the function MyX is the \n\nC\n\n```\nint MyX(int *E, unsigned int size)\n{\n int Y = 0;\n int Z;\n int i, j, k;\n for(i = 0; i < size; i++)\n Y = Y + E[i];\n for(i = 0; i < size; i++)\n for(j = i; j < size; j++)\n {\n Z = 0;\n for(k = i; k <= j; k++)\n Z = Z + E[k];\n if (Z > Y)\n Y = Z;\n }\n return Y;\n}\n\n```",
+          "options": [
+            "maximum possible sum of elements in any sub-array of array E.",
+            "maximum element in any sub-array of array E.",
+            "sum of the maximum elements in all possible sub-arrays of array E",
+            "the sum of all the elements in the array E."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Explanation: The function does following Y is used to store maximum sum seen so far and Z is used to store current sum 1) Initialize Y as sum of all elements 2) For every element, calculate sum of all subarrays starting with arr[i]. Store the current sum in Z. If Z is greater than Y, then update Y.",
+          "tags": [
+            "top-mcqs-on-algorithms-in-dsa-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-08-q2",
+          "question": "The post-order traversal of a binary search tree is given by 2, 7, 6, 10, 9, 8, 15, 17, 20, 19, 16, 12. \nThen the pre-order traversal of this tree is:",
+          "options": [
+            "2, 6, 7, 8, 9, 10, 12, 15, 16, 17, 19, 20",
+            "7, 6, 2, 10, 9, 8, 15, 16, 17, 20, 19, 12",
+            "7, 2, 6, 8, 9, 10, 20, 17, 19, 15, 16, 12",
+            "12, 8, 6, 2, 7, 9, 10, 16, 15, 19, 17, 20"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Since given tree is binary tree, so inorder traversal will be always sorted order, i.e., 2, 6, 7, 8, 9, 10, 12, 15, 16, 17, 19, 20. \nNow we can draw that binary search tree using given postorder and inorder traversal. Final tree will be: Therefore, preorder traversal will be : 12, 8, 6, 2, 7, 9, 10, 16, 15, 19, 17, 20. \n \nOption (D) is correct.",
+          "tags": [
+            "top-mcqs-on-tree-traversal-with-interview-question-and-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-08-q3",
+          "question": "Consider the expression tree shown. Each leaf represents a numerical value, which can either be 0 or 1. Over all possible choices of the values at the leaves, the maximum possible value of the expression represented by the tree is ___.",
+          "options": [
+            "4",
+            "6",
+            "8",
+            "10"
+          ],
+          "correctAnswer": 1,
+          "explanation": "An Expression Tree is a binary tree in which each internal node corresponds to operator and each leaf node corresponds to operand so for example expression tree for 3 + ((5+9)*2) would be:. Below diagram shows values to pick to get the maximum value in expresison tree",
+          "tags": [
+            "top-mcqs-on-algorithms-in-dsa-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-08-q4",
+          "question": "Which sequence of reversal operations rotates a 1-D array to the right by k positions in-place?",
+          "options": [
+            "Reverse the entire array, reverse the first k elements, then reverse the remaining n-k elements.",
+            "Reverse the first k elements, reverse the remaining n-k elements, then reverse the entire array.",
+            "Swap A[i] and A[i+k] for all valid i.",
+            "Reverse the array once and then shift all elements right by one position."
+          ],
+          "correctAnswer": 0,
+          "explanation": "To rotate right by k, we first flip the whole array to bring the last k elements forward, then fix their order by reversing just those k, and finally fix the rest.",
+          "tags": [
+            "top-mcqs-on-array-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-08-q5",
+          "question": "A complete binary tree with the property that the value at each node is as least as large as the values at its children is known as",
+          "options": [
+            "Binary search tree",
+            "AVL tree",
+            "Completely balanced tree",
+            "Heap"
+          ],
+          "correctAnswer": 3,
+          "explanation": "In a Max. Binary Heap, the key value at each node is as least as large as the values at its children. Similarly in Min Binary Heap, the key at root must be minimum among all keys present in Binary Heap. So, correct option is (D).",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-08-q6",
+          "question": "In a complete k-ary tree, every internal node has exactly k children or no child. The number of leaves in such a tree with n internal nodes is:",
+          "options": [
+            "nk",
+            "(n – 1) k+ 1",
+            "n( k – 1) + 1",
+            "n(k – 1)"
+          ],
+          "correctAnswer": 2,
+          "explanation": "For an k-ary tree where each node has k children or no children, following relation holds L = (k-1)*n + 1 Where L is the number of leaf nodes and n is the number of internal nodes. Let us see following for example o \n / | \\\\ \n o o o \n / | \\\\ / | \\\\ \n o o o o o o \n / | \\\\ \n o o o \n \nk = 3 \nNumber of internal nodes n = 4 \nNumber of leaf nodes = (k-1)*n + 1 \n = (3-1)*4 + 1 \n = 9",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-08-q7",
+          "question": "A recursive function h is defined as follows :\n\n```\nh(m) = k, if m = 0\n = 1, if m = 1\n = 2 h(m – 1) + 4h(m – 2), if m ≥ 2\n\n```\n\nIf the value of h(4) is 88 then the value of k is :",
+          "options": [
+            "0",
+            "1",
+            "2",
+            "-1"
+          ],
+          "correctAnswer": 2,
+          "explanation": "According to given question: h(4) = 88\n 88 = 2 h(3) + 4 h(2)\n = 2 [2 h(2) + 4 h(1)] + 4 h(2)\n = 8 h(2) + 8 h(1)\n = 8 (2 + 4 k) + 8\n = 24 + 32 k\n i.e. k = 2 So, option (C) is correct.",
+          "tags": [
+            "top-mcqs-on-complexity-analysis-of-algorithms-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-08-q8",
+          "question": "Consider the recurrence relation a\n1\n = 8, a\nn\n = 6n\n2\n + 2n + a\nn-1\n. Let a\n99\n = k x 10\n4\n. The value of K is _____\n \nNote : This question was asked as Numerical Answer Type.",
+          "options": [
+            "190",
+            "296",
+            "198",
+            "200"
+          ],
+          "correctAnswer": 2,
+          "explanation": "a 1 = 8 a n = 6n 2 + 2n + a n-1 a n = 6[n 2 + (n-1) 2 ] + 2[n + (n-1)] + a n-2 Continuing the same way till n=2, we get a n = 6[n 2 + (n-1) 2 + (n-2) 2 + ... + (2) 2 ] + 2[n + (n-1) + (n-2) + ... + (2)] + a 1 a n = 6[n 2 + (n-1) 2 + (n-2) 2 + ... + (2) 2 ] + 2[n + (n-1) + (n-2) + ... + (2)] + 8 a n = 6[n 2 + (n-1) 2 + (n-2) 2 + ... + (2) 2 ] + 2[n + (n-1) + (n-2) + ... + (2)] + 6 + 2 a n = 6[n 2 + (n-1) 2 + (n-2) 2 + ... + (2) 2 + 1 ] + 2[n + (n-1) + (n-2) + ... + (2) + 1 ] a n = (n)*(n+1)*(2n+1) + (n)(n+1) = (n)*(n+1)*(2n+2) a n = 2*(n)*(n+1)*(n+1) = 2*(n)*(n+1) 2 Now, put n=99. a 99 = 2*(99)*(100) 2 = 1980000 = K * 10 4 Therefore, K = 198. Thus, C is the correct choice.",
+          "tags": [
+            "top-mcqs-on-complexity-analysis-using-recurrence-relations-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-08-q9",
+          "question": "The Worst case occurs in linear search algorithm when",
+          "options": [
+            "Item is somewhere in the middle of the array",
+            "Item is not in the array at all",
+            "Item is the last element in the array",
+            "Item is the last element in the array or is not there at all."
+          ],
+          "correctAnswer": 3,
+          "explanation": "The Worst case occurs in a linear search algorithm when, the key might be present at the last index i.e., opposite to the end from which the search has started in the list. So the worst-case complexity is O(N) where N is the size of the list. or, is not there at all.",
+          "tags": [
+            "top-mcqs-on-data-structures-and-algorithms"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-08-q10",
+          "question": "Which of the following data structure is useful in traversing a given graph by breadth first search?",
+          "options": [
+            "Stack",
+            "List",
+            "Queue",
+            "None of the above."
+          ],
+          "correctAnswer": 2,
+          "explanation": "BFS performs level-order traversal which can be fairly done using a queue. A queue uses FIFO ordering and the nodes that we enqueue first are explored first maintaining the order of traversal.",
+          "tags": [
+            "top-mcqs-on-graph-data-strcuture-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-08-q11",
+          "question": "Which of the following hash functions is most likely to cause clustering in a hash table? Here k is the input key value and m is hash table size. You may assume that all four hash functions generate valid indexes in the hash table.",
+          "options": [
+            "h(k) = k % m",
+            "h(k) = floor(m * (k mod 1))",
+            "h(k) = k",
+            "h(k) = ((k / m) + k * m) + k % m"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The modulo operation in option a) results in clustering since the hash values of keys that are close to each other will also be close, leading to collisions. Options B, C, and D use more complex hash functions, which spread out the keys more uniformly across the table..",
+          "tags": [
+            "top-mcqs-on-hash-data-strcuture-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-08-q12",
+          "question": "What will be the cipher text produced by the following cipher function for the plain text ISRO with key k =7. [Consider 'A' = 0, 'B' = 1, .......'Z' = 25]. Ck(M) = (kM + 13) mod 26",
+          "options": [
+            "RJCH",
+            "QIBG",
+            "GQPM",
+            "XPIN"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Ck(M) = (kM + 13) mod 26 Here, 'A' = 0, 'B' = 1, .......'Z' = 25 I = Ck(I) = (7*8 + 13) mod 26 = 17 = R S = Ck(S) = (7*18 + 13) mod 26 = 9 = J R = Ck(R) = (7*17 + 13) mod 26 = 2 = C O = Ck(O) = (7*14 + 13) mod 26 = 7 = H So, option (A) is correct.",
+          "tags": [
+            "top-mcqs-on-hash-data-strcuture-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-08-q13",
+          "question": "Insert the characters of the string \nK R P C S N Y T J M\n into a hash table of size 10. Use the hash function\n\n```\nh(x) = ( ord(x) – ord(\"A\") + 1 ) mod10\n\n```\n\nIf linear probing is used to resolve collisions, then the following insertion causes collision",
+          "options": [
+            "Y",
+            "C",
+            "M",
+            "P"
+          ],
+          "correctAnswer": 2,
+          "explanation": "(a) The hash table with size 10 will have index from 0 to 9. hash function = h(x) = ((ord(x) - ord(A) + 1)) mod 10 So for string K R P C S N Y T J M: K will be inserted at index : (11-1+1) mod 10 = 1 R at index: (18-1+1) mod 10 = 8 P at index: (16-1+1) mod 10 = 6 C at index: (3-1+1) mod 10 = 3 S at index: (19-1+1) mod 10 = 9 N at index: (14-1+1) mod 10 = 4 Y at index (25-1+1) mod 10 = 5 T at index (20-1+1) mod 10 = 0 J at index (10-1+1) mod 10 = 0 // first collision occurs. M at index (13-1+1) mod 10 = 3 //second collision occurs. Only J and M are causing the collision. (b) Final Hash table will be: 0 T\n1 K\n2 J\n3 C\n4 N\n5 Y\n6 P\n7 M\n8 R\n9 S",
+          "tags": [
+            "top-mcqs-on-hash-data-strcuture-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-08-q14",
+          "question": "How many different insertion sequences of the key values using the hash function \nh(k) = k mod 10\n and linear probing will result in the hash table shown below?",
+          "options": [
+            "10",
+            "20",
+            "30",
+            "40"
+          ],
+          "correctAnswer": 2,
+          "explanation": "In a valid insertion sequence, the elements 42, 23 and 34 must appear before 52 and 33, and 46 must appear before 33. Total number of different sequences = 3! x 5 = 30 In the above expression, 3! is for elements 42, 23 and 34 as they can appear in any order, and 5 is for element 46 as it can appear at 5 different places.",
+          "tags": [
+            "top-mcqs-on-hash-data-strcuture-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-08-q15",
+          "question": "Consider a max heap, represented by the array: 40, 30, 20, 10, 15, 16, 17, 8, 4. Now consider that a value 35 is inserted into this heap. After insertion, the new heap is",
+          "options": [
+            "40, 30, 20, 10, 15, 16, 17, 8, 4, 35",
+            "40, 35, 20, 10, 30, 16, 17, 8, 4, 15",
+            "40, 30, 20, 10, 35, 16, 17, 8, 4, 15",
+            "40, 35, 20, 10, 15, 16, 17, 8, 4, 30"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The array 40, 30, 20, 10, 15, 16, 17, 8, 4 represents following heap 40 / \\\\ 30 20 / \\\\ / \\\\ 10 15 16 17 / \\\\ 8 4 After insertion of 35, we get 40 / \\\\ 30 20 / \\\\ / \\\\ 10 15 16 17 / \\\\ / 8 4 35 After swapping 35 with 15 and swapping 35 again with 30, we get 40 / \\\\ 35 20 / \\\\ / \\\\ 10 30 16 17 / \\\\ / 8 4 15",
+          "tags": [
+            "top-mcqs-on-heap-data-strcuture-with-answers"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Coding Challenges",
+      "totalProblems": 2,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "LC378-ADAPT",
+          "questionId": "LC378-ADAPT",
+          "title": "Kth Smallest Element in a Sorted Matrix",
+          "difficulty": "Medium",
+          "description": "Find the kth smallest value in a matrix whose rows and columns are sorted.",
+          "problemStatement": "Find the kth smallest value in a matrix whose rows and columns are sorted.",
+          "constraints": [
+            "Follow the stated input size and complexity target."
+          ],
+          "inputFormat": "N, k, sorted matrix.",
+          "outputFormat": "Kth smallest value.",
+          "sampleTestCases": [
+            {
+              "input": "3 8\n1 5 9\n10 11 13\n12 13 15",
+              "output": "13",
+              "explanation": "13 is the 8th value in sorted order."
+            }
+          ],
+          "hiddenTestCases": [
+            {
+              "input": "1 1\n-5",
+              "output": "-5",
+              "explanation": "Only one value exists."
+            }
+          ],
+          "boilerPlates": {
+            "Java": "import java.util.*;\npublic class Main { public static void main(String[] args) { } }"
+          },
+          "referenceSolution": {
+            "language": "Java",
+            "version": "17",
+            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Scanner s=new Scanner(System.in);int n=s.nextInt(),k=s.nextInt();int[][] a=new int[n][n];for(int i=0;i<n;i++)for(int j=0;j<n;j++)a[i][j]=s.nextInt();int l=a[0][0],r=a[n-1][n-1];while(l<r){int m=l+(r-l)/2,count=0;for(int i=0;i<n;i++){int j=n-1;while(j>=0&&a[i][j]>m)j--;count+=j+1;}if(count>=k)r=m;else l=m+1;}System.out.println(l);\n  }\n}\n"
+          },
+          "editorial": "Search value space and count how many matrix values are <=mid.",
+          "learningSequence": [
+            "Understand",
+            "Identify search space",
+            "Write invariant",
+            "Dry run",
+            "Implement",
+            "Test boundaries",
+            "Explain complexity"
+          ],
+          "hints": [
+            "What remains possible?",
+            "Why is the predicate ordered or monotonic?",
+            "Which bound should move?"
+          ],
+          "tags": [
+            "kth-value",
+            "matrix"
+          ],
+          "source": {
+            "platform": "LeetCode",
+            "problemNumber": 378,
+            "problemTitle": "Kth Smallest Element in a Sorted Matrix",
+            "url": "https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/",
+            "pattern": "kth-value",
+            "integration": "Paraphrased practice adaptation; solve the SEED version first, then compare the approach with the original LeetCode problem.",
+            "adaptationId": "LC378-ADAPT"
+          }
+        },
+        {
+          "problemId": "LC658-ADAPT",
+          "questionId": "LC658-ADAPT",
+          "title": "Find K Closest Elements",
+          "difficulty": "Medium",
+          "description": "Return a size-k contiguous window of the sorted array containing the closest values to x.",
+          "problemStatement": "Return a size-k contiguous window of the sorted array containing the closest values to x.",
+          "constraints": [
+            "Follow the stated input size and complexity target."
+          ],
+          "inputFormat": "N, k, x, sorted array.",
+          "outputFormat": "The selected window.",
+          "sampleTestCases": [
+            {
+              "input": "5 4 3\n1 2 3 4 5",
+              "output": "1 2 3 4",
+              "explanation": "The leftmost optimal window starts at 0."
+            }
+          ],
+          "hiddenTestCases": [
+            {
+              "input": "6 4 -1\n1 1 2 3 4 5",
+              "output": "1 1 2 3",
+              "explanation": "The closest size-4 window starts at 0."
+            }
+          ],
+          "boilerPlates": {
+            "Java": "import java.util.*;\npublic class Main { public static void main(String[] args) { } }"
+          },
+          "referenceSolution": {
+            "language": "Java",
+            "version": "17",
+            "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Scanner s=new Scanner(System.in);int n=s.nextInt(),k=s.nextInt(),x=s.nextInt();int[] a=new int[n];for(int i=0;i<n;i++)a[i]=s.nextInt();int l=0,r=n-k;while(l<r){int m=(l+r)/2;long left=(long)x-a[m],right=(long)a[m+k]-x;if(left>right)l=m+1;else r=m;}for(int i=l;i<l+k;i++){if(i>l)System.out.print(\" \");System.out.print(a[i]);}System.out.println();\n  }\n}\n"
+          },
+          "editorial": "Binary-search the window start by comparing the two values that would enter/leave the window.",
+          "learningSequence": [
+            "Understand",
+            "Identify search space",
+            "Write invariant",
+            "Dry run",
+            "Implement",
+            "Test boundaries",
+            "Explain complexity"
+          ],
+          "hints": [
+            "What remains possible?",
+            "Why is the predicate ordered or monotonic?",
+            "Which bound should move?"
+          ],
+          "tags": [
+            "window-search",
+            "boundary"
+          ],
+          "source": {
+            "platform": "LeetCode",
+            "problemNumber": 658,
+            "problemTitle": "Find K Closest Elements",
+            "url": "https://leetcode.com/problems/find-k-closest-elements/",
+            "pattern": "window-search",
+            "integration": "Paraphrased practice adaptation; solve the SEED version first, then compare the approach with the original LeetCode problem.",
+            "adaptationId": "LC658-ADAPT"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -13,16 +13,22 @@
       "order": 1,
       "seriesId": "intermediate",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 5. Capstone Project & Production Deployment.",
-        "content": "### Understanding 5. Capstone Project & Production Deployment\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **5. Capstone Project & Production Deployment**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "16 mins",
+        "summary": "Architecture Case Study: Twitter Design the Twitter timeline and search Note: This document links directly to relevant areas found in the [system design topics](https://github.com/donnemartin/system-design-primer#index-o...",
+        "content": "## Architecture Case Study: Twitter\n\n# Design the Twitter timeline and search\n\n*Note: This document links directly to relevant areas found in the [system design topics](https://github.com/donnemartin/system-design-primer#index-of-system-design-topics) to avoid duplication.  Refer to the linked content for general talking points, tradeoffs, and alternatives.*\n\n**Design the Facebook feed** and **Design Facebook search** are similar questions.\n\n## Step 1: Outline use cases and constraints\n\n> Gather requirements and scope the problem.\n> Ask questions to clarify use cases and constraints.\n> Discuss assumptions.\n\nWithout an interviewer to address clarifying questions, we'll define some use cases and constraints.\n\n### Use cases\n\n#### We'll scope the problem to handle only the following use cases\n\n* **User** posts a tweet\n    * **Service** pushes tweets to followers, sending push notifications and emails\n* **User** views the user timeline (activity from the user)\n* **User** views the home timeline (activity from people the user is following)\n* **User** searches keywords\n* **Service** has high availability\n\n#### Out of scope\n\n* **Service** pushes tweets to the Twitter Firehose and other streams\n* **Service** strips out tweets based on users' visibility settings\n    * Hide @reply if the user is not also following the person being replied to\n    * Respect 'hide retweets' setting\n* Analytics\n\n---\n\n### Constraints and assumptions\n\n#### State assumptions\n\nGeneral\n\n* Traffic is not evenly distributed\n* Posting a tweet should be fast\n    * Fanning out a tweet to all of your followers should be fast, unless you have millions of followers\n* 100 million active users\n* 500 million tweets per day or 15 billion tweets per month\n    * Each tweet averages a fanout of 10 deliveries\n    * 5 billion total tweets delivered on fanout per day\n    * 150 billion tweets delivered on fanout per month\n* 250 billion read requests per month\n* 10 billion searches per month\n\nTimeline\n\n* Viewing the timeline should be fast\n* Twitter is more read heavy than write heavy\n    * Optimize for fast reads of tweets\n* Ingesting tweets is write heavy\n\nSearch\n\n* Searching should be fast\n* Search is read-heavy\n\n#### Calculate usage\n\n**Clarify with your interviewer if you should run back-of-the-envelope usage calculations.**\n\n* Size per tweet:\n    * `tweet_id` - 8 bytes\n    * `user_id` - 32 bytes\n    * `text` - 140 bytes\n    * `media` - 10 KB average\n    * Total: ~10 KB\n* 150 TB of new tweet content per month\n    * 10 KB per tweet * 500 million tweets per day * 30 days per month\n    * 5.4 PB of new tweet content in 3 years\n* 100 thousand read requests per second\n    * 250 billion read requests per month * (400 requests per second / 1 billion requests per month)\n* 6,000 tweets per second\n    * 15 billion tweets per month * (400 requests per second / 1 billion requests per month)\n* 60 thousand tweets delivered on fanout per second\n    * 150 billion tweets delivered on fanout per month * (400 requests per second / 1 billion requests per month)\n* 4,000 search requests per second\n    * 10 billion searches per month * (400 requests per second / 1 billion requests per month)\n\nHandy conversion guide:\n\n* 2.5 million seconds per month\n* 1 request per second = 2.5 million requests per month\n* 40 requests per second = 100 million requests per month\n* 400 requests per second = 1 billion requests per month\n\n---\n\n## Step 2: Create a high level design\n\n> Outline a high level design with all important components.\n\n![Imgur](/seed-contents/projects-images/sdp-prj-e4b5520fc01b.png)\n\n## Step 3: Design core components\n\n> Dive into details for each core component.\n\n### Use case: User posts a tweet\n\n---\n\n## Availability in System Design\n\nAvailability in system design refers to the ability of a system to remain operational and accessible to users when required. It focuses on minimizing downtime during failures, maintenance, or unexpected disruptions.\n\n- Availability is measured as the percentage of time a service remains operational.\n- High availability can be achieved through redundancy, replication, and automatic failover.\n\n> Example: A cloud application runs across multiple servers. If one server fails, traffic is redirected to healthy servers to maintain service availability.\n\n![system_design_a](/seed-contents/projects-images/gfg-adva-2e34086ccbcf.webp)\n\n### How Availability Is Measured\n\nAvailability is calculated using the total uptime and downtime of a system.\n\n> \\text{Availability}(\\%)=\\frac{\\text{Uptime}}{\\text{Uptime}+\\text{Downtime}}\\times 100\n\n- Uptime: Duration for which the service remains operational.\n- Downtime: Duration for which the service remains unavailable.\n\nExample: For a system with 99.9% annual availability:\n\n- Total time = 365 × 24 = 8,760 hours\n- Permitted downtime = 0.1% × 8,760 = 8.76 hours\n\n### Levels of Availability\n\nHigher availability targets reduce the acceptable downtime of a system.\n\n| Availability | Approximate Annual Downtime |\n| --- | --- |\n| 99% | 3.65 days |\n| 99.9% | 8.76 hours |\n| 99.99% | 52.56 minutes |\n| 99.999% | 5.26 minutes |\n\n---\n\n### Factors Affecting Availability\n\nSeveral factors influence how consistently a system remains accessible.\n\n- Component and Network Failures: Hardware, software, or connectivity failures can interrupt services.\n- Single Points of Failure: Critical components without backups can cause complete outages.\n- Traffic Spikes: Excessive requests can overload system resources.\n- Dependency Failures: Failures in external services can disrupt application functionality.\n- Maintenance and Deployments: Improperly managed updates can cause downtime.\n- Recovery Time: Slow failure detection and recovery prolong outages.\n\n### Ways to Achieve High Availability"
       },
       "examples": [
         {
-          "exampleId": "ex-advanced-projects-05-1",
-          "title": "Canonical 5. Capstone Project & Production Deployment Implementation",
-          "explanation": "Step-by-step walk-through of the standard pattern.",
-          "code": "// 5. Capstone Project & Production Deployment Pattern Template\nfunction solvePattern() {\n  // 1. Initialize pointers & state\n  // 2. Traverse structure invariant\n  // 3. Return verified result\n  return true;\n}"
+          "exampleId": "ex-top-advanced-projects-05-01-1",
+          "title": "Architecture Case Study: Twitter (Example 1)",
+          "explanation": "Applied advanced-projects implementation for 5. Capstone Project & Production Deployment.",
+          "code": "tweet n+2                   tweet n+1                   tweet n\n| 8 bytes   8 bytes  1 byte | 8 bytes   8 bytes  1 byte | 8 bytes   8 bytes  1 byte |\n| tweet_id  user_id  meta   | tweet_id  user_id  meta   | tweet_id  user_id  meta   |"
+        },
+        {
+          "exampleId": "ex-top-advanced-projects-05-01-2",
+          "title": "Architecture Case Study: Twitter (Example 2)",
+          "explanation": "Applied advanced-projects implementation for 5. Capstone Project & Production Deployment.",
+          "code": "$ curl -X POST --data '{ \"user_id\": \"123\", \"auth_token\": \"ABC123\", \\\n    \"status\": \"hello world!\", \"media_ids\": \"ABC987\" }' \\\n    https://twitter.com/api/v1/tweet"
         }
       ],
       "practiceProblems": [
@@ -67,7 +73,97 @@
       "skillTracking": {
         "key": "ADVANCED-PROJECTS.5-CAPSTONE-PROJECT-PRODUCTION-DEPLOYMENT",
         "competency": "intermediate"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-advanced-projects-05-01-p1",
+          "title": "Architecture Case Study: Twitter",
+          "content": "## Architecture Case Study: Twitter\n\n# Design the Twitter timeline and search\n\n*Note: This document links directly to relevant areas found in the [system design topics](https://github.com/donnemartin/system-design-primer#index-of-system-design-topics) to avoid duplication.  Refer to the linked content for general talking points, tradeoffs, and alternatives.*\n\n**Design the Facebook feed** and **Design Facebook search** are similar questions.\n\n## Step 1: Outline use cases and constraints\n\n> Gather requirements and scope the problem.\n> Ask questions to clarify use cases and constraints.\n> Discuss assumptions.\n\nWithout an interviewer to address clarifying questions, we'll define some use cases and constraints.\n\n### Use cases\n\n#### We'll scope the problem to handle only the following use cases\n\n* **User** posts a tweet\n    * **Service** pushes tweets to followers, sending push notifications and emails\n* **User** views the user timeline (activity from the user)\n* **User** views the home timeline (activity from people the user is following)\n* **User** searches keywords\n* **Service** has high availability\n\n#### Out of scope\n\n* **Service** pushes tweets to the Twitter Firehose and other streams\n* **Service** strips out tweets based on users' visibility settings\n    * Hide @reply if the user is not also following the person being replied to\n    * Respect 'hide retweets' setting\n* Analytics",
+          "checkpoint": {
+            "checkpointId": "cp-top-advanced-projects-05-01-1",
+            "title": "Concept Check: 5. Capstone Project & Production Deployment",
+            "question": "What component hides the distinctions or boundaries between various microservices from end-client applications?",
+            "options": [
+              {
+                "id": "A",
+                "text": "`API gateway`"
+              },
+              {
+                "id": "B",
+                "text": "`API logging `"
+              },
+              {
+                "id": "C",
+                "text": "`a layered system `"
+              },
+              {
+                "id": "D",
+                "text": "`API proxy`"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Correct answer: `API gateway`"
+          }
+        },
+        {
+          "pageId": "top-advanced-projects-05-01-p2",
+          "title": "Constraints and assumptions",
+          "content": "### Constraints and assumptions\n\n#### State assumptions\n\nGeneral\n\n* Traffic is not evenly distributed\n* Posting a tweet should be fast\n    * Fanning out a tweet to all of your followers should be fast, unless you have millions of followers\n* 100 million active users\n* 500 million tweets per day or 15 billion tweets per month\n    * Each tweet averages a fanout of 10 deliveries\n    * 5 billion total tweets delivered on fanout per day\n    * 150 billion tweets delivered on fanout per month\n* 250 billion read requests per month\n* 10 billion searches per month\n\nTimeline\n\n* Viewing the timeline should be fast\n* Twitter is more read heavy than write heavy\n    * Optimize for fast reads of tweets\n* Ingesting tweets is write heavy\n\nSearch\n\n* Searching should be fast\n* Search is read-heavy\n\n#### Calculate usage\n\n**Clarify with your interviewer if you should run back-of-the-envelope usage calculations.**\n\n* Size per tweet:\n    * `tweet_id` - 8 bytes\n    * `user_id` - 32 bytes\n    * `text` - 140 bytes\n    * `media` - 10 KB average\n    * Total: ~10 KB\n* 150 TB of new tweet content per month\n    * 10 KB per tweet * 500 million tweets per day * 30 days per month\n    * 5.4 PB of new tweet content in 3 years\n* 100 thousand read requests per second\n    * 250 billion read requests per month * (400 requests per second / 1 billion requests per month)\n* 6,000 tweets per second\n    * 15 billion tweets per month * (400 requests per second / 1 billion requests per month)\n* 60 thousand tweets delivered on fanout per second\n    * 150 billion tweets delivered on fanout per month * (400 requests per second / 1 billion requests per month)\n* 4,000 search requests per second\n    * 10 billion searches per month * (400 requests per second / 1 billion requests per month)\n\nHandy conversion guide:\n\n* 2.5 million seconds per month\n* 1 request per second = 2.5 million requests per month\n* 40 requests per second = 100 million requests per month\n* 400 requests per second = 1 billion requests per month",
+          "checkpoint": {
+            "checkpointId": "cp-top-advanced-projects-05-01-2",
+            "title": "Concept Check: 5. Capstone Project & Production Deployment",
+            "question": "You are developing a RESTful API for a new project on GitHub. Security is a top priority, and you want to ensure that only authorized users can access specific endpoints. Which of the following mechanisms should you use to achieve this goal?",
+            "options": [
+              {
+                "id": "A",
+                "text": "API rate limiting"
+              },
+              {
+                "id": "B",
+                "text": "OAuth 2.0"
+              },
+              {
+                "id": "C",
+                "text": "Basic Authentication"
+              },
+              {
+                "id": "D",
+                "text": "HTTP Basic Auth"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: OAuth 2.0"
+          }
+        },
+        {
+          "pageId": "top-advanced-projects-05-01-p3",
+          "title": "Step 2: Create a high level design",
+          "content": "## Step 2: Create a high level design\n\n> Outline a high level design with all important components.\n\n![Imgur](/seed-contents/projects-images/sdp-prj-e4b5520fc01b.png)\n\n## Step 3: Design core components\n\n> Dive into details for each core component.\n\n### Use case: User posts a tweet\n\n---\n\n## Availability in System Design\n\nAvailability in system design refers to the ability of a system to remain operational and accessible to users when required. It focuses on minimizing downtime during failures, maintenance, or unexpected disruptions.\n\n- Availability is measured as the percentage of time a service remains operational.\n- High availability can be achieved through redundancy, replication, and automatic failover.\n\n> Example: A cloud application runs across multiple servers. If one server fails, traffic is redirected to healthy servers to maintain service availability.\n\n![system_design_a](/seed-contents/projects-images/gfg-adva-2e34086ccbcf.webp)\n\n### How Availability Is Measured\n\nAvailability is calculated using the total uptime and downtime of a system.\n\n> \\text{Availability}(\\%)=\\frac{\\text{Uptime}}{\\text{Uptime}+\\text{Downtime}}\\times 100\n\n- Uptime: Duration for which the service remains operational.\n- Downtime: Duration for which the service remains unavailable.\n\nExample: For a system with 99.9% annual availability:\n\n- Total time = 365 × 24 = 8,760 hours\n- Permitted downtime = 0.1% × 8,760 = 8.76 hours\n\n### Levels of Availability\n\nHigher availability targets reduce the acceptable downtime of a system.\n\n| Availability | Approximate Annual Downtime |\n| --- | --- |\n| 99% | 3.65 days |\n| 99.9% | 8.76 hours |\n| 99.99% | 52.56 minutes |\n| 99.999% | 5.26 minutes |"
+        },
+        {
+          "pageId": "top-advanced-projects-05-01-p4",
+          "title": "Factors Affecting Availability",
+          "content": "### Factors Affecting Availability\n\nSeveral factors influence how consistently a system remains accessible.\n\n- Component and Network Failures: Hardware, software, or connectivity failures can interrupt services.\n- Single Points of Failure: Critical components without backups can cause complete outages.\n- Traffic Spikes: Excessive requests can overload system resources.\n- Dependency Failures: Failures in external services can disrupt application functionality.\n- Maintenance and Deployments: Improperly managed updates can cause downtime.\n- Recovery Time: Slow failure detection and recovery prolong outages.\n\n### Ways to Achieve High Availability\n\nHigh availability techniques help systems continue operating despite component failures.\n\n![azazz](/seed-contents/projects-images/gfg-adva-9c01dfc80f08.webp)\n\n- Maintain redundant instances of critical components to prevent service interruptions.\n- Distribute incoming requests across healthy servers using load balancing.\n- Automatically switch to backup components when failures occur.\n- Replicate critical data across multiple nodes.\n- Perform regular health checks to identify unhealthy service instances.\n- Monitor system performance and notify administrators of operational issues.\n- Allocate sufficient resources to handle peak workloads.\n- Implement disaster recovery strategies to restore services after major failures.\n\n### Challenges in Maintaining High Availability\n\n- Redundant infrastructure increases operational expenses.\n- Managing replication, failover, and recovery increases system complexity.\n- Maintaining data consistency across replicas can be challenging.\n- External service failures can affect overall system availability.\n- Regular failure testing is required to validate recovery mechanisms."
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-advanced-projects-05-01-1",
+          "language": "python",
+          "label": "Python",
+          "title": "Architecture Case Study: Twitter (Example 1)",
+          "code": "tweet n+2                   tweet n+1                   tweet n\n| 8 bytes   8 bytes  1 byte | 8 bytes   8 bytes  1 byte | 8 bytes   8 bytes  1 byte |\n| tweet_id  user_id  meta   | tweet_id  user_id  meta   | tweet_id  user_id  meta   |"
+        },
+        {
+          "exampleId": "ex-top-advanced-projects-05-01-2",
+          "language": "python",
+          "label": "Python",
+          "title": "Architecture Case Study: Twitter (Example 2)",
+          "code": "$ curl -X POST --data '{ \"user_id\": \"123\", \"auth_token\": \"ABC123\", \\\n    \"status\": \"hello world!\", \"media_ids\": \"ABC987\" }' \\\n    https://twitter.com/api/v1/tweet"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +171,314 @@
     "title": "5. Capstone Project & Production Deployment Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: System Architecture & Stack Design MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-advan-05-q1",
+          "question": "What component hides the distinctions or boundaries between various microservices from end-client applications?",
+          "options": [
+            "`API gateway`",
+            "`API logging `",
+            "`a layered system `",
+            "`API proxy`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `API gateway`",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-05-q2",
+          "question": "You are developing a RESTful API for a new project on GitHub. Security is a top priority, and you want to ensure that only authorized users can access specific endpoints. Which of the following mechanisms should you use to achieve this goal?",
+          "options": [
+            "API rate limiting",
+            "OAuth 2.0",
+            "Basic Authentication",
+            "HTTP Basic Auth"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: OAuth 2.0",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-05-q3",
+          "question": "Which content is best to include in your documentation?",
+          "options": [
+            "`your tech stack`",
+            "`reasoning for your naming schema`",
+            "`your mission statement`",
+            "`sample code`"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: `sample code`",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-05-q4",
+          "question": "What metric tracks overall availability for your API?",
+          "options": [
+            "`Response Time`",
+            "`Time to First Hello World`",
+            "`TTL`",
+            "`Uptime`"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: `Uptime`",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-05-q5",
+          "question": "When building SDKs, which languages should you support?",
+          "options": [
+            "Java, Javascript, and .NET",
+            "and you can support",
+            "PHP, Python, and Go",
+            "the languages that your target users use"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: the languages that your target users use",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-05-q6",
+          "question": "What is OAuth?",
+          "options": [
+            "an authorization framework for granted delegated access",
+            "an approach to single sign-on for APIs",
+            "a method for API authentication",
+            "HTTP Basic Authentication 2.0"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: an authorization framework for granted delegated access",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-05-q7",
+          "question": "What should your API documentation describe?",
+          "options": [
+            "JSON",
+            "HTTP",
+            "common use cases",
+            "your tech stack"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: common use cases",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-05-q8",
+          "question": "What is the purpose of an OAuth refresh token?",
+          "options": [
+            "to share user profile information",
+            "to update an API configuration",
+            "to keep a web session active",
+            "to retrieve an access token"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: to retrieve an access token",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-05-q9",
+          "question": "What is Time to First Hello World?",
+          "options": [
+            "how long it takes for a developer to do something with your API",
+            "how long it takes to start a new programming language",
+            "how long it takes to install your SDK",
+            "how long it takes to read your documentation"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: how long it takes for a developer to do something with your API",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-05-q10",
+          "question": "Which response header tells the client and intermediaries that the response is not to be cached anywhere?",
+          "options": [
+            "Cache-State: none",
+            "Expires:-1",
+            "Cache-Control: no-cache",
+            "Cache-Control: no-store"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: Cache-Control: no-store",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-05-q11",
+          "question": "The textbook approach to api versioning is to use **\\_**.",
+          "options": [
+            "`common knowledge`",
+            "`URLs`",
+            "`no versioning`",
+            "`the Accept header`"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: `the Accept header`",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-05-q12",
+          "question": "Which is the most secure method to transmit an API key?",
+          "options": [
+            "`URL parameter`",
+            "`Authorization header`",
+            "`Base64 encoding`",
+            "`Basic Auth`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `Authorization header`",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-05-q13",
+          "question": "Within Oauth, what component validates the user's identity?",
+          "options": [
+            "`client`",
+            "`not specified`",
+            "`authorization server`",
+            "`resource server`"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: `authorization server`",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-05-q14",
+          "question": "API traffic that is entirely internal to your organization is normally called \\_?",
+          "options": [
+            "`inbound traffic`",
+            "`north-south traffic `",
+            "`internal traffic `",
+            "`east-west traffic`"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: `internal traffic `",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-05-q15",
+          "question": "What is the best approach for requesting JSON instead of XML from an API?",
+          "options": [
+            "`Add .json to the URL.`",
+            "`APIs do not use XML.`",
+            "`Use the Content-Type header.`",
+            "`Use the Accept header.`"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: `Use the Accept header.`",
+          "tags": [
+            "advanced-projects"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Project Implementation & Architecture Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "prj-advan-m05-c1",
+          "questionId": "prj-advan-m05-c1",
+          "title": "Advanced Projects: 5. Capstone Project & Production Dep Core Service",
+          "difficulty": "Easy",
+          "description": "Build the primary working module for **twitter social graph fanout microservices** (`5. Capstone Project & Production Deployment`), structuring clean interfaces, input validation, and error responses.",
+          "problemStatement": "Build the primary working module for **twitter social graph fanout microservices** (`5. Capstone Project & Production Deployment`), structuring clean interfaces, input validation, and error responses.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "import time\n\nclass TokenBucket:\n    def __init__(self, capacity: int, refill_per_sec: float):\n        self.capacity = capacity\n        self.tokens = float(capacity)\n        self.rate = refill_per_sec\n        self.last = time.monotonic()\n\n    def allow(self) -> bool:\n        now = time.monotonic()\n        self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)\n        self.last = now\n        if self.tokens >= 1.0:\n            self.tokens -= 1.0\n            return True\n        return False",
+          "sampleTestCases": [
+            {
+              "input": "action=create",
+              "output": "status=ok",
+              "explanation": "Verified Token Bucket Rate Limiter Service behavior for Advanced Projects."
+            }
+          ]
+        },
+        {
+          "problemId": "prj-advan-m05-c2",
+          "questionId": "prj-advan-m05-c2",
+          "title": "Advanced Projects: State, Persistence & Edge Cases",
+          "difficulty": "Medium",
+          "description": "Implement persistent state updates, validation rules, or failure recovery for `twitter social graph fanout microservices` under malformed inputs and retries.",
+          "problemStatement": "Implement persistent state updates, validation rules, or failure recovery for `twitter social graph fanout microservices` under malformed inputs and retries.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "import time\n\nclass TokenBucket:\n    def __init__(self, capacity: int, refill_per_sec: float):\n        self.capacity = capacity\n        self.tokens = float(capacity)\n        self.rate = refill_per_sec\n        self.last = time.monotonic()\n\n    def allow(self) -> bool:\n        now = time.monotonic()\n        self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)\n        self.last = now\n        if self.tokens >= 1.0:\n            self.tokens -= 1.0\n            return True\n        return False",
+          "sampleTestCases": [
+            {
+              "input": "retry=2",
+              "output": "idempotent=true",
+              "explanation": "Verified Token Bucket Rate Limiter Service behavior for Advanced Projects."
+            }
+          ]
+        },
+        {
+          "problemId": "prj-advan-m05-c3",
+          "questionId": "prj-advan-m05-c3",
+          "title": "Advanced Projects: End-to-End Integration & Scale",
+          "difficulty": "Medium",
+          "description": "Add performance tuning, caching/rate-limiting, or deployment readiness checks to **5. Capstone Project & Production Deployment** meeting production SLA expectations.",
+          "problemStatement": "Add performance tuning, caching/rate-limiting, or deployment readiness checks to **5. Capstone Project & Production Deployment** meeting production SLA expectations.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "import time\n\nclass TokenBucket:\n    def __init__(self, capacity: int, refill_per_sec: float):\n        self.capacity = capacity\n        self.tokens = float(capacity)\n        self.rate = refill_per_sec\n        self.last = time.monotonic()\n\n    def allow(self) -> bool:\n        now = time.monotonic()\n        self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)\n        self.last = now\n        if self.tokens >= 1.0:\n            self.tokens -= 1.0\n            return True\n        return False",
+          "sampleTestCases": [
+            {
+              "input": "load=burst",
+              "output": "p95_ms<120",
+              "explanation": "Verified Token Bucket Rate Limiter Service behavior for Advanced Projects."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

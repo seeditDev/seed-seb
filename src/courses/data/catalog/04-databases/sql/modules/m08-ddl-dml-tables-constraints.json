@@ -1,0 +1,684 @@
+{
+  "moduleId": "m08-ddl-dml-tables-constraints",
+  "title": "DDL, DML, Tables & Integrity Constraints",
+  "description": "Inserting, updating, deleting rows safely, designing relational schemas with CREATE/ALTER/DROP TABLE, and PostgreSQL constraints (SQLBolt & PostgreSQL Docs).",
+  "estimatedHours": 4,
+  "topics": [
+    {
+      "topicId": "t01-sql-dml-mutations",
+      "title": "Inserting, Updating & Deleting Rows (SQLBolt)",
+      "description": "Master Inserting, Updating & Deleting Rows (SQLBolt) using official SQL tutorials, reference docs, and interactive checkpoints.",
+      "mode": "TEXT",
+      "readingTimeMinutes": 32,
+      "pages": [
+        {
+          "pageId": "m08-ddl-dml-tables-constraints-t01-sql-dml-mutations-p1",
+          "title": "What is a Schema? (Sqlbolt)",
+          "content": "## What is a Schema? (Sqlbolt)\n\nSQL Lesson 13: Inserting rows\n\nWe've spent quite a few lessons on how to query for data in a database, so it's time to start learning a bit about SQL schemas and how to add new data.\n\n## What is a Schema?\n\nWe previously described a table in a database as a two-dimensional set of rows and columns, with the columns being the properties and the rows being instances of the entity in the table. In SQL, the *database schema* is what describes the structure of each table, and the datatypes that each column of the table can contain.   Example: Correlated subquery\n\n For example, in our **Movies**table, the values in the**Year* column must be an Integer, and the values in the *Title* column must be a String.\n\nThis fixed structure is what allows a database to be efficient, and consistent despite storing millions or even billions of rows.",
+          "checkpoint": {
+            "checkpointId": "cp-m08-ddl-dml-tables-constraints-t01-sql-dml-mutations-1",
+            "title": "Concept Check: Inserting, Updating & Deleting Rows (SQLBolt)",
+            "question": "Which MySQL statement is used to delete all rows from a table without deleting the table itself?",
+            "options": [
+              {
+                "id": "A",
+                "text": "DELETE TABLE"
+              },
+              {
+                "id": "B",
+                "text": "REMOVE ALL FROM"
+              },
+              {
+                "id": "C",
+                "text": "DROP TABLE"
+              },
+              {
+                "id": "D",
+                "text": "TRUNCATE TABLE"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Correct answer: TRUNCATE TABLE"
+          }
+        },
+        {
+          "pageId": "m08-ddl-dml-tables-constraints-t01-sql-dml-mutations-p2",
+          "title": "Inserting new data",
+          "content": "## Inserting new data\n\nWhen inserting data into a database, we need to use an `INSERT` statement, which declares which table to write into, the columns of data that we are filling, and one or more rows of data to insert. In general, each row of data you insert should contain values for every corresponding column in the table. You can insert multiple rows at a time by just listing them sequentially.  Insert statement with values for all columns `INSERT INTO mytable VALUES (value_or_expr, another_value_or_expr, …), (value_or_expr_2, another_value_or_expr_2, …), …;`\n\nIn some cases, if you have incomplete data and the table contains columns that support default values, you can insert rows with only the columns of data you have by specifying them explicitly.  Insert statement with specific columns `INSERT INTO mytable **(column, another_column, …)** VALUES (value_or_expr, another_value_or_expr, …), (value_or_expr_2, another_value_or_expr_2, …), …;`\n\nIn these cases, the number of values need to match the number of columns specified. Despite this being a more verbose statement to write, inserting values this way has the benefit of being forward compatible. For example, if you add a new column to the table with a default value, no hardcoded `INSERT` statements will have to change as a result to accommodate that change.\n\nIn addition, you can use mathematical and string expressions with the values that you are inserting.\n This can be useful to ensure that all data inserted is formatted a certain way.  Example Insert statement with expressions `INSERT INTO boxoffice **(movie_id, rating, sales_in_millions)** VALUES (1, 9.9, 283742034 / 1000000);`",
+          "checkpoint": {
+            "checkpointId": "cp-m08-ddl-dml-tables-constraints-t01-sql-dml-mutations-2",
+            "title": "Concept Check: Inserting, Updating & Deleting Rows (SQLBolt)",
+            "question": "Which of the following is generally used for performing tasks like creating the structure of the relations, deleting relation?",
+            "options": [
+              {
+                "id": "A",
+                "text": "DML(Data Manipulation Language)"
+              },
+              {
+                "id": "B",
+                "text": "Query"
+              },
+              {
+                "id": "C",
+                "text": "Relational Schema"
+              },
+              {
+                "id": "D",
+                "text": "DDL(Data Definition Language)"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "The term \"DDL\" stands for Data Definition Language, used to perform all other essential tasks such as deleting relation and related schemas in defining the structure relation."
+          }
+        },
+        {
+          "pageId": "m08-ddl-dml-tables-constraints-t01-sql-dml-mutations-p3",
+          "title": "Exercise",
+          "content": "## Exercise\n\nIn this exercise, we are going to play studio executive and add a few movies to the **Movies**to our portfolio. In this table, the**Id** is an auto-incrementing integer, so you can try inserting a row with only the other columns defined.\n\nSince the following lessons will modify the database, you'll have to manually run each query once they are ready to go.\n\n*Source: [What is a Schema?](https://sqlbolt.com/lesson/inserting_rows)*\n\n---\n\n## Taking care (Sqlbolt)\n\nSQL Lesson 14: Updating rows\n\nIn addition to adding new data, a common task is to update existing data, which can be done using an `UPDATE` statement. Similar to the `INSERT` statement, you have to specify exactly which table, columns, and rows to update. In addition, the data you are updating has to match the data type of the columns in the table schema.  Update statement with values `UPDATE mytable SET column = value_or_expr, other_column = another_value_or_expr, … WHERE condition;`\n\nThe statement works by taking multiple column/value pairs, and applying those changes to each and every row that satisfies the constraint in the `WHERE` clause.\n\n## Taking care\n\nMost people working with SQL **will** make mistakes updating data at one point or another. Whether it's updating the wrong set of rows in a production database, or accidentally leaving out the `WHERE` clause (which causes the update to apply to *all* rows), you need to be extra careful when constructing `UPDATE` statements.\n\nOne helpful tip is to always write the constraint first and test it in a `SELECT` query to make sure you are updating the right rows, and only then writing the column/value pairs to update."
+        },
+        {
+          "pageId": "m08-ddl-dml-tables-constraints-t01-sql-dml-mutations-p4",
+          "title": "Exercise",
+          "content": "## Exercise\n\nIt looks like some of the information in our **Movies** database might be incorrect, so go ahead and fix them through the exercises below.\n\n*Source: [Taking care](https://sqlbolt.com/lesson/updating_rows)*\n\n---\n\n### Interactive Practice & Visualization\n- Trace memory frames and pointers/variables step-by-step using [Python Tutor / Interactive Visualizer](https://sqlbolt.com/)."
+        }
+      ],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Authoritative SQL tutorial and reference notes for Inserting, Updating & Deleting Rows (SQLBolt).",
+        "content": "## What is a Schema? (Sqlbolt)\n\nSQL Lesson 13: Inserting rows\n\nWe've spent quite a few lessons on how to query for data in a database, so it's time to start learning a bit about SQL schemas and how to add new data.\n\n## What is a Schema?\n\nWe previously described a table in a database as a two-dimensional set of rows and columns, with the columns being the properties and the rows being instances of the entity in the table. In SQL, the *database schema* is what describes the structure of each table, and the datatypes that each column of the table can contain.   Example: Correlated subquery\n\n For example, in our **Movies**table, the values in the**Year* column must be an Integer, and the values in the *Title* column must be a String.\n\nThis fixed structure is what allows a database to be efficient, and consistent despite storing millions or even billions of rows.\n\n---\n\n## Inserting new data\n\nWhen inserting data into a database, we need to use an `INSERT` statement, which declares which table to write into, the columns of data that we are filling, and one or more rows of data to insert. In general, each row of data you insert should contain values for every corresponding column in the table. You can insert multiple rows at a time by just listing them sequentially.  Insert statement with values for all columns `INSERT INTO mytable VALUES (value_or_expr, another_value_or_expr, …), (value_or_expr_2, another_value_or_expr_2, …), …;`\n\nIn some cases, if you have incomplete data and the table contains columns that support default values, you can insert rows with only the columns of data you have by specifying them explicitly.  Insert statement with specific columns `INSERT INTO mytable **(column, another_column, …)** VALUES (value_or_expr, another_value_or_expr, …), (value_or_expr_2, another_value_or_expr_2, …), …;`\n\nIn these cases, the number of values need to match the number of columns specified. Despite this being a more verbose statement to write, inserting values this way has the benefit of being forward compatible. For example, if you add a new column to the table with a default value, no hardcoded `INSERT` statements will have to change as a result to accommodate that change.\n\nIn addition, you can use mathematical and string expressions with the values that you are inserting.\n This can be useful to ensure that all data inserted is formatted a certain way.  Example Insert statement with expressions `INSERT INTO boxoffice **(movie_id, rating, sales_in_millions)** VALUES (1, 9.9, 283742034 / 1000000);`\n\n---\n\n## Exercise\n\nIn this exercise, we are going to play studio executive and add a few movies to the **Movies**to our portfolio. In this table, the**Id** is an auto-incrementing integer, so you can try inserting a row with only the other columns defined.\n\nSince the following lessons will modify the database, you'll have to manually run each query once they are ready to go.\n\n*Source: [What is a Schema?](https://sqlbolt.com/lesson/inserting_rows)*\n\n---\n\n## Taking care (Sqlbolt)\n\nSQL Lesson 14: Updating rows\n\nIn addition to adding new data, a common task is to update existing data, which can be done using an `UPDATE` statement. Similar to the `INSERT` statement, you have to specify exactly which table, columns, and rows to update. In addition, the data you are updating has to match the data type of the columns in the table schema.  Update statement with values `UPDATE mytable SET column = value_or_expr, other_column = another_value_or_expr, … WHERE condition;`\n\nThe statement works by taking multiple column/value pairs, and applying those changes to each and every row that satisfies the constraint in the `WHERE` clause.\n\n## Taking care\n\nMost people working with SQL **will** make mistakes updating data at one point or another. Whether it's updating the wrong set of rows in a production database, or accidentally leaving out the `WHERE` clause (which causes the update to apply to *all* rows), you need to be extra careful when constructing `UPDATE` statements.\n\nOne helpful tip is to always write the constraint first and test it in a `SELECT` query to make sure you are updating the right rows, and only then writing the column/value pairs to update.\n\n---\n\n## Exercise\n\nIt looks like some of the information in our **Movies** database might be incorrect, so go ahead and fix them through the exercises below.\n\n*Source: [Taking care](https://sqlbolt.com/lesson/updating_rows)*\n\n---\n\n### Interactive Practice & Visualization\n- Trace memory frames and pointers/variables step-by-step using [Python Tutor / Interactive Visualizer](https://sqlbolt.com/)."
+      },
+      "codeExamples": [
+        {
+          "exampleId": "ex-m08-ddl-dml-tables-constraints-t01-sql-dml-mutations-1",
+          "language": "sql",
+          "label": "SQL",
+          "title": "Inserting, Updating & Deleting Rows (SQLBolt) Reference Example",
+          "code": "CREATE TABLE IF NOT EXISTS learners (\n  learner_id SERIAL PRIMARY KEY,\n  full_name TEXT NOT NULL,\n  score INT CHECK (score BETWEEN 0 AND 100)\n);\nSELECT full_name, score FROM learners ORDER BY score DESC;"
+        }
+      ],
+      "practiceProblems": [
+        {
+          "problemId": "kh-sql-m08-ddl-dml--p1",
+          "questionId": "kh-sql-m08-ddl-dml--p1",
+          "title": "SQL: Inserting, Updating & Deleting Rows  Core Implementation",
+          "difficulty": "Easy",
+          "description": "Implement a clean SQL routine solving **Inserting, Updating & Deleting Rows (SQLBolt)**, validating inputs and avoiding boundary errors.",
+          "problemStatement": "Implement a clean SQL routine solving **Inserting, Updating & Deleting Rows (SQLBolt)**, validating inputs and avoiding boundary errors.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "CREATE TABLE IF NOT EXISTS learners (\n  learner_id SERIAL PRIMARY KEY,\n  full_name TEXT NOT NULL,\n  score INT CHECK (score BETWEEN 0 AND 100)\n);\nSELECT full_name, score FROM learners ORDER BY score DESC;",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified SQL solution for Inserting, Updating & Deleting Rows (SQLBolt)."
+            }
+          ]
+        }
+      ],
+      "_moduleTitle": "DDL, DML, Tables & Integrity Constraints"
+    },
+    {
+      "topicId": "t02-sql-ddl-tables",
+      "title": "Creating, Altering & Dropping Tables cleanly",
+      "description": "Master Creating, Altering & Dropping Tables cleanly using official SQL tutorials, reference docs, and interactive checkpoints.",
+      "mode": "TEXT",
+      "readingTimeMinutes": 32,
+      "pages": [
+        {
+          "pageId": "m08-ddl-dml-tables-constraints-t02-sql-ddl-tables-p1",
+          "title": "PostgreSQL: Documentation: 19: 2.3. Creating a New Table (Postgresql)",
+          "content": "## PostgreSQL: Documentation: 19: 2.3. Creating a New Table (Postgresql)\n\n| 2.3. Creating a New Table |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 2. The SQL Language | Home | Next |\n\n## 2.3. Creating a New Table #\n\nYou can create a new table by specifying the table name, along with all column names and their types:\n```sql\nCREATE TABLE weather (\n    city            varchar(80),\n    temp_lo         int,           -- low temperature\n    temp_hi         int,           -- high temperature\n    prcp            real,          -- precipitation\n    date            date\n);\n```\n\nYou can enter this into `psql` with the line breaks. `psql` will recognize that the command is not terminated until the semicolon.\n\nWhite space (i.e., spaces, tabs, and newlines) can be used freely in SQL commands. That means you can type the command aligned differently than above, or even all on one line. Two dashes (“`--`”) introduce comments. Whatever follows them is ignored up to the end of the line. SQL is case-insensitive about key words and identifiers, except when identifiers are double-quoted to preserve the case (not done above).\n\n`varchar(80)` specifies a data type that can store arbitrary character strings up to 80 characters in length. `int` is the normal integer type. `real` is a type for storing single precision floating-point numbers. `date` should be self-explanatory. (Yes, the column of type `date` is also named `date`. This might be convenient or confusing — you choose.)\n\nPostgreSQL supports the standard SQL types `int`, `smallint`, `real`, `double precision`, `char(*`N`*), `varchar(*`N`*), `date`, `time`, `timestamp`, and `interval`, as well as other types of general utility and a rich set of geometric types. PostgreSQL can be customized with an arbitrary number of user-defined data types. Consequently, type names are not key words in the syntax, except where required to support special cases in the SQL standard.\n\nThe second example will store cities and their associated geographical location:\n```sql\nCREATE TABLE cities (\n    name            varchar(80),\n    location        point\n);\n```\n\nThe `point` type is an example of a PostgreSQL-specific data type.\n\n Finally, it should be mentioned that if you don't need a table any longer or want to recreate it differently you can remove it using the following command:\n```sql\nDROP TABLE *tablename*;\n```\n\n| Prev | Up | Next |\n| --- | --- | --- |\n| 2.2. Concepts | Home | 2.4. Populating a Table With Rows |\n\n*Source: [PostgreSQL: Documentation: 19: 2.3. Creating a New Table](https://www.postgresql.org/docs/current/tutorial-table.html)*\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-m08-ddl-dml-tables-constraints-t02-sql-ddl-tables-1",
+            "title": "Concept Check: Creating, Altering & Dropping Tables cleanly",
+            "question": "Which of the following keys is generally used to represents the relationships between the tables?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Primary key"
+              },
+              {
+                "id": "B",
+                "text": "Foreign key"
+              },
+              {
+                "id": "C",
+                "text": "Secondary key"
+              },
+              {
+                "id": "D",
+                "text": "None of the above"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "To represent the relationships between the various tables in the database, generally, the foreign key is used. Therefore the correct answer is the foreign key."
+          }
+        },
+        {
+          "pageId": "m08-ddl-dml-tables-constraints-t02-sql-ddl-tables-p2",
+          "title": "Table data types (Sqlbolt)",
+          "content": "## Table data types (Sqlbolt)\n\nSQL Lesson 16: Creating tables\n\nWhen you have new entities and relationships to store in your database, you can create a new database table using the `CREATE TABLE` statement.   Create table statement w/ optional table constraint and default value `CREATE TABLE IF NOT EXISTS mytable ( column *DataType* *TableConstraint* DEFAULT *default_value*, another_column *DataType* *TableConstraint* DEFAULT *default_value*, … );`\n\nThe structure of the new table is defined by its *table schema*, which defines a series of columns. Each column has a name, the type of data allowed in that column, an *optional* table constraint on values being inserted, and an optional default value.\n\nIf there already exists a table with the same name, the SQL implementation will usually throw an error, so to suppress the error and skip creating a table if one exists, you can use the `IF NOT EXISTS` clause.",
+          "checkpoint": {
+            "checkpointId": "cp-m08-ddl-dml-tables-constraints-t02-sql-ddl-tables-2",
+            "title": "Concept Check: Creating, Altering & Dropping Tables cleanly",
+            "question": "In SQL, which command is used to select data in rows and column from one or more tables?",
+            "options": [
+              {
+                "id": "A",
+                "text": "CHOOSE"
+              },
+              {
+                "id": "B",
+                "text": "SELECT"
+              },
+              {
+                "id": "C",
+                "text": "LIST"
+              },
+              {
+                "id": "D",
+                "text": "BROWSE"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: SELECT"
+          }
+        },
+        {
+          "pageId": "m08-ddl-dml-tables-constraints-t02-sql-ddl-tables-p3",
+          "title": "Table data types",
+          "content": "## Table data types\n\nDifferent databases support different data types, but the common types support numeric, string, and other miscellaneous things like dates, booleans, or even binary data. Here are some examples that you might use in real code.\n\n| Data type | Description |\n| --- | --- |\n| `INTEGER`, `BOOLEAN` | The integer datatypes can store whole integer values like the count of a number or an age. In some implementations, the boolean value is just represented as an integer value of just 0 or 1. |\n| `FLOAT`, `DOUBLE`, `REAL` | The floating point datatypes can store more precise numerical data like measurements or fractional values. Different types can be used depending on the floating point precision required for that value. |\n| `CHARACTER(num_chars)`, `VARCHAR(num_chars)`, `TEXT` | The text based datatypes can store strings and text in all sorts of locales. The distinction between the various types generally amount to underlaying efficiency of the database when working with these columns. Both the CHARACTER and VARCHAR (variable character) types are specified with the max number of characters that they can store (longer values may be truncated), so can be more efficient to store and query with big tables. |\n| `DATE`, `DATETIME` | SQL can also store date and time stamps to keep track of time series and event data. They can be tricky to work with especially when manipulating data across timezones. |\n| `BLOB` | Finally, SQL can store binary data in blobs right in the database. These values are often opaque to the database, so you usually have to store them with the right metadata to requery them. |\n| Docs: MySQL, Postgres, SQLite, Microsoft SQL Server |  |"
+        },
+        {
+          "pageId": "m08-ddl-dml-tables-constraints-t02-sql-ddl-tables-p4",
+          "title": "Table constraints",
+          "content": "## Table constraints\n\nWe aren't going to dive too deep into table constraints in this lesson, but each column can have additional table constraints on it which limit what values can be inserted into that column. This is not a comprehensive list, but will show a few common constraints that you might find useful.\n\n*Source: [Table data types](https://sqlbolt.com/lesson/creating_tables)*\n\n---\n\n### Interactive Practice & Visualization\n- Trace memory frames and pointers/variables step-by-step using [Python Tutor / Interactive Visualizer](https://sqlbolt.com/)."
+        }
+      ],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Authoritative SQL tutorial and reference notes for Creating, Altering & Dropping Tables cleanly.",
+        "content": "## PostgreSQL: Documentation: 19: 2.3. Creating a New Table (Postgresql)\n\n| 2.3. Creating a New Table |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 2. The SQL Language | Home | Next |\n\n## 2.3. Creating a New Table #\n\nYou can create a new table by specifying the table name, along with all column names and their types:\n```sql\nCREATE TABLE weather (\n    city            varchar(80),\n    temp_lo         int,           -- low temperature\n    temp_hi         int,           -- high temperature\n    prcp            real,          -- precipitation\n    date            date\n);\n```\n\nYou can enter this into `psql` with the line breaks. `psql` will recognize that the command is not terminated until the semicolon.\n\nWhite space (i.e., spaces, tabs, and newlines) can be used freely in SQL commands. That means you can type the command aligned differently than above, or even all on one line. Two dashes (“`--`”) introduce comments. Whatever follows them is ignored up to the end of the line. SQL is case-insensitive about key words and identifiers, except when identifiers are double-quoted to preserve the case (not done above).\n\n`varchar(80)` specifies a data type that can store arbitrary character strings up to 80 characters in length. `int` is the normal integer type. `real` is a type for storing single precision floating-point numbers. `date` should be self-explanatory. (Yes, the column of type `date` is also named `date`. This might be convenient or confusing — you choose.)\n\nPostgreSQL supports the standard SQL types `int`, `smallint`, `real`, `double precision`, `char(*`N`*), `varchar(*`N`*), `date`, `time`, `timestamp`, and `interval`, as well as other types of general utility and a rich set of geometric types. PostgreSQL can be customized with an arbitrary number of user-defined data types. Consequently, type names are not key words in the syntax, except where required to support special cases in the SQL standard.\n\nThe second example will store cities and their associated geographical location:\n```sql\nCREATE TABLE cities (\n    name            varchar(80),\n    location        point\n);\n```\n\nThe `point` type is an example of a PostgreSQL-specific data type.\n\n Finally, it should be mentioned that if you don't need a table any longer or want to recreate it differently you can remove it using the following command:\n```sql\nDROP TABLE *tablename*;\n```\n\n| Prev | Up | Next |\n| --- | --- | --- |\n| 2.2. Concepts | Home | 2.4. Populating a Table With Rows |\n\n*Source: [PostgreSQL: Documentation: 19: 2.3. Creating a New Table](https://www.postgresql.org/docs/current/tutorial-table.html)*\n\n---\n\n---\n\n## Table data types (Sqlbolt)\n\nSQL Lesson 16: Creating tables\n\nWhen you have new entities and relationships to store in your database, you can create a new database table using the `CREATE TABLE` statement.   Create table statement w/ optional table constraint and default value `CREATE TABLE IF NOT EXISTS mytable ( column *DataType* *TableConstraint* DEFAULT *default_value*, another_column *DataType* *TableConstraint* DEFAULT *default_value*, … );`\n\nThe structure of the new table is defined by its *table schema*, which defines a series of columns. Each column has a name, the type of data allowed in that column, an *optional* table constraint on values being inserted, and an optional default value.\n\nIf there already exists a table with the same name, the SQL implementation will usually throw an error, so to suppress the error and skip creating a table if one exists, you can use the `IF NOT EXISTS` clause.\n\n---\n\n## Table data types\n\nDifferent databases support different data types, but the common types support numeric, string, and other miscellaneous things like dates, booleans, or even binary data. Here are some examples that you might use in real code.\n\n| Data type | Description |\n| --- | --- |\n| `INTEGER`, `BOOLEAN` | The integer datatypes can store whole integer values like the count of a number or an age. In some implementations, the boolean value is just represented as an integer value of just 0 or 1. |\n| `FLOAT`, `DOUBLE`, `REAL` | The floating point datatypes can store more precise numerical data like measurements or fractional values. Different types can be used depending on the floating point precision required for that value. |\n| `CHARACTER(num_chars)`, `VARCHAR(num_chars)`, `TEXT` | The text based datatypes can store strings and text in all sorts of locales. The distinction between the various types generally amount to underlaying efficiency of the database when working with these columns. Both the CHARACTER and VARCHAR (variable character) types are specified with the max number of characters that they can store (longer values may be truncated), so can be more efficient to store and query with big tables. |\n| `DATE`, `DATETIME` | SQL can also store date and time stamps to keep track of time series and event data. They can be tricky to work with especially when manipulating data across timezones. |\n| `BLOB` | Finally, SQL can store binary data in blobs right in the database. These values are often opaque to the database, so you usually have to store them with the right metadata to requery them. |\n| Docs: MySQL, Postgres, SQLite, Microsoft SQL Server |  |\n\n---\n\n## Table constraints\n\nWe aren't going to dive too deep into table constraints in this lesson, but each column can have additional table constraints on it which limit what values can be inserted into that column. This is not a comprehensive list, but will show a few common constraints that you might find useful.\n\n*Source: [Table data types](https://sqlbolt.com/lesson/creating_tables)*\n\n---"
+      },
+      "codeExamples": [
+        {
+          "exampleId": "ex-m08-ddl-dml-tables-constraints-t02-sql-ddl-tables-1",
+          "language": "sql",
+          "label": "SQL",
+          "title": "PostgreSQL: Documentation: 19: 2.3. Creating a New (Example 1)",
+          "code": "CREATE TABLE weather (\n    city            varchar(80),\n    temp_lo         int,           -- low temperature\n    temp_hi         int,           -- high temperature\n    prcp            real,          -- precipitation\n    date            date\n);"
+        },
+        {
+          "exampleId": "ex-m08-ddl-dml-tables-constraints-t02-sql-ddl-tables-2",
+          "language": "sql",
+          "label": "SQL",
+          "title": "PostgreSQL: Documentation: 19: 2.3. Creating a New (Example 2)",
+          "code": "CREATE TABLE cities (\n    name            varchar(80),\n    location        point\n);"
+        }
+      ],
+      "practiceProblems": [
+        {
+          "problemId": "kh-sql-m08-ddl-dml--p2",
+          "questionId": "kh-sql-m08-ddl-dml--p2",
+          "title": "SQL: Standard Library & Edge-Case Handling",
+          "difficulty": "Medium",
+          "description": "Use standard SQL library idioms for **Creating, Altering & Dropping Tables cleanly** to handle empty, null, or duplicate inputs safely.",
+          "problemStatement": "Use standard SQL library idioms for **Creating, Altering & Dropping Tables cleanly** to handle empty, null, or duplicate inputs safely.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "CREATE TABLE IF NOT EXISTS learners (\n  learner_id SERIAL PRIMARY KEY,\n  full_name TEXT NOT NULL,\n  score INT CHECK (score BETWEEN 0 AND 100)\n);\nSELECT full_name, score FROM learners ORDER BY score DESC;",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified SQL solution for Creating, Altering & Dropping Tables cleanly."
+            }
+          ]
+        }
+      ],
+      "_moduleTitle": "DDL, DML, Tables & Integrity Constraints"
+    },
+    {
+      "topicId": "t03-sql-constraints-keys",
+      "title": "Primary Keys, Foreign Keys, CHECK & UNIQUE (PostgreSQL Docs)",
+      "description": "Master Primary Keys, Foreign Keys, CHECK & UNIQUE (PostgreSQL Docs) using official SQL tutorials, reference docs, and interactive checkpoints.",
+      "mode": "TEXT",
+      "readingTimeMinutes": 24,
+      "pages": [
+        {
+          "pageId": "m08-ddl-dml-tables-constraints-t03-sql-constraints-keys-p1",
+          "title": "PostgreSQL: Documentation: 19: 5.5. Constraints (Postgresql)",
+          "content": "## PostgreSQL: Documentation: 19: 5.5. Constraints (Postgresql)\n\n| 5.5. Constraints |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 5. Data Definition | Home | Next |\n\n## 5.5. Constraints #\n\nData types are a way to limit the kind of data that can be stored in a table. For many applications, however, the constraint they provide is too coarse. For example, a column containing a product price should probably only accept positive values. But there is no standard data type that accepts only positive numbers. Another issue is that you might want to constrain column data with respect to other columns or rows. For example, in a table containing product information, there should be only one row for each product number.\n\nTo that end, SQL allows you to define constraints on columns and tables. Constraints give you as much control over the data in your tables as you wish. If a user attempts to store data in a column that would violate a constraint, an error is raised. This applies even if the value came from the default value definition.",
+          "checkpoint": {
+            "checkpointId": "cp-m08-ddl-dml-tables-constraints-t03-sql-constraints-keys-1",
+            "title": "Concept Check: Primary Keys, Foreign Keys, CHECK & UNIQUE (PostgreSQL Docs)",
+            "question": "Given the following statements: \n\n```\n S1: A foreign key declaration can always be replaced by an equivalent check assertion in SQL. S2: Given the table R(a,b,c) where a and b together form the primary key, the following is a valid table definition. CREATE TABLE S ( a INTEGER, d INTEGER, e INTEGER, PRIMARY KEY (d), FOREIGN KEY (a) references R) \n```\n\n Which one of the following statements is CORRECT?",
+            "options": [
+              {
+                "id": "A",
+                "text": "S1 is TRUE and S2 is FALSE."
+              },
+              {
+                "id": "B",
+                "text": "Both S1 and S2 are TRUE."
+              },
+              {
+                "id": "C",
+                "text": "S1 is FALSE and S2 is TRUE."
+              },
+              {
+                "id": "D",
+                "text": "Both S1 and S2 are FALSE."
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Check assertions are not sufficient to replace foreign key . Foreign key declaration may have cascade delete which is not possible by just check insertion. Using a check condition we can have the same effect as Foreign key while adding elements to the child table. But when we delete an element from the parent table the referential integrity constraint is no longer valid. So, a check constraint cannot replace a foreign key. So, we cannot replace it with a single check. S2: Given the table R(a,b,c) where a and b together form the primary key, the following is a valid table definition. CREATE TABLE S ( a INTEGER, d INTEGER, e INTEGER, PRIMARY KEY (d), FOREIGN KEY (a) references R) False: Foreign key in one table should uniquely identifies a row of other table. In above table definition, table S has a foreign key that refers to field 'a' of R. The field 'a' in table S doesn't uniquely identify a row in table R."
+          }
+        },
+        {
+          "pageId": "m08-ddl-dml-tables-constraints-t03-sql-constraints-keys-p2",
+          "title": "5.5.1. Check Constraints #",
+          "content": "### 5.5.1. Check Constraints #\n\nA check constraint is the most generic constraint type. It allows you to specify that the value in a certain column must satisfy a Boolean (truth-value) expression. For instance, to require positive product prices, you could use:\n```sql\nCREATE TABLE products (\n    product_no integer,\n    name text,\n    price numeric **CHECK (price > 0)**\n);\n```\n\nAs you see, the constraint definition comes after the data type, just like default value definitions. Default values and constraints can be listed in any order. A check constraint consists of the key word `CHECK` followed by an expression in parentheses. The check constraint expression should involve the column thus constrained, otherwise the constraint would not make too much sense.\n\nYou can also give the constraint a separate name. This clarifies error messages and allows you to refer to the constraint when you need to change it. The syntax is:\n```sql\nCREATE TABLE products (\n    product_no integer,\n    name text,\n    price numeric **CONSTRAINT positive_price** CHECK (price > 0)\n);\n```\n\nSo, to specify a named constraint, use the key word `CONSTRAINT` followed by an identifier followed by the constraint definition. (If you don't specify a constraint name in this way, the system chooses a name for you.)\n\nA check constraint can also refer to several columns. Say you store a regular price and a discounted price, and you want to ensure that the discounted price is lower than the regular price:\n```sql\nCREATE TABLE products (\n    product_no integer,\n    name text,\n    price numeric CHECK (price > 0),\n    discounted_price numeric CHECK (discounted_price > 0),\n    **CHECK (price > discounted_price)**\n);\n```\n\nThe first two constraints should look familiar. The third one uses a new syntax. It is not attached to a particular column, instead it appears as a separate item in the comma-separated column list. Column definitions and these constraint definitions can be listed in mixed order.\n\nWe say that the first two constraints are column constraints, whereas the third one is a table constraint because it is written separately from any one column definition. Column constraints can also be written as table constraints, while the reverse is not necessarily possible, since a column constraint is supposed to refer to only the column it is attached to. (PostgreSQL doesn't enforce that rule, but you should follow it if you want your table definitions to work with other database systems.) The above example could also be written as:\n```sql\nCREATE TABLE products (\n    product_no integer,\n    name text,\n    price numeric,\n    CHECK (price > 0),\n    discounted_price numeric,\n    CHECK (discounted_price > 0),\n    CHECK (price > discounted_price)\n);\n```\n\n*Source: [PostgreSQL: Documentation: 19: 5.5. Constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)*\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-m08-ddl-dml-tables-constraints-t03-sql-constraints-keys-2",
+            "title": "Concept Check: Primary Keys, Foreign Keys, CHECK & UNIQUE (PostgreSQL Docs)",
+            "question": "Consider the relation \"enrolled(student, course)\" in which (student, course) is the primary key, and the relation \"paid(student, amount)\" where student is the primary key. Assume no null values and no foreign keys or integrity constraints. Given the following four queries: \n\n```\nQuery1: select student from enrolled where student in (select student from paid)Query2: select student from paid where student in (select student from enrolled)Query3: select E.student from enrolled E, paid P where E.student = P.studentQuery4: select student from paid where exists (select * from enrolled where enrolled.student = paid.student) \n```\n\n Which one of the following statements is correct?",
+            "options": [
+              {
+                "id": "A",
+                "text": "All queries return identical row sets for any database"
+              },
+              {
+                "id": "B",
+                "text": "Query2 and Query4 return identical row sets for all databases but there exist databases for which Query1 and Query2 return different row sets."
+              },
+              {
+                "id": "C",
+                "text": "There exist databases for which Query3 returns strictly fewer rows than Query2"
+              },
+              {
+                "id": "D",
+                "text": "There exist databases for which Query4 will encounter an integrity violation at runtime."
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Take an example: Table enrolled student course ---------------- abc c1 xyz c1 abc c2 pqr c1 Table paid student amount ----------------- abc 20000 xyz 10000 rst 10000 Output of Query 1 abc abc xyz Output of Query 2 abc xyz Output of Query 3 abc xyz Output of Query 4 abc xyz Query 1 and Query 3 may return repetitive student values as \"student\" is not a key in relation enrolled, however query 2 and query 4 always return same row sets. So, option (B) is correct."
+          }
+        },
+        {
+          "pageId": "m08-ddl-dml-tables-constraints-t03-sql-constraints-keys-p3",
+          "title": "PostgreSQL: Documentation: 19: 2.5. Querying a Table (Postgresql)",
+          "content": "## PostgreSQL: Documentation: 19: 2.5. Querying a Table (Postgresql)\n\n| 2.5. Querying a Table |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 2. The SQL Language | Home | Next |\n\n## 2.5. Querying a Table #\n\n To retrieve data from a table, the table is *queried*. An SQL `SELECT` statement is used to do this. The statement is divided into a select list (the part that lists the columns to be returned), a table list (the part that lists the tables from which to retrieve the data), and an optional qualification (the part that specifies any restrictions). For example, to retrieve all the rows of table `weather`, type:\n```sql\nSELECT * FROM weather;\n```\n\nHere `*` is a shorthand for “all columns”. ^[2] So the same result would be had with:\n```sql\nSELECT city, temp_lo, temp_hi, prcp, date FROM weather;\n```\n\nThe output should be:\n```sql\n     city      | temp_lo | temp_hi | prcp |    date\n---------------+---------+---------+------+------------\n San Francisco |      46 |      50 | 0.25 | 1994-11-27\n San Francisco |      43 |      57 |    0 | 1994-11-29\n Hayward       |      37 |      54 |      | 1994-11-29\n(3 rows)\n```\n\nYou can write expressions, not just simple column references, in the select list. For example, you can do:\n```sql\nSELECT city, (temp_hi+temp_lo)/2 AS temp_avg, date FROM weather;\n```\n\nThis should give:\n```sql\n     city      | temp_avg |    date\n---------------+----------+------------\n San Francisco |       48 | 1994-11-27\n San Francisco |       50 | 1994-11-29\n Hayward       |       45 | 1994-11-29\n(3 rows)\n```\n\nNotice how the `AS` clause is used to relabel the output column. (The `AS` clause is optional.)\n\nA query can be “qualified” by adding a `WHERE` clause that specifies which rows are wanted. The `WHERE` clause contains a Boolean (truth value) expression, and only rows for which the Boolean expression is true are returned. The usual Boolean operators (`AND`, `OR`, and `NOT`) are allowed in the qualification. For example, the following retrieves the weather of San Francisco on rainy days:\n```sql\nSELECT * FROM weather\n    WHERE city = 'San Francisco' AND prcp > 0.0;\n```\n\nResult:\n```sql\n     city      | temp_lo | temp_hi | prcp |    date\n---------------+---------+---------+------+------------\n San Francisco |      46 |      50 | 0.25 | 1994-11-27\n(1 row)\n```\n\n You can request that the results of a query be returned in sorted order:\n```sql\nSELECT * FROM weather\n    ORDER BY city;\n```\n\n```sql\n     city      | temp_lo | temp_hi | prcp |    date\n---------------+---------+---------+------+------------\n Hayward       |      37 |      54 |      | 1994-11-29\n San Francisco |      43 |      57 |    0 | 1994-11-29\n San Francisco |      46 |      50 | 0.25 | 1994-11-27\n```\n\nIn this example, the sort order isn't fully specified, and so you might get the San Francisco rows in either order. But you'd always get the results shown above if you do:\n```sql\nSELECT * FROM weather\n    ORDER BY city, temp_lo;\n```\n\n You can request that duplicate rows be removed from the result of a query:\n```sql\nSELECT DISTINCT city\n    FROM weather;\n```\n\n```sql\n     city\n---------------\n Hayward\n San Francisco\n(2 rows)\n```\n\nHere again, the result row ordering might vary. You can ensure consistent results by using `DISTINCT` and `ORDER BY` together: ^[3]\n```sql\nSELECT DISTINCT city\n    FROM weather\n    ORDER BY city;\n```\n\n^[2] While `SELECT *` is useful for off-the-cuff queries, it is widely considered bad style in production code, since adding a column to the table would change the results.\n\n^[3] In some database systems, including older versions of PostgreSQL, the implementation of `DISTINCT` automatically orders the rows and so `ORDER BY` is unnecessary. But this is not required by the SQL standard, and current PostgreSQL does not guarantee that `DISTINCT` causes the rows to be ordered.\n\n*Source: [PostgreSQL: Documentation: 19: 2.5. Querying a Table](https://www.postgresql.org/docs/current/tutorial-select.html)*\n\n---\n\n### Interactive Practice & Visualization\n- Trace memory frames and pointers/variables step-by-step using [Python Tutor / Interactive Visualizer](https://sqlbolt.com/)."
+        }
+      ],
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Authoritative SQL tutorial and reference notes for Primary Keys, Foreign Keys, CHECK & UNIQUE (PostgreSQL Docs).",
+        "content": "## PostgreSQL: Documentation: 19: 5.5. Constraints (Postgresql)\n\n| 5.5. Constraints |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 5. Data Definition | Home | Next |\n\n## 5.5. Constraints #\n\nData types are a way to limit the kind of data that can be stored in a table. For many applications, however, the constraint they provide is too coarse. For example, a column containing a product price should probably only accept positive values. But there is no standard data type that accepts only positive numbers. Another issue is that you might want to constrain column data with respect to other columns or rows. For example, in a table containing product information, there should be only one row for each product number.\n\nTo that end, SQL allows you to define constraints on columns and tables. Constraints give you as much control over the data in your tables as you wish. If a user attempts to store data in a column that would violate a constraint, an error is raised. This applies even if the value came from the default value definition.\n\n---\n\n### 5.5.1. Check Constraints #\n\nA check constraint is the most generic constraint type. It allows you to specify that the value in a certain column must satisfy a Boolean (truth-value) expression. For instance, to require positive product prices, you could use:\n```sql\nCREATE TABLE products (\n    product_no integer,\n    name text,\n    price numeric **CHECK (price > 0)**\n);\n```\n\nAs you see, the constraint definition comes after the data type, just like default value definitions. Default values and constraints can be listed in any order. A check constraint consists of the key word `CHECK` followed by an expression in parentheses. The check constraint expression should involve the column thus constrained, otherwise the constraint would not make too much sense.\n\nYou can also give the constraint a separate name. This clarifies error messages and allows you to refer to the constraint when you need to change it. The syntax is:\n```sql\nCREATE TABLE products (\n    product_no integer,\n    name text,\n    price numeric **CONSTRAINT positive_price** CHECK (price > 0)\n);\n```\n\nSo, to specify a named constraint, use the key word `CONSTRAINT` followed by an identifier followed by the constraint definition. (If you don't specify a constraint name in this way, the system chooses a name for you.)\n\nA check constraint can also refer to several columns. Say you store a regular price and a discounted price, and you want to ensure that the discounted price is lower than the regular price:\n```sql\nCREATE TABLE products (\n    product_no integer,\n    name text,\n    price numeric CHECK (price > 0),\n    discounted_price numeric CHECK (discounted_price > 0),\n    **CHECK (price > discounted_price)**\n);\n```\n\nThe first two constraints should look familiar. The third one uses a new syntax. It is not attached to a particular column, instead it appears as a separate item in the comma-separated column list. Column definitions and these constraint definitions can be listed in mixed order.\n\nWe say that the first two constraints are column constraints, whereas the third one is a table constraint because it is written separately from any one column definition. Column constraints can also be written as table constraints, while the reverse is not necessarily possible, since a column constraint is supposed to refer to only the column it is attached to. (PostgreSQL doesn't enforce that rule, but you should follow it if you want your table definitions to work with other database systems.) The above example could also be written as:\n```sql\nCREATE TABLE products (\n    product_no integer,\n    name text,\n    price numeric,\n    CHECK (price > 0),\n    discounted_price numeric,\n    CHECK (discounted_price > 0),\n    CHECK (price > discounted_price)\n);\n```\n\n*Source: [PostgreSQL: Documentation: 19: 5.5. Constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)*\n\n---\n\n---\n\n## PostgreSQL: Documentation: 19: 2.5. Querying a Table (Postgresql)\n\n| 2.5. Querying a Table |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 2. The SQL Language | Home | Next |\n\n## 2.5. Querying a Table #\n\n To retrieve data from a table, the table is *queried*. An SQL `SELECT` statement is used to do this. The statement is divided into a select list (the part that lists the columns to be returned), a table list (the part that lists the tables from which to retrieve the data), and an optional qualification (the part that specifies any restrictions). For example, to retrieve all the rows of table `weather`, type:\n```sql\nSELECT * FROM weather;\n```\n\nHere `*` is a shorthand for “all columns”. ^[2] So the same result would be had with:\n```sql\nSELECT city, temp_lo, temp_hi, prcp, date FROM weather;\n```\n\nThe output should be:\n```sql\n     city      | temp_lo | temp_hi | prcp |    date\n---------------+---------+---------+------+------------\n San Francisco |      46 |      50 | 0.25 | 1994-11-27\n San Francisco |      43 |      57 |    0 | 1994-11-29\n Hayward       |      37 |      54 |      | 1994-11-29\n(3 rows)\n```\n\nYou can write expressions, not just simple column references, in the select list. For example, you can do:\n```sql\nSELECT city, (temp_hi+temp_lo)/2 AS temp_avg, date FROM weather;\n```\n\nThis should give:\n```sql\n     city      | temp_avg |    date\n---------------+----------+------------\n San Francisco |       48 | 1994-11-27\n San Francisco |       50 | 1994-11-29\n Hayward       |       45 | 1994-11-29\n(3 rows)\n```\n\nNotice how the `AS` clause is used to relabel the output column. (The `AS` clause is optional.)"
+      },
+      "codeExamples": [
+        {
+          "exampleId": "ex-m08-ddl-dml-tables-constraints-t03-sql-constraints-keys-1",
+          "language": "sql",
+          "label": "SQL",
+          "title": "PostgreSQL: Documentation: 19: 5.5. Constraints (Example 1)",
+          "code": "CREATE TABLE products (\n    product_no integer,\n    name text,\n    price numeric CHECK (price > 0)\n);"
+        },
+        {
+          "exampleId": "ex-m08-ddl-dml-tables-constraints-t03-sql-constraints-keys-2",
+          "language": "sql",
+          "label": "SQL",
+          "title": "PostgreSQL: Documentation: 19: 5.5. Constraints (Example 2)",
+          "code": "CREATE TABLE products (\n    product_no integer,\n    name text,\n    price numeric CONSTRAINT positive_price CHECK (price > 0)\n);"
+        }
+      ],
+      "practiceProblems": [
+        {
+          "problemId": "kh-sql-m08-ddl-dml--p3",
+          "questionId": "kh-sql-m08-ddl-dml--p3",
+          "title": "SQL: Refactoring & Complexity Optimization",
+          "difficulty": "Medium",
+          "description": "Optimize memory usage and execution clarity for **Primary Keys, Foreign Keys, CHECK & UNIQUE (PostgreSQL Docs)**, suitable for step-by-step trace inspection.",
+          "problemStatement": "Optimize memory usage and execution clarity for **Primary Keys, Foreign Keys, CHECK & UNIQUE (PostgreSQL Docs)**, suitable for step-by-step trace inspection.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "CREATE TABLE IF NOT EXISTS learners (\n  learner_id SERIAL PRIMARY KEY,\n  full_name TEXT NOT NULL,\n  score INT CHECK (score BETWEEN 0 AND 100)\n);\nSELECT full_name, score FROM learners ORDER BY score DESC;",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified SQL solution for Primary Keys, Foreign Keys, CHECK & UNIQUE (PostgreSQL Docs)."
+            }
+          ]
+        }
+      ],
+      "_moduleTitle": "DDL, DML, Tables & Integrity Constraints"
+    }
+  ],
+  "msa": {
+    "assessmentId": "msa-m08-ddl-dml-tables-constraints",
+    "title": "Module Assessment: DDL, DML, Tables & Integrity Constraints",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: SQL Conceptual & Standard Library MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-sql-m08-dd-q1",
+          "question": "A table 'student' with schema (roll, name, hostel, marks), and another table 'hobby' with schema (roll, hobbyname) contains records as shown below: \nTable: Student\nRoll\nName\nHostel\nMarks\n1798\nManoj Rathod\n7\n95\n2154\nSoumic Banerjee\n5\n68\n2369\nGumma Reddy\n7\n86\n2581\nPradeep Pendse\n6\n92\n2643\nSuhas Kulkarni\n5\n78\n2711\nNitin Kadam\n8\n72\n2872\nKiran Vora\n5\n92\n2926\nManoj Kunkalikar\n5\n94\n2959\nHemant Karkhanis\n7\n88\n3125\nRajesh Doshi\n5\n82\nTable: hobby\nRoll\nHobbyname\n1798\nchess\n1798\nmusic\n2154\nmusic\n2369\nswimming\n2581\ncricket\n2643\nchess\n2643\nhockey\n2711\nvolleyball\n2872\nfootball\n2926\ncricket\n2959\nphotography\n3125\nmusic\n3125\nchess\n The following SQL query is executed on the above tables: \n\n```\nselect hostelfrom student natural join hobbywhere marks > = 75 and roll between 2000 and 3000;\n```\n\n Relations S and H with the same schema as those of these two tables respectively contain the same information as tuples. A new relation S’ is obtained by the following relational algebra operation: S’ = ∏\nhostel \n((σ\ns.roll = H.roll\n (σ\nmarks > 75 and roll > 2000 and roll < 3000 \n(S)) X (H)) The difference between the number of rows output by the SQL statement and the number of tuples in S’ is",
+          "options": [
+            "6",
+            "4",
+            "2",
+            "0"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Output of above Query Roll Hostel 2369 7 2581 6 2643 5 2643 5 2872 5 2926 5 2959 7 Total rows selected by running SQL Query: 7 Total rows by Relation Algebra : 4 i.e 5,6,7 (Unique values only) 7-3=4 Answer is B",
+          "tags": [
+            "sql-gq"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m08-dd-q2",
+          "question": "You are importing data as JSON into a new table. You run CREATE TABLE json_data ( city JSON ); and insert rows into this table. What is the correct syntax to see the list of cities?",
+          "options": [
+            "`SELECT city FROM json_data;`",
+            "`SELECT city->>'$.name' city FROM json_data;`",
+            "`SELECT city.name city FROM json_data;`",
+            "`SELECT city->'$.name' city FROM json_data;` Note: the last option is valid too but the results will be enclosed with quotation marks"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: `SELECT city->>'$.name' city FROM json_data;`",
+          "tags": [
+            "mysql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m08-dd-q3",
+          "question": "You are working with the tables shown below. You need to make sure that any record added to the purchases table consists of a customerlD, which already exists in the customers table, and a carlD, which already exists in the cars table. You decide to use a trigger to do the validation. Which one do you use?\n\n![mysql picture](images/mysql_q85.png?raw=true)",
+          "options": [
+            "IF EXISTS",
+            "CROSS JOIN",
+            "BEFORE INSERT",
+            "AFTER INSERT] `IF EXISTS` and `CROSS JOIN` are not valid for a trigger."
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: BEFORE INSERT",
+          "tags": [
+            "mysql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m08-dd-q4",
+          "question": "In MySQL, which JOIN type returns all rows from the left table and the matching rows from the right table, and fills in with NULL values if there is no match on the right side?",
+          "options": [
+            "INNER JOIN",
+            "LEFT JOIN (or LEFT OUTER JOIN)",
+            "RIGHT JOIN (or RIGHT OUTER JOIN)",
+            "FULL JOIN (or FULL OUTER JOIN)"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: LEFT JOIN (or LEFT OUTER JOIN)",
+          "tags": [
+            "mysql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m08-dd-q5",
+          "question": "The result of a `CROSS JOIN` between a table with 4 rows, and one with 5 rows, will give with \\_ rows.",
+          "options": [
+            "1024",
+            "20",
+            "0",
+            "9"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: 20",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m08-dd-q6",
+          "question": "We can create a table by using the ____ command and get the list of all existing tables by using the ____ command in MariaDB.",
+          "options": [
+            "CREATE, USE",
+            "CREATE, SHOW",
+            "CREATE TABLE, SHOW TABLE",
+            "CREATE TABLE, SHOW TABLES"
+          ],
+          "correctAnswer": 3,
+          "explanation": "We can create a table by using the CREATE TABLE command and get the list of all existing tables by using the SHOW TABLES command in MariaDB.",
+          "tags": [
+            "mariadb-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m08-dd-q7",
+          "question": "A relational schema for a train reservation database is given below. Passenger (pid, pname, age) Reservation (pid, class, tid)\nTable: Passenger\n \nTable : Reservation\n \n\n What pids are returned by the following SQL query for the above instance of the tables? \n\n```\nSLECT pid\nFROM Reservation ,\nWHERE class ‘AC’ AND\n EXISTS (SELECT *\n FROM Passenger\n WHERE age > 65 AND\n Passenger. pid = Reservation.pid)\n```",
+          "options": [
+            "1, 0",
+            "1, 2",
+            "1, 3",
+            "1, 5"
+          ],
+          "correctAnswer": 2,
+          "explanation": "When a subquery uses values from outer query, the subquery is called correlated subquery. The correlated subquery is evaluated once for each row processed by the outer query. The outer query selects 4 entries (with pids as 0, 1, 5, 3) from Reservation table. Out of these selected entries, the subquery returns Non-Null values only for 1 and 3.",
+          "tags": [
+            "sql-gq"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m08-dd-q8",
+          "question": "Which of the following is true ? \nI. Implementation of self-join is possible in SQL with table alias. \nII. Outer-join operation is basic operation in relational algebra. \nIII. Natural join and outer join operations are equivalent.",
+          "options": [
+            "I and II are correct.",
+            "II and III are correct.",
+            "Only III is correct.",
+            "Only I is correct."
+          ],
+          "correctAnswer": 3,
+          "explanation": "Implementation of self-join is possible in SQL with table alias. Correct Outer-join operation is basic operation in relational algebra. Incorrect Natural join and outer join operations are equivalent. Incorrect So, option (D) is correct.",
+          "tags": [
+            "sql-gq"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m08-dd-q9",
+          "question": "The following table has two attributes A and C where A is the primary key and C is the foreign key referencing A with on-delete cascade. \n\n```\nA C-----2 43 44 35 27 29 56 4 \n```\n\n The set of all tuples that must be additionally deleted to preserve referential integrity when the tuple (2,4) is deleted is:",
+          "options": [
+            "(3,4) and (6,4)",
+            "(5,2) and (7,2)",
+            "(5,2), (7,2) and (9,5)",
+            "(3,4), (4,3) and (6,4)"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Answer (C) When (2,4) is deleted. Since C is a foreign key referring A with delete on cascade, all entries with value 2 in C must be deleted. So (5, 2) and (7, 2) are deleted. As a result of this 5 and 7 are deleted from A which causes (9, 5) to be deleted.",
+          "tags": [
+            "sql-gq"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m08-dd-q10",
+          "question": "Which type of index does not alter the physical order of the table's rows and is typically faster to update than a clustered index?",
+          "options": [
+            "Clustered index",
+            "Non-clustered index",
+            "Unique index",
+            "Composite index"
+          ],
+          "correctAnswer": 1,
+          "explanation": "A non-clustered index in SQL does not alter the physical order of the table's rows and is typically faster to update than a clustered index.",
+          "tags": [
+            "sql-indexes-transactions-quiz"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m08-dd-q11",
+          "question": "In SQL, which command(s) is(are) used to issue multiple CREATE TABLE, CREATE VIEW, and GRANT statements in a single transaction?",
+          "options": [
+            "CREATE PACKAGE",
+            "CREATE SCHEMA",
+            "CREATE CLUSTER",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: CREATE SCHEMA",
+          "tags": [
+            "database-design"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m08-dd-q12",
+          "question": "In SQL, which command is used to select data in rows and column from one or more tables?",
+          "options": [
+            "CHOOSE",
+            "SELECT",
+            "LIST",
+            "BROWSE"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: SELECT",
+          "tags": [
+            "database-design"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m08-dd-q13",
+          "question": "Assuming you have customers collection with a firstName and lastName field, which is the correct MongoDB shell command to create an index on lastName, then firstName both ascending?",
+          "options": [
+            "`db.customers.createIndex(\"lastName, firstName, ASC\")`",
+            "`db.customers.addIndex({lastName:\"ASC\", firstName: \"ASC\"})`",
+            "`db.customers.newIndex({lastName:1, firstName:1})`",
+            "`db.customers.createIndex({lastName:1, firstName: 1})`"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: `db.customers.createIndex({lastName:1, firstName: 1})`",
+          "tags": [
+            "mongodb"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m08-dd-q14",
+          "question": "With regards to indexes, what is the difference between dropping a collection and deleting all documents in a collection?",
+          "options": [
+            "drop() removes the collection and indexes; deleteMany({}) removes documents only (indexes remain).",
+            "drop() removes docs but keeps indexes.",
+            "Both actions behave the same.",
+            "deleteMany() also removes indexes automatically."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: drop() removes the collection and indexes; deleteMany({}) removes documents only (indexes remain).",
+          "tags": [
+            "mongodb"
+          ]
+        },
+        {
+          "questionId": "msa-sql-m08-dd-q15",
+          "question": "You must ensure the accuracy and reliability of the data in your database. You assign some constraints to limit the type of data that can go into a table. What type of constraints are you assigning?",
+          "options": [
+            "row level",
+            "database level",
+            "column level",
+            "function level"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: column level",
+          "tags": [
+            "mysql"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: SQL Hands-On Implementation Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "kh-sql-m08-ddl-dml--p1",
+          "questionId": "kh-sql-m08-ddl-dml--p1",
+          "title": "SQL: Inserting, Updating & Deleting Rows  Core Implementation",
+          "difficulty": "Easy",
+          "description": "Implement a clean SQL routine solving **Inserting, Updating & Deleting Rows (SQLBolt)**, validating inputs and avoiding boundary errors.",
+          "problemStatement": "Implement a clean SQL routine solving **Inserting, Updating & Deleting Rows (SQLBolt)**, validating inputs and avoiding boundary errors.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "CREATE TABLE IF NOT EXISTS learners (\n  learner_id SERIAL PRIMARY KEY,\n  full_name TEXT NOT NULL,\n  score INT CHECK (score BETWEEN 0 AND 100)\n);\nSELECT full_name, score FROM learners ORDER BY score DESC;",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified SQL solution for Inserting, Updating & Deleting Rows (SQLBolt)."
+            }
+          ]
+        },
+        {
+          "problemId": "kh-sql-m08-ddl-dml--p2",
+          "questionId": "kh-sql-m08-ddl-dml--p2",
+          "title": "SQL: Standard Library & Edge-Case Handling",
+          "difficulty": "Medium",
+          "description": "Use standard SQL library idioms for **Creating, Altering & Dropping Tables cleanly** to handle empty, null, or duplicate inputs safely.",
+          "problemStatement": "Use standard SQL library idioms for **Creating, Altering & Dropping Tables cleanly** to handle empty, null, or duplicate inputs safely.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "CREATE TABLE IF NOT EXISTS learners (\n  learner_id SERIAL PRIMARY KEY,\n  full_name TEXT NOT NULL,\n  score INT CHECK (score BETWEEN 0 AND 100)\n);\nSELECT full_name, score FROM learners ORDER BY score DESC;",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified SQL solution for Creating, Altering & Dropping Tables cleanly."
+            }
+          ]
+        },
+        {
+          "problemId": "kh-sql-m08-ddl-dml--p3",
+          "questionId": "kh-sql-m08-ddl-dml--p3",
+          "title": "SQL: Refactoring & Complexity Optimization",
+          "difficulty": "Medium",
+          "description": "Optimize memory usage and execution clarity for **Primary Keys, Foreign Keys, CHECK & UNIQUE (PostgreSQL Docs)**, suitable for step-by-step trace inspection.",
+          "problemStatement": "Optimize memory usage and execution clarity for **Primary Keys, Foreign Keys, CHECK & UNIQUE (PostgreSQL Docs)**, suitable for step-by-step trace inspection.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "CREATE TABLE IF NOT EXISTS learners (\n  learner_id SERIAL PRIMARY KEY,\n  full_name TEXT NOT NULL,\n  score INT CHECK (score BETWEEN 0 AND 100)\n);\nSELECT full_name, score FROM learners ORDER BY score DESC;",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified SQL solution for Primary Keys, Foreign Keys, CHECK & UNIQUE (PostgreSQL Docs)."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

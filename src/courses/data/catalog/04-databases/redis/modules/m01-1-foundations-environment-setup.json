@@ -13,9 +13,9 @@
       "order": 1,
       "seriesId": "foundation",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 1. Foundations & Environment Setup.",
-        "content": "### Understanding 1. Foundations & Environment Setup\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **1. Foundations & Environment Setup**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "8 mins",
+        "summary": "Implementation of Redis Caching Redis caching can be implemented in a Python Flask application to reduce repeated database queries and improve data retrieval performance. In this implementation, SQLite stores product inf...",
+        "content": "## Implementation of Redis Caching\n\nRedis caching can be implemented in a Python Flask application to reduce repeated database queries and improve data retrieval performance. In this implementation, SQLite stores product information, while Redis caches frequently requested data using the cache-aside pattern.\n\n- Demonstrates how to connect Flask with Redis and SQLite to implement product caching.\n- Covers cache hits, cache misses, TTL-based expiration, and cache verification through API requests.\n\n### Prerequisites\n\nBefore implementing Redis caching, make sure the following tools are available:\n\n- Python 3 installed on your system.\n- Redis Server installed and running.\n- Flask and the Redis Python client library.\n- Postman or a web browser for testing the API.\n\n## Step-by-Step Implementation of Redis Caching\n\nThe following example implements Redis caching for an e-commerce product API using Python and Flask. It uses a local SQLite database for storing product details and Redis for caching frequently requested products.\n\n### Step 1: Install the Required Libraries\n\nInstall and start a Redis server. Next, install the required Python packages:\n\n> pip install flask redis\n\nSQLite is included with Python, so no additional database package is required.\n\nVerify that Redis is running:\n\n> redis-cli ping\n\nOutput:\n\n### Step 2: Create the Flask Application\n\nCreate a file named app.py and add the following code:\n```bash\nfrom flask import Flask, jsonify\nimport redis\nimport sqlite3\nimport json\n\napp = Flask(__name__)\n\n# Connect to Redis\ncache = redis.Redis(\n    host=\"localhost\",\n    port=6379,\n    db=0,\n    decode_responses=True\n)\n\nDB_NAME = \"products.db\"\n\n# Initialize SQLite database\ndef init_db():\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.execute(\"\"\"\n            CREATE TABLE IF NOT EXISTS products (\n                id INTEGER PRIMARY KEY,\n                name TEXT NOT NULL,\n                price INTEGER NOT NULL\n            )\n        \"\"\")\n\n        # Insert sample products\n        conn.executemany(\"\"\"\n            INSERT OR IGNORE INTO products\n            (id, name, price) VALUES (?, ?, ?)\n        \"\"\", [\n            (101, \"Laptop\", 55000),\n            (102, \"Smartphone\", 25000),\n            (103, \"Headphones\", 3000)\n        ])\n\n# Retrieve product from database\ndef get_product_from_db(product_id):\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.row_factory = sqlite3.Row\n\n        row = conn.execute(\n            \"SELECT * FROM products WHERE id = ?\",\n            (product_id,)\n        ).fetchone()\n\n        return dict(row) if row else None\n\n# Product API with Redis caching\n@app.route(\"/api/products/<int:product_id>\")\ndef get_product(product_id):\n\n    cache_key = f\"product:{product_id}\"\n\n    # Check Redis cache first\n    cached_product = cache.get(cache_key)\n\n    if cached_product is not None:\n        print(\"Cache Hit\")\n        return jsonify({\n            \"source\": \"Redis Cache\",\n            \"product\": json.loads(cached_product)\n        })\n\n    # Fetch from database on cache miss\n    print(\"Cache Miss\")\n    product = get_product_from_db(product_id)\n\n    if product is None:\n        return jsonify({\"error\": \"Product not found\"}), 404\n\n    # Store product in Redis for 60 seconds\n    cache.set(cache_key, json.dumps(product), ex=60)\n\n    return jsonify({\n        \"source\": \"Database\",\n        \"product\": product\n    })\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(debug=True)\n```\n\n` [/GFGTABS]\n\nExplanation:\n\n- init_db() creates a SQLite database and adds sample products.\n- cache.get() checks whether the requested product is present in Redis.\n- get_product_from_db() retrieves the product from SQLite on a cache miss.\n- cache.set(..., ex=60) stores product information in Redis for 60 seconds.\n- The API response includes the source of the retrieved data.\n\n### Step 3: Run the Application\n\nStart the Flask server using:\n\n> python app.py\n\nOutput:\n\n### Step 4: Test Cache Miss\n\nClear the existing product cache to ensure the first request produces a cache miss:\n\n> redis-cli DEL product:101\n\nOpen the following URL in a browser or Postman:\n\n> http://127.0.0.1:5000/api/products/101\n\n---\n\n---\n\n## Redis Tutorial\n\n![Redis Tutorial](/seed-contents/db-images/tp-redis-d8a0f11bf1ba.jpg)\n\n## Redis Tutorial\n\n    **PDF Version** Quick Guide **Resources** Discussion\n\nRedis is an open source, BSD licensed, advanced key-value store. It is often referred to as a data structure server, since the keys can contain strings, hashes, lists, sets and sorted sets. Redis is written in C. This tutorial provides good understanding on Redis concepts, needed to create and deploy a highly scalable and performance-oriented system.\n\n## Audience\n\nThis tutorial is designed for Software Professionals who are willing to learn Redis in simple and easy steps. After completing this tutorial, you will be at an intermediate level of expertise from where you can take yourself to a higher level of expertise.\n\n## Prerequisites\n\nBefore proceeding with this tutorial, you should have basic knowledge of Data Structures."
       },
       "examples": [
         {
@@ -195,7 +195,80 @@
       "skillTracking": {
         "key": "REDIS.1-FOUNDATIONS-ENVIRONMENT-SETUP",
         "competency": "foundation"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-redis-01-01-p1",
+          "title": "Implementation of Redis Caching",
+          "content": "## Implementation of Redis Caching\n\nRedis caching can be implemented in a Python Flask application to reduce repeated database queries and improve data retrieval performance. In this implementation, SQLite stores product information, while Redis caches frequently requested data using the cache-aside pattern.\n\n- Demonstrates how to connect Flask with Redis and SQLite to implement product caching.\n- Covers cache hits, cache misses, TTL-based expiration, and cache verification through API requests.\n\n### Prerequisites\n\nBefore implementing Redis caching, make sure the following tools are available:\n\n- Python 3 installed on your system.\n- Redis Server installed and running.\n- Flask and the Redis Python client library.\n- Postman or a web browser for testing the API.\n\n## Step-by-Step Implementation of Redis Caching\n\nThe following example implements Redis caching for an e-commerce product API using Python and Flask. It uses a local SQLite database for storing product details and Redis for caching frequently requested products.\n\n### Step 1: Install the Required Libraries\n\nInstall and start a Redis server. Next, install the required Python packages:\n\n> pip install flask redis\n\nSQLite is included with Python, so no additional database package is required.\n\nVerify that Redis is running:\n\n> redis-cli ping\n\nOutput:\n\n### Step 2: Create the Flask Application\n\nCreate a file named app.py and add the following code:\n```bash\nfrom flask import Flask, jsonify\nimport redis\nimport sqlite3\nimport json\n\napp = Flask(__name__)\n\n# Connect to Redis\ncache = redis.Redis(\n    host=\"localhost\",\n    port=6379,\n    db=0,\n    decode_responses=True\n)\n\nDB_NAME = \"products.db\"\n\n# Initialize SQLite database\ndef init_db():\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.execute(\"\"\"\n            CREATE TABLE IF NOT EXISTS products (\n                id INTEGER PRIMARY KEY,\n                name TEXT NOT NULL,\n                price INTEGER NOT NULL\n            )\n        \"\"\")\n\n        # Insert sample products\n        conn.executemany(\"\"\"\n            INSERT OR IGNORE INTO products\n            (id, name, price) VALUES (?, ?, ?)\n        \"\"\", [\n            (101, \"Laptop\", 55000),\n            (102, \"Smartphone\", 25000),\n            (103, \"Headphones\", 3000)\n        ])\n\n# Retrieve product from database\ndef get_product_from_db(product_id):\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.row_factory = sqlite3.Row\n\n        row = conn.execute(\n            \"SELECT * FROM products WHERE id = ?\",\n            (product_id,)\n        ).fetchone()\n\n        return dict(row) if row else None\n\n# Product API with Redis caching\n@app.route(\"/api/products/<int:product_id>\")\ndef get_product(product_id):\n\n    cache_key = f\"product:{product_id}\"\n\n    # Check Redis cache first\n    cached_product = cache.get(cache_key)\n\n    if cached_product is not None:\n        print(\"Cache Hit\")\n        return jsonify({\n            \"source\": \"Redis Cache\",\n            \"product\": json.loads(cached_product)\n        })\n\n    # Fetch from database on cache miss\n    print(\"Cache Miss\")\n    product = get_product_from_db(product_id)\n\n    if product is None:\n        return jsonify({\"error\": \"Product not found\"}), 404\n\n    # Store product in Redis for 60 seconds\n    cache.set(cache_key, json.dumps(product), ex=60)\n\n    return jsonify({\n        \"source\": \"Database\",\n        \"product\": product\n    })\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(debug=True)\n```\n\n` [/GFGTABS]\n\nExplanation:\n\n- init_db() creates a SQLite database and adds sample products.\n- cache.get() checks whether the requested product is present in Redis.\n- get_product_from_db() retrieves the product from SQLite on a cache miss.\n- cache.set(..., ex=60) stores product information in Redis for 60 seconds.\n- The API response includes the source of the retrieved data.\n\n### Step 3: Run the Application\n\nStart the Flask server using:\n\n> python app.py\n\nOutput:\n\n### Step 4: Test Cache Miss\n\nClear the existing product cache to ensure the first request produces a cache miss:\n\n> redis-cli DEL product:101\n\nOpen the following URL in a browser or Postman:\n\n> http://127.0.0.1:5000/api/products/101\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-top-redis-01-01-1",
+            "title": "Concept Check: 1. Foundations & Environment Setup",
+            "question": "Which process in the Redis architecture is responsible for storing the data in memory and is also responsible for controlling every type of management?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Redis client"
+              },
+              {
+                "id": "B",
+                "text": "Redis server."
+              },
+              {
+                "id": "C",
+                "text": "None of the above"
+              },
+              {
+                "id": "D",
+                "text": "None of the above"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "The redis server is the main part of the architecture, it is used to store the data in memory and is also responsible for controlling every type of management."
+          }
+        },
+        {
+          "pageId": "top-redis-01-01-p2",
+          "title": "Redis Tutorial",
+          "content": "## Redis Tutorial\n\n![Redis Tutorial](/seed-contents/db-images/tp-redis-d8a0f11bf1ba.jpg)\n\n## Redis Tutorial\n\n    **PDF Version** Quick Guide **Resources** Discussion\n\nRedis is an open source, BSD licensed, advanced key-value store. It is often referred to as a data structure server, since the keys can contain strings, hashes, lists, sets and sorted sets. Redis is written in C. This tutorial provides good understanding on Redis concepts, needed to create and deploy a highly scalable and performance-oriented system.\n\n## Audience\n\nThis tutorial is designed for Software Professionals who are willing to learn Redis in simple and easy steps. After completing this tutorial, you will be at an intermediate level of expertise from where you can take yourself to a higher level of expertise.\n\n## Prerequisites\n\nBefore proceeding with this tutorial, you should have basic knowledge of Data Structures.",
+          "checkpoint": {
+            "checkpointId": "cp-top-redis-01-01-2",
+            "title": "Concept Check: 1. Foundations & Environment Setup",
+            "question": "Among Redis and RDBMS, which of them stores the data in primary memory?",
+            "options": [
+              {
+                "id": "A",
+                "text": "RDBMS"
+              },
+              {
+                "id": "B",
+                "text": "Redis"
+              },
+              {
+                "id": "C",
+                "text": "None of the above"
+              },
+              {
+                "id": "D",
+                "text": "None of the above"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Redis stores almost everything in primary memory whereas RDBMS stores everything in secondary memory."
+          }
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-redis-01-01-1",
+          "language": "sql",
+          "label": "SQL",
+          "title": "Implementation of Redis Caching (Example 1)",
+          "code": "from flask import Flask, jsonify\nimport redis\nimport sqlite3\nimport json\n\napp = Flask(__name__)\n\n# Connect to Redis\ncache = redis.Redis(\n    host=\"localhost\",\n    port=6379,\n    db=0,\n    decode_responses=True\n)\n\nDB_NAME = \"products.db\"\n\n# Initialize SQLite database\ndef init_db():\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.execute(\"\"\"\n            CREATE TABLE IF NOT EXISTS products (\n                id INTEGER PRIMARY KEY,\n                name TEXT NOT NULL,\n                price INTEGER NOT NULL\n            )\n        \"\"\")\n\n        # Insert sample products\n        conn.executemany(\"\"\"\n            INSERT OR IGNORE INTO products\n            (id, name, price) VALUES (?, ?, ?)\n        \"\"\", [\n            (101, \"Laptop\", 55000),\n            (102, \"Smartphone\", 25000),\n            (103, \"Headphones\", 3000)\n        ])\n\n# Retrieve product from database\ndef get_product_from_db(product_id):\n    with sqlite3.connect(DB_NAME) as conn:\n        conn.row_factory = sqlite3.Row\n\n        row = conn.execute(\n            \"SELECT * FROM products WHERE id = ?\",\n            (product_id,)\n        ).fetchone()\n\n        return dict(row) if row else None\n\n# Product API with Redis caching\n@app.route(\"/api/products/<int:product_id>\")\ndef get_product(product_id):\n\n    cache_key = f\"product:{product_id}\"\n\n    # Check Redis cache first\n    cached_product = cache.get(cache_key)\n\n    if cached_product is not None:\n        print(\"Cache Hit\")\n        return jsonify({\n            \"source\": \"Redis Cache\",\n            \"product\": json.loads(cached_product)\n        })\n\n    # Fetch from database on cache miss\n    print(\"Cache Miss\")\n    product = get_product_from_db(product_id)\n\n    if product is None:\n        return jsonify({\"error\": \"Product not found\"}), 404\n\n    # Store product in Redis for 60 seconds\n    cache.set(cache_key, json.dumps(product), ex=60)\n\n    return jsonify({\n        \"source\": \"Database\",\n        \"product\": product\n    })\n\nif __name__ == \"__main__\":\n    init_db()\n    app.run(debug=True)"
+        }
+      ]
     }
   ],
   "msa": {
@@ -203,6 +276,322 @@
     "title": "1. Foundations & Environment Setup Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Database Concepts & Querying MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-redis-01-q1",
+          "question": "Which process in the Redis architecture is responsible for storing the data in memory and is also responsible for controlling every type of management?",
+          "options": [
+            "Redis client",
+            "Redis server.",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The redis server is the main part of the architecture, it is used to store the data in memory and is also responsible for controlling every type of management.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-01-q2",
+          "question": "Among Redis and RDBMS, which of them stores the data in primary memory?",
+          "options": [
+            "RDBMS",
+            "Redis",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Redis stores almost everything in primary memory whereas RDBMS stores everything in secondary memory.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-01-q3",
+          "question": "Redis is a NoSQL database, which stores the value in ____ format.",
+          "options": [
+            "Document format",
+            "Key-value store",
+            "Column-oriented",
+            "Graph format"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Redis is a NoSQL database, which stores the value in key-pair format.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-01-q4",
+          "question": "Redis architecture contains how many processes?",
+          "options": [
+            "4",
+            "5",
+            "3",
+            "2"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Redis architecture mainly consists of two processes which are known as Redis client and Redis server.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-01-q5",
+          "question": "In which language, Redis has written?",
+          "options": [
+            "ANSI C language",
+            "Python",
+            "Java",
+            "PHP"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Redis is written in the ANSI C language.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-01-q6",
+          "question": "Among Redis and RDBMS, which of them takes the longest time in reading and writing operations?",
+          "options": [
+            "RDBMS",
+            "Redis",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "RDBMS takes more time in comparison to Redis in reading and writing operations, RDBMS stores the data in secondary memory.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-01-q7",
+          "question": "How many data types are there in Redis?",
+          "options": [
+            "4",
+            "5",
+            "3",
+            "2"
+          ],
+          "correctAnswer": 1,
+          "explanation": "There are 5 types of data types that Redis support:",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-01-q8",
+          "question": "Which of the following commands is used in Redis to store a key name in the string format?",
+          "options": [
+            "Get",
+            "Put",
+            "Set",
+            "Post"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Set command is used in Redis to store a key name in the string format.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-01-q9",
+          "question": "Which data type in Redis are maps between string fields and string values?",
+          "options": [
+            "Strings",
+            "Hashes",
+            "Lists",
+            "Sets"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Hashes data types in Redis are maps between string fields and string values.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-01-q10",
+          "question": "Which of the following data types is known to be the perfect data type to represent objects in Redis?",
+          "options": [
+            "Strings",
+            "Hashes",
+            "Lists",
+            "Sets"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Hashes in Redis are known to be the perfect data type to represent objects.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-01-q11",
+          "question": "What are transactions in Redis?",
+          "options": [
+            "A transaction in Redis allows a group of commands to be executed at once.",
+            "A transaction in Redis is a group of properties that are commonly known as ACID properties.",
+            "A transaction in Redis allows a group of commands to be executed at multiple steps.",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "A transaction in Redis allows a group of commands to be executed at once.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-01-q12",
+          "question": "Do Redis transactions are atomic in nature?",
+          "options": [
+            "Yes",
+            "No",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Yes, Redis transactions are atomic in nature which means all the commands will be processed or none will be processed.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-01-q13",
+          "question": "In Redis, which of the following commands is used to initiate the transaction?",
+          "options": [
+            "START",
+            "MULTI",
+            "SET",
+            "GO"
+          ],
+          "correctAnswer": 1,
+          "explanation": "MULTI command is used to initiate the transaction in Redis.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-01-q14",
+          "question": "In Redis, which of the following commands is used to execute the particular command?",
+          "options": [
+            "EXECUTE",
+            "EXE",
+            "EXEC",
+            "START"
+          ],
+          "correctAnswer": 2,
+          "explanation": "EXEC command in Redis is used to execute a particular command.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-redis-01-q15",
+          "question": "Scripts in Redis are written in which language?",
+          "options": [
+            "ANSI C",
+            "LUA",
+            "DART",
+            "JAVA"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Scripts in Redis are actually written in LUA language.",
+          "tags": [
+            "redis-mcqs"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Database Query & Design Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "id": "Q0.1",
+          "problemId": "Q0.1",
+          "seedQuestionId": "Q0.1",
+          "title": "Basic_level_0_Datatypes_1",
+          "difficulty": "Beginner",
+          "category": "Math",
+          "task": "Print the following output:\nLet's learn 'C' together with \"SEED\" Team",
+          "starterCode": "#include <stdio.h>\n\nint main() {\n    // your code goes here\n    return 0;\n}",
+          "sampleTestCases": [
+            {
+              "id": "sample_1",
+              "type": "reg",
+              "input": "",
+              "output": "Let's learn 'C' together with \"SEED\" Team",
+              "explanation": ""
+            }
+          ],
+          "isSeedQuestion": true
+        },
+        {
+          "id": "Q0.10",
+          "problemId": "Q0.10",
+          "seedQuestionId": "Q0.10",
+          "title": "Basic_level_0_Datatypes_10",
+          "difficulty": "Beginner",
+          "category": "Math",
+          "task": "Given a number,check whether it is \"Odd \" or \"Even\":",
+          "starterCode": "#include <stdio.h>\n\nint main() {\n    // your code goes here\n    return 0;\n}",
+          "sampleTestCases": [
+            {
+              "id": "sample_1",
+              "type": "reg",
+              "input": "12",
+              "output": "Even",
+              "explanation": ""
+            },
+            {
+              "id": "sample_2",
+              "type": "reg",
+              "input": "9",
+              "output": "Odd",
+              "explanation": ""
+            }
+          ],
+          "isSeedQuestion": true
+        },
+        {
+          "id": "Q0.100",
+          "problemId": "Q0.100",
+          "seedQuestionId": "Q0.100",
+          "title": "Basic_Level_0_Patterns_29",
+          "difficulty": "Beginner",
+          "category": "Math",
+          "task": "Write a program to accept the n value and display the below pattern",
+          "starterCode": "#include <stdio.h>\n\nint main() {\n    // your code goes here\n    return 0;\n}",
+          "sampleTestCases": [
+            {
+              "id": "sample_1",
+              "type": "reg",
+              "input": "5",
+              "output": "A\nBB\nCCC\nDDDD\nEEEEE\nFFFF\nGGG\nHH\nI",
+              "explanation": ""
+            },
+            {
+              "id": "sample_2",
+              "type": "reg",
+              "input": "4",
+              "output": "A\nBB\nCCC\nDDDD\nEEE\nFF\nG",
+              "explanation": ""
+            }
+          ],
+          "isSeedQuestion": true
+        }
+      ]
+    }
   }
 }

@@ -12,13 +12,9 @@
       "readingTimeMinutes": 35,
       "pages": [
         {
-          "pageId": "p-GSCP04",
-          "title": "How to print output",
-          "content": "Cool - so you learnt how to accept integer inputs.\n\nNow let's look at how to convert input into output and display the same.\n\nMost algorithmic programming problems will need you to generate the following types of output\n- Integers or Floats\n- Strings\n- An array of integers or strings\n\nGo ahead and try in the IDE.\\\nClick on **Submit** to proceed.",
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) == 1) printf(\"%d\\n\", n);\n    return 0;\n}"
-          },
+          "pageId": "t01-input-and-output-p1",
+          "title": "Asymptotic Analysis",
+          "content": "## Asymptotic Analysis\n\nGiven two algorithms for a task, how do we find out which one is better?\n\nA naive approach is to implement both algorithms and compare their running times on different inputs, but this method has many drawbacks for analyzing algorithms.\n\n- It might be possible that for some inputs, the first algorithm performs better than the second. And for some inputs second performs better.\n- It might also be possible that for some inputs, the first algorithm performs better on one machine, and the second works better on another machine for some other inputs.\n\n> Asymptotic analysis evaluates an algorithm’s performance based on input size, ignoring actual running time. It measures the order of growth of time or space; for example, linear search grows linearly, while binary search grows logarithmically.\n\nLet us consider the search problem (searching a given item) in a sorted array.\n\nThe solution to above search problem includes:\n\n- Linear Search (order of growth is linear)\n- Binary Search (order of growth is logarithmic).\n\nHow is Asymptotic Analysis Machine Independent?\n\nTo understand how Asymptotic Analysis solves the problems mentioned above in analyzing algorithms,\n\n- Suppose we run Linear Search on computer A (faster) and Binary Search on computer B (slower).\n- For small input sizes, Linear Search may take less time because computer A is faster.\n- As the input size increases, Binary Search eventually becomes faster, even on the slower computer B.\n- This happens because Linear Search grows linearly, while Binary Search grows logarithmically with input size.\n- After a certain input size, machine-dependent constants (e.g., A being 5000× faster than B) no longer matter.\n- Asymptotic analysis focuses on this growth, allowing us to compare algorithms independent of machine speed for large inputs.\n\n| Input Size | Running time on A | Running time on B |\n| --- | --- | --- |\n| 10 | 2 sec | ~ 1 minutes |\n| 100 | 20 sec | ~ 1.8 minutes |\n| 10^6 | ~ 55.5 h | ~ 5.5 minutes |\n| 10^9 | ~ 6.3 years | ~ 8.3 minutes |\n\nRunning times for this example:\n\n- Linear Search running time in seconds on A: 0.2 * n\n- Binary Search running time in seconds on B: 1000*log(n)\n\nDoes Asymptotic Analysis always work?\n\n- Asymptotic analysis is the best general method for analyzing algorithms, even though it is not perfect.\n- It ignores constant factors, so two algorithms with the same asymptotic complexity (e.g., 1000n*log ⁡n vs 2n*log⁡ n) cannot be directly compared for practical speed.\n- Asymptotic analysis focuses on large input sizes, but in real applications, these inputs may never occur.\n- An algorithm that is asymptotically slower can perform better for specific inputs, so practical performance may lead to choosing it over a theoretically faster algorithm.\n\n---\n\n## Convex hull trick and Li Chao tree\n\nLast update: April 15, 2025 Created: January 8, 2018    Original",
           "checkpoint": {
             "checkpointId": "cp-GSCP04",
             "question": "What should a C program do before printing a value read from standard input?",
@@ -31,6 +27,16 @@
             "correctAnswer": 0,
             "explanation": "Input must be read successfully before the program can use and print that value."
           }
+        },
+        {
+          "pageId": "t01-input-and-output-p2",
+          "title": "Convex hull trick and Li Chao tree¶",
+          "content": "## Convex hull trick and Li Chao tree\n\nConsider the following problem. There are $n$ cities. You want to travel from city $1$ to city $n$ by car. To do this you have to buy some gasoline. It is known that a liter of gasoline costs $cost_k$ in the $k^{th}$ city. Initially your fuel tank is empty and you spend one liter of gasoline per kilometer. Cities are located on the same line in ascending order with $k^{th}$ city having coordinate $x_k$. Also you have to pay $toll_k$ to enter $k^{th}$ city. Your task is to make the trip with minimum possible cost. It's obvious that the solution can be calculated via dynamic programming: $$dp_i = toll_i+\\min\\limits_{j<i}(cost_j \\cdot (x_i - x_j)+dp_j)$$\n\nNaive approach will give you $O(n^2)$ complexity which can be improved to $O(n \\log n)$ or $O(n \\log [C \\varepsilon^{-1}])$ where $C$ is largest possible $|x_i|$ and $\\varepsilon$ is precision with which $x_i$ is considered ($\\varepsilon = 1$ for integers which is usually the case). To do this one should note that the problem can be reduced to adding linear functions $k \\cdot x + b$ to the set and finding minimum value of the functions in some particular point $x$. There are two main approaches one can use here."
+        },
+        {
+          "pageId": "t01-input-and-output-p3",
+          "title": "Convex hull trick¶",
+          "content": "## Convex hull trick\n\nThe idea of this approach is to maintain a lower convex hull of linear functions. Actually it would be a bit more convenient to consider them not as linear functions, but as points $(k;b)$ on the plane such that we will have to find the point which has the least dot product with a given point $(x;1)$, that is, for this point $kx+b$ is minimized which is the same as initial problem. Such minimum will necessarily be on lower convex envelope of these points as can be seen below:\n\n![lower convex hull](/seed-contents/dsa-images/cpa-dsa-87d4d319cc9c.png)\n\nOne has to keep points on the convex hull and normal vectors of the hull's edges. When you have a $(x;1)$ query you'll have to find the normal vector closest to it in terms of angles between them, then the optimum linear function will correspond to one of its endpoints. To see that, one should note that points having a constant dot product with $(x;1)$ lie on a line which is orthogonal to $(x;1)$, so the optimum linear function will be the one in which tangent to convex hull which is collinear with normal to $(x;1)$ touches the hull. This point is the one such that normals of edges lying to the left and to the right of it are headed in different sides of $(x;1)$.\n\nThis approach is useful when queries of adding linear functions are monotone in terms of $k$ or if we work offline, i.e. we may firstly add all linear functions and answer queries afterwards. So we cannot solve the cities/gasoline problems using this way. That would require handling online queries. When it comes to deal with online queries however, things will go tough and one will have to use some kind of set data structure to implement a proper convex hull. Online approach will however not be considered in this article due to its hardness and because second approach (which is Li Chao tree) allows to solve the problem way more simply. Worth mentioning that one can still use this approach online without complications by square-root-decomposition. That is, rebuild convex hull from scratch each $\\sqrt n$ new lines.\n\nTo implement this approach one should begin with some geometric utility functions, here we suggest to use the C++ complex number type.\n```cpp\ntypedef int ftype;\ntypedef complex<ftype> point;\n#define x real\n#define y imag\n\nftype dot(point a, point b) {\n    return (conj(a) * b).x();\n}\n\nftype cross(point a, point b) {\n    return (conj(a) * b).y();\n}\n```"
         }
       ],
       "codeExamples": [
@@ -400,7 +406,12 @@
         }
       ],
       "_sourceFile": "c-beginner-v2-p1.json",
-      "_moduleTitle": "Getting started"
+      "_moduleTitle": "Getting started",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Asymptotic Analysis Given two algorithms for a task, how do we find out which one is better? A naive approach is to implement both algorithms and compare their running times on different inputs, but this method has many ...",
+        "content": "## Asymptotic Analysis\n\nGiven two algorithms for a task, how do we find out which one is better?\n\nA naive approach is to implement both algorithms and compare their running times on different inputs, but this method has many drawbacks for analyzing algorithms.\n\n- It might be possible that for some inputs, the first algorithm performs better than the second. And for some inputs second performs better.\n- It might also be possible that for some inputs, the first algorithm performs better on one machine, and the second works better on another machine for some other inputs.\n\n> Asymptotic analysis evaluates an algorithm’s performance based on input size, ignoring actual running time. It measures the order of growth of time or space; for example, linear search grows linearly, while binary search grows logarithmically.\n\nLet us consider the search problem (searching a given item) in a sorted array.\n\nThe solution to above search problem includes:\n\n- Linear Search (order of growth is linear)\n- Binary Search (order of growth is logarithmic).\n\nHow is Asymptotic Analysis Machine Independent?\n\nTo understand how Asymptotic Analysis solves the problems mentioned above in analyzing algorithms,\n\n- Suppose we run Linear Search on computer A (faster) and Binary Search on computer B (slower).\n- For small input sizes, Linear Search may take less time because computer A is faster.\n- As the input size increases, Binary Search eventually becomes faster, even on the slower computer B.\n- This happens because Linear Search grows linearly, while Binary Search grows logarithmically with input size.\n- After a certain input size, machine-dependent constants (e.g., A being 5000× faster than B) no longer matter.\n- Asymptotic analysis focuses on this growth, allowing us to compare algorithms independent of machine speed for large inputs.\n\n| Input Size | Running time on A | Running time on B |\n| --- | --- | --- |\n| 10 | 2 sec | ~ 1 minutes |\n| 100 | 20 sec | ~ 1.8 minutes |\n| 10^6 | ~ 55.5 h | ~ 5.5 minutes |\n| 10^9 | ~ 6.3 years | ~ 8.3 minutes |\n\nRunning times for this example:\n\n- Linear Search running time in seconds on A: 0.2 * n\n- Binary Search running time in seconds on B: 1000*log(n)\n\nDoes Asymptotic Analysis always work?\n\n- Asymptotic analysis is the best general method for analyzing algorithms, even though it is not perfect.\n- It ignores constant factors, so two algorithms with the same asymptotic complexity (e.g., 1000n*log ⁡n vs 2n*log⁡ n) cannot be directly compared for practical speed.\n- Asymptotic analysis focuses on large input sizes, but in real applications, these inputs may never occur.\n- An algorithm that is asymptotically slower can perform better for specific inputs, so practical performance may lead to choosing it over a theoretically faster algorithm.\n\n---\n\n## Convex hull trick and Li Chao tree\n\nLast update: April 15, 2025 Created: January 8, 2018    Original\n\n---\n\n## Convex hull trick and Li Chao tree\n\nConsider the following problem. There are $n$ cities. You want to travel from city $1$ to city $n$ by car. To do this you have to buy some gasoline. It is known that a liter of gasoline costs $cost_k$ in the $k^{th}$ city. Initially your fuel tank is empty and you spend one liter of gasoline per kilometer. Cities are located on the same line in ascending order with $k^{th}$ city having coordinate $x_k$. Also you have to pay $toll_k$ to enter $k^{th}$ city. Your task is to make the trip with minimum possible cost. It's obvious that the solution can be calculated via dynamic programming: $$dp_i = toll_i+\\min\\limits_{j<i}(cost_j \\cdot (x_i - x_j)+dp_j)$$\n\nNaive approach will give you $O(n^2)$ complexity which can be improved to $O(n \\log n)$ or $O(n \\log [C \\varepsilon^{-1}])$ where $C$ is largest possible $|x_i|$ and $\\varepsilon$ is precision with which $x_i$ is considered ($\\varepsilon = 1$ for integers which is usually the case). To do this one should note that the problem can be reduced to adding linear functions $k \\cdot x + b$ to the set and finding minimum value of the functions in some particular point $x$. There are two main approaches one can use here.\n\n---\n\n## Convex hull trick\n\nThe idea of this approach is to maintain a lower convex hull of linear functions. Actually it would be a bit more convenient to consider them not as linear functions, but as points $(k;b)$ on the plane such that we will have to find the point which has the least dot product with a given point $(x;1)$, that is, for this point $kx+b$ is minimized which is the same as initial problem. Such minimum will necessarily be on lower convex envelope of these points as can be seen below:\n\n![lower convex hull](/seed-contents/dsa-images/cpa-dsa-87d4d319cc9c.png)\n\nOne has to keep points on the convex hull and normal vectors of the hull's edges. When you have a $(x;1)$ query you'll have to find the normal vector closest to it in terms of angles between them, then the optimum linear function will correspond to one of its endpoints. To see that, one should note that points having a constant dot product with $(x;1)$ lie on a line which is orthogonal to $(x;1)$, so the optimum linear function will be the one in which tangent to convex hull which is collinear with normal to $(x;1)$ touches the hull. This point is the one such that normals of edges lying to the left and to the right of it are headed in different sides of $(x;1)$."
+      }
     },
     {
       "topicId": "t02-what-are-test-cases",
@@ -408,8 +419,91 @@
       "description": "Study concepts and solve targeted engineering problems for What are test cases?.",
       "mode": "PRACTICE",
       "readingTimeMinutes": 25,
-      "pages": [],
-      "codeExamples": [],
+      "pages": [
+        {
+          "pageId": "t02-what-are-test-cases-p1",
+          "title": "Isomorphic Strings",
+          "content": "## Isomorphic Strings\n\nGiven two strings s1 and s2 consisting only of lowercase English letters and having the same length, check whether they are isomorphic.\n\nTwo strings are isomorphic if:\n\n- Each character in s1 must always map to the same character in s2.\n- No two different characters in s1 can map to the same character in s2.\n- A character may map to itself.\n\n Return true if s1 and s2 are isomorphic, otherwise return false.\n\nExamples:\n\n> Input: s1 = \"aab\", s2 = \"xxy\"\n> Output: true\n> Explanation: Each character in s1 can be consistently mapped to a unique character in s2 (a -> x, b -> y).\n> Input: s1 = \"aab\", s2 = \"xyz\"\n> Output: false\n> Explanation: Same character 'a' in s1 maps to two different characters 'x' and 'y' in s2.\n> Input: s1 = \"abc\", s2 = \"xxz\"\n> Output: false\n> Explanation: Two different characters 'a' and 'b' in s1 maps with same character 'x' in s2.\n\nTable of Content\n\n- [Naive Approach] Check Every Character - O(n^2) Time and O(1) Space\n- [Expected Approach 1] Hash Maps\n- [Expected Approach 2] Fixed-Size Array Mapping - O(n) Time and O(1) Space\n- [Expected Approach 3] Hash Map or Dictionary and Set - O(n) Time and O(1) Space\n\n### [Naive Approach] Check Every Character - O(n^2) Time and O(1) Space\n\n> A simple Solution is to consider every character of 's1' and check if all occurrences of it map to the same character in 's2'.\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nbool areIsomorphic(string s1, string s2) {\n\n    int n = s1.length();\n\n    // Check every character of s1\n    for (int i = 0; i < n; i++) {\n        char c1 = s1[i];\n        char c2 = s2[i];\n\n        // Check all occurrences of c1 in s1\n        // and corresponding occurrences of c2 in s2\n        for (int j = 0; j < n; j++) {\n            \n            // If we find another occurrence of c1 in s1,\n            // it must match the corresponding character in s2\n            if (s1[j] == c1 && s2[j] != c2) {\n                return false;\n            }\n\n            // If we find another occurrence of c2 in s2,\n            // it must match the corresponding character in s1\n            if (s2[j] == c2 && s1[j] != c1) {\n                return false;\n            }\n        }\n    }\n\n    return true;\n}\n\nint main() {\n    \n    string s1 = \"aab\";\n    string s2 = \"xxy\";\n\n    if(areIsomorphic(s1, s2)) {\n        cout << \"true\\n\";\n    }\n    else {\n        cout << \"false\\n\";\n    }\n\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nclass GFG {\n    public static boolean areIsomorphic(String s1, String s2) {\n\n        int n = s1.length();\n\n        // Check every character of s1\n        for (int i = 0; i < n; i++) {\n            char c1 = s1.charAt(i);\n            char c2 = s2.charAt(i);\n\n            // Check all occurrences of c1 in s1\n            // and corresponding occurrences of c2 in s2\n            for (int j = 0; j < n; j++) {\n\n                // If we find another occurrence of c1 in s1,\n                // it must match the corresponding character in s2\n                if (s1.charAt(j) == c1 && s2.charAt(j) != c2) {\n                    return false;\n                }\n\n                // If we find another occurrence of c2 in s2,\n                // it must match the corresponding character in s1\n                if (s2.charAt(j) == c2 && s1.charAt(j) != c1) {\n                    return false;\n                }\n            }\n        }\n\n        return true;\n    }\n\n    public static void main(String[] args) {\n        String s1 = \"aab\";\n        String s2 = \"xxy\";\n\n        if (areIsomorphic(s1, s2)) {\n            System.out.println(\"true\");\n        } else {\n            System.out.println(\"false\");\n        }\n    }\n}\n```\n\n`  Python  `\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t02-what-are-test-cases-1",
+            "title": "Concept Check: What are test cases?",
+            "question": "A B+ -tree index is to be built on the Name attribute of the relation STUDENT. Assume that all student names are of length 8 bytes, disk block are size 512 bytes, and index pointers are of size 4 bytes. Given this scenario, what would be the best choice of the degree (i.e. the number of pointers per node) of the B+ -tree?",
+            "options": [
+              {
+                "id": "A",
+                "text": "16"
+              },
+              {
+                "id": "B",
+                "text": "42"
+              },
+              {
+                "id": "C",
+                "text": "43"
+              },
+              {
+                "id": "D",
+                "text": "44"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Size of 1 record = 8 + 4 = 12 Let the order be N. No. of index values per block = N - 1 (N - 1) 12 + 4 = 512 12N - 12 + 4 = 512 12N - 8 = 512 12N = 520 N = 520/12 N = 43.333"
+          }
+        },
+        {
+          "pageId": "t02-what-are-test-cases-p2",
+          "title": "Sieve of Eratosthenes",
+          "content": "## Sieve of Eratosthenes\n\nLast update: September 18, 2026 Created: October 20, 2016    Translated   From: e-maxx.ru\n\n## Sieve of Eratosthenes\n\nSieve of Eratosthenes is an algorithm for finding all the prime numbers in a segment $[1;n]$ using $O(n \\log \\log n)$ operations.\n\nThe algorithm is very simple: at the beginning we write down all numbers between 2 and $n$. We mark all proper multiples of 2 (since 2 is the smallest prime number) as composite. A proper multiple of a number $x$, is a number greater than $x$ and divisible by $x$. Then we find the next number that hasn't been marked as composite, in this case it is 3. Which means 3 is prime, and we mark all proper multiples of 3 as composite. The next unmarked number is 5, which is the next prime number, and we mark all proper multiples of it. And we continue this procedure until we have processed all numbers in the row.\n\nIn the following image you can see a visualization of the algorithm for computing all prime numbers in the range $[1; 16]$. It can be seen, that quite often we mark numbers as composite multiple times.\n\n![Sieve of Eratosthenes](/seed-contents/dsa-images/cpa-dsa-b90143362261.png)\n\nThe idea behind is this: A number is prime, if none of the smaller prime numbers divides it. Since we iterate over the prime numbers in order, we already marked all numbers, which are divisible by at least one of the prime numbers, as divisible. Hence if we reach a cell and it is not marked, then it isn't divisible by any smaller prime number and therefore has to be prime.\n\n## Implementation\n\n```cpp\nint n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i <= n; i++) {\n    if (is_prime[i] && (long long)i * i <= n) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}\n```\n\nThis code first marks all numbers except zero and one as potential prime numbers, then it begins the process of sifting composite numbers. For this it iterates over all numbers from $2$ to $n$. If the current number $i$ is a prime number, it marks all numbers that are multiples of $i$ as composite numbers, starting from $i^2$. This is already an optimization over naive way of implementing it, and is allowed as all smaller numbers that are multiples of $i$ necessary also have a prime factor which is less than $i$, so all of them were already sifted earlier. Since $i^2$ can easily overflow the type `int`, the additional verification is done using type `long long` before the second nested loop.\n\nUsing such implementation the algorithm consumes $O(n)$ of the memory (obviously) and performs $O(n \\log \\log n)$ (see next section).",
+          "checkpoint": {
+            "checkpointId": "cp-t02-what-are-test-cases-2",
+            "title": "Concept Check: What are test cases?",
+            "question": "Suppose you are given an array s[1..n] and a procedure reverse (s, i, j) which reverses the order of elements in a between positions i and j (both inclusive). What does the following sequence do, where 1 <= k <= n: \n\n```\nreverse(s, 1, k) ;reverse(s, k + 1, n);reverse(s, l, n); \n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "Rotates s left by k positions"
+              },
+              {
+                "id": "B",
+                "text": "Leaves s unchanged"
+              },
+              {
+                "id": "C",
+                "text": "Reverses all elements of s"
+              },
+              {
+                "id": "D",
+                "text": "None of the above"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Effect of the above 3 reversals for any k is equivalent to left rotation of the array of size n by k. If we rotate an array n times for k = 1 to n, we get the same array back."
+          }
+        },
+        {
+          "pageId": "t02-what-are-test-cases-p3",
+          "title": "Asymptotic analysis¶",
+          "content": "## Asymptotic analysis\n\nIt's simple to prove a running time of $O(n \\log n)$ without knowing anything about the distribution of primes - ignoring the `is_prime` check, the inner loop runs (at most) $n/i$ times for $i = 2, 3, 4, \\dots$, leading the total number of operations in the inner loop to be a harmonic sum like $n(1/2 + 1/3 + 1/4 + \\cdots)$, which is bounded by $O(n \\log n)$.\n\nLet's prove that algorithm's running time is $O(n \\log \\log n)$. The algorithm will perform $\\frac{n}{p}$ operations for every prime $p \\le n$ in the inner loop. Hence, we need to evaluate the next expression: $$\\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac n p = n \\cdot \\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac 1 p.$$\n\nLet's recall two known facts.\n\n- The number of prime numbers less than or equal to $n$ is approximately $\\frac n {\\ln n}$.\n- The $k$-th prime number approximately equals $k \\ln k$ (this follows from the previous fact).\n\nThus we can write down the sum in the following way: $$\\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac 1 p \\approx \\frac 1 2 + \\sum_{k = 2}^{\\frac n {\\ln n}} \\frac 1 {k \\ln k}.$$\n\nHere we extracted the first prime number 2 from the sum, because $k = 1$ in approximation $k \\ln k$ is $0$ and causes a division by zero."
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-t02-what-are-test-cases-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Isomorphic Strings (Example 1)",
+          "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nbool areIsomorphic(string s1, string s2) {\n\n    int n = s1.length();\n\n    // Check every character of s1\n    for (int i = 0; i < n; i++) {\n        char c1 = s1[i];\n        char c2 = s2[i];\n\n        // Check all occurrences of c1 in s1\n        // and corresponding occurrences of c2 in s2\n        for (int j = 0; j < n; j++) {\n            \n            // If we find another occurrence of c1 in s1,\n            // it must match the corresponding character in s2\n            if (s1[j] == c1 && s2[j] != c2) {\n                return false;\n            }\n\n            // If we find another occurrence of c2 in s2,\n            // it must match the corresponding character in s1\n            if (s2[j] == c2 && s1[j] != c1) {\n                return false;\n            }\n        }\n    }\n\n    return true;\n}\n\nint main() {\n    \n    string s1 = \"aab\";\n    string s2 = \"xxy\";\n\n    if(areIsomorphic(s1, s2)) {\n        cout << \"true\\n\";\n    }\n    else {\n        cout << \"false\\n\";\n    }\n\n    return 0;\n}"
+        },
+        {
+          "exampleId": "ex-t02-what-are-test-cases-2",
+          "language": "java",
+          "label": "Java",
+          "title": "Isomorphic Strings (Example 2)",
+          "code": "class GFG {\n    public static boolean areIsomorphic(String s1, String s2) {\n\n        int n = s1.length();\n\n        // Check every character of s1\n        for (int i = 0; i < n; i++) {\n            char c1 = s1.charAt(i);\n            char c2 = s2.charAt(i);\n\n            // Check all occurrences of c1 in s1\n            // and corresponding occurrences of c2 in s2\n            for (int j = 0; j < n; j++) {\n\n                // If we find another occurrence of c1 in s1,\n                // it must match the corresponding character in s2\n                if (s1.charAt(j) == c1 && s2.charAt(j) != c2) {\n                    return false;\n                }\n\n                // If we find another occurrence of c2 in s2,\n                // it must match the corresponding character in s1\n                if (s2.charAt(j) == c2 && s1.charAt(j) != c1) {\n                    return false;\n                }\n            }\n        }\n\n        return true;\n    }\n\n    public static void main(String[] args) {\n        String s1 = \"aab\";\n        String s2 = \"xxy\";\n\n        if (areIsomorphic(s1, s2)) {\n            System.out.println(\"true\");\n        } else {\n            System.out.println(\"false\");\n        }\n    }\n}"
+        }
+      ],
       "practiceProblems": [
         {
           "problemId": "GSCP09A",
@@ -710,7 +804,12 @@
         }
       ],
       "_sourceFile": "c-beginner-v2-p1.json",
-      "_moduleTitle": "Getting started"
+      "_moduleTitle": "Getting started",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Isomorphic Strings Given two strings s1 and s2 consisting only of lowercase English letters and having the same length, check whether they are isomorphic. Two strings are isomorphic if: Each character in s1 must always m...",
+        "content": "## Isomorphic Strings\n\nGiven two strings s1 and s2 consisting only of lowercase English letters and having the same length, check whether they are isomorphic.\n\nTwo strings are isomorphic if:\n\n- Each character in s1 must always map to the same character in s2.\n- No two different characters in s1 can map to the same character in s2.\n- A character may map to itself.\n\n Return true if s1 and s2 are isomorphic, otherwise return false.\n\nExamples:\n\n> Input: s1 = \"aab\", s2 = \"xxy\"\n> Output: true\n> Explanation: Each character in s1 can be consistently mapped to a unique character in s2 (a -> x, b -> y).\n> Input: s1 = \"aab\", s2 = \"xyz\"\n> Output: false\n> Explanation: Same character 'a' in s1 maps to two different characters 'x' and 'y' in s2.\n> Input: s1 = \"abc\", s2 = \"xxz\"\n> Output: false\n> Explanation: Two different characters 'a' and 'b' in s1 maps with same character 'x' in s2.\n\nTable of Content\n\n- [Naive Approach] Check Every Character - O(n^2) Time and O(1) Space\n- [Expected Approach 1] Hash Maps\n- [Expected Approach 2] Fixed-Size Array Mapping - O(n) Time and O(1) Space\n- [Expected Approach 3] Hash Map or Dictionary and Set - O(n) Time and O(1) Space\n\n### [Naive Approach] Check Every Character - O(n^2) Time and O(1) Space\n\n> A simple Solution is to consider every character of 's1' and check if all occurrences of it map to the same character in 's2'.\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nbool areIsomorphic(string s1, string s2) {\n\n    int n = s1.length();\n\n    // Check every character of s1\n    for (int i = 0; i < n; i++) {\n        char c1 = s1[i];\n        char c2 = s2[i];\n\n        // Check all occurrences of c1 in s1\n        // and corresponding occurrences of c2 in s2\n        for (int j = 0; j < n; j++) {\n            \n            // If we find another occurrence of c1 in s1,\n            // it must match the corresponding character in s2\n            if (s1[j] == c1 && s2[j] != c2) {\n                return false;\n            }\n\n            // If we find another occurrence of c2 in s2,\n            // it must match the corresponding character in s1\n            if (s2[j] == c2 && s1[j] != c1) {\n                return false;\n            }\n        }\n    }\n\n    return true;\n}\n\nint main() {\n    \n    string s1 = \"aab\";\n    string s2 = \"xxy\";\n\n    if(areIsomorphic(s1, s2)) {\n        cout << \"true\\n\";\n    }\n    else {\n        cout << \"false\\n\";\n    }\n\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\nclass GFG {\n    public static boolean areIsomorphic(String s1, String s2) {\n\n        int n = s1.length();\n\n        // Check every character of s1\n        for (int i = 0; i < n; i++) {\n            char c1 = s1.charAt(i);\n            char c2 = s2.charAt(i);\n\n            // Check all occurrences of c1 in s1\n            // and corresponding occurrences of c2 in s2\n            for (int j = 0; j < n; j++) {\n\n                // If we find another occurrence of c1 in s1,\n                // it must match the corresponding character in s2\n                if (s1.charAt(j) == c1 && s2.charAt(j) != c2) {\n                    return false;\n                }\n\n                // If we find another occurrence of c2 in s2,\n                // it must match the corresponding character in s1\n                if (s2.charAt(j) == c2 && s1.charAt(j) != c1) {\n                    return false;\n                }\n            }\n        }\n\n        return true;\n    }\n\n    public static void main(String[] args) {\n        String s1 = \"aab\";\n        String s2 = \"xxy\";\n\n        if (areIsomorphic(s1, s2)) {\n            System.out.println(\"true\");\n        } else {\n            System.out.println(\"false\");\n        }\n    }\n}\n```\n\n`  Python  `\n\n---\n\n---\n\n## Sieve of Eratosthenes\n\nLast update: September 18, 2026 Created: October 20, 2016    Translated   From: e-maxx.ru\n\n## Sieve of Eratosthenes\n\nSieve of Eratosthenes is an algorithm for finding all the prime numbers in a segment $[1;n]$ using $O(n \\log \\log n)$ operations.\n\nThe algorithm is very simple: at the beginning we write down all numbers between 2 and $n$. We mark all proper multiples of 2 (since 2 is the smallest prime number) as composite. A proper multiple of a number $x$, is a number greater than $x$ and divisible by $x$. Then we find the next number that hasn't been marked as composite, in this case it is 3. Which means 3 is prime, and we mark all proper multiples of 3 as composite. The next unmarked number is 5, which is the next prime number, and we mark all proper multiples of it. And we continue this procedure until we have processed all numbers in the row.\n\nIn the following image you can see a visualization of the algorithm for computing all prime numbers in the range $[1; 16]$. It can be seen, that quite often we mark numbers as composite multiple times.\n\n![Sieve of Eratosthenes](/seed-contents/dsa-images/cpa-dsa-b90143362261.png)\n\nThe idea behind is this: A number is prime, if none of the smaller prime numbers divides it. Since we iterate over the prime numbers in order, we already marked all numbers, which are divisible by at least one of the prime numbers, as divisible. Hence if we reach a cell and it is not marked, then it isn't divisible by any smaller prime number and therefore has to be prime.\n\n## Implementation\n\n```cpp\nint n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i <= n; i++) {\n    if (is_prime[i] && (long long)i * i <= n) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}\n```"
+      }
     },
     {
       "topicId": "t03-custom-input",
@@ -718,8 +817,91 @@
       "description": "Study concepts and solve targeted engineering problems for Custom input.",
       "mode": "PRACTICE",
       "readingTimeMinutes": 15,
-      "pages": [],
-      "codeExamples": [],
+      "pages": [
+        {
+          "pageId": "t03-custom-input-p1",
+          "title": "Asymptotic Analysis",
+          "content": "## Asymptotic Analysis\n\nGiven two algorithms for a task, how do we find out which one is better?\n\nA naive approach is to implement both algorithms and compare their running times on different inputs, but this method has many drawbacks for analyzing algorithms.\n\n- It might be possible that for some inputs, the first algorithm performs better than the second. And for some inputs second performs better.\n- It might also be possible that for some inputs, the first algorithm performs better on one machine, and the second works better on another machine for some other inputs.\n\n> Asymptotic analysis evaluates an algorithm’s performance based on input size, ignoring actual running time. It measures the order of growth of time or space; for example, linear search grows linearly, while binary search grows logarithmically.\n\nLet us consider the search problem (searching a given item) in a sorted array.\n\nThe solution to above search problem includes:\n\n- Linear Search (order of growth is linear)\n- Binary Search (order of growth is logarithmic).\n\nHow is Asymptotic Analysis Machine Independent?\n\nTo understand how Asymptotic Analysis solves the problems mentioned above in analyzing algorithms,\n\n- Suppose we run Linear Search on computer A (faster) and Binary Search on computer B (slower).\n- For small input sizes, Linear Search may take less time because computer A is faster.\n- As the input size increases, Binary Search eventually becomes faster, even on the slower computer B.\n- This happens because Linear Search grows linearly, while Binary Search grows logarithmically with input size.\n- After a certain input size, machine-dependent constants (e.g., A being 5000× faster than B) no longer matter.\n- Asymptotic analysis focuses on this growth, allowing us to compare algorithms independent of machine speed for large inputs.\n\n| Input Size | Running time on A | Running time on B |\n| --- | --- | --- |\n| 10 | 2 sec | ~ 1 minutes |\n| 100 | 20 sec | ~ 1.8 minutes |\n| 10^6 | ~ 55.5 h | ~ 5.5 minutes |\n| 10^9 | ~ 6.3 years | ~ 8.3 minutes |\n\nRunning times for this example:\n\n- Linear Search running time in seconds on A: 0.2 * n\n- Binary Search running time in seconds on B: 1000*log(n)\n\nDoes Asymptotic Analysis always work?\n\n- Asymptotic analysis is the best general method for analyzing algorithms, even though it is not perfect.\n- It ignores constant factors, so two algorithms with the same asymptotic complexity (e.g., 1000n*log ⁡n vs 2n*log⁡ n) cannot be directly compared for practical speed.\n- Asymptotic analysis focuses on large input sizes, but in real applications, these inputs may never occur.\n- An algorithm that is asymptotically slower can perform better for specific inputs, so practical performance may lead to choosing it over a theoretically faster algorithm.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t03-custom-input-1",
+            "title": "Concept Check: Custom input",
+            "question": "If the given input array is sorted or nearly sorted, which of the following algorithm gives the best performance?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Insertion sort"
+              },
+              {
+                "id": "B",
+                "text": "selection sort"
+              },
+              {
+                "id": "C",
+                "text": "Merge sort"
+              },
+              {
+                "id": "D",
+                "text": "Quick sort"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Insertion sort takes linear time when the input array is sorted or almost sorted (maximum 1 or 2 elements are misplaced). All other sorting algorithms mentioned above will take more than linear time in their typical implementation. Hence Option (A) is correct"
+          }
+        },
+        {
+          "pageId": "t03-custom-input-p2",
+          "title": "Sieve of Eratosthenes",
+          "content": "## Sieve of Eratosthenes\n\nLast update: September 18, 2026 Created: October 20, 2016    Translated   From: e-maxx.ru\n\n## Sieve of Eratosthenes\n\nSieve of Eratosthenes is an algorithm for finding all the prime numbers in a segment $[1;n]$ using $O(n \\log \\log n)$ operations.\n\nThe algorithm is very simple: at the beginning we write down all numbers between 2 and $n$. We mark all proper multiples of 2 (since 2 is the smallest prime number) as composite. A proper multiple of a number $x$, is a number greater than $x$ and divisible by $x$. Then we find the next number that hasn't been marked as composite, in this case it is 3. Which means 3 is prime, and we mark all proper multiples of 3 as composite. The next unmarked number is 5, which is the next prime number, and we mark all proper multiples of it. And we continue this procedure until we have processed all numbers in the row.\n\nIn the following image you can see a visualization of the algorithm for computing all prime numbers in the range $[1; 16]$. It can be seen, that quite often we mark numbers as composite multiple times.\n\n![Sieve of Eratosthenes](/seed-contents/dsa-images/cpa-dsa-b90143362261.png)\n\nThe idea behind is this: A number is prime, if none of the smaller prime numbers divides it. Since we iterate over the prime numbers in order, we already marked all numbers, which are divisible by at least one of the prime numbers, as divisible. Hence if we reach a cell and it is not marked, then it isn't divisible by any smaller prime number and therefore has to be prime.\n\n## Implementation\n\n```cpp\nint n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i <= n; i++) {\n    if (is_prime[i] && (long long)i * i <= n) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}\n```\n\nThis code first marks all numbers except zero and one as potential prime numbers, then it begins the process of sifting composite numbers. For this it iterates over all numbers from $2$ to $n$. If the current number $i$ is a prime number, it marks all numbers that are multiples of $i$ as composite numbers, starting from $i^2$. This is already an optimization over naive way of implementing it, and is allowed as all smaller numbers that are multiples of $i$ necessary also have a prime factor which is less than $i$, so all of them were already sifted earlier. Since $i^2$ can easily overflow the type `int`, the additional verification is done using type `long long` before the second nested loop.\n\nUsing such implementation the algorithm consumes $O(n)$ of the memory (obviously) and performs $O(n \\log \\log n)$ (see next section).",
+          "checkpoint": {
+            "checkpointId": "cp-t03-custom-input-2",
+            "title": "Concept Check: Custom input",
+            "question": "Breadth First Search (BFS) is started on a binary tree beginning from the root vertex. There is a vertex t at a distance four from the root. If t is the n-th vertex in this BFS traversal, then the maximum possible value of n is ________ [This Question was originally a Fill-in-the-blanks Question]",
+            "options": [
+              {
+                "id": "A",
+                "text": "15"
+              },
+              {
+                "id": "B",
+                "text": "16"
+              },
+              {
+                "id": "C",
+                "text": "31"
+              },
+              {
+                "id": "D",
+                "text": "32"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "It would be node number 31 for given distance 4. For example if we consider at distance 2, below highlighted node G can be the farthest node at position 7. A / \\\\ B C / \\\\ / \\\\ D E F G Alternative Solution : t is the n-th vertex in this BFS traversal at distance four from the root. So height of tree is 4. Max number of nodes = 2^{h+1} − 1 = 2^{5} − 1 = 31 At distance four, last node is 31. option (C)."
+          }
+        },
+        {
+          "pageId": "t03-custom-input-p3",
+          "title": "Asymptotic analysis¶",
+          "content": "## Asymptotic analysis\n\nIt's simple to prove a running time of $O(n \\log n)$ without knowing anything about the distribution of primes - ignoring the `is_prime` check, the inner loop runs (at most) $n/i$ times for $i = 2, 3, 4, \\dots$, leading the total number of operations in the inner loop to be a harmonic sum like $n(1/2 + 1/3 + 1/4 + \\cdots)$, which is bounded by $O(n \\log n)$.\n\nLet's prove that algorithm's running time is $O(n \\log \\log n)$. The algorithm will perform $\\frac{n}{p}$ operations for every prime $p \\le n$ in the inner loop. Hence, we need to evaluate the next expression: $$\\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac n p = n \\cdot \\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac 1 p.$$\n\nLet's recall two known facts.\n\n- The number of prime numbers less than or equal to $n$ is approximately $\\frac n {\\ln n}$.\n- The $k$-th prime number approximately equals $k \\ln k$ (this follows from the previous fact).\n\nThus we can write down the sum in the following way: $$\\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac 1 p \\approx \\frac 1 2 + \\sum_{k = 2}^{\\frac n {\\ln n}} \\frac 1 {k \\ln k}.$$\n\nHere we extracted the first prime number 2 from the sum, because $k = 1$ in approximation $k \\ln k$ is $0$ and causes a division by zero."
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-t03-custom-input-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Sieve of Eratosthenes (Example 1)",
+          "code": "int n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i <= n; i++) {\n    if (is_prime[i] && (long long)i * i <= n) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}"
+        },
+        {
+          "exampleId": "ex-t03-custom-input-2",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Sieve of Eratosthenes (Example 2)",
+          "code": "int n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i * i <= n; i++) {\n    if (is_prime[i]) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}"
+        }
+      ],
       "practiceProblems": [
         {
           "problemId": "GSCP13A",
@@ -900,7 +1082,12 @@
         }
       ],
       "_sourceFile": "c-beginner-v2-p1.json",
-      "_moduleTitle": "Getting started"
+      "_moduleTitle": "Getting started",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Asymptotic Analysis Given two algorithms for a task, how do we find out which one is better? A naive approach is to implement both algorithms and compare their running times on different inputs, but this method has many ...",
+        "content": "## Asymptotic Analysis\n\nGiven two algorithms for a task, how do we find out which one is better?\n\nA naive approach is to implement both algorithms and compare their running times on different inputs, but this method has many drawbacks for analyzing algorithms.\n\n- It might be possible that for some inputs, the first algorithm performs better than the second. And for some inputs second performs better.\n- It might also be possible that for some inputs, the first algorithm performs better on one machine, and the second works better on another machine for some other inputs.\n\n> Asymptotic analysis evaluates an algorithm’s performance based on input size, ignoring actual running time. It measures the order of growth of time or space; for example, linear search grows linearly, while binary search grows logarithmically.\n\nLet us consider the search problem (searching a given item) in a sorted array.\n\nThe solution to above search problem includes:\n\n- Linear Search (order of growth is linear)\n- Binary Search (order of growth is logarithmic).\n\nHow is Asymptotic Analysis Machine Independent?\n\nTo understand how Asymptotic Analysis solves the problems mentioned above in analyzing algorithms,\n\n- Suppose we run Linear Search on computer A (faster) and Binary Search on computer B (slower).\n- For small input sizes, Linear Search may take less time because computer A is faster.\n- As the input size increases, Binary Search eventually becomes faster, even on the slower computer B.\n- This happens because Linear Search grows linearly, while Binary Search grows logarithmically with input size.\n- After a certain input size, machine-dependent constants (e.g., A being 5000× faster than B) no longer matter.\n- Asymptotic analysis focuses on this growth, allowing us to compare algorithms independent of machine speed for large inputs.\n\n| Input Size | Running time on A | Running time on B |\n| --- | --- | --- |\n| 10 | 2 sec | ~ 1 minutes |\n| 100 | 20 sec | ~ 1.8 minutes |\n| 10^6 | ~ 55.5 h | ~ 5.5 minutes |\n| 10^9 | ~ 6.3 years | ~ 8.3 minutes |\n\nRunning times for this example:\n\n- Linear Search running time in seconds on A: 0.2 * n\n- Binary Search running time in seconds on B: 1000*log(n)\n\nDoes Asymptotic Analysis always work?\n\n- Asymptotic analysis is the best general method for analyzing algorithms, even though it is not perfect.\n- It ignores constant factors, so two algorithms with the same asymptotic complexity (e.g., 1000n*log ⁡n vs 2n*log⁡ n) cannot be directly compared for practical speed.\n- Asymptotic analysis focuses on large input sizes, but in real applications, these inputs may never occur.\n- An algorithm that is asymptotically slower can perform better for specific inputs, so practical performance may lead to choosing it over a theoretically faster algorithm.\n\n---\n\n---\n\n## Sieve of Eratosthenes\n\nLast update: September 18, 2026 Created: October 20, 2016    Translated   From: e-maxx.ru\n\n## Sieve of Eratosthenes\n\nSieve of Eratosthenes is an algorithm for finding all the prime numbers in a segment $[1;n]$ using $O(n \\log \\log n)$ operations.\n\nThe algorithm is very simple: at the beginning we write down all numbers between 2 and $n$. We mark all proper multiples of 2 (since 2 is the smallest prime number) as composite. A proper multiple of a number $x$, is a number greater than $x$ and divisible by $x$. Then we find the next number that hasn't been marked as composite, in this case it is 3. Which means 3 is prime, and we mark all proper multiples of 3 as composite. The next unmarked number is 5, which is the next prime number, and we mark all proper multiples of it. And we continue this procedure until we have processed all numbers in the row.\n\nIn the following image you can see a visualization of the algorithm for computing all prime numbers in the range $[1; 16]$. It can be seen, that quite often we mark numbers as composite multiple times.\n\n![Sieve of Eratosthenes](/seed-contents/dsa-images/cpa-dsa-b90143362261.png)\n\nThe idea behind is this: A number is prime, if none of the smaller prime numbers divides it. Since we iterate over the prime numbers in order, we already marked all numbers, which are divisible by at least one of the prime numbers, as divisible. Hence if we reach a cell and it is not marked, then it isn't divisible by any smaller prime number and therefore has to be prime.\n\n## Implementation\n\n```cpp\nint n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i <= n; i++) {\n    if (is_prime[i] && (long long)i * i <= n) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}\n```\n\nThis code first marks all numbers except zero and one as potential prime numbers, then it begins the process of sifting composite numbers. For this it iterates over all numbers from $2$ to $n$. If the current number $i$ is a prime number, it marks all numbers that are multiples of $i$ as composite numbers, starting from $i^2$. This is already an optimization over naive way of implementing it, and is allowed as all smaller numbers that are multiples of $i$ necessary also have a prime factor which is less than $i$, so all of them were already sifted earlier. Since $i^2$ can easily overflow the type `int`, the additional verification is done using type `long long` before the second nested loop.\n\nUsing such implementation the algorithm consumes $O(n)$ of the memory (obviously) and performs $O(n \\log \\log n)$ (see next section).\n\n---\n\n## Asymptotic analysis"
+      }
     },
     {
       "topicId": "t04-practice",
@@ -908,8 +1095,91 @@
       "description": "Study concepts and solve targeted engineering problems for Practice.",
       "mode": "PRACTICE",
       "readingTimeMinutes": 20,
-      "pages": [],
-      "codeExamples": [],
+      "pages": [
+        {
+          "pageId": "t04-practice-p1",
+          "title": "Getting Started",
+          "content": "## Getting Started\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods      View all                            Python online compiler      JavaScript online compiler      SQL online compiler      Java online compiler      HTML online compiler      C online compiler      C++ online compiler      C# online compiler      PHP online compiler      Swift online compiler      Kotlin online compiler      TypeScript online compiler      Go online compiler      Rust online compiler      Scala online compiler      Dart online compiler      R online compiler      Ruby online compiler\n\n### Related Tutorials\n\nDS & Algorithms\n\nMaster Theorem\n\nDS & Algorithms\n\nAsymptotic Analysis: Big-O Notation and More\n\nDS & Algorithms\n\nDivide and Conquer Algorithm\n\nDS & Algorithms\n\nStrongly Connected Components\n\n---\n\n## Sieve of Eratosthenes\n\nLast update: September 18, 2026 Created: October 20, 2016    Translated   From: e-maxx.ru",
+          "checkpoint": {
+            "checkpointId": "cp-t04-practice-1",
+            "title": "Concept Check: Practice",
+            "question": "The secant method is used to find the root of an equation f(x) = 0. It is started from two distinct estimates x\na\n and x\nb\n for the root. It is an iterative procedure involving linear interpolation to a root. The iteration stops if f(x\nb\n) is very small and then x\nb\n is the solution. The procedure is given below. Observe that there is an expression which is missing and is marked by? Which is the suitable expression that is to be put in place of? So that it follows all steps of the secant method? \nSecant\n\n```\nInitialize: xa, xb, ε, N // ε = convergence indicatorfb = f(xb) i = 0while (i < N and |fb| > ε) do i = i + 1 // update counter xt = ? // missing expression for // intermediate value xa = xb // reset xa xb = xt // reset xb fb = f(xb) // function value at new xbend whileif |fb| > ε then // loop is terminated with i = N write “Non-convergence”else write “return xb”end if \n```",
+            "options": [
+              {
+                "id": "A",
+                "text": "x b – (f b – f(x a )) f b / (x b – x a )"
+              },
+              {
+                "id": "B",
+                "text": "x a – (f a – f(x a )) f a / (x b – x a )"
+              },
+              {
+                "id": "C",
+                "text": "x b – (f b – x a ) f b / (x b – f b (x a )"
+              },
+              {
+                "id": "D",
+                "text": "x a – (x b – x a ) f a / (f b – f(x a ))"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Analysis of the Code The code snippet provided is an implementation of the Secant Method. The missing part, x t , corresponds to the intermediate value computed during each iteration. Options Analysis From the formula , compare the given options: Option A : Incorrect because the numerator does not match the standard formula for the secant method. Option B : Incorrect the formula incorrectly subtracts values related to x a . Option C : Correct. This matches the standard formula for the secant method. Option D : Incorrect The subtraction is based on xax_axa instead of x b ."
+          }
+        },
+        {
+          "pageId": "t04-practice-p2",
+          "title": "Sieve of Eratosthenes¶",
+          "content": "## Sieve of Eratosthenes\n\nSieve of Eratosthenes is an algorithm for finding all the prime numbers in a segment $[1;n]$ using $O(n \\log \\log n)$ operations.\n\nThe algorithm is very simple: at the beginning we write down all numbers between 2 and $n$. We mark all proper multiples of 2 (since 2 is the smallest prime number) as composite. A proper multiple of a number $x$, is a number greater than $x$ and divisible by $x$. Then we find the next number that hasn't been marked as composite, in this case it is 3. Which means 3 is prime, and we mark all proper multiples of 3 as composite. The next unmarked number is 5, which is the next prime number, and we mark all proper multiples of it. And we continue this procedure until we have processed all numbers in the row.\n\nIn the following image you can see a visualization of the algorithm for computing all prime numbers in the range $[1; 16]$. It can be seen, that quite often we mark numbers as composite multiple times.\n\n![Sieve of Eratosthenes](/seed-contents/dsa-images/cpa-dsa-b90143362261.png)\n\nThe idea behind is this: A number is prime, if none of the smaller prime numbers divides it. Since we iterate over the prime numbers in order, we already marked all numbers, which are divisible by at least one of the prime numbers, as divisible. Hence if we reach a cell and it is not marked, then it isn't divisible by any smaller prime number and therefore has to be prime.\n\n## Implementation\n\n```cpp\nint n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i <= n; i++) {\n    if (is_prime[i] && (long long)i * i <= n) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}\n```\n\nThis code first marks all numbers except zero and one as potential prime numbers, then it begins the process of sifting composite numbers. For this it iterates over all numbers from $2$ to $n$. If the current number $i$ is a prime number, it marks all numbers that are multiples of $i$ as composite numbers, starting from $i^2$. This is already an optimization over naive way of implementing it, and is allowed as all smaller numbers that are multiples of $i$ necessary also have a prime factor which is less than $i$, so all of them were already sifted earlier. Since $i^2$ can easily overflow the type `int`, the additional verification is done using type `long long` before the second nested loop.\n\nUsing such implementation the algorithm consumes $O(n)$ of the memory (obviously) and performs $O(n \\log \\log n)$ (see next section).",
+          "checkpoint": {
+            "checkpointId": "cp-t04-practice-2",
+            "title": "Concept Check: Practice",
+            "question": "Consider the following sequence of nodes for the undirected graph given below.\na b e f d g c\na b e f c g d\na d g e b c f\na d b c g e f\nA Depth First Search (DFS) is started at node a. The nodes are listed in the order they are first visited. Which all of the above is (are) possible output(s)?",
+            "options": [
+              {
+                "id": "A",
+                "text": "1 and 3 only"
+              },
+              {
+                "id": "B",
+                "text": "2 and 3 only"
+              },
+              {
+                "id": "C",
+                "text": "2, 3 and 4 only"
+              },
+              {
+                "id": "D",
+                "text": "1, 2, and 3"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "1: abef->c or g should be covered 4: adbc->e or f should be covered 2: abefcgd correct 3: adgebcf correct"
+          }
+        },
+        {
+          "pageId": "t04-practice-p3",
+          "title": "Asymptotic analysis¶",
+          "content": "## Asymptotic analysis\n\nIt's simple to prove a running time of $O(n \\log n)$ without knowing anything about the distribution of primes - ignoring the `is_prime` check, the inner loop runs (at most) $n/i$ times for $i = 2, 3, 4, \\dots$, leading the total number of operations in the inner loop to be a harmonic sum like $n(1/2 + 1/3 + 1/4 + \\cdots)$, which is bounded by $O(n \\log n)$.\n\nLet's prove that algorithm's running time is $O(n \\log \\log n)$. The algorithm will perform $\\frac{n}{p}$ operations for every prime $p \\le n$ in the inner loop. Hence, we need to evaluate the next expression: $$\\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac n p = n \\cdot \\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac 1 p.$$\n\nLet's recall two known facts.\n\n- The number of prime numbers less than or equal to $n$ is approximately $\\frac n {\\ln n}$.\n- The $k$-th prime number approximately equals $k \\ln k$ (this follows from the previous fact).\n\nThus we can write down the sum in the following way: $$\\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac 1 p \\approx \\frac 1 2 + \\sum_{k = 2}^{\\frac n {\\ln n}} \\frac 1 {k \\ln k}.$$\n\nHere we extracted the first prime number 2 from the sum, because $k = 1$ in approximation $k \\ln k$ is $0$ and causes a division by zero."
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-t04-practice-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Sieve of Eratosthenes (Example 1)",
+          "code": "int n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i <= n; i++) {\n    if (is_prime[i] && (long long)i * i <= n) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}"
+        },
+        {
+          "exampleId": "ex-t04-practice-2",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Sieve of Eratosthenes (Example 2)",
+          "code": "int n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i * i <= n; i++) {\n    if (is_prime[i]) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}"
+        }
+      ],
       "practiceProblems": [
         {
           "problemId": "GSCP13",
@@ -1147,7 +1417,437 @@
         }
       ],
       "_sourceFile": "c-beginner-v2-p1.json",
-      "_moduleTitle": "Getting started"
+      "_moduleTitle": "Getting started",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Getting Started Online Python Online JavaScript Online SQL Online Java Online HTML Online C Online C++ Online C# Online PHP Online Swift Online Kotlin Online TypeScript Online Go Online Rust Online Scala Online Dart Onli...",
+        "content": "## Getting Started\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods      View all                            Python online compiler      JavaScript online compiler      SQL online compiler      Java online compiler      HTML online compiler      C online compiler      C++ online compiler      C# online compiler      PHP online compiler      Swift online compiler      Kotlin online compiler      TypeScript online compiler      Go online compiler      Rust online compiler      Scala online compiler      Dart online compiler      R online compiler      Ruby online compiler\n\n### Related Tutorials\n\nDS & Algorithms\n\nMaster Theorem\n\nDS & Algorithms\n\nAsymptotic Analysis: Big-O Notation and More\n\nDS & Algorithms\n\nDivide and Conquer Algorithm\n\nDS & Algorithms\n\nStrongly Connected Components\n\n---\n\n## Sieve of Eratosthenes\n\nLast update: September 18, 2026 Created: October 20, 2016    Translated   From: e-maxx.ru\n\n---\n\n## Sieve of Eratosthenes\n\nSieve of Eratosthenes is an algorithm for finding all the prime numbers in a segment $[1;n]$ using $O(n \\log \\log n)$ operations.\n\nThe algorithm is very simple: at the beginning we write down all numbers between 2 and $n$. We mark all proper multiples of 2 (since 2 is the smallest prime number) as composite. A proper multiple of a number $x$, is a number greater than $x$ and divisible by $x$. Then we find the next number that hasn't been marked as composite, in this case it is 3. Which means 3 is prime, and we mark all proper multiples of 3 as composite. The next unmarked number is 5, which is the next prime number, and we mark all proper multiples of it. And we continue this procedure until we have processed all numbers in the row.\n\nIn the following image you can see a visualization of the algorithm for computing all prime numbers in the range $[1; 16]$. It can be seen, that quite often we mark numbers as composite multiple times.\n\n![Sieve of Eratosthenes](/seed-contents/dsa-images/cpa-dsa-b90143362261.png)\n\nThe idea behind is this: A number is prime, if none of the smaller prime numbers divides it. Since we iterate over the prime numbers in order, we already marked all numbers, which are divisible by at least one of the prime numbers, as divisible. Hence if we reach a cell and it is not marked, then it isn't divisible by any smaller prime number and therefore has to be prime.\n\n## Implementation\n\n```cpp\nint n;\nvector<bool> is_prime(n+1, true);\nis_prime[0] = is_prime[1] = false;\nfor (int i = 2; i <= n; i++) {\n    if (is_prime[i] && (long long)i * i <= n) {\n        for (int j = i * i; j <= n; j += i)\n            is_prime[j] = false;\n    }\n}\n```\n\nThis code first marks all numbers except zero and one as potential prime numbers, then it begins the process of sifting composite numbers. For this it iterates over all numbers from $2$ to $n$. If the current number $i$ is a prime number, it marks all numbers that are multiples of $i$ as composite numbers, starting from $i^2$. This is already an optimization over naive way of implementing it, and is allowed as all smaller numbers that are multiples of $i$ necessary also have a prime factor which is less than $i$, so all of them were already sifted earlier. Since $i^2$ can easily overflow the type `int`, the additional verification is done using type `long long` before the second nested loop.\n\nUsing such implementation the algorithm consumes $O(n)$ of the memory (obviously) and performs $O(n \\log \\log n)$ (see next section).\n\n---\n\n## Asymptotic analysis\n\nIt's simple to prove a running time of $O(n \\log n)$ without knowing anything about the distribution of primes - ignoring the `is_prime` check, the inner loop runs (at most) $n/i$ times for $i = 2, 3, 4, \\dots$, leading the total number of operations in the inner loop to be a harmonic sum like $n(1/2 + 1/3 + 1/4 + \\cdots)$, which is bounded by $O(n \\log n)$.\n\nLet's prove that algorithm's running time is $O(n \\log \\log n)$. The algorithm will perform $\\frac{n}{p}$ operations for every prime $p \\le n$ in the inner loop. Hence, we need to evaluate the next expression: $$\\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac n p = n \\cdot \\sum_{\\substack{p \\le n, \\\\\\ p \\text{ prime}}} \\frac 1 p.$$\n\nLet's recall two known facts."
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m11-getting-started",
+    "title": "Module Assessment: Getting started",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Algorithmic MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-dsa-problem-solving-11-q1",
+          "question": "Consider the following program: \n\nC++\n\n```\n#include <iostream>\n#include <cctype>\n#include <stack>\n\n#define EOF -1\n\nstd::stack<int> s;\n\nvoid push(int value) { s.push(value); } /* push the argument on the stack */\nint pop(void) { if (s.empty()) return EOF; int value = s.top(); s.pop(); return value; } /* pop the top of the stack */\nvoid flagError() { std::cerr << \"Error!\" << std::endl; exit(1); }\n\nint main() {\n int c, m, n, r;\n while ((c = std::cin.get()) != EOF) {\n if (isdigit(c))\n push(c - '0');\n else if ((c == '+') || (c == '*')) {\n m = pop();\n n = pop();\n r = (c == '+') ? n + m : n * m;\n push(r);\n } else if (c != ' ')\n flagError();\n }\n std::cout << pop() << std::endl;\n}\n\n```\n\nC\n\n```\n#include <stdio.h>\n#include <stdlib.h>\n#include <ctype.h>\n\n#define EOF -1\n\n#define MAX_STACK_SIZE 100\nint s[MAX_STACK_SIZE];\nint top = -1;\n\nvoid push(int value) { if (top < MAX_STACK_SIZE - 1) s[++top] = value; } /* push the argument on the stack */\nint pop(void) { if (top == -1) return EOF; return s[top--]; } /* pop the top of the stack */\nvoid flagError() { fprintf(stderr, \"Error!\\n\"); exit(1); }\n\nint main() {\n int c, m, n, r;\n while ((c = getchar()) != EOF) {\n if (isdigit(c))\n push(c - '0');\n else if ((c == '+') || (c == '*')) {\n m = pop();\n n = pop();\n r = (c == '+') ? n + m : n * m;\n push(r);\n } else if (c != ' ')\n flagError();\n }\n printf(\"%d\\n\", pop());\n}\n\n```\n\nJava\n\n```\nimport java.util.*;\n\npublic class Main {\n static Stack<Integer> stack = new Stack<>();\n\n static void push(int value) { stack.push(value); } /* push the argument on the stack */\n static int pop() { return stack.isEmpty() ? -1 : stack.pop(); } /* pop the top of the stack */\n static void flagError() { System.err.println(\"Error!\"); System.exit(1); }\n\n public static void main(String[] args) {\n Scanner scanner = new Scanner(System.in);\n int c, m, n, r;\n while ((c = scanner.next().charAt(0)) != -1) {\n if (Character.isDigit(c))\n push(c - '0');\n else if (c == '+' || c == '*') {\n m = pop();\n n = pop();\n r = (c == '+') ? n + m : n * m;\n push(r);\n } else if (c != ' ')\n flagError();\n }\n System.out.println(pop());\n }\n}\n\n```\n\nPython\n\n```\nclass Stack:\n def __init__(self):\n self.items = []\n def push(self, item):\n self.items.append(item) # push the argument on the stack\n def pop(self):\n return self.items.pop() if self.items else -1 # pop the top of the stack\n\ndef flagError():\n print(\"Error!\")\n exit(1)\n\ns = Stack()\n\nwhile True:\n try:\n c = input()\n if c == '':\n break\n c = ord(c)\n if c >= ord('0') and c <= ord('9'):\n s.push(c - ord('0'))\n elif c == ord('+') or c == ord('*'):\n m = s.pop()\n n = s.pop()\n r = n + m if c == ord('+') else n * m\n s.push(r)\n elif c != ord(' '):\n flagError()\n except EOFError:\n break\nprint(s.pop())\n\n```\n\nJavaScript\n\n```\nclass Stack {\n constructor() {\n this.items = [];\n }\n push(item) { this.items.push(item); } /* push the argument on the stack */\n pop() { return this.items.length === 0 ? -1 : this.items.pop(); } /* pop the top of the stack */\n}\n\nfunction flagError() { console.error('Error!'); process.exit(1); }\n\nconst stack = new Stack();\n\nprocess.stdin.on('data', function (data) {\n const input = data.toString();\n for (let c of input) {\n if (!isNaN(c)) {\n stack.push(parseInt(c));\n } else if (c === '+' || c === '*') {\n const m = stack.pop();\n const n = stack.pop();\n const r = (c === '+') ? n + m : n * m;\n stack.push(r);\n } else if (c !== ' ') {\n flagError();\n }\n }\n});\n\nprocess.stdin.on('end', function () {\n console.log(stack.pop());\n});\n\n```\n\nWhat is the output of the program for the following input ? 5 2 * 3 3 2 + * +",
+          "options": [
+            "15",
+            "25",
+            "30",
+            "150"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The function of the program is:- 1) If the current character is a digit it pushes into stack 2) Else if the current character is operator, it pops two elements and then performs the operation. Finally it pushes the resultant element into stack. Initially stack s is empty. 5 2 * 3 3 2 + * + 1) 5 -> It pushes into s 2) 2 -> It pushes into s 3) * -> It pops two elements n = 2, m=5 n*m = 10 It pushes 10 into s 4) 3 -> It pushes into s 5) 3 -> It pushes into s 6) 2 -> It pushes into s 7) + -> n=2, m=3 n+m=5 It pushes 5 into s 8) * -> n=5, m=3 n*m=15 It pushes 15 into s 9) + -> n=15, m=10 n+m = 25 It pushes 25 into s. Result = 25",
+          "tags": [
+            "top-mcqs-on-stack-data-strcuture-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-11-q2",
+          "question": "Consider the following pseudocode that uses a stack \n\nPython\n\n```\n# Declare a stack of characters\nword = \"example\" # Replace with the word you want to read\nchar_stack = []\n\n# While there are more characters in the word to read\nfor c in word:\n char_stack.append(c) # Push the character on the stack\n\n# While the stack is not empty\nwhile char_stack:\n c = char_stack.pop() # Pop a character off the stack\n print(c, end='') # Write the character to the screen\n\n```\n\nWhat is output for input \"geeksquiz\"?",
+          "options": [
+            "geeksquizgeeksquiz",
+            "ziuqskeeg",
+            "geeksquiz",
+            "ziuqskeegziuqskeeg"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Since the stack data structure follows LIFO order. When we pop() items from stack, they are popped in reverse order of their insertion (or push())",
+          "tags": [
+            "top-mcqs-on-stack-data-strcuture-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-11-q3",
+          "question": "What should a C program do before printing a value read from standard input?",
+          "options": [
+            "Read the value successfully before using it",
+            "Allocate a graph for every integer",
+            "Use recursion for every input",
+            "Ignore the input and print a fixed value"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Input must be read successfully before the program can use and print that value.",
+          "tags": [
+            "Input and Output"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-11-q4",
+          "question": "If the elements “A”, “B”, “C” and “D” are placed in a queue and are deleted one at a time, in what order will they be removed?",
+          "options": [
+            "ABCD",
+            "DCBA",
+            "DCAB",
+            "ABDC"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The order in which elements are removed from a queue depends on the type of queue data structure and its specific behavior. In a standard first-in-first-out (FIFO) queue, the elements are removed in the same order they were inserted, which means \"A\" would be removed first, followed by \"B,\" \"C,\" and finally \"D.\" So, in a typical FIFO queue: \" A \" is removed first. \"B\" is removed next. \" C \" is removed after \"B.\" \" D \" is removed last. The order of removal (ABCD) adheres to the principle that the first element added to the queue is the first one to be removed, and so on. This ensures that elements are processed in the same order they were enqueued. Hence (A) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-data-structures-and-algorithms"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-11-q5",
+          "question": "What will be the output of the following program? \n\n```\nint a=5, b=2;\nprint ( a+++b);\n```",
+          "options": [
+            "Results in compilation error",
+            "Prints 7",
+            "Prints 8",
+            "None of above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "a++: This is the post-increment operator. It first uses the current value of a (which is 5) and then increments a by 1. The result of a++ in the expression is 5, and after this operation, a becomes 6. Now, the expression becomes 5 + b. Since b is 2, the result of 5 + b is 7. So, the final value of the expression a+++b is 7. Hence (B) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-data-structures-and-algorithms"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-11-q6",
+          "question": "An undirected graph G(V, E) contains n ( n > 2 ) nodes named v1 , v2 ,….vn. Two nodes vi , vj are connected if and only if 0 < |i – j| <= 2. Each edge (vi, vj ) is assigned a weight i + j. A sample graph with n = 4 is shown below. What will be the cost of the minimum spanning tree (MST) of such a graph with n nodes? (GATE CS 2011)",
+          "options": [
+            "1/12(11n^2 – 5n)",
+            "n^2 – n + 1",
+            "6n – 11",
+            "2n + 1"
+          ],
+          "correctAnswer": 1,
+          "explanation": "See http://www.geeksforgeeks.org/data-structures-and-algorithms-set-27/ for explanation.",
+          "tags": [
+            "top-mcqs-on-minimum-spanning-tree-mst-in-graphs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-11-q7",
+          "question": "What is the output of the following code for the input arr[]={1,2,3,4,5,6} N=6?\n\nC++\n\n```\nint fun(int arr[], int n)\n{\n if (n <= 0)\n return 0;\n return (fun(arr, n - 1) + arr[n - 1]);\n}\n\n```\n\nC\n\n```\n#include <stdio.h>\n\nint fun(int arr[], int n) {\n if (n <= 0)\n return 0;\n return (fun(arr, n - 1) + arr[n - 1]);\n}\n\n```\n\nJava\n\n```\npublic class Main {\n public static int fun(int[] arr, int n) {\n if (n <= 0)\n return 0;\n return (fun(arr, n - 1) + arr[n - 1]);\n }\n}\n\n```\n\nPython\n\n```\ndef fun(arr, n):\n if n <= 0:\n return 0\n return fun(arr, n - 1) + arr[n - 1]\n\n```\n\nJavaScript\n\n```\nfunction fun(arr, n) {\n if (n <= 0)\n return 0;\n return fun(arr, n - 1) + arr[n - 1];\n}\n\n```",
+          "options": [
+            "21",
+            "0",
+            "Runtime error",
+            "None"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The above program will print the sum of all the elements of the array recursively. The sum of the array is 1+2+3+4+5+6 = 21. Hence (A) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-recursion-algorithm-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-11-q8",
+          "question": "If the elements '1', '2', '3' and '4' are added in a stack, so what would be the order for the removal?",
+          "options": [
+            "1234",
+            "2134",
+            "4321",
+            "None of the above"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The stack follows LIFO rule, which means that the element inserted at the last will be removed first.",
+          "tags": [
+            "data-structure-mcq"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-11-q9",
+          "question": "If the elements '1', '2', '3' and '4' are inserted in a queue, what would be order for the removal?",
+          "options": [
+            "1234",
+            "4321",
+            "3241",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The queue follows the FIFO principle. Therefore, the element that enters the queue first ('1') will be the first one to be removed, maintaining the original sequence: 1234.",
+          "tags": [
+            "data-structure-mcq"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-11-q10",
+          "question": "When generating a dynamic sequence using std::vector, what happens to memory when elements are added using push_back beyond current capacity?",
+          "options": [
+            "The vector allocates a new contiguous buffer (typically 2x size), copies existing elements, and releases old memory",
+            "The vector links a new non-contiguous memory node to the end",
+            "A runtime bad_alloc error is thrown immediately",
+            "The vector converts itself into a linked list in RAM"
+          ],
+          "correctAnswer": 0,
+          "explanation": "To maintain contiguous memory, std::vector reallocates a larger memory block (usually doubling capacity), copies/moves the existing elements over, and frees the previous memory block.",
+          "tags": [
+            "Vectors and Iterators"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-11-q11",
+          "question": "What is the output of the following code?\n\nC++\n\n```\n#include <iostream>\nusing namespace std;\n\nint main()\n{\n\n string str1 = \"Hello\";\n string str2 = \"Geeks\";\n string str3 = str1 + str2;\n cout << str3 << endl;\n\n return 0;\n}\n\n```",
+          "options": [
+            "Hello + Geeks",
+            "str1 + str2",
+            "Hello Geeks",
+            "HelloGeeks"
+          ],
+          "correctAnswer": 3,
+          "explanation": "\"+\" operator is used to concatenate two string , so the str1 and str2 is concatenated into third string. Hence, Option (D) is the correct answer.",
+          "tags": [
+            "string-data-structure-quiz-for-beginners"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-11-q12",
+          "question": "What will the output of the following questions:\n\nC++\n\n```\n#include <bits/stdc++.h>\nusing namespace std;\n\nint main()\n{\n\n string a = \"Hello\";\n string b = \"World\";\n string c = b.append(a);\n cout << c << endl;\n\n return 0;\n}\n\n```",
+          "options": [
+            "Hello world",
+            "World hello",
+            "WorldHello",
+            "Error"
+          ],
+          "correctAnswer": 2,
+          "explanation": "append function will append the characters of string a into b. For more Reference Please visit: https://www.geeksforgeeks.org/stdstringappend-in-c/ Hence Option(C) is correct.",
+          "tags": [
+            "string-data-structure-quiz-for-beginners"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-11-q13",
+          "question": "What is the output of the following code?\n\nC++\n\n```\n#include<bits/stdc++.h> \nusing namespace std;\n\nint main()\n{\n // Write C++ code here\n char str_array2[] = \"Geeks\";\n cout << sizeof(str_array2) << \" \";\n char str_array[] = { 'G', 'e', 'e', 'k', 's'};\n cout << sizeof(str_array);\n return 0;\n}\n\n```",
+          "options": [
+            "6, 6",
+            "5, 6",
+            "6, 5",
+            "None"
+          ],
+          "correctAnswer": 2,
+          "explanation": "when we are initializing a char array as a value of the string, then C++ automatically adds a null character at the end of the string, and the size of the char array is increased by one. eg: char str_array2[] = \"Geeks\"; // the length of the array is 6 here. But when we are initializing a char array in the form of sequence of characters, then the size of the char array is the number of characters present in the array. eg: char str_array[] = { 'G', 'e', 'e', 'k', 's'}; // the length of the array is 5 here. Hence Option (C) is the correct answer.",
+          "tags": [
+            "string-data-structure-quiz-for-beginners"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-11-q14",
+          "question": "What is the output of the following code?\n\nC++\n\n```\n#include <iostream>\nusing namespace std;\n\nint main()\n{\n\n string str = \"Hello\";\n cout << str.substr(2, 5);\n return 0;\n}\n\n```",
+          "options": [
+            "Syntax error",
+            "ello",
+            "llo",
+            "None"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The substr function takes two values pos and len as an argument and returns a newly constructed string object with its value initialized to a copy of a sub-string of this object. Copying of string starts from pos and is done till pos+len means [pos, pos+len). pos: Position of the first character to be copied. len: Length of the sub-string. So str.substr(2, 5) will copy the characters from index 2 to 4. which is llo. Hence (C) is the correct answer.",
+          "tags": [
+            "string-data-structure-quiz-for-beginners"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-11-q15",
+          "question": "What creates mapping betwwen key and value?",
+          "options": [
+            "collision",
+            "Key",
+            "Hash Table",
+            "Hash function"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Hash table is a data structure that maps keys to values using a special function called a hash function. Hash stores the data in an associative manner in an array where each data value has its own unique index. Hence option (D) is correct.",
+          "tags": [
+            "top-mcqs-on-algorithms-dsa-quiz-for-beginners"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Coding Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "GSCP01",
+          "questionId": "GSCP01",
+          "title": "Getting started with programming problems",
+          "difficulty": "Easy",
+          "description": "Practice reading three integers and computing their total.",
+          "problemStatement": "Read three integers A, B and C. Print A + B + C.",
+          "constraints": [
+            "- Values fit in a signed 32-bit integer.",
+            "- Input contains only values described in the format."
+          ],
+          "inputFormat": "A single line containing A, B and C.",
+          "outputFormat": "Print the sum of A, B and C.",
+          "sampleTestCases": [
+            {
+              "input": "1 2 3",
+              "output": "6",
+              "explanation": "Output follows directly from the stated operation."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your C++ code here\n    return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    // Write your Go code here\n}",
+            "Rust": "fn main() {\n    // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n    static void Main() {\n        // Write your C# code here\n    }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "10 -5 7",
+              "output": "12",
+              "explanation": "Hidden case targets an edge, sign, boundary, or representative scenario."
+            },
+            {
+              "input": "0 0 0",
+              "output": "0",
+              "explanation": "Hidden case targets an edge, sign, boundary, or representative scenario."
+            },
+            {
+              "input": "100 200 300",
+              "output": "600",
+              "explanation": "Hidden case targets an edge, sign, boundary, or representative scenario."
+            },
+            {
+              "input": "-10 -20 5",
+              "output": "-25",
+              "explanation": "Hidden case targets an edge, sign, boundary, or representative scenario."
+            },
+            {
+              "input": "2147483640 3 4",
+              "output": "2147483647",
+              "explanation": "Hidden case targets an edge, sign, boundary, or representative scenario."
+            }
+          ]
+        },
+        {
+          "problemId": "GSCP002",
+          "questionId": "GSCP002",
+          "title": "Data Types",
+          "difficulty": "Easy",
+          "description": "Practice reading an integer, a decimal value and a single character.",
+          "problemStatement": "Read an integer N, a floating-point value X and a character C. Print them in the same order separated by spaces.",
+          "constraints": [
+            "- N is a signed 32-bit integer.",
+            "- X is a finite decimal value.",
+            "- C is a non-whitespace character."
+          ],
+          "inputFormat": "One line containing N, X and C.",
+          "outputFormat": "Print N, X and C separated by single spaces.",
+          "sampleTestCases": [
+            {
+              "input": "42 3.5 A",
+              "output": "42 3.5 A",
+              "explanation": "Output follows directly from the stated operation."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your C++ code here\n    return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    // Write your Go code here\n}",
+            "Rust": "fn main() {\n    // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n    static void Main() {\n        // Write your C# code here\n    }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "-7 -2.25 z",
+              "output": "-7 -2.25 z",
+              "explanation": "Hidden case targets an edge, sign, boundary, or representative scenario."
+            },
+            {
+              "input": "0 0.0 X",
+              "output": "0 0.0 X",
+              "explanation": "Hidden case targets an edge, sign, boundary, or representative scenario."
+            },
+            {
+              "input": "100 99.99 q",
+              "output": "100 99.99 q",
+              "explanation": "Hidden case targets an edge, sign, boundary, or representative scenario."
+            },
+            {
+              "input": "-100 0.125 M",
+              "output": "-100 0.125 M",
+              "explanation": "Hidden case targets an edge, sign, boundary, or representative scenario."
+            },
+            {
+              "input": "2147483647 1.5 C",
+              "output": "2147483647 1.5 C",
+              "explanation": "Hidden case targets an edge, sign, boundary, or representative scenario."
+            }
+          ]
+        },
+        {
+          "problemId": "GSCP003",
+          "questionId": "GSCP003",
+          "title": "How to accept integer inputs",
+          "difficulty": "Easy",
+          "description": "Practice accepting an integer and producing the same value.",
+          "problemStatement": "Read an integer N and print N unchanged.",
+          "constraints": [
+            "- Values fit in a signed 32-bit integer.",
+            "- Input contains only values described in the format."
+          ],
+          "inputFormat": "A single integer N.",
+          "outputFormat": "Print N.",
+          "sampleTestCases": [
+            {
+              "input": "6",
+              "output": "6",
+              "explanation": "Output follows directly from the stated operation."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your C++ code here\n    return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your Java code here\n    }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    // Write your Go code here\n}",
+            "Rust": "fn main() {\n    // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n    static void Main() {\n        // Write your C# code here\n    }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "-42",
+              "output": "-42",
+              "explanation": "Hidden case targets an edge, sign, boundary, or representative scenario."
+            },
+            {
+              "input": "0",
+              "output": "0",
+              "explanation": "Hidden case targets an edge, sign, boundary, or representative scenario."
+            },
+            {
+              "input": "1",
+              "output": "1",
+              "explanation": "Hidden case targets an edge, sign, boundary, or representative scenario."
+            },
+            {
+              "input": "999999",
+              "output": "999999",
+              "explanation": "Hidden case targets an edge, sign, boundary, or representative scenario."
+            },
+            {
+              "input": "-2147483648",
+              "output": "-2147483648",
+              "explanation": "Hidden case targets an edge, sign, boundary, or representative scenario."
+            }
+          ]
+        }
+      ]
+    }
+  }
 }

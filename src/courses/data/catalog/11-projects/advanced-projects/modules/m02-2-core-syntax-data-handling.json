@@ -13,16 +13,22 @@
       "order": 1,
       "seriesId": "core",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 2. Core Syntax & Data Handling.",
-        "content": "### Understanding 2. Core Syntax & Data Handling\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **2. Core Syntax & Data Handling**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "16 mins",
+        "summary": "Designing Twitter - A System Design Interview Question Designing Twitter (or Facebook feed or Facebook search..) is a quite common question that interviewers ask candidates. A lot of candidates get afraid of this round m...",
+        "content": "## Designing Twitter - A System Design Interview Question\n\nDesigning Twitter (or Facebook feed or Facebook search..) is a quite common question that interviewers ask candidates. A lot of candidates get afraid of this round more than the coding round because they don't get an idea of what topics and tradeoffs they should cover within this limited timeframe.\n\n![flowchart_6](/seed-contents/projects-images/gfg-adva-881bb03703ea.webp)\n\n##  1. How Would You Design Twitter?\n\nDon't jump into the technical details immediately when you are asked this question in your interviews. Do not run in one direction, it will just create confusion between you and the interviewer. Most of the candidates make mistakes here and immediately they start listing out some bunch of tools or frameworks like MongoDB, Bootstrap, MapReduce, etc.\n\n You can put yourself in a situation where you're working on real-life projects. Firstly, define the problem and clarify the problem statement.\n\n##  2. Requirements for Twitter System Design\n\n###  2.1 Functional Requirements:\n\n- Should be able to post new tweets (can be text, image, video etc).\n- Should be able to follow other users.\n- Should have a newsfeed feature consisting of tweets from the people the user is following.\n- Home timeline (“following” feed) and user profile timeline.\n- Likes, retweets/reposts, replies/threads.\n- Search tweets/users/hashtags.\n- Notifications (mentions, likes, follows, retweets).\n- Trends (top hashtags/topics by region).\n\n---\n\n###  2.2 Non Functional Requirements:\n\n- High availability for read‑heavy surfaces (home, profiles, search): p99 < 300–500 ms.\n- Write availability for tweet/engagement: p99 < 150–250 ms end‑to‑end.\n- Durability: no lost acknowledged tweets.\n- Scalability: horizontal scale across regions.\n- Consistency: timeline eventually consistent (< few seconds), strong for identity/handles.\n- Cost: leverage CDN for media, caching for hot keys, tiered storage for cold data.\n\n###  2.3 Explicit Non‑Goals (MVP)\n\n- Direct Messages, Audio Spaces, Ads, Recommendations beyond basic ranking (note as future work).\n\n##  3. Capacity Estimation for Twitter System Design\n\n To estimate the system's capacity, we need to analyze the expected daily click rate.\n\n###  3.1 Traffic Estimation:\n\n Let us assume we have 1 billion total users with 200 million daily active users (DAU), and on average each user tweets 5 times a day. This give us 1 billion tweets per day.\n\n> 200 million * 5 tweets = 1 billion/day\n\n Tweets can also contains media such as images, or videos. We can assume that 10 percent of tweets are media files shared by users, which gives us additional 100 million files we would need to store.\n\n> 10 percent * 1 billion = 100 million/day\n\n For our System Request per Second (RPS) will be:\n\n> 1 billion requests per day translate into 12K requests per second.\n>  1 billion / (24 hrs ** 3600 seconds) = 12K requests/second\n\n### Throughput\n\n- Tweet writes: 1B/day ≈ 11,574/s (round 12k TPS).\n- Home timeline reads: 6B/day ≈ 69,444/s (~70k RPS base; spikes 5–10×).\n- Engagement writes (likes/retweets/replies): assume 3× tweets → ~36k TPS.\n\n---\n\n###  3.2 Storage Estimation:\n\n Lets assume each message on average is 100 bytes, we will require about 100 GB of database storage every day.\n\n> 1 billion * 100 bytes = 100 GB/day\n\n 10 percent of our daily messages (100 million) are media files per our requirements. Let's assume each file is 50KB on average, we will require 5 TB of storage everyday.\n\n> 100 million * 50 KB = 5TB/day\n\n For 10 years require 19 PB of storage.\n\n> (5TB + 0.1 TB ) * 365 days * 10 years = 19 PB\n\n- Media: 15% × 1B × 300 KB avg ≈ 45 TB/day origin ingest; CDN offloads egress.\n- Search index (inverted index + term dict + postings): ~1–2× text size → ~1–3 TB/day.\n\n###  3.3 Bandwidth Estimation\n\n As our system is handling 5.1 TB of ingress everyday, we will require a minimum bandwidth of around 60 MB per second.\n\n> 5.1 TB / (24 hrs * 3600 seconds) = 60 MB/second\n\n### 3.4 Identity & ID Generation\n\n---\n\n---\n\n## Cracking the System Design Interview Round\n\nA System Design Interview evaluates your ability to design scalable and reliable systems while clearly explaining your approach. It focuses on handling open-ended problems, making trade-offs, and structuring solutions effectively.\n\n- Focus on understanding the problem and clearly defining requirements first, then explain design choices, scalability, and trade-offs in a structured way.\n- Break the system into components, describe their interactions, and ensure the overall architecture is easy to understand and scalable.\n\n> Example: Design a URL Shortener (like bit.ly).\n> - Take a long URL as input and generate a short, unique URL\n> - Store and retrieve the original URL when the short link is accessed\n> - Design for scalability so millions of users can create and use short links\n\n### Steps to Crack System Design Round in Interviews\n\nThis section outlines a structured, step-by-step approach to effectively handle system design interviews.\n\n#### Step 1. Understand the Goal and Gather All the Requirements\n\nSystem design interview questions, by nature, are unclear or abstract. Asking questions about the exact scope of the problem, and clarifying functional requirements early in the interview is essential.\n\nUsually, requirements are divided into three parts:\n\n![requirement](/seed-contents/projects-images/gfg-adva-f6e3a199ff8c.webp)\n\nRequirement\n\n1. Functional Requirements\n\nFunctional requirements are the requirements that the end user specifically demands as basic functionalities that the system should offer. All these functionalities need to be necessarily included into the system as part of the contract.\n\nExample:"
       },
       "examples": [
         {
-          "exampleId": "ex-advanced-projects-02-1",
-          "title": "Canonical 2. Core Syntax & Data Handling Implementation",
-          "explanation": "Step-by-step walk-through of the standard pattern.",
-          "code": "// 2. Core Syntax & Data Handling Pattern Template\nfunction solvePattern() {\n  // 1. Initialize pointers & state\n  // 2. Traverse structure invariant\n  // 3. Return verified result\n  return true;\n}"
+          "exampleId": "ex-top-advanced-projects-02-01-1",
+          "title": "Designing Twitter - A System Design Interview Questi (Example 1)",
+          "explanation": "Applied advanced-projects implementation for 2. Core Syntax & Data Handling.",
+          "code": "[Mobile/Web]\n   │  HTTPS / HTTP2 + TLS\n   ▼\n[API Gateway / Edge] ──> [Auth] ──> [Rate Limiter] ──> [Service Mesh]\n   │                                                       │\n   │                                                       ├── Tweet Service (write path)\n   │                                                       ├── Engagement Service (likes/retweets/replies)\n   │                                                       ├── Social Graph Service (follow edges)\n   │                                                       ├── Timeline Service (home/profile)\n   │                                                       ├── Search Service (query/index)\n   │                                                       ├── Media Service (upload/origin)\n   │                                                       ├── Notification Service (push/email)\n   │                                                       └── User Service (profiles, identity)\n   │\n   ├─► CDN (images/video, thumbnails)\n   └─► WebSocket/SSE fanout (live updates)"
+        },
+        {
+          "exampleId": "ex-top-advanced-projects-02-01-2",
+          "title": "Designing Twitter - A System Design Interview Questi (Example 2)",
+          "explanation": "Applied advanced-projects implementation for 2. Core Syntax & Data Handling.",
+          "code": "Users\n{\nID: Autofield,\nName: Varchar,\nEmail: Varchar,\nDOB: Date,\nCreated At: Date\n}"
         }
       ],
       "practiceProblems": [
@@ -195,7 +201,97 @@
       "skillTracking": {
         "key": "ADVANCED-PROJECTS.2-CORE-SYNTAX-DATA-HANDLING",
         "competency": "core"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-advanced-projects-02-01-p1",
+          "title": "Designing Twitter - A System Design Interview Question",
+          "content": "## Designing Twitter - A System Design Interview Question\n\nDesigning Twitter (or Facebook feed or Facebook search..) is a quite common question that interviewers ask candidates. A lot of candidates get afraid of this round more than the coding round because they don't get an idea of what topics and tradeoffs they should cover within this limited timeframe.\n\n![flowchart_6](/seed-contents/projects-images/gfg-adva-881bb03703ea.webp)\n\n##  1. How Would You Design Twitter?\n\nDon't jump into the technical details immediately when you are asked this question in your interviews. Do not run in one direction, it will just create confusion between you and the interviewer. Most of the candidates make mistakes here and immediately they start listing out some bunch of tools or frameworks like MongoDB, Bootstrap, MapReduce, etc.\n\n You can put yourself in a situation where you're working on real-life projects. Firstly, define the problem and clarify the problem statement.\n\n##  2. Requirements for Twitter System Design\n\n###  2.1 Functional Requirements:\n\n- Should be able to post new tweets (can be text, image, video etc).\n- Should be able to follow other users.\n- Should have a newsfeed feature consisting of tweets from the people the user is following.\n- Home timeline (“following” feed) and user profile timeline.\n- Likes, retweets/reposts, replies/threads.\n- Search tweets/users/hashtags.\n- Notifications (mentions, likes, follows, retweets).\n- Trends (top hashtags/topics by region).",
+          "checkpoint": {
+            "checkpointId": "cp-top-advanced-projects-02-01-1",
+            "title": "Concept Check: 2. Core Syntax & Data Handling",
+            "question": "What protection does a JSON Web Token (JWT) offer to mitigate tampering with its contents?",
+            "options": [
+              {
+                "id": "A",
+                "text": "`transport over SSL`"
+              },
+              {
+                "id": "B",
+                "text": "`encrypted payload`"
+              },
+              {
+                "id": "C",
+                "text": "`a signature`"
+              },
+              {
+                "id": "D",
+                "text": "`encoded payload`"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: `a signature`"
+          }
+        },
+        {
+          "pageId": "top-advanced-projects-02-01-p2",
+          "title": "2.2 Non Functional Requirements:",
+          "content": "###  2.2 Non Functional Requirements:\n\n- High availability for read‑heavy surfaces (home, profiles, search): p99 < 300–500 ms.\n- Write availability for tweet/engagement: p99 < 150–250 ms end‑to‑end.\n- Durability: no lost acknowledged tweets.\n- Scalability: horizontal scale across regions.\n- Consistency: timeline eventually consistent (< few seconds), strong for identity/handles.\n- Cost: leverage CDN for media, caching for hot keys, tiered storage for cold data.\n\n###  2.3 Explicit Non‑Goals (MVP)\n\n- Direct Messages, Audio Spaces, Ads, Recommendations beyond basic ranking (note as future work).\n\n##  3. Capacity Estimation for Twitter System Design\n\n To estimate the system's capacity, we need to analyze the expected daily click rate.\n\n###  3.1 Traffic Estimation:\n\n Let us assume we have 1 billion total users with 200 million daily active users (DAU), and on average each user tweets 5 times a day. This give us 1 billion tweets per day.\n\n> 200 million * 5 tweets = 1 billion/day\n\n Tweets can also contains media such as images, or videos. We can assume that 10 percent of tweets are media files shared by users, which gives us additional 100 million files we would need to store.\n\n> 10 percent * 1 billion = 100 million/day\n\n For our System Request per Second (RPS) will be:\n\n> 1 billion requests per day translate into 12K requests per second.\n>  1 billion / (24 hrs ** 3600 seconds) = 12K requests/second\n\n### Throughput\n\n- Tweet writes: 1B/day ≈ 11,574/s (round 12k TPS).\n- Home timeline reads: 6B/day ≈ 69,444/s (~70k RPS base; spikes 5–10×).\n- Engagement writes (likes/retweets/replies): assume 3× tweets → ~36k TPS.",
+          "checkpoint": {
+            "checkpointId": "cp-top-advanced-projects-02-01-2",
+            "title": "Concept Check: 2. Core Syntax & Data Handling",
+            "question": "Which OAuth grant type can support a refresh token?",
+            "options": [
+              {
+                "id": "A",
+                "text": "`Authorization Code Grant`"
+              },
+              {
+                "id": "B",
+                "text": "`Client Credentials Grant`"
+              },
+              {
+                "id": "C",
+                "text": "`Implicit Grant`"
+              },
+              {
+                "id": "D",
+                "text": "`Authentication Grant`"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Correct answer: `Authorization Code Grant`"
+          }
+        },
+        {
+          "pageId": "top-advanced-projects-02-01-p3",
+          "title": "3.2 Storage Estimation:",
+          "content": "###  3.2 Storage Estimation:\n\n Lets assume each message on average is 100 bytes, we will require about 100 GB of database storage every day.\n\n> 1 billion * 100 bytes = 100 GB/day\n\n 10 percent of our daily messages (100 million) are media files per our requirements. Let's assume each file is 50KB on average, we will require 5 TB of storage everyday.\n\n> 100 million * 50 KB = 5TB/day\n\n For 10 years require 19 PB of storage.\n\n> (5TB + 0.1 TB ) * 365 days * 10 years = 19 PB\n\n- Media: 15% × 1B × 300 KB avg ≈ 45 TB/day origin ingest; CDN offloads egress.\n- Search index (inverted index + term dict + postings): ~1–2× text size → ~1–3 TB/day.\n\n###  3.3 Bandwidth Estimation\n\n As our system is handling 5.1 TB of ingress everyday, we will require a minimum bandwidth of around 60 MB per second.\n\n> 5.1 TB / (24 hrs * 3600 seconds) = 60 MB/second\n\n### 3.4 Identity & ID Generation\n\n---"
+        },
+        {
+          "pageId": "top-advanced-projects-02-01-p4",
+          "title": "Cracking the System Design Interview Round",
+          "content": "## Cracking the System Design Interview Round\n\nA System Design Interview evaluates your ability to design scalable and reliable systems while clearly explaining your approach. It focuses on handling open-ended problems, making trade-offs, and structuring solutions effectively.\n\n- Focus on understanding the problem and clearly defining requirements first, then explain design choices, scalability, and trade-offs in a structured way.\n- Break the system into components, describe their interactions, and ensure the overall architecture is easy to understand and scalable.\n\n> Example: Design a URL Shortener (like bit.ly).\n> - Take a long URL as input and generate a short, unique URL\n> - Store and retrieve the original URL when the short link is accessed\n> - Design for scalability so millions of users can create and use short links\n\n### Steps to Crack System Design Round in Interviews\n\nThis section outlines a structured, step-by-step approach to effectively handle system design interviews.\n\n#### Step 1. Understand the Goal and Gather All the Requirements\n\nSystem design interview questions, by nature, are unclear or abstract. Asking questions about the exact scope of the problem, and clarifying functional requirements early in the interview is essential.\n\nUsually, requirements are divided into three parts:\n\n![requirement](/seed-contents/projects-images/gfg-adva-f6e3a199ff8c.webp)\n\nRequirement\n\n1. Functional Requirements\n\nFunctional requirements are the requirements that the end user specifically demands as basic functionalities that the system should offer. All these functionalities need to be necessarily included into the system as part of the contract.\n\nExample:\n\n- \"What are the features that we need to design for this system?\"\n- \"What are the edge cases we need to consider, if any, in our design?\"\n\n2. Non-Functional Requirements\n\nNon-Functional Requirements are the quality constraints that the system must satisfy according to the project contract. The priority or extent to which these factors are implemented varies from one project to another. They are also called non-behavioral requirements. For example, portability, maintainability, reliability, scalability, security, etc.\n\nExample:\n\n- \"Each request should be processed with the minimum latency\"\n- \"System should be highly available\"\n\n3. Extended requirements\n\nThese are basically \"nice to have\" requirements that might be out of the scope of the system.\n\nExample:\n\n- \"Our system should record metrics and analytics\"\n- \"Service health and performance monitoring?\"\n\n#### Step 2. Understand the Estimation and Constraints\n\nEstimate the scale of the system we're going to design. focus on the system’s expected scale (like user volume and request rates) and practical limits (like latency and budget). This helps guide your design choices, ensuring the solution can handle expected demand. It is important to ask questions such as:\n\n- What is the desired scale that this system will need to handle?\n- What is the read/write ratio of our system?\n- How many requests per second?\n- How much storage will be needed?\n\nThese questions will help us scale our design later.\n\n#### Step 3. High-level component design\n\nNow it's time to identify system components (such as Load Balancers, API Gateway, etc.) that are needed to solve our problem and draft the first design of our system and outline the flow of data between them. This gives an organized view of the system’s architecture and sets up a foundation for further detailed design.\n\n- Is it best to design a monolithic or a microservices architecture?\n- What type of database should we use?\n\nOnce we have a basic diagram, we can start discussing with the interviewer how the system will work from the client's perspective."
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-advanced-projects-02-01-1",
+          "language": "python",
+          "label": "Python",
+          "title": "Designing Twitter - A System Design Interview Questi (Example 1)",
+          "code": "[Mobile/Web]\n   │  HTTPS / HTTP2 + TLS\n   ▼\n[API Gateway / Edge] ──> [Auth] ──> [Rate Limiter] ──> [Service Mesh]\n   │                                                       │\n   │                                                       ├── Tweet Service (write path)\n   │                                                       ├── Engagement Service (likes/retweets/replies)\n   │                                                       ├── Social Graph Service (follow edges)\n   │                                                       ├── Timeline Service (home/profile)\n   │                                                       ├── Search Service (query/index)\n   │                                                       ├── Media Service (upload/origin)\n   │                                                       ├── Notification Service (push/email)\n   │                                                       └── User Service (profiles, identity)\n   │\n   ├─► CDN (images/video, thumbnails)\n   └─► WebSocket/SSE fanout (live updates)"
+        },
+        {
+          "exampleId": "ex-top-advanced-projects-02-01-2",
+          "language": "python",
+          "label": "Python",
+          "title": "Designing Twitter - A System Design Interview Questi (Example 2)",
+          "code": "Users\n{\nID: Autofield,\nName: Varchar,\nEmail: Varchar,\nDOB: Date,\nCreated At: Date\n}"
+        }
+      ]
     }
   ],
   "msa": {
@@ -203,6 +299,314 @@
     "title": "2. Core Syntax & Data Handling Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: System Architecture & Stack Design MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-advan-02-q1",
+          "question": "What protection does a JSON Web Token (JWT) offer to mitigate tampering with its contents?",
+          "options": [
+            "`transport over SSL`",
+            "`encrypted payload`",
+            "`a signature`",
+            "`encoded payload`"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: `a signature`",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-02-q2",
+          "question": "Which OAuth grant type can support a refresh token?",
+          "options": [
+            "`Authorization Code Grant`",
+            "`Client Credentials Grant`",
+            "`Implicit Grant`",
+            "`Authentication Grant`"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: `Authorization Code Grant`",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-02-q3",
+          "question": "When validating a JWT, what are some of the claims that you must confirm? (Select all that apply.)\n\nA. The exp (expiration) has not passed.\n    B. The algorithm is sufficient.\n    C. The signature matches the payload.\n    D. The token was Base64 encoded.\n    E. The iss (issuer) is the auth server you expect.\n    F. There is a refresh token.\n    G. The cid (client ID) is the client you expect.\n    H. The token was encrypted.",
+          "options": [
+            "A,B,E,H",
+            "B,C,F,G",
+            "A,D,G,H",
+            "A,C,E,G"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: A,B,E,H",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-02-q4",
+          "question": "What does Redis use to sort the elements of a sorted set?",
+          "options": [
+            "Scores",
+            "Ids",
+            "Values",
+            "Keys"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: Scores",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-02-q5",
+          "question": "Which of these data types should you avoid in designing a Google Bigtable row key?",
+          "options": [
+            "multi-valued identifiers",
+            "string identifiers",
+            "timestamps",
+            "frequently updated identifiers"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: frequently updated identifiers",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-02-q6",
+          "question": "Your startup is building a prototype that has an evolving schema. Your data will be eventually consistent. Your application is hosted in AWS. Which database do you choose?",
+          "options": [
+            "Neptune",
+            "DocumentDB",
+            "DynamoDB",
+            "Amazon Aurora"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: DynamoDB",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-02-q7",
+          "question": "Your query to verify that your Redis key is configured to support expiring user information on a defined interval returns -2, What does this value indicate?",
+          "options": [
+            "The queried key value expired in the last two seconds.",
+            "The queried key value exists, but has no associated expire value.",
+            "The queried key value does not exist.",
+            "There are two expired keys with this value."
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: The queried key value does not exist.",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-02-q8",
+          "question": "You need to create a scalable database that allows you to query data nodes and edges efficiently. What do you use?",
+          "options": [
+            "a relational database",
+            "a columnstore database",
+            "a document database",
+            "a graph database"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: a graph database",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-02-q9",
+          "question": "You are developing a model for a graph database. Your data will be moved from a relational database into Neo4j. Which of these transformations apply?",
+          "options": [
+            "Rows become labels: bales become nodes.",
+            "Tables become labels: rows become nodes.",
+            "Tables become collections: rows become items.",
+            "Rows become collections: tables become items."
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Tables become labels: rows become nodes.",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-02-q10",
+          "question": "You need to generate a unique, sequential identifier for each value stored in a Redis cluster. What do you do?",
+          "options": [
+            "Implement a SortedSet object to generate a value.",
+            "Use the GUID keyword to generate a value.",
+            "Implement a List object to generate a value.",
+            "Use the INCR keyword to generate a value"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: Use the INCR keyword to generate a value",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-02-q11",
+          "question": "You want to return a list of all elements in two Redis sets. Which keyword do you use?",
+          "options": [
+            "smembers",
+            "returnall",
+            "sunion",
+            "sismember"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: smembers",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-02-q12",
+          "question": "Which command do you use to add a value to a Redis stream named mystream?",
+          "options": [
+            "ADD mystream \\* sensor-id 1234 temperature 19.8 1518951480106-1",
+            "UPDATE mystream \\* sensor-id 1234 temperature 19.8 1518951480106-3",
+            "XADD mystream \\* sensor-id 1234 temperature 9.8 1518951480106-0",
+            "INSERT mystream \\* sensor-d 1234 temperature 19.8 15181480106-2"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: XADD mystream \\* sensor-id 1234 temperature 9.8 1518951480106-0",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-02-q13",
+          "question": "You need to create a data store for the catalog for your new ecommerce application. Your company is a startup, so the catalog schema may evolve. Which do you choose?",
+          "options": [
+            "Neo4j",
+            "Redis",
+            "MySQL",
+            "MongoDB"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: MongoDB",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-02-q14",
+          "question": "You need to select a columnstore database that enforce built-in data types. You want to add indexes to improve performance for known workloads. Which do you choose?",
+          "options": [
+            "Cassandra",
+            "Bigtable",
+            "Redis",
+            "HBase"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: Redis",
+          "tags": [
+            "advanced-projects"
+          ]
+        },
+        {
+          "questionId": "msa-advan-02-q15",
+          "question": "You need to create a scalable database to store and query JSON data. What do you use?",
+          "options": [
+            "a relational database",
+            "a document database",
+            "a graph database",
+            "a ledger database"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: a document database",
+          "tags": [
+            "advanced-projects"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Project Implementation & Architecture Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "prj-advan-m02-c1",
+          "questionId": "prj-advan-m02-c1",
+          "title": "Advanced Projects: 2. Core Syntax & Data Handling Core Service",
+          "difficulty": "Easy",
+          "description": "Build the primary working module for **design a rate limiter token** (`2. Core Syntax & Data Handling`), structuring clean interfaces, input validation, and error responses.",
+          "problemStatement": "Build the primary working module for **design a rate limiter token** (`2. Core Syntax & Data Handling`), structuring clean interfaces, input validation, and error responses.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "import time\n\nclass TokenBucket:\n    def __init__(self, capacity: int, refill_per_sec: float):\n        self.capacity = capacity\n        self.tokens = float(capacity)\n        self.rate = refill_per_sec\n        self.last = time.monotonic()\n\n    def allow(self) -> bool:\n        now = time.monotonic()\n        self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)\n        self.last = now\n        if self.tokens >= 1.0:\n            self.tokens -= 1.0\n            return True\n        return False",
+          "sampleTestCases": [
+            {
+              "input": "action=create",
+              "output": "status=ok",
+              "explanation": "Verified Token Bucket Rate Limiter Service behavior for Advanced Projects."
+            }
+          ]
+        },
+        {
+          "problemId": "prj-advan-m02-c2",
+          "questionId": "prj-advan-m02-c2",
+          "title": "Advanced Projects: State, Persistence & Edge Cases",
+          "difficulty": "Medium",
+          "description": "Implement persistent state updates, validation rules, or failure recovery for `design a rate limiter token` under malformed inputs and retries.",
+          "problemStatement": "Implement persistent state updates, validation rules, or failure recovery for `design a rate limiter token` under malformed inputs and retries.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "import time\n\nclass TokenBucket:\n    def __init__(self, capacity: int, refill_per_sec: float):\n        self.capacity = capacity\n        self.tokens = float(capacity)\n        self.rate = refill_per_sec\n        self.last = time.monotonic()\n\n    def allow(self) -> bool:\n        now = time.monotonic()\n        self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)\n        self.last = now\n        if self.tokens >= 1.0:\n            self.tokens -= 1.0\n            return True\n        return False",
+          "sampleTestCases": [
+            {
+              "input": "retry=2",
+              "output": "idempotent=true",
+              "explanation": "Verified Token Bucket Rate Limiter Service behavior for Advanced Projects."
+            }
+          ]
+        },
+        {
+          "problemId": "prj-advan-m02-c3",
+          "questionId": "prj-advan-m02-c3",
+          "title": "Advanced Projects: End-to-End Integration & Scale",
+          "difficulty": "Medium",
+          "description": "Add performance tuning, caching/rate-limiting, or deployment readiness checks to **2. Core Syntax & Data Handling** meeting production SLA expectations.",
+          "problemStatement": "Add performance tuning, caching/rate-limiting, or deployment readiness checks to **2. Core Syntax & Data Handling** meeting production SLA expectations.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "import time\n\nclass TokenBucket:\n    def __init__(self, capacity: int, refill_per_sec: float):\n        self.capacity = capacity\n        self.tokens = float(capacity)\n        self.rate = refill_per_sec\n        self.last = time.monotonic()\n\n    def allow(self) -> bool:\n        now = time.monotonic()\n        self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)\n        self.last = now\n        if self.tokens >= 1.0:\n            self.tokens -= 1.0\n            return True\n        return False",
+          "sampleTestCases": [
+            {
+              "input": "load=burst",
+              "output": "p95_ms<120",
+              "explanation": "Verified Token Bucket Rate Limiter Service behavior for Advanced Projects."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

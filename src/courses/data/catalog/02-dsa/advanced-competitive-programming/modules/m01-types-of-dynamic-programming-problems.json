@@ -12,57 +12,65 @@
       "readingTimeMinutes": 20,
       "pages": [
         {
-          "pageId": "p-Q11625",
-          "title": "Cut Ribbon",
-          "content": "### Concept Assessment: Cut Ribbon\n\n**Topic Focus:** Partitioning Problem (Types of dynamic programming problems)\n\nThis lesson checks your mastery of **Partitioning Problem**. Review the syntax, semantics, and execution flow demonstrated in the code card below and test your knowledge with the interactive checkpoint question.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "This lesson focuses on Cut Ribbon: identify the DP state, define valid transitions, and handle base cases explicitly."
-          },
+          "pageId": "t01-partitioning-problem-p1",
+          "title": "Dynamic Programming on Broken Profile. Problem \"Parquet\"",
+          "content": "## Dynamic Programming on Broken Profile. Problem \"Parquet\"\n\nLast update: September 24, 2023 Created: January 15, 2017    Translated   From: e-maxx.ru\n\n## Dynamic Programming on Broken Profile. Problem \"Parquet\"\n\nCommon problems solved using DP on broken profile include:\n\n- finding number of ways to fully fill an area (e.g. chessboard/grid) with some figures (e.g. dominoes)\n- finding a way to fill an area with minimum number of figures\n- finding a partial fill with minimum number of unfilled space (or cells, in case of grid)\n- finding a partial fill with the minimum number of figures, such that no more figures can be added\n\n## Problem \"Parquet\"\n\n**Problem description.** Given a grid of size $N \\times M$. Find number of ways to fill the grid with figures of size $2 \\times 1$ (no cell should be left unfilled, and figures should not overlap each other).\n\nLet the DP state be: $dp[i, mask]$, where $i = 1, \\ldots N$ and $mask = 0, \\ldots 2^M - 1$.\n\n$i$ represents number of rows in the current grid, and $mask$ is the state of last row of current grid. If $j$-th bit of $mask$ is $0$ then the corresponding cell is filled, otherwise it is unfilled.\n\nClearly, the answer to the problem will be $dp[N, 0]$.\n\nWe will be building the DP state by iterating over each $i = 1, \\cdots N$ and each $mask = 0, \\ldots 2^M - 1$, and for each $mask$ we will be only transitioning forward, that is, we will be *adding* figures to the current grid.\n\n### Implementation\n\n```cpp\nint n, m;\nvector < vector<long long> > dp;\n\nvoid calc (int x = 0, int y = 0, int mask = 0, int next_mask = 0)\n{\n    if (x == n)\n        return;\n    if (y >= m)\n        dp[x+1][next_mask] += dp[x][mask];\n    else\n    {\n        int my_mask = 1 << y;\n        if (mask & my_mask)\n            calc (x, y+1, mask, next_mask);\n        else\n        {\n            calc (x, y+1, mask, next_mask | my_mask);\n            if (y+1 < m && ! (mask & my_mask) && ! (mask & (my_mask << 1)))\n                calc (x, y+2, mask, next_mask);\n        }\n    }\n}\n\nint main()\n{\n    cin >> n >> m;\n\n    dp.resize (n+1, vector<long long> (1<<m));\n    dp[0][0] = 1;\n    for (int x=0; x<n; ++x)\n        for (int mask=0; mask<(1<<m); ++mask)\n            calc (x, 0, mask, 0);\n\n    cout << dp[n][0];\n\n}\n```\n\n## Practice Problems\n\n- UVA 10359 - Tiling\n- UVA 10918 - Tri Tiling\n- SPOJ GNY07H (Four Tiling)\n- SPOJ M5TILE (Five Tiling)\n- SPOJ MNTILE (MxN Tiling)\n- SPOJ DOJ1\n- SPOJ DOJ2\n- SPOJ BTCODE_J\n- SPOJ PBOARD\n- ACM HDU 4285 - Circuits\n- LiveArchive 4608 - Mosaic\n- Timus 1519 - Formula 1\n- Codeforces Parquet\n\n## References\n\n- Blog by EvilBunny\n- TopCoder Recipe by \"syg96\"\n- Blogpost by sk765\n\n Contributors:\n\n  - s9v (52.75%)\n  - nzec (36.26%)\n  - adamant-pwn (6.59%)\n  - jakobkogler (3.3%)\n  - therealak12 (1.1%)\n\n---",
           "checkpoint": {
-            "checkpointId": "cp-Q11625",
-            "question": "Which DP idea is central to the topic 'Partitioning Problem'?",
+            "checkpointId": "cp-t01-partitioning-problem-1",
+            "title": "Concept Check: Partitioning Problem",
+            "question": "Which of the following problems is closely related to the LPS (Longest Palindromic Subsequence)_ problem and can also be solved using dynamic programming?",
             "options": [
-              "Choose a state that captures enough information to build the optimal answer from smaller states.",
-              "Ignore previously computed states and recompute every subproblem from scratch.",
-              "Use arbitrary global variables without defining a recurrence.",
-              "Assume every input has the same optimal decision."
+              {
+                "id": "A",
+                "text": "Longest Common Subsequence Problem"
+              },
+              {
+                "id": "B",
+                "text": "Longest Increasing Subsequence Problem"
+              },
+              {
+                "id": "C",
+                "text": "Edit Distance Problem"
+              },
+              {
+                "id": "D",
+                "text": "Subset Sum Problem"
+              }
             ],
+            "correctOption": "A",
             "correctAnswer": 0,
-            "explanation": "A correct DP formulation defines a sufficient state and a recurrence over smaller subproblems."
-          },
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\nint main(void){ int n=7,a=5,b=2,c=5,dp[8]; for(int i=0;i<=n;i++) dp[i]=-1000000; dp[0]=0; for(int i=1;i<=n;i++){ if(i>=a&&dp[i-a]+1>dp[i]) dp[i]=dp[i-a]+1; if(i>=b&&dp[i-b]+1>dp[i]) dp[i]=dp[i-b]+1; if(i>=c&&dp[i-c]+1>dp[i]) dp[i]=dp[i-c]+1; } printf(\"%d\\n\",dp[n]); return 0; }"
+            "explanation": "The idea used to solve LPS is to reverse the given input string and check the length of the longest common subsequence . That would be the answer for the longest palindromic subsequence. Hence (A) is the correct answer."
           }
         },
         {
-          "pageId": "p-CNTWAYM1",
-          "title": "Cut Ribbon - MCQ",
-          "content": "Suppose N = 6 and L = 3, what is the answer?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "This lesson focuses on Cut Ribbon - MCQ: identify the DP state, define valid transitions, and handle base cases explicitly."
-          },
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\nint main(void){ int n=7,a=5,b=2,c=5,dp[8]; for(int i=0;i<=n;i++) dp[i]=-1000000; dp[0]=0; for(int i=1;i<=n;i++){ if(i>=a&&dp[i-a]+1>dp[i]) dp[i]=dp[i-a]+1; if(i>=b&&dp[i-b]+1>dp[i]) dp[i]=dp[i-b]+1; if(i>=c&&dp[i-c]+1>dp[i]) dp[i]=dp[i-c]+1; } printf(\"%d\\n\",dp[n]); return 0; }"
-          }
-        },
-        {
-          "pageId": "p-CNTWAYM2",
-          "title": "Cut Ribbon - MCQ II",
-          "content": "A sub-problem here is just a smaller ribbon. ie. smaller $N$, but with the same $L$.\n\nSuppose you have found the answer for all smaller $N$ - they are stored in $DP[1], DP[2], \\ldots, DP[N-1]$. Using these, how will you find the answer for an $N$ length ribbon?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "This lesson focuses on Cut Ribbon - MCQ II: identify the DP state, define valid transitions, and handle base cases explicitly."
-          },
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\nint main(void){ int n=7,a=5,b=2,c=5,dp[8]; for(int i=0;i<=n;i++) dp[i]=-1000000; dp[0]=0; for(int i=1;i<=n;i++){ if(i>=a&&dp[i-a]+1>dp[i]) dp[i]=dp[i-a]+1; if(i>=b&&dp[i-b]+1>dp[i]) dp[i]=dp[i-b]+1; if(i>=c&&dp[i-c]+1>dp[i]) dp[i]=dp[i-c]+1; } printf(\"%d\\n\",dp[n]); return 0; }"
+          "pageId": "t01-partitioning-problem-p2",
+          "title": "Bitmasking and Dynamic Programming | Travelling Salesman Problem",
+          "content": "## Bitmasking and Dynamic Programming | Travelling Salesman Problem\n\nGiven a 2D grid of characters representing a town where '**' represents the houses, 'x' represents the blockage, '.' represents the vacant street area and 'o' represents the starting position. The task is to determine the minimum distance to be moved to visit all the houses if possible otherwise return -1. We can only move to adjacent cells that share exactly 1 edge with the current cell and we can visit a house twice or more.\n\nPrerequisites:\n\n- DP and formation of DP transition relation\n- Bitmasking in DP\n- Traveling Salesman problem\n\nExamples:\n\n> Input:\n> Output: 22\n> Input:\n> Output: 12\n\n### Approach - Using BFS + BitMasking\n\n> If we treat each house as a node, the problem can be viewed as finding the minimum steps required to visit all nodes. In this problem, each house is a node in a graph, and we need to find the shortest path to visit all of them. The key challenge is that the same node (house) can be visited multiple times, but only if it allows us to visit more houses. Simply revisiting a node with the same number of visited houses is redundant.\n> Since we are working with a grid and the cost to move to an adjacent cell is always one, we can use BFS to find the shortest path. However, since we can move in all four directions, the same node might be revisited multiple times. This means we cannot simply use a visited array as in standard BFS. Instead, we need a way to uniquely represent each state.\n> To address this, we assign each house a unique houseId. Once we have the houseId, we can track house visits by setting the corresponding bits in a bitmask. The bitmask represents the set of visited houses, and the coordinates (x, y) track the current position. This allows us to mark each state uniquely. Revisiting a node is only valid if it results in a different set of visited houses.",
+          "checkpoint": {
+            "checkpointId": "cp-t01-partitioning-problem-2",
+            "title": "Concept Check: Partitioning Problem",
+            "question": "The time complexity of solving the 0-1 Knapsack Problem using dynamic programming with a bottom-up approach (tabulation) is:",
+            "options": [
+              {
+                "id": "A",
+                "text": "O(n)"
+              },
+              {
+                "id": "B",
+                "text": "O(n log n)"
+              },
+              {
+                "id": "C",
+                "text": "O(n * capacity)"
+              },
+              {
+                "id": "D",
+                "text": "O(n * capacity^2)"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "The time complexity of solving the 0-1 Knapsack Problem using dynamic programming with a bottom-up approach (tabulation) is O(n * w). Below is the code for more reference: int knapSack (int W, int wt[], int val[], int n)\n{\n int i, w;\n int K[n + 1][W + 1];\n \n // Build table K[][] in bottom up manner\n for (i = 0; i <= n; i++) {\n for (w = 0; w <= W; w++) {\n if (i == 0 || w == 0)\n K[i][w] = 0;\n else if (wt[i - 1] <= w)\n K[i][w] = max(val[i - 1]\n + K[i - 1][w - wt[i - 1]],\n K[i - 1][w]);\n else\n K[i][w] = K[i - 1][w];\n }\n }\n \n return K[n][W];\n \n} After seeing the above code, we can see that there is a nested loop is running on. so the time complexityis O(n^2). Hence (C) is the correct answer."
           }
         }
       ],
@@ -139,7 +147,12 @@
         }
       ],
       "_sourceFile": "dynamic-programming-advanced.json",
-      "_moduleTitle": "Types of dynamic programming problems"
+      "_moduleTitle": "Types of dynamic programming problems",
+      "lesson": {
+        "readTime": "8 mins",
+        "summary": "Dynamic Programming on Broken Profile. Problem \"Parquet\" Last update: September 24, 2023 Created: January 15, 2017 Translated From: e-maxx.ru Dynamic Programming on Broken Profile. Problem \"Parquet\" Common problems solve...",
+        "content": "## Dynamic Programming on Broken Profile. Problem \"Parquet\"\n\nLast update: September 24, 2023 Created: January 15, 2017    Translated   From: e-maxx.ru\n\n## Dynamic Programming on Broken Profile. Problem \"Parquet\"\n\nCommon problems solved using DP on broken profile include:\n\n- finding number of ways to fully fill an area (e.g. chessboard/grid) with some figures (e.g. dominoes)\n- finding a way to fill an area with minimum number of figures\n- finding a partial fill with minimum number of unfilled space (or cells, in case of grid)\n- finding a partial fill with the minimum number of figures, such that no more figures can be added\n\n## Problem \"Parquet\"\n\n**Problem description.** Given a grid of size $N \\times M$. Find number of ways to fill the grid with figures of size $2 \\times 1$ (no cell should be left unfilled, and figures should not overlap each other).\n\nLet the DP state be: $dp[i, mask]$, where $i = 1, \\ldots N$ and $mask = 0, \\ldots 2^M - 1$.\n\n$i$ represents number of rows in the current grid, and $mask$ is the state of last row of current grid. If $j$-th bit of $mask$ is $0$ then the corresponding cell is filled, otherwise it is unfilled.\n\nClearly, the answer to the problem will be $dp[N, 0]$.\n\nWe will be building the DP state by iterating over each $i = 1, \\cdots N$ and each $mask = 0, \\ldots 2^M - 1$, and for each $mask$ we will be only transitioning forward, that is, we will be *adding* figures to the current grid.\n\n### Implementation\n\n```cpp\nint n, m;\nvector < vector<long long> > dp;\n\nvoid calc (int x = 0, int y = 0, int mask = 0, int next_mask = 0)\n{\n    if (x == n)\n        return;\n    if (y >= m)\n        dp[x+1][next_mask] += dp[x][mask];\n    else\n    {\n        int my_mask = 1 << y;\n        if (mask & my_mask)\n            calc (x, y+1, mask, next_mask);\n        else\n        {\n            calc (x, y+1, mask, next_mask | my_mask);\n            if (y+1 < m && ! (mask & my_mask) && ! (mask & (my_mask << 1)))\n                calc (x, y+2, mask, next_mask);\n        }\n    }\n}\n\nint main()\n{\n    cin >> n >> m;\n\n    dp.resize (n+1, vector<long long> (1<<m));\n    dp[0][0] = 1;\n    for (int x=0; x<n; ++x)\n        for (int mask=0; mask<(1<<m); ++mask)\n            calc (x, 0, mask, 0);\n\n    cout << dp[n][0];\n\n}\n```\n\n## Practice Problems\n\n- UVA 10359 - Tiling\n- UVA 10918 - Tri Tiling\n- SPOJ GNY07H (Four Tiling)\n- SPOJ M5TILE (Five Tiling)\n- SPOJ MNTILE (MxN Tiling)\n- SPOJ DOJ1\n- SPOJ DOJ2\n- SPOJ BTCODE_J\n- SPOJ PBOARD\n- ACM HDU 4285 - Circuits\n- LiveArchive 4608 - Mosaic\n- Timus 1519 - Formula 1\n- Codeforces Parquet\n\n## References\n\n- Blog by EvilBunny\n- TopCoder Recipe by \"syg96\"\n- Blogpost by sk765\n\n Contributors:\n\n  - s9v (52.75%)\n  - nzec (36.26%)\n  - adamant-pwn (6.59%)\n  - jakobkogler (3.3%)\n  - therealak12 (1.1%)\n\n---\n\n---\n\n## Bitmasking and Dynamic Programming | Travelling Salesman Problem\n\nGiven a 2D grid of characters representing a town where '**' represents the houses, 'x' represents the blockage, '.' represents the vacant street area and 'o' represents the starting position. The task is to determine the minimum distance to be moved to visit all the houses if possible otherwise return -1. We can only move to adjacent cells that share exactly 1 edge with the current cell and we can visit a house twice or more.\n\nPrerequisites:\n\n- DP and formation of DP transition relation\n- Bitmasking in DP\n- Traveling Salesman problem\n\nExamples:\n\n> Input:\n> Output: 22\n> Input:\n> Output: 12\n\n### Approach - Using BFS + BitMasking\n\n> If we treat each house as a node, the problem can be viewed as finding the minimum steps required to visit all nodes. In this problem, each house is a node in a graph, and we need to find the shortest path to visit all of them. The key challenge is that the same node (house) can be visited multiple times, but only if it allows us to visit more houses. Simply revisiting a node with the same number of visited houses is redundant.\n> Since we are working with a grid and the cost to move to an adjacent cell is always one, we can use BFS to find the shortest path. However, since we can move in all four directions, the same node might be revisited multiple times. This means we cannot simply use a visited array as in standard BFS. Instead, we need a way to uniquely represent each state.\n> To address this, we assign each house a unique houseId. Once we have the houseId, we can track house visits by setting the corresponding bits in a bitmask. The bitmask represents the set of visited houses, and the coordinates (x, y) track the current position. This allows us to mark each state uniquely. Revisiting a node is only valid if it results in a different set of visited houses."
+      }
     },
     {
       "topicId": "t02-maximum-sum-subarray",
@@ -162,22 +175,36 @@
             "code": "#include <stdio.h>\nint main(void) {\n    int a[]={-1,3,7,-4,5,-7,6}, best=a[0], cur=a[0];\n    for(int i=1;i<7;i++){ cur=a[i] > cur+a[i] ? a[i] : cur+a[i]; if(cur>best) best=cur; }\n    printf(\"%d\\n\",best); return 0;\n}"
           },
           "checkpoint": {
-            "checkpointId": "cp-MAXSUMSUBARR",
-            "question": "Which DP idea is central to the topic 'Maximum Sum Subarray'?",
+            "checkpointId": "cp-t02-maximum-sum-subarray-1",
+            "title": "Concept Check: Maximum Sum Subarray",
+            "question": "Which of the following problems is closely related to the Subsets Sum problem and can also be solved using dynamic programming?",
             "options": [
-              "Choose a state that captures enough information to build the optimal answer from smaller states.",
-              "Ignore previously computed states and recompute every subproblem from scratch.",
-              "Use arbitrary global variables without defining a recurrence.",
-              "Assume every input has the same optimal decision."
+              {
+                "id": "A",
+                "text": "Longest Common Subsequence Problem"
+              },
+              {
+                "id": "B",
+                "text": "Longest Palindromic Subsequence Problem"
+              },
+              {
+                "id": "C",
+                "text": "Coin Change Problem"
+              },
+              {
+                "id": "D",
+                "text": "Optimal Binary Search Tree Problem"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "A correct DP formulation defines a sufficient state and a recurrence over smaller subproblems."
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Coin change problem states that given an integer array of coins[ ] of size N representing different types of currency and an integer sum, The task is to find the number of ways to make sum by using different combinations from coins[]. Input: sum = 4, coins[] = {1,2,3}, Output: 4 Explanation: there are four solutions: {1, 1, 1, 1}, {1, 1, 2}, {2, 2}, {1, 3}. This is a slight variation of the Subsets Sum problem Hence (C) is the correct answer."
           }
         },
         {
           "pageId": "p-CANDY1C",
           "title": "Tasty Candies",
-          "content": "Misha LOVES candies. And today she snuck into Chef's kitchen to have some :) . Chef, being very fond of Misha, has arranged the candies in form of an array. The candy at index $i$ has tastiness $A_i$. Each candy further has a type $T_i$ which is either $0$ or $1$.\n\nChef says that Misha can chose a subarray of the entire array **(Sub-array cannot be of size $0$. Also, sub-array can span the entire length of array.)** and the type of candy to eat. She then eats all the candies inside that sub-array **of the chosen type**. She defines happiness has **sum of tastiness of all candies she eats**. She is wondering on what is the maximum happiness she can obtain, please help her find it!\n\n**Just read the statement and think about it for now. We'll be solving this over the next few pages.**",
+          "content": "Misha LOVES candies. And today she snuck into Chef's kitchen to have some :) . Chef, being very fond of Misha, has arranged the candies in form of an array. The candy at index $i$ has tastiness $A_i$. Each candy further has a type $T_i$ which is either $0$ or $1$.\n\nChef says that Misha can chose a subarray of the entire array **(Sub-array cannot be of size $0$. Also, sub-array can span the entire length of array.)** and the type of candy to eat. She then eats all the candies inside that sub-array **of the chosen type**. She defines happiness has **sum of tastiness of all candies she eats**. She is wondering on what is the maximum happiness she can obtain, please help her find it!\n\n**Just read the statement and think about it for now. We'll be solving this over the next few pages.**\n\nThis problem looks pretty similar to the Maximum Sum Subarray problem that we saw before, but the two types are complicating things. How do we take care of them?",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Key takeaway",
@@ -186,21 +213,38 @@
           "codeCard": {
             "language": "c",
             "code": "#include <stdio.h>\n#include <string.h>\nint main(void){\n    /* Concept-focused starter: define the DP state, transition, and base case. */\n    int dp[16]; memset(dp,0,sizeof(dp)); dp[0]=1; printf(\"%d\\n\",dp[0]); return 0;\n}"
+          },
+          "checkpoint": {
+            "checkpointId": "cp-t02-maximum-sum-subarray-2",
+            "title": "Concept Check: Maximum Sum Subarray",
+            "question": "You want the maximum sum of a contiguous subarray, but you may delete at most one element. Which technique runs in O(n) time?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Two Kadane passes (one forward, one backward) and combine"
+              },
+              {
+                "id": "B",
+                "text": "Brute‐force try deleting each element (O(n²))"
+              },
+              {
+                "id": "C",
+                "text": "Use a segment tree supporting “delete one” updates"
+              },
+              {
+                "id": "D",
+                "text": "Sort the array and pick top sums"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Either take the standard maximum subarray with no deletion, or delete one element and combine the best subarray sums to its left and right using forward and backward Kadane’s passes."
           }
         },
         {
-          "pageId": "p-CANDY1M1",
-          "title": "Looks Like Maximum Sum Subarray",
-          "content": "This problem looks pretty similar to the Maximum Sum Subarray problem that we saw before, but the two types are complicating things. How do we take care of them?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "This lesson focuses on Looks Like Maximum Sum Subarray: identify the DP state, define valid transitions, and handle base cases explicitly."
-          },
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\nint main(void) {\n    int a[]={-1,3,7,-4,5,-7,6}, best=a[0], cur=a[0];\n    for(int i=1;i<7;i++){ cur=a[i] > cur+a[i] ? a[i] : cur+a[i]; if(cur>best) best=cur; }\n    printf(\"%d\\n\",best); return 0;\n}"
-          }
+          "pageId": "t02-maximum-sum-subarray-visual",
+          "title": "Visual Guide: Minkowski sum of convex polygons",
+          "content": "## Visual Architecture & Reference: Minkowski sum of convex polygons\n\n![Minkowski sum of convex polygons Diagram](/seed-contents/dsa-images/cpa-dsa-6e9dc7ad28b1.gif)\n\nLast update: September 18, 2026 Created: October 4, 2020    Original\n\n## Minkowski sum of convex polygons\n\n## Definition\n\nConsider two sets $A$ and $B$ of points on a plane. Minkowski sum $A + B$ is defined as $\\{a + b| a \\in A, b \\in B\\}$. Here we will consider the case when $A$ and $B$ consist of convex polygons $P$ and $Q$ with their interiors. Throughout this article we will identify polygons with ordered sequences of their vertices, so that notation like $|P|$ or $P_i$ makes sense. It turns out that the sum of convex polygons $P$ and $Q$ is a convex polygon with at most $|P| + |Q|$ vertices.\n\n## Algorithm\n\nHere we consider the polygons to be cyclically enumerated, i. e. $P_{|P|} = P_0,\\ Q_{|Q|} = Q_0$ and so on.\n\nSince the size of the sum is linear in terms of the sizes of initial polygons, we should aim at finding a linear-time algorithm. Suppose that both polygons are ordered counter-clockwise. Consider sequences of edges $\\{\\overrightarrow{P_iP_{i+1}}\\}$ and $\\{\\overrightarrow{Q_jQ_{j+1}}\\}$ ordered by polar angle. We claim that the sequence of edges of $P + Q$ can be obtained by merging these two sequences preserving polar angle order and replacing consecutive co-directed vectors with their sum. Straightforward usage of this idea results in a linear-time algorithm, however, restoring the vertices of $P + Q$ from the sequence of sides requires repeated addition of vectors, which may introduce unwanted precision issues if we're working with floating-point coordinates, so we will describe a slight modification of this idea."
         }
       ],
       "codeExamples": [
@@ -285,7 +329,12 @@
         }
       ],
       "_sourceFile": "dynamic-programming-advanced.json",
-      "_moduleTitle": "Types of dynamic programming problems"
+      "_moduleTitle": "Types of dynamic programming problems",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "We will now look at the classic problem of finding the subarray with maximum sum in an array. Consider an array $A_1, A_2, \\ldots, A_N$, where every $A_i$ is an integer, but can be either positive or negative. We want to...",
+        "content": "We will now look at the classic problem of finding the subarray with maximum sum in an array.\n\nConsider an array $A_1, A_2, \\ldots, A_N$, where every $A_i$ is an integer, but can be either positive or negative. We want to find a subarray (ie. a contiguous subset of the elements), whose sum is as large as possible.\n\nFor example, if the array is $[-1, 3, 7, -4, 5, -7, 6]$, the answer would be $11$, as the subarray $[3, 7, -4, 5]$ has a sum of $11$, and no other subarray has better.\n\nWhen you start looking at a possible DP solution, the first choice of sub-problem is to select $DP[i]$ to be the answer for the first $i$ elements. We would like to say something along the lines of $DP[i] = max\\{DP[i-1], A_i + DP[i-1]\\}$, since there are only two options - either $A_i$ is selected or not selected.\n\nBut then when we are considering the term $A_i + DP[i-1]$, we might not be forming a subarray anymore. That is, the contiguous criteria might not be satisfied, since the optimal subarray for $DP[i-1]$ might not include $A_{i-1}$.\n\nThis is an issue we'll encounter often in DP problems. What we start off with as the obvious choice for sub-problems (and the definition of $DP[i]$), might not always work out. We might realize that we cannot use the subproblems to get the answer for a large problem, since the optimal subarray for a smaller subproblem might not be easily molded to form the optimal solution for the larger subproblem. \n\nIn such cases, we need to go back to the start and rethink our definition of sub-problems and definition of $DP[i]$. In this problem, there is no issue with the definition of the subproblems - prefixes seem to work fine. But it is the DP definition which is too 'loose' for our situation. We need $A_{i-1}$ to be a part of the subproblem - only then can we try to affix $A_i$ to it to get a larger subarray. So what we do? We just make the definition a bit more constrained, and say:\n\n$DP[i]$ is going to define the maximum sum we can get from a subarray of the first $i$ elements, **but** with the extra constraint that the subarray should end at $A_i$. This seems to be a step in the right direction for our DP equation.\n\nBut wait - what would the final answer be? It can't be $DP[N]$, as it need not necessarily end with $A_N$. So all we have to do is just take the maximum of all the DP values, since the actual optimal subarray could end at any index. Great, this seems doable.\n\nSo now let's get back to the DP equation. What is $DP[i]$ now?\n\nWhat are the options? $A_i$ has to definitely be selected. We don't have a choice in that anymore. The only choice is in whether or not we include more elements. If we don't include any more, we get just $A_i$. If we do include more elements, it is now just $A_i + DP[i-1]$.\n\nSo, $DP[i] = max\\{A_i, A_i + DP[i-1]\\}$.\n\nAnd Final Answer = $\\max\\{DP[1], DP[2], \\ldots, DP[N]\\}$.\n\n---\n\nMisha LOVES candies. And today she snuck into Chef's kitchen to have some :) . Chef, being very fond of Misha, has arranged the candies in form of an array. The candy at index $i$ has tastiness $A_i$. Each candy further has a type $T_i$ which is either $0$ or $1$.\n\nChef says that Misha can chose a subarray of the entire array **(Sub-array cannot be of size $0$. Also, sub-array can span the entire length of array.)** and the type of candy to eat. She then eats all the candies inside that sub-array **of the chosen type**. She defines happiness has **sum of tastiness of all candies she eats**. She is wondering on what is the maximum happiness she can obtain, please help her find it!\n\n**Just read the statement and think about it for now. We'll be solving this over the next few pages.**\n\nThis problem looks pretty similar to the Maximum Sum Subarray problem that we saw before, but the two types are complicating things. How do we take care of them?\n\n---\n\n## Visual Architecture & Reference: Minkowski sum of convex polygons\n\n![Minkowski sum of convex polygons Diagram](/seed-contents/dsa-images/cpa-dsa-6e9dc7ad28b1.gif)\n\nLast update: September 18, 2026 Created: October 4, 2020    Original\n\n## Minkowski sum of convex polygons\n\n## Definition\n\nConsider two sets $A$ and $B$ of points on a plane. Minkowski sum $A + B$ is defined as $\\{a + b| a \\in A, b \\in B\\}$. Here we will consider the case when $A$ and $B$ consist of convex polygons $P$ and $Q$ with their interiors. Throughout this article we will identify polygons with ordered sequences of their vertices, so that notation like $|P|$ or $P_i$ makes sense. It turns out that the sum of convex polygons $P$ and $Q$ is a convex polygon with at most $|P| + |Q|$ vertices.\n\n## Algorithm\n\nHere we consider the polygons to be cyclically enumerated, i. e. $P_{|P|} = P_0,\\ Q_{|Q|} = Q_0$ and so on."
+      }
     },
     {
       "topicId": "t03-longest-increasing-subsequence",
@@ -295,58 +344,71 @@
       "readingTimeMinutes": 20,
       "pages": [
         {
-          "pageId": "p-Q300",
-          "title": "Longest Increasing Subsequence",
-          "content": "### Concept Assessment: Longest Increasing Subsequence\n\n**Topic Focus:** Longest Increasing Subsequence (Types of dynamic programming problems)\n\nThis lesson checks your mastery of **Longest Increasing Subsequence**. Review the syntax, semantics, and execution flow demonstrated in the code card below and test your knowledge with the interactive checkpoint question.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "This lesson focuses on Longest Increasing Subsequence: identify the DP state, define valid transitions, and handle base cases explicitly."
-          },
+          "pageId": "t03-longest-increasing-subsequence-p1",
+          "title": "Longest increasing subsequence",
+          "content": "## Longest increasing subsequence\n\nLast update: September 18, 2026 Created: May 11, 2018    Translated   From: e-maxx.ru\n\n## Longest increasing subsequence\n\nWe are given an array with $n$ numbers: $a[0 \\dots n-1]$. The task is to find the longest, strictly increasing, subsequence in $a$.\n\nFormally we look for the longest sequence of indices $i_1, \\dots i_k$ such that $$i_1 < i_2 < \\dots < i_k,\\quad a[i_1] < a[i_2] < \\dots < a[i_k]$$\n\nIn this article we discuss multiple algorithms for solving this task. Also we will discuss some other problems, that can be reduced to this problem.\n\n## Solution in $O(n^2)$ with dynamic programming\n\nDynamic programming is a very general technique that allows to solve a huge class of problems. Here we apply the technique for our specific task.\n\nFirst we will search only for the **length** of the longest increasing subsequence, and only later learn how to restore the subsequence itself.\n\n### Finding the length\n\nTo accomplish this task, we define an array $d[0 \\dots n-1]$, where $d[i]$ is the length of the longest increasing subsequence that ends in the element at index $i$.\n\nExample $$\\begin{array}{ll} a &= \\{8, 3, 4, 6, 5, 2, 0, 7, 9, 1\\} \\\\ d &= \\{1, 1, 2, 3, 3, 1, 1, 4, 5, 2\\} \\end{array}$$\n\nThe longest increasing subsequence that ends at index 4 is $\\{3, 4, 5\\}$ with a length of 3, the longest ending at index 8 is either $\\{3, 4, 5, 7, 9\\}$ or $\\{3, 4, 6, 7, 9\\}$, both having length 5, and the longest ending at index 9 is $\\{0, 1\\}$ having length 2.\n\nWe will compute this array gradually: first $d[0]$, then $d[1]$, and so on. After this array is computed, the answer to the problem will be the maximum value in the array $d[]$.\n\nSo let the current index be $i$. I.e. we want to compute the value $d[i]$ and all previous values $d[0], \\dots, d[i-1]$ are already known. Then there are two options:\n\n-\n\n$d[i] = 1$: the required subsequence consists only of the element $a[i]$.\n-\n\n$d[i] > 1$: The subsequence will end at $a[i]$, and right before it will be some number $a[j]$ with $j < i$ and $a[j] < a[i]$.\n\nIt's easy to see, that the subsequence ending in $a[j]$ will itself be one of the longest increasing subsequences that ends in $a[j]$. The number $a[i]$ just extends that longest increasing subsequence by one number.\n\nTherefore, we can just iterate over all $j < i$ with $a[j] < a[i]$, and take the longest sequence that we get by appending $a[i]$ to the longest increasing subsequence ending in $a[j]$. The longest increasing subsequence ending in $a[j]$ has length $d[j]$, extending it by one gives the length $d[j] + 1$. $$d[i] = \\max_{\\substack{j < i \\\\\\\\ a[j] < a[i]}} \\left(d[j] + 1\\right)$$\n\nIf we combine these two cases we get the final answer for $d[i]$: $$d[i] = \\max\\left(1, \\max_{\\substack{j < i \\\\\\\\ a[j] < a[i]}} \\left(d[j] + 1\\right)\\right)$$\n\n### Implementation\n\nHere is an implementation of the algorithm described above, which computes the length of the longest increasing subsequence.\n```cpp\nint lis(vector<int> const& a) {\n    int n = a.size();\n    vector<int> d(n, 1);\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < i; j++) {\n            if (a[j] < a[i])\n                d[i] = max(d[i], d[j] + 1);\n        }\n    }\n\n    int ans = d[0];\n    for (int i = 1; i < n; i++) {\n        ans = max(ans, d[i]);\n    }\n    return ans;\n}\n```\n\n### Restoring the subsequence\n\nSo far we only learned how to find the length of the subsequence, but not how to find the subsequence itself.\n\nTo be able to restore the subsequence we generate an additional auxiliary array $p[0 \\dots n-1]$ that we will compute alongside the array $d[]$. $p[i]$ will be the index $j$ of the second last element in the longest increasing subsequence ending in $i$. In other words the index $p[i]$ is the same index $j$ at which the highest value $d[i]$ was obtained. This auxiliary array $p[]$ points in some sense to the ancestors.\n\nThen to derive the subsequence, we just start at the index $i$ with the maximal $d[i]$, and follow the ancestors until we deduced the entire subsequence, i.e. until we reach the element with $d[i] = 1$.\n\n### Implementation of restoring\n\n---",
           "checkpoint": {
-            "checkpointId": "cp-Q300",
-            "question": "Which DP idea is central to the topic 'Longest Increasing Subsequence'?",
+            "checkpointId": "cp-t03-longest-increasing-subsequence-1",
+            "title": "Concept Check: Longest Increasing Subsequence",
+            "question": "The \"Longest Increasing Subsequence\" problem involves finding the length of the longest subsequence of an array in which the elements are in increasing order. What is the time complexity of the dynamic programming approach for solving the LIS problem for an array of length n?",
             "options": [
-              "Choose a state that captures enough information to build the optimal answer from smaller states.",
-              "Ignore previously computed states and recompute every subproblem from scratch.",
-              "Use arbitrary global variables without defining a recurrence.",
-              "Assume every input has the same optimal decision."
+              {
+                "id": "A",
+                "text": "O(n)"
+              },
+              {
+                "id": "B",
+                "text": "O(n log n)"
+              },
+              {
+                "id": "C",
+                "text": "O(n^2)"
+              },
+              {
+                "id": "D",
+                "text": "O(2^n)"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "A correct DP formulation defines a sufficient state and a recurrence over smaller subproblems."
-          },
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\nint main(void){ int a[]={3,1,2,5,4}, dp[5]={1,1,1,1,1}; for(int i=0;i<5;i++) for(int j=0;j<i;j++) if(a[j]<a[i] && dp[j]+1>dp[i]) dp[i]=dp[j]+1; printf(\"%d\\n\",dp[4]); return 0; }"
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Here is the code for LIS(Longest Increasing subsequence): int lis(int arr[], int n)\n{\n int lis[n];\n \n lis[0] = 1;\n \n // Compute optimized LIS values in\n // bottom up manner\n for (int i = 1; i < n; i++) {\n lis[i] = 1;\n for (int j = 0; j < i; j++)\n if (arr[i] > arr[j] && lis[i] < lis[j] + 1)\n lis[i] = lis[j] + 1;\n }\n \n // Return maximum value in lis[]\n return *max_element(lis, lis + n);\n} In the above code, we can see this there is a nested loop running. The outer loop will run from i = 1 to N and the inner loop will run from j = 0 to i and use the recurrence relation to solve the problem. hence the time complexity is O(n^2). Hence (C) is the correct answer."
           }
         },
         {
-          "pageId": "p-HEIGHTIQC",
-          "title": "Students, heights and their IQs",
-          "content": "In the school morning assembly, $n$ students are standing in a line. You, being the principal of the school know the heights and IQ levels of the students. This information is provided to you by an array $h$ and $iq$, where $h_i, iq_i$ denotes the height and the IQ of the $i$-th student, respectively. \n\nYou want to find the longest subsequence of the students such that their heights are in strictly increasing order, whereas their IQ levels are in strictly decreasing order. Note that a subsequence is gotten by removing some (possibly zero) students from the line from any position.\n\nFind out the length of the longest such subsequence.\n\n**Just read the statement and think about it for now. We'll be solving this over the next few pages.**",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "This lesson focuses on Students, heights and their IQs: identify the DP state, define valid transitions, and handle base cases explicitly."
-          },
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\nint main(void){ int a[]={3,1,2,5,4}, dp[5]={1,1,1,1,1}; for(int i=0;i<5;i++) for(int j=0;j<i;j++) if(a[j]<a[i] && dp[j]+1>dp[i]) dp[i]=dp[j]+1; printf(\"%d\\n\",dp[4]); return 0; }"
+          "pageId": "t03-longest-increasing-subsequence-p2",
+          "title": "Types Of Queue",
+          "content": "## Types Of Queue\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods      View all                            Python online compiler      JavaScript online compiler      SQL online compiler      Java online compiler      HTML online compiler      C online compiler      C++ online compiler      C# online compiler      PHP online compiler      Swift online compiler      Kotlin online compiler      TypeScript online compiler      Go online compiler      Rust online compiler      Scala online compiler      Dart online compiler      R online compiler      Ruby online compiler\n\n### Related Tutorials\n\nDS & Algorithms\n\nKruskal's Algorithm\n\nDS & Algorithms\n\nTypes of Linked List - Singly linked, doubly linked and circular\n\nDS & Algorithms\n\nPrim's Algorithm\n\nDS & Algorithms\n\nHeap Data Structure",
+          "checkpoint": {
+            "checkpointId": "cp-t03-longest-increasing-subsequence-2",
+            "title": "Concept Check: Longest Increasing Subsequence",
+            "question": "The \"\nLongest Increasing Subsequence\"\n problem can be efficiently solved using dynamic programming. What is the time complexity of the dynamic programming approach for this problem?",
+            "options": [
+              {
+                "id": "A",
+                "text": "O(n)"
+              },
+              {
+                "id": "B",
+                "text": "B) O(n log n)"
+              },
+              {
+                "id": "C",
+                "text": "O(n^2)"
+              },
+              {
+                "id": "D",
+                "text": "O(2^n)"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "The \" Longest Increasing Subsequence \" (LIS) problem can indeed be efficiently solved using dynamic programming. The dynamic programming approach for this problem has a time complexity of O(n^2), where n is the number of elements in the input sequence. Hence (C) is the correct answer."
           }
         },
         {
-          "pageId": "p-HEIGHTIQM1",
-          "title": "Looks Like LIS",
-          "content": "This problem looks pretty similar to the LIS problem that we saw before, but the two types (height and IQ) are complicating things. How do we take care of them?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "This lesson focuses on Looks Like LIS: identify the DP state, define valid transitions, and handle base cases explicitly."
-          },
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\nint main(void){ int a[]={3,1,2,5,4}, dp[5]={1,1,1,1,1}; for(int i=0;i<5;i++) for(int j=0;j<i;j++) if(a[j]<a[i] && dp[j]+1>dp[i]) dp[i]=dp[j]+1; printf(\"%d\\n\",dp[4]); return 0; }"
-          }
+          "pageId": "t03-longest-increasing-subsequence-notes",
+          "title": "Longest Increasing Subsequence — Worked Notes",
+          "content": "In the school morning assembly, $n$ students are standing in a line. You, being the principal of the school know the heights and IQ levels of the students. This information is provided to you by an array $h$ and $iq$, where $h_i, iq_i$ denotes the height and the IQ of the $i$-th student, respectively. \n\nYou want to find the longest subsequence of the students such that their heights are in strictly increasing order, whereas their IQ levels are in strictly decreasing order. Note that a subsequence is gotten by removing some (possibly zero) students from the line from any position.\n\nFind out the length of the longest such subsequence.\n\n**Just read the statement and think about it for now. We'll be solving this over the next few pages.**\n\nThis problem looks pretty similar to the LIS problem that we saw before, but the two types (height and IQ) are complicating things. How do we take care of them?"
         }
       ],
       "codeExamples": [
@@ -423,7 +485,12 @@
         }
       ],
       "_sourceFile": "dynamic-programming-advanced.json",
-      "_moduleTitle": "Types of dynamic programming problems"
+      "_moduleTitle": "Types of dynamic programming problems",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Longest increasing subsequence Last update: September 18, 2026 Created: May 11, 2018 Translated From: e-maxx.ru Longest increasing subsequence We are given an array with $n$ numbers: $a[0 \\dots n-1]$. The task is to find...",
+        "content": "## Longest increasing subsequence\n\nLast update: September 18, 2026 Created: May 11, 2018    Translated   From: e-maxx.ru\n\n## Longest increasing subsequence\n\nWe are given an array with $n$ numbers: $a[0 \\dots n-1]$. The task is to find the longest, strictly increasing, subsequence in $a$.\n\nFormally we look for the longest sequence of indices $i_1, \\dots i_k$ such that $$i_1 < i_2 < \\dots < i_k,\\quad a[i_1] < a[i_2] < \\dots < a[i_k]$$\n\nIn this article we discuss multiple algorithms for solving this task. Also we will discuss some other problems, that can be reduced to this problem.\n\n## Solution in $O(n^2)$ with dynamic programming\n\nDynamic programming is a very general technique that allows to solve a huge class of problems. Here we apply the technique for our specific task.\n\nFirst we will search only for the **length** of the longest increasing subsequence, and only later learn how to restore the subsequence itself.\n\n### Finding the length\n\nTo accomplish this task, we define an array $d[0 \\dots n-1]$, where $d[i]$ is the length of the longest increasing subsequence that ends in the element at index $i$.\n\nExample $$\\begin{array}{ll} a &= \\{8, 3, 4, 6, 5, 2, 0, 7, 9, 1\\} \\\\ d &= \\{1, 1, 2, 3, 3, 1, 1, 4, 5, 2\\} \\end{array}$$\n\nThe longest increasing subsequence that ends at index 4 is $\\{3, 4, 5\\}$ with a length of 3, the longest ending at index 8 is either $\\{3, 4, 5, 7, 9\\}$ or $\\{3, 4, 6, 7, 9\\}$, both having length 5, and the longest ending at index 9 is $\\{0, 1\\}$ having length 2.\n\nWe will compute this array gradually: first $d[0]$, then $d[1]$, and so on. After this array is computed, the answer to the problem will be the maximum value in the array $d[]$.\n\nSo let the current index be $i$. I.e. we want to compute the value $d[i]$ and all previous values $d[0], \\dots, d[i-1]$ are already known. Then there are two options:\n\n-\n\n$d[i] = 1$: the required subsequence consists only of the element $a[i]$.\n-\n\n$d[i] > 1$: The subsequence will end at $a[i]$, and right before it will be some number $a[j]$ with $j < i$ and $a[j] < a[i]$.\n\nIt's easy to see, that the subsequence ending in $a[j]$ will itself be one of the longest increasing subsequences that ends in $a[j]$. The number $a[i]$ just extends that longest increasing subsequence by one number.\n\nTherefore, we can just iterate over all $j < i$ with $a[j] < a[i]$, and take the longest sequence that we get by appending $a[i]$ to the longest increasing subsequence ending in $a[j]$. The longest increasing subsequence ending in $a[j]$ has length $d[j]$, extending it by one gives the length $d[j] + 1$. $$d[i] = \\max_{\\substack{j < i \\\\\\\\ a[j] < a[i]}} \\left(d[j] + 1\\right)$$\n\nIf we combine these two cases we get the final answer for $d[i]$: $$d[i] = \\max\\left(1, \\max_{\\substack{j < i \\\\\\\\ a[j] < a[i]}} \\left(d[j] + 1\\right)\\right)$$\n\n### Implementation\n\nHere is an implementation of the algorithm described above, which computes the length of the longest increasing subsequence.\n```cpp\nint lis(vector<int> const& a) {\n    int n = a.size();\n    vector<int> d(n, 1);\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < i; j++) {\n            if (a[j] < a[i])\n                d[i] = max(d[i], d[j] + 1);\n        }\n    }\n\n    int ans = d[0];\n    for (int i = 1; i < n; i++) {\n        ans = max(ans, d[i]);\n    }\n    return ans;\n}\n```\n\n### Restoring the subsequence\n\nSo far we only learned how to find the length of the subsequence, but not how to find the subsequence itself.\n\nTo be able to restore the subsequence we generate an additional auxiliary array $p[0 \\dots n-1]$ that we will compute alongside the array $d[]$. $p[i]$ will be the index $j$ of the second last element in the longest increasing subsequence ending in $i$. In other words the index $p[i]$ is the same index $j$ at which the highest value $d[i]$ was obtained. This auxiliary array $p[]$ points in some sense to the ancestors.\n\nThen to derive the subsequence, we just start at the index $i$ with the maximal $d[i]$, and follow the ancestors until we deduced the entire subsequence, i.e. until we reach the element with $d[i] = 1$.\n\n### Implementation of restoring\n\n---\n\n---\n\n## Types Of Queue\n\nOnline Python       Online JavaScript       Online SQL       Online Java       Online HTML       Online C       Online C++       Online C#       Online PHP       Online Swift       Online Kotlin       Online TypeScript       Online Go       Online Rust       Online Scala       Online Dart       Online R       Online Ruby\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python\n\n#### Reference Materials\n\n    Built-in Functions      List Methods      Dictionary Methods      String Methods     View all\n\n#### Certification Courses\n\nCreated with over a decade of experience and thousands of feedback.         Learn Python        Learn HTML        Learn JavaScript        Learn SQL        Learn DSA        Learn C        Learn C++        Learn Java       View all Courses on\n\n#### Popular Tutorials\n\n    Getting Started With Python     Python if Statement     while Loop in Python     Python Lists     Dictionaries in Python     Start Learning Python    All Python Tutorials\n\n#### Reference Materials"
+      }
     },
     {
       "topicId": "t04-sums-in-a-triangle",
@@ -433,43 +500,65 @@
       "readingTimeMinutes": 15,
       "pages": [
         {
-          "pageId": "p-Q4161",
-          "title": "Sums in a Triangle",
-          "content": "### Concept Assessment: Sums in a Triangle\n\n**Topic Focus:** Sums in a Triangle (Types of dynamic programming problems)\n\nThis lesson checks your mastery of **Sums in a Triangle**. Review the syntax, semantics, and execution flow demonstrated in the code card below and test your knowledge with the interactive checkpoint question.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "This lesson focuses on Sums in a Triangle: identify the DP state, define valid transitions, and handle base cases explicitly."
-          },
+          "pageId": "t04-sums-in-a-triangle-p1",
+          "title": "Oriented area of a triangle",
+          "content": "## Oriented area of a triangle\n\nLast update: June 8, 2022 Created: October 13, 2016    Translated   From: e-maxx.ru\n\n## Oriented area of a triangle\n\nGiven three points $p_1$, $p_2$ and $p_3$, calculate an oriented (signed) area of a triangle formed by them. The sign of the area is determined in the following way: imagine you are standing in the plane at point $p_1$ and are facing $p_2$. You go to $p_2$ and if $p_3$ is to your right (then we say the three vectors turn \"clockwise\"), the sign of the area is negative, otherwise it is positive. If the three points are collinear, the area is zero.\n\nUsing this signed area, we can both get the regular unsigned area (as the absolute value of the signed area) and determine if the points lie clockwise or counterclockwise in their specified order (which is useful, for example, in convex hull algorithms).\n\n## Calculation\n\nWe can use the fact that a determinant of a $2\\times 2$ matrix is equal to the signed area of a parallelogram spanned by column (or row) vectors of the matrix. This is analog to the definition of the cross product in 2D (see Basic Geometry). By dividing this area by two we get the area of a triangle that we are interested in. We will use $\\vec{p_1p_2}$ and $\\vec{p_2p_3}$ as the column vectors and calculate a $2\\times 2$ determinant: $$2S=\\left|\\begin{matrix}x_2-x_1 & x_3-x_2\\\\y_2-y_1 & y_3-y_2\\end{matrix}\\right|=(x_2-x_1)(y_3-y_2)-(x_3-x_2)(y_2-y_1)$$\n\n## Implementation\n\n```cpp\nint signed_area_parallelogram(point2d p1, point2d p2, point2d p3) {\n    return cross(p2 - p1, p3 - p2);\n}\n\ndouble triangle_area(point2d p1, point2d p2, point2d p3) {\n    return abs(signed_area_parallelogram(p1, p2, p3)) / 2.0;\n}\n\nbool clockwise(point2d p1, point2d p2, point2d p3) {\n    return signed_area_parallelogram(p1, p2, p3) < 0;\n}\n\nbool counter_clockwise(point2d p1, point2d p2, point2d p3) {\n    return signed_area_parallelogram(p1, p2, p3) > 0;\n}\n```\n\n## Practice Problems\n\n- Main - Chef and Polygons\n\n Contributors:\n\n  - jakobkogler (37.21%)\n  - ondrahb (27.91%)\n  - adamant-pwn (13.95%)\n  - likecs (13.95%)\n  - tcNickolas (4.65%)\n  - stemill (2.33%)\n\n---",
           "checkpoint": {
-            "checkpointId": "cp-Q4161",
-            "question": "Which DP idea is central to the topic 'Sums in a Triangle'?",
+            "checkpointId": "cp-t04-sums-in-a-triangle-1",
+            "title": "Concept Check: Sums in a Triangle",
+            "question": "Dynamic Programming (DP) is defined as a technique that solves some particular type of problems in ....time",
             "options": [
-              "Choose a state that captures enough information to build the optimal answer from smaller states.",
-              "Ignore previously computed states and recompute every subproblem from scratch.",
-              "Use arbitrary global variables without defining a recurrence.",
-              "Assume every input has the same optimal decision."
+              {
+                "id": "A",
+                "text": "Quadratic"
+              },
+              {
+                "id": "B",
+                "text": "Polynomial"
+              },
+              {
+                "id": "C",
+                "text": "Linear"
+              },
+              {
+                "id": "D",
+                "text": "none"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "A correct DP formulation defines a sufficient state and a recurrence over smaller subproblems."
-          },
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\nint main(void) {\n    int dp[4][4]={{2,0,0,0},{3,4,0,0},{6,5,7,0},{4,1,8,3}};\n    for(int i=2;i>=0;--i) for(int j=0;j<=i;++j) dp[i][j]+=dp[i+1][j]>dp[i+1][j+1]?dp[i+1][j]:dp[i+1][j+1];\n    printf(\"%d\\n\",dp[0][0]);\n    return 0;\n}"
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Dynamic Programming (DP) is defined as a technique that solves some particular type of problem in Polynomial Time. Dynamic Programming solutions are faster than the exponential brute method and can be easily proved their correctness. Hence option (B) is correct."
           }
         },
         {
-          "pageId": "p-SUMTRIANM1",
-          "title": "Tringle Sum - MCQ",
-          "content": "One of the first DP definitions that we can think of for this problem is: $DP[i][j]$ is the maximum sum that we can get on a valid path from $(1,1)$ to $(i,j)$. What is the DP equation for this?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "This lesson focuses on Tringle Sum - MCQ: identify the DP state, define valid transitions, and handle base cases explicitly."
-          },
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\n#include <string.h>\nint main(void){\n    /* Concept-focused starter: define the DP state, transition, and base case. */\n    int dp[16]; memset(dp,0,sizeof(dp)); dp[0]=1; printf(\"%d\\n\",dp[0]); return 0;\n}"
+          "pageId": "t04-sums-in-a-triangle-p2",
+          "title": "Toggle the Case of Each Character in a String",
+          "content": "## Toggle the Case of Each Character in a String\n\nGiven a string s, convert the characters of the string into the opposite case, i.e., if a character is lowercase, then convert it into uppercase and vice versa.\n\nExamples:\n\n> Explanation : All lower case characters are changed into upper case and vice versa.\n> Input: s = \"helloEveryOne\"\n> Output: HELLOeVERYoNE\n> Explanation: The cases of the characters in \"helloEveryOne\" are flipped.\n> Input : s = \"SMALLcase\"\n> Output : \"smallCASE\"\n> Explanation : All lower case characters are changed into upper case and vice versa.\n\nTable of Content\n\n- Library-Based Case Toggling - O(n) Time and O(n) Space\n- ASCII values - O(n) Time and O(1) Space\n- Toggle Case Using XOR on 5th Bit - O(n) Time and O(1) Space\n\n### Library-Based Case Toggling - O(n) Time and O(n) Space\n\n> The idea is to over the given string and check each character whether is lowercase or uppercase.\n> If lowercase converts the character to uppercase and vice versa.\n\nLibrary Functions for Case Conversion:\n\n- C: toupper() and tolower() functions convert a character to uppercase or lowercase.\n- C++: toupper() and tolower() functions convert a character to uppercase or lowercase.\n- Java: Character.toUpperCase() and Character.toLowerCase() methods convert a character to uppercase or lowercase.\n- Python: swapcase() method toggles the case of each character in a string.\n- C#: char.ToUpper() and char.ToLower() methods convert a character to uppercase or lowercase.\n- JavaScript: toUpperCase() and toLowerCase() methods convert a string to uppercase or lowercase.\n```cpp\n#include <cctype>\n#include <iostream>\nusing namespace std;\n\nstring toggleCase(string &s)\n{\n    string result = \"\";\n\n    // Iterate over the original string\n    for (int i = 0; i < s.length(); i++)\n    {\n        char ch = s[i];\n\n        // Check the case of the character and\n        // toggle accordingly\n        if (isupper(ch))\n            result += tolower(ch);\n        else\n            result += toupper(ch);\n    }\n    return result;\n}\n\nint main()\n{\n    string s = \"geeksForgEeks\";\n    string x = toggleCase(s);\n    cout << x << endl;\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\npublic class GFG {\n\n    public static String toggleCase(String s)\n    {\n        String result = \"\";\n\n        // Iterate over the original string\n        for (int i = 0; i < s.length(); i++) {\n            char ch = s.charAt(i);\n\n            // Check the case of the character and\n            // toggle accordingly\n            if (Character.isUpperCase(ch))\n                result += Character.toLowerCase(ch);\n            else\n                result += Character.toUpperCase(ch);\n        }\n        return result;\n    }\n\n    public static void main(String[] args)\n    {\n        String s = \"geeksForgEeks\";\n        String x = toggleCase(s);\n        System.out.println(x);\n    }\n}\n```\n\n`  Python  `\n```cpp\ndef toggleCase(s):\n    result = \"\"\n\n    # Iterate over the original string\n    for i in range(len(s)):\n        ch = s[i]\n\n        # Check the case of the character and\n        # toggle accordingly\n        if ch.isupper():\n            result += ch.lower()\n        else:\n            result += ch.upper()\n    return result\n\nif __name__ == \"__main__\":\n    s = \"geeksForgEeks\"\n    x = toggleCase(s)\n    print(x)\n```\n\n`  C#  `\n```cpp\nusing System;\n\nclass GFG {\n    static string toggleCase(string s)\n    {\n        string result = \"\";\n\n        // Iterate over the original string\n        for (int i = 0; i < s.Length; i++) {\n            char ch = s[i];\n\n            // Check the case of the character and\n            // toggle accordingly\n            if (char.IsUpper(ch))\n                result += char.ToLower(ch);\n            else\n                result += char.ToUpper(ch);\n        }\n        return result;\n    }\n\n    static void Main()\n    {\n        string s = \"geeksForgEeks\";\n        string x = toggleCase(s);\n        Console.WriteLine(x);\n    }\n}\n```\n\n`  JavaScript  `",
+          "checkpoint": {
+            "checkpointId": "cp-t04-sums-in-a-triangle-2",
+            "title": "Concept Check: Sums in a Triangle",
+            "question": "In dynamic programming, the time complexity of solving a problem with overlapping subproblems using memoization is:",
+            "options": [
+              {
+                "id": "A",
+                "text": "O(1)"
+              },
+              {
+                "id": "B",
+                "text": "O(log n)"
+              },
+              {
+                "id": "C",
+                "text": "O(n)"
+              },
+              {
+                "id": "D",
+                "text": "O(n^2)"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "In dynamic programming, solving a problem with overlapping subproblems using memoization typically reduces the time complexity from exponential to polynomial, the time complexity of solving a problem with overlapping subproblems using memoization is O(n^2). Hence (D) is the correct answer."
           }
         }
       ],
@@ -540,7 +629,12 @@
         }
       ],
       "_sourceFile": "dynamic-programming-advanced.json",
-      "_moduleTitle": "Types of dynamic programming problems"
+      "_moduleTitle": "Types of dynamic programming problems",
+      "lesson": {
+        "readTime": "8 mins",
+        "summary": "Oriented area of a triangle Last update: June 8, 2022 Created: October 13, 2016 Translated From: e-maxx.ru Oriented area of a triangle Given three points $p_1$, $p_2$ and $p_3$, calculate an oriented (signed) area of a t...",
+        "content": "## Oriented area of a triangle\n\nLast update: June 8, 2022 Created: October 13, 2016    Translated   From: e-maxx.ru\n\n## Oriented area of a triangle\n\nGiven three points $p_1$, $p_2$ and $p_3$, calculate an oriented (signed) area of a triangle formed by them. The sign of the area is determined in the following way: imagine you are standing in the plane at point $p_1$ and are facing $p_2$. You go to $p_2$ and if $p_3$ is to your right (then we say the three vectors turn \"clockwise\"), the sign of the area is negative, otherwise it is positive. If the three points are collinear, the area is zero.\n\nUsing this signed area, we can both get the regular unsigned area (as the absolute value of the signed area) and determine if the points lie clockwise or counterclockwise in their specified order (which is useful, for example, in convex hull algorithms).\n\n## Calculation\n\nWe can use the fact that a determinant of a $2\\times 2$ matrix is equal to the signed area of a parallelogram spanned by column (or row) vectors of the matrix. This is analog to the definition of the cross product in 2D (see Basic Geometry). By dividing this area by two we get the area of a triangle that we are interested in. We will use $\\vec{p_1p_2}$ and $\\vec{p_2p_3}$ as the column vectors and calculate a $2\\times 2$ determinant: $$2S=\\left|\\begin{matrix}x_2-x_1 & x_3-x_2\\\\y_2-y_1 & y_3-y_2\\end{matrix}\\right|=(x_2-x_1)(y_3-y_2)-(x_3-x_2)(y_2-y_1)$$\n\n## Implementation\n\n```cpp\nint signed_area_parallelogram(point2d p1, point2d p2, point2d p3) {\n    return cross(p2 - p1, p3 - p2);\n}\n\ndouble triangle_area(point2d p1, point2d p2, point2d p3) {\n    return abs(signed_area_parallelogram(p1, p2, p3)) / 2.0;\n}\n\nbool clockwise(point2d p1, point2d p2, point2d p3) {\n    return signed_area_parallelogram(p1, p2, p3) < 0;\n}\n\nbool counter_clockwise(point2d p1, point2d p2, point2d p3) {\n    return signed_area_parallelogram(p1, p2, p3) > 0;\n}\n```\n\n## Practice Problems\n\n- Main - Chef and Polygons\n\n Contributors:\n\n  - jakobkogler (37.21%)\n  - ondrahb (27.91%)\n  - adamant-pwn (13.95%)\n  - likecs (13.95%)\n  - tcNickolas (4.65%)\n  - stemill (2.33%)\n\n---\n\n---\n\n## Toggle the Case of Each Character in a String\n\nGiven a string s, convert the characters of the string into the opposite case, i.e., if a character is lowercase, then convert it into uppercase and vice versa.\n\nExamples:\n\n> Explanation : All lower case characters are changed into upper case and vice versa.\n> Input: s = \"helloEveryOne\"\n> Output: HELLOeVERYoNE\n> Explanation: The cases of the characters in \"helloEveryOne\" are flipped.\n> Input : s = \"SMALLcase\"\n> Output : \"smallCASE\"\n> Explanation : All lower case characters are changed into upper case and vice versa.\n\nTable of Content\n\n- Library-Based Case Toggling - O(n) Time and O(n) Space\n- ASCII values - O(n) Time and O(1) Space\n- Toggle Case Using XOR on 5th Bit - O(n) Time and O(1) Space\n\n### Library-Based Case Toggling - O(n) Time and O(n) Space\n\n> The idea is to over the given string and check each character whether is lowercase or uppercase.\n> If lowercase converts the character to uppercase and vice versa.\n\nLibrary Functions for Case Conversion:\n\n- C: toupper() and tolower() functions convert a character to uppercase or lowercase.\n- C++: toupper() and tolower() functions convert a character to uppercase or lowercase.\n- Java: Character.toUpperCase() and Character.toLowerCase() methods convert a character to uppercase or lowercase.\n- Python: swapcase() method toggles the case of each character in a string.\n- C#: char.ToUpper() and char.ToLower() methods convert a character to uppercase or lowercase.\n- JavaScript: toUpperCase() and toLowerCase() methods convert a string to uppercase or lowercase.\n```cpp\n#include <cctype>\n#include <iostream>\nusing namespace std;\n\nstring toggleCase(string &s)\n{\n    string result = \"\";\n\n    // Iterate over the original string\n    for (int i = 0; i < s.length(); i++)\n    {\n        char ch = s[i];\n\n        // Check the case of the character and\n        // toggle accordingly\n        if (isupper(ch))\n            result += tolower(ch);\n        else\n            result += toupper(ch);\n    }\n    return result;\n}\n\nint main()\n{\n    string s = \"geeksForgEeks\";\n    string x = toggleCase(s);\n    cout << x << endl;\n    return 0;\n}\n```\n\n`  Java  `\n```cpp\npublic class GFG {\n\n    public static String toggleCase(String s)\n    {\n        String result = \"\";\n\n        // Iterate over the original string\n        for (int i = 0; i < s.length(); i++) {\n            char ch = s.charAt(i);\n\n            // Check the case of the character and\n            // toggle accordingly\n            if (Character.isUpperCase(ch))\n                result += Character.toLowerCase(ch);\n            else\n                result += Character.toUpperCase(ch);\n        }\n        return result;\n    }\n\n    public static void main(String[] args)\n    {\n        String s = \"geeksForgEeks\";\n        String x = toggleCase(s);\n        System.out.println(x);\n    }\n}\n```\n\n`  Python  `\n```cpp\ndef toggleCase(s):\n    result = \"\"\n\n    # Iterate over the original string\n    for i in range(len(s)):\n        ch = s[i]\n\n        # Check the case of the character and\n        # toggle accordingly\n        if ch.isupper():\n            result += ch.lower()\n        else:\n            result += ch.upper()\n    return result\n\nif __name__ == \"__main__\":\n    s = \"geeksForgEeks\"\n    x = toggleCase(s)\n    print(x)\n```\n\n`  C#  `"
+      }
     },
     {
       "topicId": "t05-maximum-sum-path-in-a-2d-grid",
@@ -550,72 +644,71 @@
       "readingTimeMinutes": 25,
       "pages": [
         {
-          "pageId": "p-Q5560",
-          "title": "Magic Rankings",
-          "content": "### Concept Assessment: Magic Rankings\n\n**Topic Focus:** Maximum sum path in a 2D Grid (Types of dynamic programming problems)\n\nThis lesson checks your mastery of **Maximum sum path in a 2D Grid**. Review the syntax, semantics, and execution flow demonstrated in the code card below and test your knowledge with the interactive checkpoint question.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "This lesson focuses on Magic Rankings: identify the DP state, define valid transitions, and handle base cases explicitly."
-          },
+          "pageId": "t05-maximum-sum-path-in-a-2d-grid-p1",
+          "title": "Shortest Path in a Binary Weight Graph",
+          "content": "## Shortest Path in a Binary Weight Graph\n\nGiven an undirected graph with N vertices (numbered from 0 to N-1), where each edge has a weight of either 0 or 1, and a source vertex. Find the shortest paths from the source vertex to all other vertices in the graph.\n\nExample:\n\n> Input: N= 9, Source = 0, Edges: [ [0, 1, 0], [0, 7, 1], [1, 2, 1], [1, 7, 1], [2, 3, 0], [2, 5, 0], [2, 8, 1], [3, 4, 1], [3, 5, 1], [4, 5, 1], [5, 6, 1], [6, 7, 1], [7, 8, 1] ]\n> Output: [0, 0, 1, 1, 2, 1, 2, 1, 2]\n\nTable of Content\n\n- [Naive Approach] Using Dijkstra Algorithm - O(E x log (V)) Time and O(V) Space\n- [Expected Approach] Using Deque - O(V + E) time and O(V + E) space\n\n### [Naive Approach] Using Dijkstra Algorithm - O(E x log (V)) Time and O(V) Space\n\n> **One Approach would be to use Dijkstra's Algorithm to find the shortest distance from a given source node to all other nodes in the graph. The source node's distance from itself is initialized to zero. From there, we iteratively pick the unprocessed node with the minimum distance from the source, this is where a min-heap or a set is typically used for efficiency.**\n\n### [Expected Approach] Using Deque - O(V + E) time and O(V + E) space\n\n> To solve this problem efficiently, we can use 0-1 BFS, which employs a deque to maintain sorted distances in O(V + E) time. By pushing 0-weight edges to the front for immediate processing and 1-weight edges to the back, we can replicate Dijkstra’s priority logic without the computational overhead of a heap.\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\n\nvector<int> minDist(int n, int src, vector<vector<vector<int>>> &adj) {\n    \n    // Initialize distances to infinity\n    vector<int> dist(n, INT_MAX);\n    dist[src] = 0;\n    \n    // Use deque for 0-1 BFS\n    deque<int> dq;\n    dq.push_back(src);\n    \n    while (!dq.empty()) {\n        int u = dq.front();\n        dq.pop_front();\n        \n        // Process all adjacent vertices\n        for (auto &edge : adj[u]) {\n            int v = edge[0];\n            int weight = edge[1];\n            \n            // If we can improve the distance\n            if (dist[u] + weight < dist[v]) {\n                dist[v] = dist[u] + weight;\n                \n                // If weight is 0, push to front (higher priority)\n                // If weight is 1, push to back (lower priority)\n                if (weight == 0)\n                    dq.push_front(v);\n                else\n                    dq.push_back(v);\n            }\n        }\n    }\n    \n    return dist;\n}\n\nint main() {\n    int n = 9, src = 0;\n    vector<vector<int>> edges = {\n        {0, 1, 0}, {0, 7, 1}, {1, 2, 1}, {1, 7, 1}, \n        {2, 3, 0}, {2, 5, 0}, {2, 8, 1}, {3, 4, 1}, {3, 5, 1},\n        {4, 5, 1}, {5, 6, 1}, {6, 7, 1}, {7, 8, 1}\n    };\n    \n    // Create adjacency list representation of the graph\n    vector<vector<vector<int>>> adj(n);\n    for (auto &edge : edges) {\n        int u = edge[0];\n        int v = edge[1];\n        int w = edge[2];\n        adj[u].push_back({v, w});\n        adj[v].push_back({u, w}); \n    }\n    \n    vector<int> res = minDist(n, src, adj);\n    for (int i = 0; i < n; i++) {\n        cout << res[i] << \" \";\n    }\n    cout << endl;\n    \n    return 0;\n}\n```\n\n`  Java  `\n\n---",
           "checkpoint": {
-            "checkpointId": "cp-Q5560",
-            "question": "Which DP idea is central to the topic 'Maximum sum path in a 2D Grid'?",
+            "checkpointId": "cp-t05-maximum-sum-path-in-a-2d-grid-1",
+            "title": "Concept Check: Maximum sum path in a 2D Grid",
+            "question": "In a 2D grid path-counting problem moving only Right and Down, what is the standard DP recurrence for cell (i, j)?",
             "options": [
-              "Choose a state that captures enough information to build the optimal answer from smaller states.",
-              "Ignore previously computed states and recompute every subproblem from scratch.",
-              "Use arbitrary global variables without defining a recurrence.",
-              "Assume every input has the same optimal decision."
+              {
+                "id": "A",
+                "text": "DP[i][j] = DP[i-1][j] + DP[i][j-1]"
+              },
+              {
+                "id": "B",
+                "text": "DP[i][j] = DP[i-1][j] * DP[i][j-1]"
+              },
+              {
+                "id": "C",
+                "text": "DP[i][j] = max(DP[i-1][j-1], DP[i][j])"
+              },
+              {
+                "id": "D",
+                "text": "DP[i][j] = DP[i-1][j+1] + DP[i+1][j-1]"
+              }
             ],
+            "correctOption": "A",
             "correctAnswer": 0,
-            "explanation": "A correct DP formulation defines a sufficient state and a recurrence over smaller subproblems."
-          },
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\nint main(void){ int g[3][3]={{1,2,3},{4,5,6},{7,8,9}},dp[3][3]={0}; for(int i=0;i<3;i++) for(int j=0;j<3;j++){ if(i||j){int up=i?dp[i-1][j]:-1000000000, left=j?dp[i][j-1]:-1000000000; dp[i][j]=g[i][j]+(up>left?up:left);} else dp[0][0]=g[0][0]; } printf(\"%d\\n\",dp[2][2]); return 0; }"
+            "explanation": "Since any path reaching (i, j) must enter from either the cell directly above (i-1, j) or the cell directly to the left (i, j-1), by the Rule of Sum DP[i][j] = DP[i-1][j] + DP[i][j-1]."
           }
         },
         {
-          "pageId": "p-MGCRNKM1",
-          "title": "DP - Judges Along Valid Path",
-          "content": "We are asked to output the average. But we usually find it easier to work with sums. So let's focus on finding the maximum sum, and just divide by the total number of judges at the end.\n\nWhat is the number of judges along any valid path?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "This lesson focuses on DP - Judges Along Valid Path: identify the DP state, define valid transitions, and handle base cases explicitly."
-          },
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\nint main(void){ int g[3][3]={{1,2,3},{4,5,6},{7,8,9}},dp[3][3]={0}; for(int i=0;i<3;i++) for(int j=0;j<3;j++){ if(i||j){int up=i?dp[i-1][j]:-1000000000, left=j?dp[i][j-1]:-1000000000; dp[i][j]=g[i][j]+(up>left?up:left);} else dp[0][0]=g[0][0]; } printf(\"%d\\n\",dp[2][2]); return 0; }"
+          "pageId": "t05-maximum-sum-path-in-a-2d-grid-p2",
+          "title": "Calculating the determinant of a matrix by Gauss",
+          "content": "## Calculating the determinant of a matrix by Gauss\n\nLast update: June 8, 2022 Created: November 29, 2014    Translated   From: e-maxx.ru\n\n## Calculating the determinant of a matrix by Gauss\n\nProblem: Given a matrix $A$ of size $N \\times N$. Compute its determinant.\n\n## Algorithm\n\nWe use the ideas of Gauss method for solving systems of linear equations\n\nWe will perform the same steps as in the solution of systems of linear equations, excluding only the division of the current line to $a_{ij}$. These operations will not change the absolute value of the determinant of the matrix. When we exchange two lines of the matrix, however, the sign of the determinant can change.\n\nAfter applying Gauss on the matrix, we receive a diagonal matrix, whose determinant is just the product of the elements on the diagonal. The sign, as previously mentioned, can be determined by the number of exchanged rows (if odd, then the sign of the determinant should be reversed). Thus, we can use the Gauss algorithm to compute the determinant of the matrix in complexity $O(N^3)$.\n\nIt should be noted that if at some point, we do not find non-zero cell in current column, the algorithm should stop and returns 0.\n\n## Implementation\n\n```cpp\nconst double EPS = 1E-9;\nint n;\nvector < vector<double> > a (n, vector<double> (n));\n\ndouble det = 1;\nfor (int i=0; i<n; ++i) {\n    int k = i;\n    for (int j=i+1; j<n; ++j)\n        if (abs (a[j][i]) > abs (a[k][i]))\n            k = j;\n    if (abs (a[k][i]) < EPS) {\n        det = 0;\n        break;\n    }\n    swap (a[i], a[k]);\n    if (i != k)\n        det = -det;\n    det *= a[i][i];\n    for (int j=i+1; j<n; ++j)\n        a[i][j] /= a[i][i];\n    for (int j=0; j<n; ++j)\n        if (j != i && abs (a[j][i]) > EPS)\n            for (int k=i+1; k<n; ++k)\n                a[j][k] -= a[i][k] * a[j][i];\n}\n\ncout << det;\n```\n\n## Practice Problems\n\n- Codeforces - Wizards and Bets\n\n Contributors:\n\n  - thanhtnguyen (77.78%)\n  - adamant-pwn (11.11%)\n  - likecs (5.56%)\n  - jakobkogler (3.7%)\n  - turfaa (1.85%)",
+          "checkpoint": {
+            "checkpointId": "cp-t05-maximum-sum-path-in-a-2d-grid-2",
+            "title": "Concept Check: Maximum sum path in a 2D Grid",
+            "question": "Match the following and choose the correct answer for the order A, B, C, D \nA. Strassen matrix multiplication\np. Decrease and Conquer\nB. Insertion sort\nq. Dynamic Programming\nC. Guassian Elimination\nr. Divide and Conquer\nD. Floyd shortest path algorithm\ns. Transform and Conquer",
+            "options": [
+              {
+                "id": "A",
+                "text": "r, s, p, q"
+              },
+              {
+                "id": "B",
+                "text": "r, p, s, q"
+              },
+              {
+                "id": "C",
+                "text": "q, s, p, r"
+              },
+              {
+                "id": "D",
+                "text": "s, p, q, r"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Strassen matrix multiplication uses Divide and Conquer technique to reduce the complexity of matrix multiplication. For details refer: Strassen’s Matrix Multiplication Insertion sort uses decrease and conquer approach as its loop invariant condition is at each step, A[1..j-1] contains the first j-1 elements in sorted order. Refer Decrease and Conquer Gaussian elimination uses transform and conquer approach to solve set of equations. Refer Gaussian Elimination to Solve Linear Equations Floyd Warshall shortest path algorithm is an all-pair shortest path algorithm which uses Dynamic Programming to compute the result. Refer Floyd Warshall Algorithm"
           }
         },
         {
-          "pageId": "p-MGCRNKM2",
-          "title": "DP Equation - MCQ",
-          "content": "In such 2-d grid problems, we first try to have subproblems as subgrids whose top-left corner is at $(1,1)$ and bottom right corner is at $(i, j)$.\n\nSo, let's try this DP definition - $DP[i][j]$ is the maximum sum along a valid path from $(1,1)$ to $(i, j)$. What would the DP equation be in this case?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "This lesson focuses on DP Equation - MCQ: identify the DP state, define valid transitions, and handle base cases explicitly."
-          },
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\n#include <string.h>\nint main(void){\n    /* Concept-focused starter: define the DP state, transition, and base case. */\n    int dp[16]; memset(dp,0,sizeof(dp)); dp[0]=1; printf(\"%d\\n\",dp[0]); return 0;\n}"
-          }
-        },
-        {
-          "pageId": "p-MGCRNKM3",
-          "title": "DP Equation Edge Cases",
-          "content": "Which are the edge cases (or base cases) that we should take care of separately while implementing the previous DP equation?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "This lesson focuses on DP Equation Edge Cases: identify the DP state, define valid transitions, and handle base cases explicitly."
-          },
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\n#include <string.h>\nint main(void){\n    /* Concept-focused starter: define the DP state, transition, and base case. */\n    int dp[16]; memset(dp,0,sizeof(dp)); dp[0]=1; printf(\"%d\\n\",dp[0]); return 0;\n}"
-          }
+          "pageId": "t05-maximum-sum-path-in-a-2d-grid-notes",
+          "title": "Maximum sum path in a 2D Grid — Worked Notes",
+          "content": "We are asked to output the average. But we usually find it easier to work with sums. So let's focus on finding the maximum sum, and just divide by the total number of judges at the end.\n\nWhat is the number of judges along any valid path?\n\nIn such 2-d grid problems, we first try to have subproblems as subgrids whose top-left corner is at $(1,1)$ and bottom right corner is at $(i, j)$.\n\nSo, let's try this DP definition - $DP[i][j]$ is the maximum sum along a valid path from $(1,1)$ to $(i, j)$. What would the DP equation be in this case?\n\nWhich are the edge cases (or base cases) that we should take care of separately while implementing the previous DP equation?"
         }
       ],
       "codeExamples": [
@@ -699,7 +792,424 @@
         }
       ],
       "_sourceFile": "dynamic-programming-advanced.json",
-      "_moduleTitle": "Types of dynamic programming problems"
+      "_moduleTitle": "Types of dynamic programming problems",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Shortest Path in a Binary Weight Graph Given an undirected graph with N vertices (numbered from 0 to N-1), where each edge has a weight of either 0 or 1, and a source vertex. Find the shortest paths from the source verte...",
+        "content": "## Shortest Path in a Binary Weight Graph\n\nGiven an undirected graph with N vertices (numbered from 0 to N-1), where each edge has a weight of either 0 or 1, and a source vertex. Find the shortest paths from the source vertex to all other vertices in the graph.\n\nExample:\n\n> Input: N= 9, Source = 0, Edges: [ [0, 1, 0], [0, 7, 1], [1, 2, 1], [1, 7, 1], [2, 3, 0], [2, 5, 0], [2, 8, 1], [3, 4, 1], [3, 5, 1], [4, 5, 1], [5, 6, 1], [6, 7, 1], [7, 8, 1] ]\n> Output: [0, 0, 1, 1, 2, 1, 2, 1, 2]\n\nTable of Content\n\n- [Naive Approach] Using Dijkstra Algorithm - O(E x log (V)) Time and O(V) Space\n- [Expected Approach] Using Deque - O(V + E) time and O(V + E) space\n\n### [Naive Approach] Using Dijkstra Algorithm - O(E x log (V)) Time and O(V) Space\n\n> **One Approach would be to use Dijkstra's Algorithm to find the shortest distance from a given source node to all other nodes in the graph. The source node's distance from itself is initialized to zero. From there, we iteratively pick the unprocessed node with the minimum distance from the source, this is where a min-heap or a set is typically used for efficiency.**\n\n### [Expected Approach] Using Deque - O(V + E) time and O(V + E) space\n\n> To solve this problem efficiently, we can use 0-1 BFS, which employs a deque to maintain sorted distances in O(V + E) time. By pushing 0-weight edges to the front for immediate processing and 1-weight edges to the back, we can replicate Dijkstra’s priority logic without the computational overhead of a heap.\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\n\nvector<int> minDist(int n, int src, vector<vector<vector<int>>> &adj) {\n    \n    // Initialize distances to infinity\n    vector<int> dist(n, INT_MAX);\n    dist[src] = 0;\n    \n    // Use deque for 0-1 BFS\n    deque<int> dq;\n    dq.push_back(src);\n    \n    while (!dq.empty()) {\n        int u = dq.front();\n        dq.pop_front();\n        \n        // Process all adjacent vertices\n        for (auto &edge : adj[u]) {\n            int v = edge[0];\n            int weight = edge[1];\n            \n            // If we can improve the distance\n            if (dist[u] + weight < dist[v]) {\n                dist[v] = dist[u] + weight;\n                \n                // If weight is 0, push to front (higher priority)\n                // If weight is 1, push to back (lower priority)\n                if (weight == 0)\n                    dq.push_front(v);\n                else\n                    dq.push_back(v);\n            }\n        }\n    }\n    \n    return dist;\n}\n\nint main() {\n    int n = 9, src = 0;\n    vector<vector<int>> edges = {\n        {0, 1, 0}, {0, 7, 1}, {1, 2, 1}, {1, 7, 1}, \n        {2, 3, 0}, {2, 5, 0}, {2, 8, 1}, {3, 4, 1}, {3, 5, 1},\n        {4, 5, 1}, {5, 6, 1}, {6, 7, 1}, {7, 8, 1}\n    };\n    \n    // Create adjacency list representation of the graph\n    vector<vector<vector<int>>> adj(n);\n    for (auto &edge : edges) {\n        int u = edge[0];\n        int v = edge[1];\n        int w = edge[2];\n        adj[u].push_back({v, w});\n        adj[v].push_back({u, w}); \n    }\n    \n    vector<int> res = minDist(n, src, adj);\n    for (int i = 0; i < n; i++) {\n        cout << res[i] << \" \";\n    }\n    cout << endl;\n    \n    return 0;\n}\n```\n\n`  Java  `\n\n---\n\n---\n\n## Calculating the determinant of a matrix by Gauss\n\nLast update: June 8, 2022 Created: November 29, 2014    Translated   From: e-maxx.ru\n\n## Calculating the determinant of a matrix by Gauss\n\nProblem: Given a matrix $A$ of size $N \\times N$. Compute its determinant.\n\n## Algorithm\n\nWe use the ideas of Gauss method for solving systems of linear equations\n\nWe will perform the same steps as in the solution of systems of linear equations, excluding only the division of the current line to $a_{ij}$. These operations will not change the absolute value of the determinant of the matrix. When we exchange two lines of the matrix, however, the sign of the determinant can change.\n\nAfter applying Gauss on the matrix, we receive a diagonal matrix, whose determinant is just the product of the elements on the diagonal. The sign, as previously mentioned, can be determined by the number of exchanged rows (if odd, then the sign of the determinant should be reversed). Thus, we can use the Gauss algorithm to compute the determinant of the matrix in complexity $O(N^3)$.\n\nIt should be noted that if at some point, we do not find non-zero cell in current column, the algorithm should stop and returns 0.\n\n## Implementation\n\n```cpp\nconst double EPS = 1E-9;\nint n;\nvector < vector<double> > a (n, vector<double> (n));\n\ndouble det = 1;\nfor (int i=0; i<n; ++i) {\n    int k = i;\n    for (int j=i+1; j<n; ++j)\n        if (abs (a[j][i]) > abs (a[k][i]))\n            k = j;\n    if (abs (a[k][i]) < EPS) {\n        det = 0;\n        break;\n    }\n    swap (a[i], a[k]);\n    if (i != k)\n        det = -det;\n    det *= a[i][i];\n    for (int j=i+1; j<n; ++j)\n        a[i][j] /= a[i][i];\n    for (int j=0; j<n; ++j)\n        if (j != i && abs (a[j][i]) > EPS)\n            for (int k=i+1; k<n; ++k)\n                a[j][k] -= a[i][k] * a[j][i];\n}\n\ncout << det;\n```\n\n## Practice Problems\n\n- Codeforces - Wizards and Bets\n\n Contributors:\n\n  - thanhtnguyen (77.78%)\n  - adamant-pwn (11.11%)\n  - likecs (5.56%)\n  - jakobkogler (3.7%)\n  - turfaa (1.85%)\n\n---\n\nWe are asked to output the average. But we usually find it easier to work with sums. So let's focus on finding the maximum sum, and just divide by the total number of judges at the end."
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m01-types-of-dynamic-programming-problems",
+    "title": "Module Assessment: Types of dynamic programming problems",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Algorithmic MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-advanced-competitive-programming-01-q1",
+          "question": "The \"Longest Increasing Subsequence\" problem involves finding the length of the longest subsequence of an array in which the elements are in increasing order. What is the time complexity of the dynamic programming approach for solving the LIS problem for an array of length n?",
+          "options": [
+            "O(n)",
+            "O(n log n)",
+            "O(n^2)",
+            "O(2^n)"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Here is the code for LIS(Longest Increasing subsequence): int lis(int arr[], int n)\n{\n int lis[n];\n \n lis[0] = 1;\n \n // Compute optimized LIS values in\n // bottom up manner\n for (int i = 1; i < n; i++) {\n lis[i] = 1;\n for (int j = 0; j < i; j++)\n if (arr[i] > arr[j] && lis[i] < lis[j] + 1)\n lis[i] = lis[j] + 1;\n }\n \n // Return maximum value in lis[]\n return *max_element(lis, lis + n);\n} In the above code, we can see this there is a nested loop running. The outer loop will run from i = 1 to N and the inner loop will run from j = 0 to i and use the recurrence relation to solve the problem. hence the time complexity is O(n^2). Hence (C) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-dynamic-programming-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-advanced-competitive-programming-01-q2",
+          "question": "In a 2D grid path-counting problem moving only Right and Down, what is the standard DP recurrence for cell (i, j)?",
+          "options": [
+            "DP[i][j] = DP[i-1][j] + DP[i][j-1]",
+            "DP[i][j] = DP[i-1][j] * DP[i][j-1]",
+            "DP[i][j] = max(DP[i-1][j-1], DP[i][j])",
+            "DP[i][j] = DP[i-1][j+1] + DP[i+1][j-1]"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Since any path reaching (i, j) must enter from either the cell directly above (i-1, j) or the cell directly to the left (i, j-1), by the Rule of Sum DP[i][j] = DP[i-1][j] + DP[i][j-1].",
+          "tags": [
+            "Maximum sum path in a 2D Grid"
+          ]
+        },
+        {
+          "questionId": "msa-advanced-competitive-programming-01-q3",
+          "question": "In the Triangle Maximum Path Sum problem, what is the optimal bottom-up DP recurrence for cell (i, j)?",
+          "options": [
+            "DP[i][j] = triangle[i][j] + max(DP[i+1][j], DP[i+1][j+1])",
+            "DP[i][j] = triangle[i][j] + min(DP[i+1][j], DP[i+1][j+1])",
+            "DP[i][j] = max(DP[i][j-1], DP[i-1][j])",
+            "DP[i][j] = triangle[i][j] * 2"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Starting from the second-to-last row and moving upwards, the maximum sum from (i, j) to the bottom is its own value plus the maximum of the two reachable adjacent cells directly below it: DP[i+1][j] and DP[i+1][j+1].",
+          "tags": [
+            "Sums in a Triangle"
+          ]
+        },
+        {
+          "questionId": "msa-advanced-competitive-programming-01-q4",
+          "question": "In dynamic programming, the time complexity of solving a problem with overlapping subproblems using memoization is:",
+          "options": [
+            "O(1)",
+            "O(log n)",
+            "O(n)",
+            "O(n^2)"
+          ],
+          "correctAnswer": 3,
+          "explanation": "In dynamic programming, solving a problem with overlapping subproblems using memoization typically reduces the time complexity from exponential to polynomial, the time complexity of solving a problem with overlapping subproblems using memoization is O(n^2). Hence (D) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-dynamic-programming-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-advanced-competitive-programming-01-q5",
+          "question": "Which of the following problems is closely related to the LPS (Longest Palindromic Subsequence)_ problem and can also be solved using dynamic programming?",
+          "options": [
+            "Longest Common Subsequence Problem",
+            "Longest Increasing Subsequence Problem",
+            "Edit Distance Problem",
+            "Subset Sum Problem"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The idea used to solve LPS is to reverse the given input string and check the length of the longest common subsequence . That would be the answer for the longest palindromic subsequence. Hence (A) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-dynamic-programming-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-advanced-competitive-programming-01-q6",
+          "question": "The time complexity of solving the 0-1 Knapsack Problem using dynamic programming with a bottom-up approach (tabulation) is:",
+          "options": [
+            "O(n)",
+            "O(n log n)",
+            "O(n * capacity)",
+            "O(n * capacity^2)"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The time complexity of solving the 0-1 Knapsack Problem using dynamic programming with a bottom-up approach (tabulation) is O(n * w). Below is the code for more reference: int knapSack (int W, int wt[], int val[], int n)\n{\n int i, w;\n int K[n + 1][W + 1];\n \n // Build table K[][] in bottom up manner\n for (i = 0; i <= n; i++) {\n for (w = 0; w <= W; w++) {\n if (i == 0 || w == 0)\n K[i][w] = 0;\n else if (wt[i - 1] <= w)\n K[i][w] = max(val[i - 1]\n + K[i - 1][w - wt[i - 1]],\n K[i - 1][w]);\n else\n K[i][w] = K[i - 1][w];\n }\n }\n \n return K[n][W];\n \n} After seeing the above code, we can see that there is a nested loop is running on. so the time complexityis O(n^2). Hence (C) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-dynamic-programming-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-advanced-competitive-programming-01-q7",
+          "question": "The \"\nLongest Increasing Subsequence\"\n problem can be efficiently solved using dynamic programming. What is the time complexity of the dynamic programming approach for this problem?",
+          "options": [
+            "O(n)",
+            "B) O(n log n)",
+            "O(n^2)",
+            "O(2^n)"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The \" Longest Increasing Subsequence \" (LIS) problem can indeed be efficiently solved using dynamic programming. The dynamic programming approach for this problem has a time complexity of O(n^2), where n is the number of elements in the input sequence. Hence (C) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-dynamic-programming-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-advanced-competitive-programming-01-q8",
+          "question": "The following paradigm can be used to find the solution of the problem in minimum time: Given a set of non-negative integer, and a value K, determine if there is a subset of the given set with sum equal to K:",
+          "options": [
+            "Divide and Conquer",
+            "Dynamic Programming",
+            "Greedy Algorithm",
+            "Branch and Bound"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Given problem is Subset-sum problem in which a set of non-negative integers, and a value sum is given, to determine if there is a subset of the given set with sum equal to given sum. With recursion technique, time complexity of the above problem is exponential. We can solve the problem in Pseudo-polynomial time using Dynamic programming. Refer: Subset Sum Problem Option (B) is correct",
+          "tags": [
+            "top-mcqs-on-dynamic-programming-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-advanced-competitive-programming-01-q9",
+          "question": "An algorithm to find the length of the longest monotonically increasing sequence of numbers in an array A[0 :n-1] is given below. Let Li denote the length of the longest monotonically increasing sequence starting at index i in the array. \n \nEquation\nWhich of the following statements is TRUE?",
+          "options": [
+            "The algorithm uses dynamic programming paradigm",
+            "The algorithm has a linear complexity and uses branch and bound paradigm",
+            "The algorithm has a non-linear polynomial complexity and uses branch and bound paradigm",
+            "The algorithm uses divide and conquer paradigm."
+          ],
+          "correctAnswer": 0,
+          "explanation": "The algorithm uses a dynamic programming paradigm. Dynamic programming is a technique for solving problems by breaking them down into smaller subproblems and using the solutions to the subproblems to solve the original problem. In this case, the algorithm breaks down the problem of finding the longest monotonically increasing sequence into subproblems of finding the longest monotonically increasing sequence starting at each index in the array. The algorithm then uses the solutions to these subproblems to find the solution to the original problem. Here is the mathematical explanation: Let L[i] denote the length of the longest monotonically increasing sequence starting at index i in the array A[0:n - 1]. Then, the algorithm can be written as follows: L[n - 1] = 1 for i in range(n - 2, -1, -1): L[i] = 1 if A[i] >= A[i + 1] else 1 + L[i + 1] Hence Option(A) is correct.",
+          "tags": [
+            "top-mcqs-on-dynamic-programming-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-advanced-competitive-programming-01-q10",
+          "question": "You want the maximum sum of a contiguous subarray, but you may delete at most one element. Which technique runs in O(n) time?",
+          "options": [
+            "Two Kadane passes (one forward, one backward) and combine",
+            "Brute‐force try deleting each element (O(n²))",
+            "Use a segment tree supporting “delete one” updates",
+            "Sort the array and pick top sums"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Either take the standard maximum subarray with no deletion, or delete one element and combine the best subarray sums to its left and right using forward and backward Kadane’s passes.",
+          "tags": [
+            "top-50-data-structures-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-advanced-competitive-programming-01-q11",
+          "question": "Dynamic Programming (DP) is defined as a technique that solves some particular type of problems in ....time",
+          "options": [
+            "Quadratic",
+            "Polynomial",
+            "Linear",
+            "none"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Dynamic Programming (DP) is defined as a technique that solves some particular type of problem in Polynomial Time. Dynamic Programming solutions are faster than the exponential brute method and can be easily proved their correctness. Hence option (B) is correct.",
+          "tags": [
+            "top-mcqs-on-algorithms-dsa-quiz-for-beginners"
+          ]
+        },
+        {
+          "questionId": "msa-advanced-competitive-programming-01-q12",
+          "question": "Match the following and choose the correct answer for the order A, B, C, D \nA. Strassen matrix multiplication\np. Decrease and Conquer\nB. Insertion sort\nq. Dynamic Programming\nC. Guassian Elimination\nr. Divide and Conquer\nD. Floyd shortest path algorithm\ns. Transform and Conquer",
+          "options": [
+            "r, s, p, q",
+            "r, p, s, q",
+            "q, s, p, r",
+            "s, p, q, r"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Strassen matrix multiplication uses Divide and Conquer technique to reduce the complexity of matrix multiplication. For details refer: Strassen’s Matrix Multiplication Insertion sort uses decrease and conquer approach as its loop invariant condition is at each step, A[1..j-1] contains the first j-1 elements in sorted order. Refer Decrease and Conquer Gaussian elimination uses transform and conquer approach to solve set of equations. Refer Gaussian Elimination to Solve Linear Equations Floyd Warshall shortest path algorithm is an all-pair shortest path algorithm which uses Dynamic Programming to compute the result. Refer Floyd Warshall Algorithm",
+          "tags": [
+            "top-mcqs-on-algorithms-in-dsa-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-advanced-competitive-programming-01-q13",
+          "question": "The height of a tree is the length of the longest root-to-leaf path in it. The maximum and minimum number of nodes in a binary tree of height 5 are",
+          "options": [
+            "63 and 6, respectively",
+            "64 and 5, respectively",
+            "32 and 6, respectively",
+            "31 and 5, respectively"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Number of nodes is maximum for a perfect binary tree. A perfect binary tree of height h has 2 h+1 - 1 nodes Number of nodes is minimum for a skewed binary tree. A perfect binary tree of height h has h+1 nodes. So according to the question and after analyzing the options, Option (A) is correct.",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-advanced-competitive-programming-01-q14",
+          "question": "Which of the following problems is closely related to the Subsets Sum problem and can also be solved using dynamic programming?",
+          "options": [
+            "Longest Common Subsequence Problem",
+            "Longest Palindromic Subsequence Problem",
+            "Coin Change Problem",
+            "Optimal Binary Search Tree Problem"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Coin change problem states that given an integer array of coins[ ] of size N representing different types of currency and an integer sum, The task is to find the number of ways to make sum by using different combinations from coins[]. Input: sum = 4, coins[] = {1,2,3}, Output: 4 Explanation: there are four solutions: {1, 1, 1, 1}, {1, 1, 2}, {2, 2}, {1, 3}. This is a slight variation of the Subsets Sum problem Hence (C) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-dynamic-programming-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-advanced-competitive-programming-01-q15",
+          "question": "In the 0-1 Knapsack Problem, if an item's weight is greater than the remaining capacity of the knapsack, what action is typically taken?",
+          "options": [
+            "Ignore the item and move to the next one",
+            "Remove the least valuable item from the knapsack to make space",
+            "Add the fractional part of the item that can fit into the knapsack",
+            "Remove the most valuable item from the knapsack to make space"
+          ],
+          "correctAnswer": 0,
+          "explanation": "In the 0-1 Knapsack Problem, if an item's weight is greater than the remaining capacity of the knapsack, then just ignore the current element and move to the next one. If the weight of the ‘Nth‘ item is greater than ‘W’, then the Nth item cannot be included. for more reference : https://www.geeksforgeeks.org/0-1-knapsack-problem-dp-10/ Hence (A) is the correct answer.",
+          "tags": [
+            "top-mcqs-on-dynamic-programming-with-answers"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Coding Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "Q11625",
+          "questionId": "Q11625",
+          "title": "Cut Ribbon",
+          "difficulty": "Medium",
+          "description": "Given a ribbon of length N and three permitted cut lengths A, B, and C, cut the ribbon into the maximum possible number of pieces using only those lengths. Print -1 if N cannot be formed.",
+          "problemStatement": "Given a ribbon of length N and three permitted cut lengths A, B, and C, cut the ribbon into the maximum possible number of pieces using only those lengths. Print -1 if N cannot be formed.",
+          "constraints": [
+            "1 <= N <= 4000",
+            "1 <= A,B,C <= N"
+          ],
+          "inputFormat": "Input: N A B C on one line.",
+          "outputFormat": "Print the maximum number of pieces, or -1.",
+          "sampleTestCases": [
+            {
+              "input": "7 5 2 5",
+              "output": "2",
+              "explanation": ""
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void){ return 0; }",
+            "C++": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){ios::sync_with_stdio(false);cin.tie(nullptr); return 0;}",
+            "Java": "import java.io.*; import java.util.*; public class Main { public static void main(String[] args) throws Exception { } }",
+            "Python3": "import sys\n\ndef main():\n    pass\n\nif __name__ == '__main__':\n    main()"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "5 3 5 7",
+              "output": "1",
+              "explanation": "Hidden test generated and checked against the reference definition."
+            },
+            {
+              "input": "11 2 5 7",
+              "output": "4",
+              "explanation": "Hidden test generated and checked against the reference definition."
+            },
+            {
+              "input": "23 2 3 4",
+              "output": "11",
+              "explanation": "Hidden test generated and checked against the reference definition."
+            },
+            {
+              "input": "17 6 8 10",
+              "output": "-999999998",
+              "explanation": "Hidden test generated and checked against the reference definition."
+            },
+            {
+              "input": "9 4 4 4",
+              "output": "-999999998",
+              "explanation": "Hidden test generated and checked against the reference definition."
+            }
+          ]
+        },
+        {
+          "problemId": "CANDY1P",
+          "questionId": "CANDY1P",
+          "title": "Tasty Candies",
+          "difficulty": "Medium",
+          "description": "Given candy tastiness values and binary types, choose a non-empty subarray and one candy type. Your happiness is the sum of tastiness values of candies in that subarray having the chosen type. Maximize happiness.",
+          "problemStatement": "Given candy tastiness values and binary types, choose a non-empty subarray and one candy type. Your happiness is the sum of tastiness values of candies in that subarray having the chosen type. Maximize happiness.",
+          "constraints": [
+            "1 <= T <= 20",
+            "1 <= N <= 100000",
+            "-10^6 <= A[i] <= 10^6",
+            "T[i] is 0 or 1"
+          ],
+          "inputFormat": "T; for each case N, N tastiness values, N type values.",
+          "outputFormat": "For each case print maximum happiness.",
+          "sampleTestCases": [
+            {
+              "input": "2\n8\n5 -6 7 8 9 13 -12 1\n1 1 1 1 1 1 0 1\n2\n5 6\n1 0",
+              "output": "38\n6",
+              "explanation": ""
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void){ return 0; }",
+            "C++": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){ios::sync_with_stdio(false);cin.tie(nullptr); return 0;}",
+            "Java": "import java.io.*; import java.util.*; public class Main { public static void main(String[] args) throws Exception { } }",
+            "Python3": "import sys\n\ndef main():\n    pass\n\nif __name__ == '__main__':\n    main()"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "1\n5\n-3 -2 -1 -4 -5\n0 0 0 0 0",
+              "output": "0",
+              "explanation": "Hidden test generated and checked against the reference definition."
+            },
+            {
+              "input": "1\n6\n1 -2 3 -1 4 -5\n0 1 0 1 0 1",
+              "output": "8",
+              "explanation": "Hidden test generated and checked against the reference definition."
+            },
+            {
+              "input": "1\n4\n5 4 3 2\n1 0 1 0",
+              "output": "8",
+              "explanation": "Hidden test generated and checked against the reference definition."
+            },
+            {
+              "input": "1\n7\n-1 2 -3 4 -5 6 -7\n0 0 0 0 0 0 0",
+              "output": "6",
+              "explanation": "Hidden test generated and checked against the reference definition."
+            },
+            {
+              "input": "1\n3\n-5 -1 -2\n1 0 1",
+              "output": "0",
+              "explanation": "Hidden test generated and checked against the reference definition."
+            }
+          ]
+        },
+        {
+          "problemId": "HEIGHTIQP",
+          "questionId": "HEIGHTIQP",
+          "title": "Students, heights and their IQs",
+          "difficulty": "Medium",
+          "description": "Find the longest subsequence whose heights are strictly increasing while IQ values are strictly decreasing.",
+          "problemStatement": "Find the longest subsequence whose heights are strictly increasing while IQ values are strictly decreasing.",
+          "constraints": [
+            "1 <= T <= 10",
+            "1 <= N <= 1000",
+            "1 <= h[i], iq[i] <= 10^9"
+          ],
+          "inputFormat": "T; for each case N, height array, IQ array.",
+          "outputFormat": "For each case print the maximum subsequence length.",
+          "sampleTestCases": [
+            {
+              "input": "2\n3\n1 2 3\n3 2 1\n4\n1 3 2 4\n5 6 4 4",
+              "output": "3\n2",
+              "explanation": ""
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void){ return 0; }",
+            "C++": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){ios::sync_with_stdio(false);cin.tie(nullptr); return 0;}",
+            "Java": "import java.io.*; import java.util.*; public class Main { public static void main(String[] args) throws Exception { } }",
+            "Python3": "import sys\n\ndef main():\n    pass\n\nif __name__ == '__main__':\n    main()"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "1\n5\n1 2 3 4 5\n5 4 3 2 1",
+              "output": "5",
+              "explanation": "Hidden test generated and checked against the reference definition."
+            },
+            {
+              "input": "1\n5\n5 4 3 2 1\n1 2 3 4 5",
+              "output": "1",
+              "explanation": "Hidden test generated and checked against the reference definition."
+            },
+            {
+              "input": "1\n4\n1 2 2 3\n4 3 2 1",
+              "output": "3",
+              "explanation": "Hidden test generated and checked against the reference definition."
+            },
+            {
+              "input": "1\n6\n1 4 2 5 3 6\n6 5 4 3 2 1",
+              "output": "4",
+              "explanation": "Hidden test generated and checked against the reference definition."
+            },
+            {
+              "input": "1\n3\n10 20 30\n1 1 1",
+              "output": "1",
+              "explanation": "Hidden test generated and checked against the reference definition."
+            }
+          ]
+        }
+      ]
+    }
+  }
 }

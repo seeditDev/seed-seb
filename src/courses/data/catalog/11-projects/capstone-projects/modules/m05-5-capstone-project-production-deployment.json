@@ -13,16 +13,22 @@
       "order": 1,
       "seriesId": "intermediate",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 5. Capstone Project & Production Deployment.",
-        "content": "### Understanding 5. Capstone Project & Production Deployment\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **5. Capstone Project & Production Deployment**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "16 mins",
+        "summary": "Architecture Case Study: Scaling Aws Design a system that scales to millions of users on AWS Note: This document links directly to relevant areas found in the [system design topics](https://github.com/donnemartin/system-...",
+        "content": "## Architecture Case Study: Scaling Aws\n\n# Design a system that scales to millions of users on AWS\n\n*Note: This document links directly to relevant areas found in the [system design topics](https://github.com/donnemartin/system-design-primer#index-of-system-design-topics) to avoid duplication.  Refer to the linked content for general talking points, tradeoffs, and alternatives.*\n\n## Step 1: Outline use cases and constraints\n\n> Gather requirements and scope the problem.\n> Ask questions to clarify use cases and constraints.\n> Discuss assumptions.\n\nWithout an interviewer to address clarifying questions, we'll define some use cases and constraints.\n\n### Use cases\n\nSolving this problem takes an iterative approach of: 1) **Benchmark/Load Test**, 2) **Profile** for bottlenecks 3) address bottlenecks while evaluating alternatives and trade-offs, and 4) repeat, which is good pattern for evolving basic designs to scalable designs.\n\nUnless you have a background in AWS or are applying for a position that requires AWS knowledge, AWS-specific details are not a requirement.  However, **much of the principles discussed in this exercise can apply more generally outside of the AWS ecosystem.**\n\n#### We'll scope the problem to handle only the following use cases\n\n* **User** makes a read or write request\n    * **Service** does processing, stores user data, then returns the results\n* **Service** needs to evolve from serving a small amount of users to millions of users\n    * Discuss general scaling patterns as we evolve an architecture to handle a large number of users and requests\n* **Service** has high availability\n\n---\n\n### Constraints and assumptions\n\n#### State assumptions\n\n* Traffic is not evenly distributed\n* Need for relational data\n* Scale from 1 user to tens of millions of users\n    * Denote increase of users as:\n        * Users+\n        * Users++\n        * Users+++\n        * ...\n    * 10 million users\n    * 1 billion writes per month\n    * 100 billion reads per month\n    * 100:1 read to write ratio\n    * 1 KB content per write\n\n#### Calculate usage\n\n**Clarify with your interviewer if you should run back-of-the-envelope usage calculations.**\n\n* 1 TB of new content per month\n    * 1 KB per write * 1 billion writes per month\n    * 36 TB of new content in 3 years\n    * Assume most writes are from new content instead of updates to existing ones\n* 400 writes per second on average\n* 40,000 reads per second on average\n\nHandy conversion guide:\n\n* 2.5 million seconds per month\n* 1 request per second = 2.5 million requests per month\n* 40 requests per second = 100 million requests per month\n* 400 requests per second = 1 billion requests per month\n\n## Step 2: Create a high level design\n\n> Outline a high level design with all important components.\n\n![Imgur](/seed-contents/projects-images/sdp-prj-94dcd0d3a301.png)\n\n## Step 3: Design core components\n\n> Dive into details for each core component.\n\n---\n\n### Use case: User makes a read or write request\n\n#### Goals\n\n* With only 1-2 users, you only need a basic setup\n    * Single box for simplicity\n    * Vertical scaling when needed\n    * Monitor to determine bottlenecks\n\n#### Start with a single box\n\n* **Web server** on EC2\n    * Storage for user data\n    * [**MySQL Database**](https://github.com/donnemartin/system-design-primer#relational-database-management-system-rdbms)\n\nUse **Vertical Scaling**:\n\n* Simply choose a bigger box\n* Keep an eye on metrics to determine how to scale up\n    * Use basic monitoring to determine bottlenecks: CPU, memory, IO, network, etc\n    * CloudWatch, top, nagios, statsd, graphite, etc\n* Scaling vertically can get very expensive\n* No redundancy/failover\n\n*Trade-offs, alternatives, and additional details:*\n\n* The alternative to **Vertical Scaling** is [**Horizontal scaling**](https://github.com/donnemartin/system-design-primer#horizontal-scaling)\n\n#### Start with SQL, consider NoSQL\n\nThe constraints assume there is a need for relational data.  We can start off using a **MySQL Database** on the single box.\n\n---\n\n## Deploying Application Using Kubernetes\n\nThis guide explains how to deploy separate frontend and backend applications on Kubernetes and expose the frontend for external access. It uses Kubernetes Deployments to manage application Pods and Services to provide stable network connectivity.\n\n### Prerequisites\n\n- A running Kubernetes cluster (k3s, Minikube or Other).\n- `kubectl` command-line tool configured.\n- Basic understanding of Docker containers and images.\n\n---\n\n## Overview\n\nThe deployment of a distributed application in a cloud-native ecosystem involves two primary stages.\n\n- The first is containerization, where the application and its dependencies are packaged into a lightweight, standalone, executable unit known as a container image.\n- This ensures environmental consistency and portability.\n- The second stage is orchestration, where these containers are deployed, scaled, and managed at scale.\n\nLet us understand workflow through the example of a \"Notes\" application, comprising a web-based frontend and a Python-based API backend.\n\n## Application Containerization with Docker\n\nThe foundational step is to containerize each tier of the application. Docker is utilized for this purpose, with a `Dockerfile` for each component defining the build instructions.\n\n### 1. Containerizing the Frontend\n\n![frontend](/seed-contents/projects-images/gfg-caps-404c7d7df512.jpg)\n\n### 2. Containerizing the Backend\n\nThe backend, a Python-based Flask application, is containerized to package the application code and its library dependencies into a single portable image.\n\nBackend Dockerfile:"
       },
       "examples": [
         {
-          "exampleId": "ex-capstone-projects-05-1",
-          "title": "Canonical 5. Capstone Project & Production Deployment Implementation",
-          "explanation": "Step-by-step walk-through of the standard pattern.",
-          "code": "// 5. Capstone Project & Production Deployment Pattern Template\nfunction solvePattern() {\n  // 1. Initialize pointers & state\n  // 2. Traverse structure invariant\n  // 3. Return verified result\n  return true;\n}"
+          "exampleId": "ex-top-capstone-projects-05-01-1",
+          "title": "Deploying Application Using Kubernetes (Example 1)",
+          "explanation": "Applied capstone-projects implementation for 5. Capstone Project & Production Deployment.",
+          "code": "# Use a slim Python image as the base\nFROM python:3.10-slim\n\n# Set the working directory inside the container\nWORKDIR /app\n\n# Copy the requirements file and install dependencies\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\n# Copy the application code into the container\nCOPY . .\n\n# Expose the port the app runs on\nEXPOSE 5000\n\n# Define the command to run the application\nCMD [\"python\", \"app.py\"]"
+        },
+        {
+          "exampleId": "ex-top-capstone-projects-05-01-2",
+          "title": "Deploying Application Using Kubernetes (Example 2)",
+          "explanation": "Applied capstone-projects implementation for 5. Capstone Project & Production Deployment.",
+          "code": "docker build -t your-username/notes-frontend:latest .\ndocker push your-username/notes-frontend:latest"
         }
       ],
       "practiceProblems": [
@@ -67,7 +73,97 @@
       "skillTracking": {
         "key": "CAPSTONE-PROJECTS.5-CAPSTONE-PROJECT-PRODUCTION-DEPLOYMENT",
         "competency": "intermediate"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-capstone-projects-05-01-p1",
+          "title": "Architecture Case Study: Scaling Aws",
+          "content": "## Architecture Case Study: Scaling Aws\n\n# Design a system that scales to millions of users on AWS\n\n*Note: This document links directly to relevant areas found in the [system design topics](https://github.com/donnemartin/system-design-primer#index-of-system-design-topics) to avoid duplication.  Refer to the linked content for general talking points, tradeoffs, and alternatives.*\n\n## Step 1: Outline use cases and constraints\n\n> Gather requirements and scope the problem.\n> Ask questions to clarify use cases and constraints.\n> Discuss assumptions.\n\nWithout an interviewer to address clarifying questions, we'll define some use cases and constraints.\n\n### Use cases\n\nSolving this problem takes an iterative approach of: 1) **Benchmark/Load Test**, 2) **Profile** for bottlenecks 3) address bottlenecks while evaluating alternatives and trade-offs, and 4) repeat, which is good pattern for evolving basic designs to scalable designs.\n\nUnless you have a background in AWS or are applying for a position that requires AWS knowledge, AWS-specific details are not a requirement.  However, **much of the principles discussed in this exercise can apply more generally outside of the AWS ecosystem.**\n\n#### We'll scope the problem to handle only the following use cases\n\n* **User** makes a read or write request\n    * **Service** does processing, stores user data, then returns the results\n* **Service** needs to evolve from serving a small amount of users to millions of users\n    * Discuss general scaling patterns as we evolve an architecture to handle a large number of users and requests\n* **Service** has high availability",
+          "checkpoint": {
+            "checkpointId": "cp-top-capstone-projects-05-01-1",
+            "title": "Concept Check: 5. Capstone Project & Production Deployment",
+            "question": "You have an application using a 100 GB MySQL database that you are migrating into AWS. What should you consider when deciding between whether to host the database on RDS for MySQL or Aurora?",
+            "options": [
+              {
+                "id": "A",
+                "text": "cost"
+              },
+              {
+                "id": "B",
+                "text": "ease of maintenance vs. granularity of control"
+              },
+              {
+                "id": "C",
+                "text": "the current storage engine used by the application, such as InnoDB or MyISAM"
+              },
+              {
+                "id": "D",
+                "text": "All of the above"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Correct answer: All of the above"
+          }
+        },
+        {
+          "pageId": "top-capstone-projects-05-01-p2",
+          "title": "Constraints and assumptions",
+          "content": "### Constraints and assumptions\n\n#### State assumptions\n\n* Traffic is not evenly distributed\n* Need for relational data\n* Scale from 1 user to tens of millions of users\n    * Denote increase of users as:\n        * Users+\n        * Users++\n        * Users+++\n        * ...\n    * 10 million users\n    * 1 billion writes per month\n    * 100 billion reads per month\n    * 100:1 read to write ratio\n    * 1 KB content per write\n\n#### Calculate usage\n\n**Clarify with your interviewer if you should run back-of-the-envelope usage calculations.**\n\n* 1 TB of new content per month\n    * 1 KB per write * 1 billion writes per month\n    * 36 TB of new content in 3 years\n    * Assume most writes are from new content instead of updates to existing ones\n* 400 writes per second on average\n* 40,000 reads per second on average\n\nHandy conversion guide:\n\n* 2.5 million seconds per month\n* 1 request per second = 2.5 million requests per month\n* 40 requests per second = 100 million requests per month\n* 400 requests per second = 1 billion requests per month\n\n## Step 2: Create a high level design\n\n> Outline a high level design with all important components.\n\n![Imgur](/seed-contents/projects-images/sdp-prj-94dcd0d3a301.png)\n\n## Step 3: Design core components\n\n> Dive into details for each core component.",
+          "checkpoint": {
+            "checkpointId": "cp-top-capstone-projects-05-01-2",
+            "title": "Concept Check: 5. Capstone Project & Production Deployment",
+            "question": "What AWS services can help you automate your development pipeline for continuous integration and continuous deployment?",
+            "options": [
+              {
+                "id": "A",
+                "text": "CodePipeline"
+              },
+              {
+                "id": "B",
+                "text": "CodeDeploy"
+              },
+              {
+                "id": "C",
+                "text": "CodeBuild"
+              },
+              {
+                "id": "D",
+                "text": "All of the above"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Correct answer: All of the above"
+          }
+        },
+        {
+          "pageId": "top-capstone-projects-05-01-p3",
+          "title": "Use case: User makes a read or write request",
+          "content": "### Use case: User makes a read or write request\n\n#### Goals\n\n* With only 1-2 users, you only need a basic setup\n    * Single box for simplicity\n    * Vertical scaling when needed\n    * Monitor to determine bottlenecks\n\n#### Start with a single box\n\n* **Web server** on EC2\n    * Storage for user data\n    * [**MySQL Database**](https://github.com/donnemartin/system-design-primer#relational-database-management-system-rdbms)\n\nUse **Vertical Scaling**:\n\n* Simply choose a bigger box\n* Keep an eye on metrics to determine how to scale up\n    * Use basic monitoring to determine bottlenecks: CPU, memory, IO, network, etc\n    * CloudWatch, top, nagios, statsd, graphite, etc\n* Scaling vertically can get very expensive\n* No redundancy/failover\n\n*Trade-offs, alternatives, and additional details:*\n\n* The alternative to **Vertical Scaling** is [**Horizontal scaling**](https://github.com/donnemartin/system-design-primer#horizontal-scaling)\n\n#### Start with SQL, consider NoSQL\n\nThe constraints assume there is a need for relational data.  We can start off using a **MySQL Database** on the single box.\n\n---\n\n## Deploying Application Using Kubernetes\n\nThis guide explains how to deploy separate frontend and backend applications on Kubernetes and expose the frontend for external access. It uses Kubernetes Deployments to manage application Pods and Services to provide stable network connectivity.\n\n### Prerequisites\n\n- A running Kubernetes cluster (k3s, Minikube or Other).\n- `kubectl` command-line tool configured.\n- Basic understanding of Docker containers and images."
+        },
+        {
+          "pageId": "top-capstone-projects-05-01-p4",
+          "title": "Overview",
+          "content": "## Overview\n\nThe deployment of a distributed application in a cloud-native ecosystem involves two primary stages.\n\n- The first is containerization, where the application and its dependencies are packaged into a lightweight, standalone, executable unit known as a container image.\n- This ensures environmental consistency and portability.\n- The second stage is orchestration, where these containers are deployed, scaled, and managed at scale.\n\nLet us understand workflow through the example of a \"Notes\" application, comprising a web-based frontend and a Python-based API backend.\n\n## Application Containerization with Docker\n\nThe foundational step is to containerize each tier of the application. Docker is utilized for this purpose, with a `Dockerfile` for each component defining the build instructions.\n\n### 1. Containerizing the Frontend\n\n![frontend](/seed-contents/projects-images/gfg-caps-404c7d7df512.jpg)\n\n### 2. Containerizing the Backend\n\nThe backend, a Python-based Flask application, is containerized to package the application code and its library dependencies into a single portable image.\n\nBackend Dockerfile:\n```python\n# Use a slim Python image as the base\nFROM python:3.10-slim\n\n# Set the working directory inside the container\nWORKDIR /app\n\n# Copy the requirements file and install dependencies\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\n# Copy the application code into the container\nCOPY . .\n\n# Expose the port the app runs on\nEXPOSE 5000\n\n# Define the command to run the application\nCMD [\"python\", \"app.py\"]\n```\n\n` [/GFGTABS]\n\n![backend](/seed-contents/projects-images/gfg-caps-c6ea87c83f83.jpg)\n\n- `FROM python:3.10-slim`: It begins with a slim official Python base image to reduce the overall size.\n- `COPY requirements.txt .`: The dependencies file is copied into the image first.\n- `RUN pip install -r requirements.txt`: Leveraging Docker's layer caching, dependencies (which change infrequently) are installed in a separate step. This step is only re-run if `requirements.txt` changes.\n- `COPY . .`: The application source code (`app.py`) is copied into the image.\n- `CMD [\"python\", \"app.py\"]`: This defines the default command to execute when a container is started from this image, launching the Flask application.\n\nBuild and push the frontend image\n```python\ndocker build -t your-username/notes-frontend:latest .\ndocker push your-username/notes-frontend:latest\n```\n\nBuild and push the backend image\n```python\ndocker build -t your-username/notes-backend:latest . \ndocker push your-username/notes-backend:latest\n```\n\nOn Successful Push you will be able to see it on your Dockerhub:\n\n![dockerhub](/seed-contents/projects-images/gfg-caps-734505c4c64e.jpg)\n\n## Orchestration with Kubernetes\n\nWith the container images available in a registry, the next phase is to deploy them in a Kubernetes cluster.\n\nYou can also set alias for a command. I have set the alias for kubectl as k. For this you can use the command :\n```python\nalias k=kubectl\n```\n\n### Step 1: Deploying the Backend Application\n\nWe will create a deployment named `backend` using a pre-built Docker image, with three replicas for high availability.\n\nExecute the following command:\n```python\nkubectl create deployment backend --image=iamarnavgupta/notes-backend:latest --replicas=3\n```\n\n- Create a new object of type `deployment`.\n- Name it `backend`.\n- Use the Docker image `iamarnavgupta/notes-backend:latest` for the containers.\n- Maintain `3` running replicas of the pod."
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-capstone-projects-05-01-1",
+          "language": "python",
+          "label": "Python",
+          "title": "Deploying Application Using Kubernetes (Example 1)",
+          "code": "# Use a slim Python image as the base\nFROM python:3.10-slim\n\n# Set the working directory inside the container\nWORKDIR /app\n\n# Copy the requirements file and install dependencies\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\n# Copy the application code into the container\nCOPY . .\n\n# Expose the port the app runs on\nEXPOSE 5000\n\n# Define the command to run the application\nCMD [\"python\", \"app.py\"]"
+        },
+        {
+          "exampleId": "ex-top-capstone-projects-05-01-2",
+          "language": "python",
+          "label": "Python",
+          "title": "Deploying Application Using Kubernetes (Example 2)",
+          "code": "docker build -t your-username/notes-frontend:latest .\ndocker push your-username/notes-frontend:latest"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +171,314 @@
     "title": "5. Capstone Project & Production Deployment Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: System Architecture & Stack Design MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-capst-05-q1",
+          "question": "You have an application using a 100 GB MySQL database that you are migrating into AWS. What should you consider when deciding between whether to host the database on RDS for MySQL or Aurora?",
+          "options": [
+            "cost",
+            "ease of maintenance vs. granularity of control",
+            "the current storage engine used by the application, such as InnoDB or MyISAM",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-05-q2",
+          "question": "What's the best practice for horizontally scaling a legacy ASP.NET web application that relies on Active Directory and is currently deployed to a single Windows EC2 instance?",
+          "options": [
+            "Use Sysprep to shut down the instance during a maintenance window. Create an AMI image and place both servers behind the Application Load Balancer with sticky sessions.",
+            "Launch a new EC2 with the latest version of Windows Server and install the application again. Use Application Load Balancer and sticky sessions to balance between both servers.",
+            "Create a clone of the server using an AMI image and user Application Load Balancer to balance the traffic between both instances using sticky sessions.",
+            "Horizontal scaling is not the best practice in this situation. Increase the size of the existing EC2 instance and vertically scale the application."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: Use Sysprep to shut down the instance during a maintenance window. Create an AMI image and place both servers behind the Application Load Balancer with sticky sessions.",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-05-q3",
+          "question": "You are migrating an on-premise RabbitMQ cluster into AWS. Which migration path should you choose for ease of both maintenance and deployment?",
+          "options": [
+            "Rewrite the parts of your application that use RabbitMQ to use SQS.",
+            "Launch a RabbitMQ cluster with EC2 instances using a supported AMI.",
+            "Rewrite the parts of your application that use RabbitMQ to use Kinesis.",
+            "Rewrite the parts of your application that use RabbitMQ to use Amazon MQ."
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: Rewrite the parts of your application that use RabbitMQ to use Amazon MQ.",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-05-q4",
+          "question": "You are going to host an application that uses a MySQL database. Which database should you select if you don't want to manage scaling or database administration tasks?",
+          "options": [
+            "Launch an AMI image from the marketplace containing a preconfigured MySQL server.",
+            "Aurora",
+            "RDS for MySQL",
+            "Redshift"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Aurora",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-05-q5",
+          "question": "Which AWS service can host the web application server for a WordPress site?",
+          "options": [
+            "S3",
+            "Elastic BeanStalk",
+            "ElasticCache",
+            "CloudFront"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Elastic BeanStalk",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-05-q6",
+          "question": "You have an analytics suite that produces reports about the usage patterns of your web application. After completing your migration to AWS and using Application Load Balancer to balance the load across your web application, your marketing department noticed that location-based reports on the web traffic only show traffic originating from a single location. What is the problem?",
+          "options": [
+            "Use a Classic Load Balancer, not Application Load Balancer.",
+            "Application Load Balancer does not preserve the original source IP address. The analytics software needs to be configured to look at the 'X-Forwarded-For' HTTP request header for the correct source IP address.",
+            "Application Load Balancer has to be configured to retain the source IP address of the traffic it is forwarding. Create a policy that enables ProxyProtocol support and attach it to the ALB using the AWS CLI.",
+            "Configure the web server EC2 instances to only have private IP addresses. The public IP addresses of the instances are being recorded into the web server logs, bug only ALB should have a public interface and it will route traffic to instances via the private interface."
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Application Load Balancer does not preserve the original source IP address. The analytics software needs to be configured to look at the 'X-Forwarded-For' HTTP request header for the correct source IP address.",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-05-q7",
+          "question": "You are configuring a release pipeline in Azure DevOps. You need to reference several application variables across multiple pipelines at deployment time. How should you store application variables?",
+          "options": [
+            "Store secrets in Azure Key Vault.",
+            "Store secrets in a configuration file.",
+            "Configure release variables.",
+            "Configure a variable group."
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: Configure a variable group.",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-05-q8",
+          "question": "You have configured the Kineteco Web App to run on Azure Kubernetes Service (AKS). Application resources need to scale to meet spikes in traffic. What should you do? The solution should minimize manual effort and cost.",
+          "options": [
+            "Configure the horizontal pod autoscaler (HPA).",
+            "Manually scale pod when necessary.",
+            "Configure burst to Azure Container Instances.",
+            "Do nothing. Pods running on AKS scale up automatically."
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: Do nothing. Pods running on AKS scale up automatically.",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-05-q9",
+          "question": "You need to facilitate user acceptance testing (UAT) on your web application hosted in App Service. Testers must approve changes before they are deployed to production. You should implement support for these requirements with a minimum of cost and complexity. What should you do?",
+          "options": [
+            "Configure an additional App Service instance. In Azure DevOps, enable an approval gate for deployment.",
+            "Configure an Azure load balancer to redirect traffic to the approved App Service instance.",
+            "Configure an additional deployment slot in the existing App Service instance.",
+            "Configure an App Service Environment (ASE)."
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: Configure an additional deployment slot in the existing App Service instance.",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-05-q10",
+          "question": "You plan to migrate a web application to Azure. The web application is accessed by external users.\n\nYou need to recommend a cloud deployment solution to minimize the amount of administrative effort used to\nmanage the web application.\nWhat should you include in the recommendation?",
+          "options": [
+            "Software as a Service (SaaS)",
+            "Platform as a Service (PaaS)",
+            "Infrastructure as a Service (IaaS)",
+            "Database as a Service (DaaS) Explanation/Reference: Explanation: Azure App Service is a platform-as-a-service (PaaS) offering that lets you create web and mobile apps for any platform or device and connect to data anywhere, in the cloud or on-premises. App Service includes the web and mobile capabilities that were previously delivered separately as"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: Platform as a Service (PaaS)",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-05-q11",
+          "question": "You develop a serverless application using several Azure Functions. These functions connect to data from within the code.\n\nYou want to configure tracing for an Azure Function App project. You need to change configuration settings in the hostjson file. Which tool should you use?",
+          "options": [
+            "Azure porta",
+            "Azure PowerShell",
+            "Azure Functions Core Tools (Azure CLI)",
+            "Visual Studio Explanation: The function editor built into the Azure portal lets you update the function.json file and the code file for a function. The host.json file, which contains some runtime\u0002specific configurations, is in the root folder of the function app"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: Azure porta",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-05-q12",
+          "question": "Which one of the following of PaaS type that involves on-demand scaling and application security?",
+          "options": [
+            "Stand-alone development environments",
+            "Open Platform as a service",
+            "Application delivery-only environments",
+            "Add-on development facilities"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The application delivery-only environment contains features like application security and on-demand scaling.",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-05-q13",
+          "question": "Which statement about AWS Lambda concurrency and scaling behavior is true?",
+          "options": [
+            "Lambda automatically scales indefinitely without any account-level limits",
+            "Reserved concurrency guarantees execution capacity and also limits maximum concurrent executions for a function",
+            "Provisioned concurrency eliminates cold starts and removes the need for IAM execution roles",
+            "Throttling occurs only when a function exceeds its timeout value"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Reserved concurrency guarantees a Lambda function always has execution capacity and limits its maximum concurrent executions. Lambda does not scale indefinitely—account-level concurrency limits exist. Provisioned concurrency reduces cold starts but does not remove IAM role requirements. Throttling happens when concurrency limits are exceeded, not when a function times out.",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-05-q14",
+          "question": "In AWS Lambda Blue-Green deployment, what is the primary role of a Lambda Alias?",
+          "options": [
+            "It maps a specific version or weighted versions of a Lambda function.",
+            "It stores backup code versions.",
+            "It allows manual traffic routing outside AWS.",
+            "It monitors usage metrics between blue and green environments."
+          ],
+          "correctAnswer": 0,
+          "explanation": "A Lambda Alias acts as a pointer to one or more versions of a Lambda function. In Blue-Green deployments, it can route a specific percentage of traffic to each version, making it central to managing controlled rollouts.",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-05-q15",
+          "question": "Which AWS service is essential for connecting API requests to a specific Lambda alias during Blue-Green deployment?",
+          "options": [
+            "AWS CloudFormation",
+            "AWS S3",
+            "Amazon API Gateway",
+            "AWS Route 53"
+          ],
+          "correctAnswer": 2,
+          "explanation": "API Gateway allows requests to be directed to a specific Lambda alias, enabling Blue-Green routing through a single API endpoint. It integrates seamlessly with Lambda for version-aware traffic handling.",
+          "tags": [
+            "capstone-projects"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Project Implementation & Architecture Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "prj-capst-m05-c1",
+          "questionId": "prj-capst-m05-c1",
+          "title": "Capstone Projects: 5. Capstone Project & Production Dep Core Service",
+          "difficulty": "Easy",
+          "description": "Build the primary working module for **deploying application kubernetes scaling aws** (`5. Capstone Project & Production Deployment`), structuring clean interfaces, input validation, and error responses.",
+          "problemStatement": "Build the primary working module for **deploying application kubernetes scaling aws** (`5. Capstone Project & Production Deployment`), structuring clean interfaces, input validation, and error responses.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "class PaymentLedger:\n    def __init__(self):\n        self.processed = {}\n\n    def charge(self, idempotency_key: str, account_id: str, amount_cents: int) -> dict:\n        if idempotency_key in self.processed:\n            return self.processed[idempotency_key]\n        receipt = {'status': 'captured', 'account': account_id, 'amount': amount_cents}\n        self.processed[idempotency_key] = receipt\n        return receipt",
+          "sampleTestCases": [
+            {
+              "input": "action=create",
+              "output": "status=ok",
+              "explanation": "Verified Idempotent Payment Ledger Service behavior for Capstone Projects."
+            }
+          ]
+        },
+        {
+          "problemId": "prj-capst-m05-c2",
+          "questionId": "prj-capst-m05-c2",
+          "title": "Capstone Projects: State, Persistence & Edge Cases",
+          "difficulty": "Medium",
+          "description": "Implement persistent state updates, validation rules, or failure recovery for `deploying application kubernetes scaling aws` under malformed inputs and retries.",
+          "problemStatement": "Implement persistent state updates, validation rules, or failure recovery for `deploying application kubernetes scaling aws` under malformed inputs and retries.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "class PaymentLedger:\n    def __init__(self):\n        self.processed = {}\n\n    def charge(self, idempotency_key: str, account_id: str, amount_cents: int) -> dict:\n        if idempotency_key in self.processed:\n            return self.processed[idempotency_key]\n        receipt = {'status': 'captured', 'account': account_id, 'amount': amount_cents}\n        self.processed[idempotency_key] = receipt\n        return receipt",
+          "sampleTestCases": [
+            {
+              "input": "retry=2",
+              "output": "idempotent=true",
+              "explanation": "Verified Idempotent Payment Ledger Service behavior for Capstone Projects."
+            }
+          ]
+        },
+        {
+          "problemId": "prj-capst-m05-c3",
+          "questionId": "prj-capst-m05-c3",
+          "title": "Capstone Projects: End-to-End Integration & Scale",
+          "difficulty": "Medium",
+          "description": "Add performance tuning, caching/rate-limiting, or deployment readiness checks to **5. Capstone Project & Production Deployment** meeting production SLA expectations.",
+          "problemStatement": "Add performance tuning, caching/rate-limiting, or deployment readiness checks to **5. Capstone Project & Production Deployment** meeting production SLA expectations.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "class PaymentLedger:\n    def __init__(self):\n        self.processed = {}\n\n    def charge(self, idempotency_key: str, account_id: str, amount_cents: int) -> dict:\n        if idempotency_key in self.processed:\n            return self.processed[idempotency_key]\n        receipt = {'status': 'captured', 'account': account_id, 'amount': amount_cents}\n        self.processed[idempotency_key] = receipt\n        return receipt",
+          "sampleTestCases": [
+            {
+              "input": "load=burst",
+              "output": "p95_ms<120",
+              "explanation": "Verified Idempotent Payment Ledger Service behavior for Capstone Projects."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

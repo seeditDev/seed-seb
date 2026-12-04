@@ -10,8 +10,91 @@
       "description": "Study concepts and solve targeted engineering problems for Student Dropout Risk Analysis.",
       "mode": "PRACTICE",
       "readingTimeMinutes": 20,
-      "pages": [],
-      "codeExamples": [],
+      "pages": [
+        {
+          "pageId": "t01-student-dropout-risk-analysis-p1",
+          "title": "Dropout Regularization in Deep Learning",
+          "content": "## Dropout Regularization in Deep Learning\n\nTraining deep learning models for too long on the same data can lead to overfitting where the model performs well on training data but poorly on unseen data. Dropout Regularization helps overcome this by randomly deactivating a portion of neurons during training hence forcing the model to learn more robust and independent features.\n\n![neural_network](/seed-contents/ai-images/gfg-ai-7f3cb434077a.webp)\n\nDropout Regularization\n\nThis image shows how dropout works by randomly deactivating neurons during training, forcing the network to rely on multiple paths and preventing overfitting\n\n### Why Dropout is needed\n\nDropout is needed because it prevents the network from relying too much on specific neurons, hence improving generalisation by training and reducing co-adaptation among neurons. Below are the key features of dropout:\n\n- Randomly deactivates a set percentage of neurons in each training step.\n- Works with dense, convolutional and recurrent layers.\n- Dropout rate controls how many neurons are dropped.\n- Remaining active neurons are scaled to maintain output stability.\n- Reduces co-dependency among neurons and improves generalization.\n\n## How it Works\n\nDropout works by randomly turning off a fraction of neurons during each training pass. When a neuron is dropped it sends no output and receives no weight updates for that batch. The dropout rate P determines the probability of removing a neuron. A neuron output h is modified as\n\n> h' = h \\cdot m\n\nwhere\n\n- m: Dropout mask randomly sampled for each neuron.\n- m=1: neuron is kept\n- m=0: neuron is dropped\n\nTo keep activation values consistent during training inverted dropout is used where active neurons are scaled as:\n\n> h' = \\frac{h \\cdot m}{1-P}\n\nwhere\n\n- h: Original output of a neuron before dropout.\n- h': Output after applying dropout (scaled or zeroed out).\n\nThis ensures that the expected output remains stable even when some neurons are dropped.\n\n> Note: During testing dropout is disabled meaning all neurons remain active and no randomness is applied. The network uses its full capacity and activations are scaled appropriately to match the expected values from training.\n\n## Types of Dropout Regularization\n\n- Standard Dropout: Randomly removes individual neurons during training to reduce overfitting.\n- Spatial Dropout: Drops entire feature maps in CNNs to preserve spatial structure.\n- Dropout2D / Dropout3D: Applies dropout across 2D or 3D feature channels for images and volumetric data.\n- DropConnect: Randomly drops weights instead of neurons, offering stronger regularization.\n- Alpha Dropout: Maintains activation statistics and works best with SELU-based networks.\n- Variational Dropout: Uses the same dropout mask across time steps in RNNs for stable learning.\n- Monte Carlo Dropout: Keeps dropout active at inference to estimate prediction uncertainty.",
+          "checkpoint": {
+            "checkpointId": "cp-t01-student-dropout-risk-analysis-1",
+            "title": "Concept Check: Student Dropout Risk Analysis",
+            "question": "How many types of data analysis are there in data science?",
+            "options": [
+              {
+                "id": "A",
+                "text": "2"
+              },
+              {
+                "id": "B",
+                "text": "4"
+              },
+              {
+                "id": "C",
+                "text": "3"
+              },
+              {
+                "id": "D",
+                "text": "5"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "There are four types of data analysis: - Descriptive, diagnostic, Predictive, and Prescriptive."
+          }
+        },
+        {
+          "pageId": "t01-student-dropout-risk-analysis-p2",
+          "title": "Step-by-step implementation",
+          "content": "## Step-by-step implementation\n\nHere we build and compare two CNNs on MNIST one without dropout and one with dropout train and validate both evaluate on test data and visualize accuracy and sample predictions to show the effect of dropout.\n\n### Step 1: Import Libraries\n\nHere we will load Pytorch, Numpy and matplotlib libraries.\n```python\nimport torch\nimport torch.nn as nn\nimport torch.optim as optim\nimport torchvision\nimport torchvision.transforms as transforms\nfrom torch.utils.data import DataLoader, random_split\nimport matplotlib.pyplot as plt\nimport numpy as np\n```\n\n` [/GFGTABS]\n\n### Step 2: Dataset & DataLoaders\n\n- Download MNIST and apply transforms using ToTensor() and Normalize().\n- Split the training set into train and validation.\n- Create DataLoaders for train, val and test.\n\n---\n\n## Actor-Critic Algorithm in Reinforcement Learning\n\nActor-Critic is a policy gradient reinforcement learning algorithm that combines two learning components: an Actor, which learns the policy for selecting actions and a Critic, which evaluates those actions by estimating the value of the current state.\n\n- By learning both the policy and value function simultaneously, the Actor-Critic algorithm achieves more stable and efficient learning than pure policy-based or value-based methods.\n- The Actor updates the policy to maximize long-term rewards, while the Critic provides feedback using value estimates that guide the Actor toward better decisions.\n\n## Components\n\n### 1. Policy (Actor)\n\n- The policy denoted as \\pi(a|s), represents the probability of taking action a in state s.\n- The actor seeks to maximize the expected return by optimizing this policy.\n- The policy is modeled by the actor network and its parameters are denoted by \\theta\n\n### 2. Value Function (Critic)\n\n- The value function, denoted as V(s), estimates the expected cumulative reward starting from state s.\n- The value function is modeled by the critic network and its parameters are denoted by w.",
+          "checkpoint": {
+            "checkpointId": "cp-t01-student-dropout-risk-analysis-2",
+            "title": "Concept Check: Student Dropout Risk Analysis",
+            "question": "Which type of data analysis gives a summary of the raw data set?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Descriptive data analysis"
+              },
+              {
+                "id": "B",
+                "text": "Diagnostic data analysis"
+              },
+              {
+                "id": "C",
+                "text": "Predictive data analysis"
+              },
+              {
+                "id": "D",
+                "text": "Prescriptive data analysis"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Descriptive data analysis gives a summary of the raw data set and answers the questions like \"what happened\" by looking the past data."
+          }
+        },
+        {
+          "pageId": "t01-student-dropout-risk-analysis-p3",
+          "title": "Working",
+          "content": "## Working\n\n### Policy Gradient (Actor)\n\n> \\nabla_\\theta J(\\theta)\\approx \\frac{1}{N} \\sum_{i=0}^{N} \\nabla_\\theta \\log\\pi_\\theta (a_i|s_i)\\cdot A(s_i,a_i)\n\nHere,\n\n- J(θ) represents the expected return under the policy parameterized by θ\n- π_\\theta (a∣s) is the policy function\n- N is the number of sampled experiences.\n- A(s,a) is the advantage function representing the advantage of taking action a in state s.\n- **i** represents the index of the sample\n\n### Value Function Update (Critic)\n\n> \\nabla_w J(w) \\approx \\frac{1}{N}\\sum_{i=1}^{N} \\nabla_w (V_{w}(s_i)- Q_{w}(s_i , a_i))^2\n\nHere,\n\n- \\nabla_w J(w) is the gradient of the loss function with respect to the critic's parameters w.\n- N is number of samples\n- V_w(s_i) is the critic's estimate of value of state s with parameter w\n- Q_w (s_i , a_i)  is the critic's estimate of the action-value of taking action a\n- **i** represents the index of the sample\n\n### Update Rules\n\nThe update rules for the actor and critic involve adjusting their respective parameters using gradient ascent (for the actor) and gradient descent (for the critic).\n\nActor Update\n\n> \\theta_{t+1}= \\theta_t + \\alpha \\nabla_\\theta J(\\theta_t)\n\nHere,\n\n- \\alpha: learning rate for the actor\n- t is the time step within an episode\n\nCritic Update\n\n> w_{t} = w_t -\\beta \\nabla_w J(w_t)\n\nHere\n\n- w represents the parameters of the critic network\n- \\beta is the learning rate for the critic\n\n![Actor-Critic-Method](/seed-contents/ai-images/gfg-ai-96d1da46d05f.webp)\n\n### Advantage Function\n\nThe advantage function, A(s,a) measures the advantage of taking action a in state s over the expected value of the state under the current policy.\n\n> A(s,a)=Q(s,a)−V(s)\n\nA positive advantage indicates that the selected action performs better than expected, whereas a negative advantage suggests that another action would likely produce a better outcome.\n\n## Training Agent: Actor-Critic Algorithm\n\nLet's understand how the Actor-Critic algorithm works in practice. Below is an implementation of a simple Actor-Critic algorithm using TensorFlow and OpenAI Gym to train an agent in the CartPole environment.\n\n### Step 1: Import Libraries\n```python\nimport numpy as np\nimport tensorflow as tf\nimport gymnasium as gym\n```\n\n` [/GFGTABS]\n\n### Step 2: Creating CartPole Environment\n\nCreate the CartPole environment using the gym.make() function from the Gym library because it provides a standardized and convenient way to interact with various reinforcement learning tasks.\n```python\n# Create the CartPole Environment\nenv = gym.make(\"CartPole-v1\")\n```\n\n` [/GFGTABS]\n\n### Step 3: Defining Actor and Critic Networks"
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-t01-student-dropout-risk-analysis-1",
+          "language": "python",
+          "label": "Python",
+          "title": "Dropout Regularization in Deep Learning (Example 1)",
+          "code": "import torch\nimport torch.nn as nn\nimport torch.optim as optim\nimport torchvision\nimport torchvision.transforms as transforms\nfrom torch.utils.data import DataLoader, random_split\nimport matplotlib.pyplot as plt\nimport numpy as np"
+        },
+        {
+          "exampleId": "ex-t01-student-dropout-risk-analysis-2",
+          "language": "python",
+          "label": "Python",
+          "title": "Dropout Regularization in Deep Learning (Example 2)",
+          "code": "transform = transforms.Compose([\n    transforms.ToTensor(),\n    transforms.Normalize((0.5,), (0.5,))\n])\ntrain_full = torchvision.datasets.MNIST(root='./data', train=True, download=True, transform=transform)\ntest_set = torchvision.datasets.MNIST(root='./data', train=False, download=True, transform=transform)\ntrain_size = int(0.8 * len(train_full))\nval_size = len(train_full) - train_size\ntrain_set, val_set = random_split(train_full, [train_size, val_size])\n\ntrain_loader = DataLoader(train_set, batch_size=100, shuffle=True)\nval_loader = DataLoader(val_set, batch_size=100, shuffle=False)\ntest_loader = DataLoader(test_set, batch_size=100, shuffle=False)"
+        }
+      ],
       "practiceProblems": [
         {
           "problemId": "MLDEV01",
@@ -139,7 +222,12 @@
         }
       ],
       "_sourceFile": "machine-learning.json",
-      "_moduleTitle": "Practice Projects"
+      "_moduleTitle": "Practice Projects",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Dropout Regularization in Deep Learning Training deep learning models for too long on the same data can lead to overfitting where the model performs well on training data but poorly on unseen data. Dropout Regularization...",
+        "content": "## Dropout Regularization in Deep Learning\n\nTraining deep learning models for too long on the same data can lead to overfitting where the model performs well on training data but poorly on unseen data. Dropout Regularization helps overcome this by randomly deactivating a portion of neurons during training hence forcing the model to learn more robust and independent features.\n\n![neural_network](/seed-contents/ai-images/gfg-ai-7f3cb434077a.webp)\n\nDropout Regularization\n\nThis image shows how dropout works by randomly deactivating neurons during training, forcing the network to rely on multiple paths and preventing overfitting\n\n### Why Dropout is needed\n\nDropout is needed because it prevents the network from relying too much on specific neurons, hence improving generalisation by training and reducing co-adaptation among neurons. Below are the key features of dropout:\n\n- Randomly deactivates a set percentage of neurons in each training step.\n- Works with dense, convolutional and recurrent layers.\n- Dropout rate controls how many neurons are dropped.\n- Remaining active neurons are scaled to maintain output stability.\n- Reduces co-dependency among neurons and improves generalization.\n\n## How it Works\n\nDropout works by randomly turning off a fraction of neurons during each training pass. When a neuron is dropped it sends no output and receives no weight updates for that batch. The dropout rate P determines the probability of removing a neuron. A neuron output h is modified as\n\n> h' = h \\cdot m\n\nwhere\n\n- m: Dropout mask randomly sampled for each neuron.\n- m=1: neuron is kept\n- m=0: neuron is dropped\n\nTo keep activation values consistent during training inverted dropout is used where active neurons are scaled as:\n\n> h' = \\frac{h \\cdot m}{1-P}\n\nwhere\n\n- h: Original output of a neuron before dropout.\n- h': Output after applying dropout (scaled or zeroed out).\n\nThis ensures that the expected output remains stable even when some neurons are dropped.\n\n> Note: During testing dropout is disabled meaning all neurons remain active and no randomness is applied. The network uses its full capacity and activations are scaled appropriately to match the expected values from training.\n\n## Types of Dropout Regularization\n\n- Standard Dropout: Randomly removes individual neurons during training to reduce overfitting.\n- Spatial Dropout: Drops entire feature maps in CNNs to preserve spatial structure.\n- Dropout2D / Dropout3D: Applies dropout across 2D or 3D feature channels for images and volumetric data.\n- DropConnect: Randomly drops weights instead of neurons, offering stronger regularization.\n- Alpha Dropout: Maintains activation statistics and works best with SELU-based networks.\n- Variational Dropout: Uses the same dropout mask across time steps in RNNs for stable learning.\n- Monte Carlo Dropout: Keeps dropout active at inference to estimate prediction uncertainty.\n\n---\n\n## Step-by-step implementation\n\nHere we build and compare two CNNs on MNIST one without dropout and one with dropout train and validate both evaluate on test data and visualize accuracy and sample predictions to show the effect of dropout.\n\n### Step 1: Import Libraries\n\nHere we will load Pytorch, Numpy and matplotlib libraries.\n```python\nimport torch\nimport torch.nn as nn\nimport torch.optim as optim\nimport torchvision\nimport torchvision.transforms as transforms\nfrom torch.utils.data import DataLoader, random_split\nimport matplotlib.pyplot as plt\nimport numpy as np\n```\n\n` [/GFGTABS]\n\n### Step 2: Dataset & DataLoaders\n\n- Download MNIST and apply transforms using ToTensor() and Normalize().\n- Split the training set into train and validation.\n- Create DataLoaders for train, val and test.\n\n---\n\n## Actor-Critic Algorithm in Reinforcement Learning\n\nActor-Critic is a policy gradient reinforcement learning algorithm that combines two learning components: an Actor, which learns the policy for selecting actions and a Critic, which evaluates those actions by estimating the value of the current state.\n\n- By learning both the policy and value function simultaneously, the Actor-Critic algorithm achieves more stable and efficient learning than pure policy-based or value-based methods.\n- The Actor updates the policy to maximize long-term rewards, while the Critic provides feedback using value estimates that guide the Actor toward better decisions.\n\n## Components\n\n### 1. Policy (Actor)\n\n- The policy denoted as \\pi(a|s), represents the probability of taking action a in state s.\n- The actor seeks to maximize the expected return by optimizing this policy.\n- The policy is modeled by the actor network and its parameters are denoted by \\theta\n\n### 2. Value Function (Critic)\n\n- The value function, denoted as V(s), estimates the expected cumulative reward starting from state s.\n- The value function is modeled by the critic network and its parameters are denoted by w.\n\n---\n\n## Working\n\n### Policy Gradient (Actor)\n\n> \\nabla_\\theta J(\\theta)\\approx \\frac{1}{N} \\sum_{i=0}^{N} \\nabla_\\theta \\log\\pi_\\theta (a_i|s_i)\\cdot A(s_i,a_i)\n\nHere,\n\n- J(θ) represents the expected return under the policy parameterized by θ\n- π_\\theta (a∣s) is the policy function\n- N is the number of sampled experiences.\n- A(s,a) is the advantage function representing the advantage of taking action a in state s.\n- **i** represents the index of the sample\n\n### Value Function Update (Critic)\n\n> \\nabla_w J(w) \\approx \\frac{1}{N}\\sum_{i=1}^{N} \\nabla_w (V_{w}(s_i)- Q_{w}(s_i , a_i))^2\n\nHere,"
+      }
     },
     {
       "topicId": "t02-ride-cancellation-prediction",
@@ -147,8 +235,96 @@
       "description": "Study concepts and solve targeted engineering problems for Ride cancellation prediction.",
       "mode": "PRACTICE",
       "readingTimeMinutes": 15,
-      "pages": [],
-      "codeExamples": [],
+      "pages": [
+        {
+          "pageId": "t02-ride-cancellation-prediction-p1",
+          "title": "Bounding Box Prediction using PyTorch",
+          "content": "## Bounding Box Prediction using PyTorch\n\nBounding Box Prediction is a computer vision technique used to detect and locate objects within an image by drawing rectangular boxes around them. Unlike image classification, which only identifies the object, it also determines the object's position and size within the image.\n\n- Predicts the location of objects using bounding box coordinates.\n- Supports detection of multiple objects in a single image.\n- Provides both object classification and localization.\n- Widely used in object detection applications.\n\n## Working of Bounding Box Prediction\n\nBounding box prediction follows a sequence of steps to detect and localize objects in an image.\n\n1. Image Input: The input image is loaded into the system for processing.\n\n2. Image Preprocessing: The image is converted into a tensor and transformed into a format suitable for the deep learning model.\n\n3. Feature Extraction: A Convolutional Neural Network (CNN) extracts important features such as edges, textures and object shapes.\n\n4. Bounding Box Prediction: The object detection model predicts:\n\n- Bounding box coordinates\n- Confidence scores\n- Object class labels\n\n5. Filtering Predictions: Predictions with confidence scores below a specified threshold are removed.\n\n6. Object Localization: Bounding boxes and labels are drawn on the image to indicate detected objects.",
+          "checkpoint": {
+            "checkpointId": "cp-t02-ride-cancellation-prediction-1",
+            "title": "Concept Check: Ride cancellation prediction",
+            "question": "To predict a quantity value. use `___`.",
+            "options": [
+              {
+                "id": "A",
+                "text": "regression"
+              },
+              {
+                "id": "B",
+                "text": "clustering"
+              },
+              {
+                "id": "C",
+                "text": "classification"
+              },
+              {
+                "id": "D",
+                "text": "dimensionality reduction"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Correct answer: regression"
+          }
+        },
+        {
+          "pageId": "t02-ride-cancellation-prediction-p2",
+          "title": "Implementation",
+          "content": "## Implementation\n\nThis implementation uses the pre-trained SSD300 VGG16 object detection model available in PyTorch.\n\n### 1. Import Required Libraries\n\n- torch provides deep learning functionality from Pytorch.\n- torchvision provides pre-trained computer vision models.\n- transforms is used for image preprocessing.\n- cv2 is used for image handling and visualization.\n```python\nimport torch\nimport torchvision\nfrom torchvision import transforms as T\nimport cv2\n```\n\n` [/GFGTABS]\n\n### 2. Load the Pre-trained SSD Model\n\n- SSD (Single Shot Multibox Detector) performs object detection in a single forward pass.\n- model.eval() sets the model to evaluation mode for inference.\n```python\nmodel = torchvision.models.detection.ssd300_vgg16(\n    pretrained=True\n)\n\nmodel.eval()\n```\n\n` [/GFGTABS]\n\n### 3. Define Class Names\n\n- Stores object class names used for labeling detected objects.\n- These correspond to the labels predicted by the model.\n```python\nclassnames = [\n    \"person\",\"bicycle\",\"car\",\"motorcycle\",\"airplane\",\n    \"bus\",\"train\",\"truck\",\"boat\",\"traffic light\",\n    \"fire hydrant\",\"stop sign\",\"parking meter\",\n    \"bench\",\"bird\",\"cat\",\"Dog\",\"horse\",\"sheep\",\n    \"cow\"\n]\n```\n\n` [/GFGTABS]\n\n### 4. Load and Transform the Image\n\n- load_image() reads the image using OpenCV.\n- transform_image() converts the image into a PyTorch tensor.\n```python\ndef load_image(image_path):\n\n    return cv2.imread(image_path)\n\ndef transform_image(image):\n\n    return T.ToTensor()(image)\n```\n\n` [/GFGTABS]\n\n### 5. Detect Objects\n\n- Performs object detection using the SSD model.\n- Extracts bounding boxes, confidence scores and labels.\n- Keeps only predictions above the confidence threshold.\n```python\ndef detect_objects(\n        model,\n        image_tensor,\n        confidence_threshold=0.80):\n\n    with torch.no_grad():\n\n        predictions = model(\n            [image_tensor]\n        )\n\n    bbox = predictions[0][\"boxes\"]\n    scores = predictions[0][\"scores\"]\n    labels = predictions[0][\"labels\"]\n\n    indices = torch.nonzero(\n        scores > confidence_threshold\n    ).squeeze(1)\n\n    return (\n        bbox[indices],\n        scores[indices],\n        labels[indices]\n    )\n```\n\n` [/GFGTABS]\n\n### 6. Draw Bounding Boxes and Labels\n\n- Draws rectangles around detected objects.\n- Retrieves the corresponding class name.\n- Displays the label above the bounding box.\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t02-ride-cancellation-prediction-2",
+            "title": "Concept Check: Ride cancellation prediction",
+            "question": "How is machine learning related to artificial intelligence?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Artificial intelligence focuses on classification, while machine learning is about clustering data."
+              },
+              {
+                "id": "B",
+                "text": "Machine learning is a type of artificial intelligence that relies on learning through data."
+              },
+              {
+                "id": "C",
+                "text": "Artificial intelligence is form of unsupervised machine learning."
+              },
+              {
+                "id": "D",
+                "text": "Machine learning and artificial intelligence are the same thing."
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: Machine learning is a type of artificial intelligence that relies on learning through data."
+          }
+        },
+        {
+          "pageId": "t02-ride-cancellation-prediction-p3",
+          "title": "Actor-Critic Algorithm in Reinforcement Learning",
+          "content": "## Actor-Critic Algorithm in Reinforcement Learning\n\nActor-Critic is a policy gradient reinforcement learning algorithm that combines two learning components: an Actor, which learns the policy for selecting actions and a Critic, which evaluates those actions by estimating the value of the current state.\n\n- By learning both the policy and value function simultaneously, the Actor-Critic algorithm achieves more stable and efficient learning than pure policy-based or value-based methods.\n- The Actor updates the policy to maximize long-term rewards, while the Critic provides feedback using value estimates that guide the Actor toward better decisions.\n\n## Components\n\n### 1. Policy (Actor)\n\n- The policy denoted as \\pi(a|s), represents the probability of taking action a in state s.\n- The actor seeks to maximize the expected return by optimizing this policy.\n- The policy is modeled by the actor network and its parameters are denoted by \\theta\n\n### 2. Value Function (Critic)\n\n- The value function, denoted as V(s), estimates the expected cumulative reward starting from state s.\n- The value function is modeled by the critic network and its parameters are denoted by w.\n\n## Working\n\n### Policy Gradient (Actor)\n\n> \\nabla_\\theta J(\\theta)\\approx \\frac{1}{N} \\sum_{i=0}^{N} \\nabla_\\theta \\log\\pi_\\theta (a_i|s_i)\\cdot A(s_i,a_i)\n\nHere,\n\n- J(θ) represents the expected return under the policy parameterized by θ\n- π_\\theta (a∣s) is the policy function\n- N is the number of sampled experiences.\n- A(s,a) is the advantage function representing the advantage of taking action a in state s.\n- **i** represents the index of the sample\n\n### Value Function Update (Critic)\n\n> \\nabla_w J(w) \\approx \\frac{1}{N}\\sum_{i=1}^{N} \\nabla_w (V_{w}(s_i)- Q_{w}(s_i , a_i))^2\n\nHere,\n\n- \\nabla_w J(w) is the gradient of the loss function with respect to the critic's parameters w.\n- N is number of samples\n- V_w(s_i) is the critic's estimate of value of state s with parameter w\n- Q_w (s_i , a_i)  is the critic's estimate of the action-value of taking action a\n- **i** represents the index of the sample\n\n### Update Rules\n\nThe update rules for the actor and critic involve adjusting their respective parameters using gradient ascent (for the actor) and gradient descent (for the critic).\n\nActor Update\n\n> \\theta_{t+1}= \\theta_t + \\alpha \\nabla_\\theta J(\\theta_t)\n\nHere,\n\n- \\alpha: learning rate for the actor\n- t is the time step within an episode\n\nCritic Update\n\n> w_{t} = w_t -\\beta \\nabla_w J(w_t)\n\nHere\n\n- w represents the parameters of the critic network\n- \\beta is the learning rate for the critic\n\n![Actor-Critic-Method](/seed-contents/ai-images/gfg-ai-96d1da46d05f.webp)\n\n### Advantage Function\n\nThe advantage function, A(s,a) measures the advantage of taking action a in state s over the expected value of the state under the current policy.\n\n> A(s,a)=Q(s,a)−V(s)\n\nA positive advantage indicates that the selected action performs better than expected, whereas a negative advantage suggests that another action would likely produce a better outcome."
+        },
+        {
+          "pageId": "t02-ride-cancellation-prediction-p4",
+          "title": "Training Agent: Actor-Critic Algorithm",
+          "content": "## Training Agent: Actor-Critic Algorithm\n\nLet's understand how the Actor-Critic algorithm works in practice. Below is an implementation of a simple Actor-Critic algorithm using TensorFlow and OpenAI Gym to train an agent in the CartPole environment.\n\n### Step 1: Import Libraries\n```python\nimport numpy as np\nimport tensorflow as tf\nimport gymnasium as gym\n```\n\n` [/GFGTABS]\n\n### Step 2: Creating CartPole Environment\n\nCreate the CartPole environment using the gym.make() function from the Gym library because it provides a standardized and convenient way to interact with various reinforcement learning tasks.\n```python\n# Create the CartPole Environment\nenv = gym.make(\"CartPole-v1\")\n```\n\n` [/GFGTABS]\n\n### Step 3: Defining Actor and Critic Networks"
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-t02-ride-cancellation-prediction-1",
+          "language": "python",
+          "label": "Python",
+          "title": "Bounding Box Prediction using PyTorch (Example 1)",
+          "code": "import torch\nimport torchvision\nfrom torchvision import transforms as T\nimport cv2"
+        },
+        {
+          "exampleId": "ex-t02-ride-cancellation-prediction-2",
+          "language": "python",
+          "label": "Python",
+          "title": "Bounding Box Prediction using PyTorch (Example 2)",
+          "code": "model = torchvision.models.detection.ssd300_vgg16(\n    pretrained=True\n)\n\nmodel.eval()"
+        }
+      ],
       "practiceProblems": [
         {
           "problemId": "MLPROJ01",
@@ -245,7 +421,12 @@
         }
       ],
       "_sourceFile": "machine-learning.json",
-      "_moduleTitle": "Practice Projects"
+      "_moduleTitle": "Practice Projects",
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Bounding Box Prediction using PyTorch Bounding Box Prediction is a computer vision technique used to detect and locate objects within an image by drawing rectangular boxes around them. Unlike image classification, which ...",
+        "content": "## Bounding Box Prediction using PyTorch\n\nBounding Box Prediction is a computer vision technique used to detect and locate objects within an image by drawing rectangular boxes around them. Unlike image classification, which only identifies the object, it also determines the object's position and size within the image.\n\n- Predicts the location of objects using bounding box coordinates.\n- Supports detection of multiple objects in a single image.\n- Provides both object classification and localization.\n- Widely used in object detection applications.\n\n## Working of Bounding Box Prediction\n\nBounding box prediction follows a sequence of steps to detect and localize objects in an image.\n\n1. Image Input: The input image is loaded into the system for processing.\n\n2. Image Preprocessing: The image is converted into a tensor and transformed into a format suitable for the deep learning model.\n\n3. Feature Extraction: A Convolutional Neural Network (CNN) extracts important features such as edges, textures and object shapes.\n\n4. Bounding Box Prediction: The object detection model predicts:\n\n- Bounding box coordinates\n- Confidence scores\n- Object class labels\n\n5. Filtering Predictions: Predictions with confidence scores below a specified threshold are removed.\n\n6. Object Localization: Bounding boxes and labels are drawn on the image to indicate detected objects.\n\n---\n\n## Implementation\n\nThis implementation uses the pre-trained SSD300 VGG16 object detection model available in PyTorch.\n\n### 1. Import Required Libraries\n\n- torch provides deep learning functionality from Pytorch.\n- torchvision provides pre-trained computer vision models.\n- transforms is used for image preprocessing.\n- cv2 is used for image handling and visualization.\n```python\nimport torch\nimport torchvision\nfrom torchvision import transforms as T\nimport cv2\n```\n\n` [/GFGTABS]\n\n### 2. Load the Pre-trained SSD Model\n\n- SSD (Single Shot Multibox Detector) performs object detection in a single forward pass.\n- model.eval() sets the model to evaluation mode for inference.\n```python\nmodel = torchvision.models.detection.ssd300_vgg16(\n    pretrained=True\n)\n\nmodel.eval()\n```\n\n` [/GFGTABS]\n\n### 3. Define Class Names\n\n- Stores object class names used for labeling detected objects.\n- These correspond to the labels predicted by the model.\n```python\nclassnames = [\n    \"person\",\"bicycle\",\"car\",\"motorcycle\",\"airplane\",\n    \"bus\",\"train\",\"truck\",\"boat\",\"traffic light\",\n    \"fire hydrant\",\"stop sign\",\"parking meter\",\n    \"bench\",\"bird\",\"cat\",\"Dog\",\"horse\",\"sheep\",\n    \"cow\"\n]\n```\n\n` [/GFGTABS]\n\n### 4. Load and Transform the Image\n\n- load_image() reads the image using OpenCV.\n- transform_image() converts the image into a PyTorch tensor.\n```python\ndef load_image(image_path):\n\n    return cv2.imread(image_path)\n\ndef transform_image(image):\n\n    return T.ToTensor()(image)\n```\n\n` [/GFGTABS]\n\n### 5. Detect Objects\n\n- Performs object detection using the SSD model.\n- Extracts bounding boxes, confidence scores and labels.\n- Keeps only predictions above the confidence threshold.\n```python\ndef detect_objects(\n        model,\n        image_tensor,\n        confidence_threshold=0.80):\n\n    with torch.no_grad():\n\n        predictions = model(\n            [image_tensor]\n        )\n\n    bbox = predictions[0][\"boxes\"]\n    scores = predictions[0][\"scores\"]\n    labels = predictions[0][\"labels\"]\n\n    indices = torch.nonzero(\n        scores > confidence_threshold\n    ).squeeze(1)\n\n    return (\n        bbox[indices],\n        scores[indices],\n        labels[indices]\n    )\n```\n\n` [/GFGTABS]\n\n### 6. Draw Bounding Boxes and Labels\n\n- Draws rectangles around detected objects.\n- Retrieves the corresponding class name.\n- Displays the label above the bounding box.\n\n---\n\n---\n\n## Actor-Critic Algorithm in Reinforcement Learning\n\nActor-Critic is a policy gradient reinforcement learning algorithm that combines two learning components: an Actor, which learns the policy for selecting actions and a Critic, which evaluates those actions by estimating the value of the current state.\n\n- By learning both the policy and value function simultaneously, the Actor-Critic algorithm achieves more stable and efficient learning than pure policy-based or value-based methods.\n- The Actor updates the policy to maximize long-term rewards, while the Critic provides feedback using value estimates that guide the Actor toward better decisions.\n\n## Components\n\n### 1. Policy (Actor)\n\n- The policy denoted as \\pi(a|s), represents the probability of taking action a in state s.\n- The actor seeks to maximize the expected return by optimizing this policy.\n- The policy is modeled by the actor network and its parameters are denoted by \\theta\n\n### 2. Value Function (Critic)\n\n- The value function, denoted as V(s), estimates the expected cumulative reward starting from state s.\n- The value function is modeled by the critic network and its parameters are denoted by w.\n\n## Working\n\n### Policy Gradient (Actor)\n\n> \\nabla_\\theta J(\\theta)\\approx \\frac{1}{N} \\sum_{i=0}^{N} \\nabla_\\theta \\log\\pi_\\theta (a_i|s_i)\\cdot A(s_i,a_i)\n\nHere,\n\n- J(θ) represents the expected return under the policy parameterized by θ\n- π_\\theta (a∣s) is the policy function\n- N is the number of sampled experiences.\n- A(s,a) is the advantage function representing the advantage of taking action a in state s.\n- **i** represents the index of the sample\n\n### Value Function Update (Critic)\n\n> \\nabla_w J(w) \\approx \\frac{1}{N}\\sum_{i=1}^{N} \\nabla_w (V_{w}(s_i)- Q_{w}(s_i , a_i))^2"
+      }
     },
     {
       "topicId": "t03-clustering-dimensionality-reduction",
@@ -253,8 +434,96 @@
       "description": "Study concepts and solve targeted engineering problems for Clustering & dimensionality reduction.",
       "mode": "PRACTICE",
       "readingTimeMinutes": 15,
-      "pages": [],
-      "codeExamples": [],
+      "pages": [
+        {
+          "pageId": "t03-clustering-dimensionality-reduction-p1",
+          "title": "Introduction to Dimensionality Reduction",
+          "content": "## Introduction to Dimensionality Reduction\n\nDimensionality reduction is a technique used to reduce the number of features in a dataset while preserving important information. It transforms high-dimensional data into a lower-dimensional space for simpler representation.\n\n-  Reduces computation time by lowering the number of features\n-  Helps prevent overfitting by removing irrelevant data\n-  Improves data visualization and understanding\n\nFor example, when you are building a model to predict house prices with features like bedrooms, square footage and location. If you add too many features such as room condition or flooring type, the dataset becomes large and complex.\n\n## Working\n\nLets understand how dimensionality Reduction is used with the help of example. Imagine a dataset where each data point exists in a 3D space defined by axes X, Y and Z. If most of the data variance occurs along X and Y then the Z-dimension may contribute very little to understanding the structure of the data.\n\n![dimension](/seed-contents/ai-images/gfg-ai-0ca5e1757644.webp)\n\nDimensionality Reduction\n\n- Before Reduction we can see that data exist in 3D (X,Y,Z). It has high redundancy and Z contributes little meaningful information\n- On the right after reducing the dimensionality the data is represented in lower-dimensional spaces. The top plot (X-Y) maintains the meaningful structure while the bottom plot (Z-Y) shows that the Z-dimension contributed little useful information.\n\nThis process makes data analysis more efficient hence improving computation speed and visualization while minimizing redundancy",
+          "checkpoint": {
+            "checkpointId": "cp-t03-clustering-dimensionality-reduction-1",
+            "title": "Concept Check: Clustering & dimensionality reduction",
+            "question": "Which statement about K-means clustering is true?",
+            "options": [
+              {
+                "id": "A",
+                "text": "In K-means clustering, the initial centroids are sometimes randomly selected."
+              },
+              {
+                "id": "B",
+                "text": "K-means clustering is often used in supervised machine learning."
+              },
+              {
+                "id": "C",
+                "text": "The number of clusters are always randomly selected."
+              },
+              {
+                "id": "D",
+                "text": "To be accurate, you want your centroids outside of the cluster."
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Correct answer: In K-means clustering, the initial centroids are sometimes randomly selected."
+          }
+        },
+        {
+          "pageId": "t03-clustering-dimensionality-reduction-p2",
+          "title": "Dimensionality Reduction Techniques",
+          "content": "## Dimensionality Reduction Techniques\n\nDimensionality reduction techniques can be broadly divided into two categories:\n\n### 1. Feature Selection\n\nFeature selection chooses the most relevant features from the dataset without altering them. It helps remove redundant or irrelevant features, improving model efficiency. Some common methods are:\n\n- Filter methods: Rank the features based on their relevance to the target variable.\n- Wrapper methods: Use the model performance as the criteria for selecting features.\n- Embedded methods: Combine feature selection with the model training process.\n- Missing Value Ratio: Variables with missing data beyond a set threshold are removed, improving dataset reliability.\n- Backward Feature Elimination: Starts with all features and removes the least significant ones in each iteration. The process continues until only the most impactful features remain, optimizing model performance.\n- Forward Feature Selection: It begins with one feature, adds others incrementally and keeps those improving model performance.\n- Random Forest: It uses decision trees to evaluate feature importance, automatically selecting the most relevant features without the need for manual coding, enhancing model accuracy.\n\n### 2. Feature Extraction\n\nFeature extraction involves creating new features by combining or transforming the original features. These new features retain most of the dataset’s important information in fewer dimensions. Common feature extraction methods are:\n\n- Principal Component Analysis (PCA): Converts correlated variables into uncorrelated principal components hence reducing dimensionality while maintaining as much variance as possible enabling more efficient analysis.\n- Factor Analysis: Groups variables by correlation and keeps the most relevant ones for further analysis.\n- Independent Component Analysis (ICA): Identifies statistically independent components, ideal for applications like ‘blind source separation’ where traditional correlation-based methods fall short.\n\n## Real World Use Case\n\n1. Text categorization: Reduces feature space (words/phrases) to classify documents accurately from large datasets.\n2. Image retrieval: Uses visual features like color, texture, and shape to improve search in large image databases.\n3. Gene expression analysis: Identifies key features to classify samples like leukemia with better speed and accuracy.\n4. Intrusion detection: Analyzes activity patterns to detect threats by selecting important features for monitoring.\n\n## Advantages\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-t03-clustering-dimensionality-reduction-2",
+            "title": "Concept Check: Clustering & dimensionality reduction",
+            "question": "K- means clustering is a which type of machine learning algorithm?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Semi-supervised Machine learning"
+              },
+              {
+                "id": "B",
+                "text": "Unsupervised Machine learning"
+              },
+              {
+                "id": "C",
+                "text": "Supervised Machine learning"
+              },
+              {
+                "id": "D",
+                "text": "Reinforcement Machine learning"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "K- means clustering is an unsupervised machine learning algorithm."
+          }
+        },
+        {
+          "pageId": "t03-clustering-dimensionality-reduction-p3",
+          "title": "Isomap - A Non-linear Dimensionality Reduction Technique",
+          "content": "## Isomap - A Non-linear Dimensionality Reduction Technique\n\nIsomap (Isometric Mapping) is a non-linear dimensionality reduction method that reduces features while keeping the structure of the data intact. It works well when the data lies on a curved or complex surface.\n\n- Handles non-linear datasets better than PCA\n- Preserves true manifold-based distances\n- Helps visualize high-dimensional patterns\n- Useful for images, shapes and other curved data\n\n![working_of_isomap](/seed-contents/ai-images/gfg-ai-954f7691ef48.webp)\n\nWorking of Isomap\n\n### Manifold Learning\n\nManifold learning assumes that high-dimensional data actually lies on a lower-dimensional surface called a manifold. Example: A 2D sheet of paper twisted into a 3D spiral. Even though it appears 3D, its true structure is still 2D. Manifold learning methods aim to unfold such shapes and find their simpler representation.\n\nIn manifold learning we distinguish between two types of distances:\n\n- Geodesic Distance is the shortest path between two points along the manifold’s surface\n- Euclidean Distance is the straight-line distance between two points in the original space.\n\nIsomap focuses on preserving geodesic distances because they show the true relationships in curved and non-linear datasets.\n\n## Working\n\nNow that we understand the basics, let’s look at how Isomap works one step at a time.\n\n- Calculate Pairwise Distances: First we find the Euclidean distances between all pairs of data points.\n- Find Nearest Neighbors: For each point find the closest other points based on distance.\n- Create a Neighborhood Graph: Connect each point to its nearest neighbors to form a graph.\n- Calculate Geodesic Distances: Use algorithms like Floyd-Warshall to measure the shortest paths between points by following the graph connections.\n- Perform Dimensional Reduction: Move points into a simpler space while keeping their distances as accurate as possible."
+        },
+        {
+          "pageId": "t03-clustering-dimensionality-reduction-p4",
+          "title": "Implementation",
+          "content": "## Implementation\n\nSo far we have discussed about the introduction and working of Isomap, now lets understand its implementation to better understand it with the help of the visualization.\n\n### 1. Applying Isomap to S-Curve Data\n\nThis part generates a 3D S-curve dataset and applies Isomap to reduce it to 2D for visualization. It highlights how Isomap preserves the non-linear structure by flattening the curve while keeping the relationships between points intact.\n\n- make_s_curve() creates a 3D curved dataset shaped like an \"S\".\n- Isomap() reduces the data to 2D while keeping its true structure.\n```python\nfrom sklearn.datasets import make_s_curve\nfrom sklearn.manifold import Isomap\nimport matplotlib.pyplot as plt\n\nX, color = make_s_curve(n_samples=1000, random_state=42)\n\nisomap = Isomap(n_neighbors=10, n_components=2)\nX_isomap = isomap.fit_transform(X)\n\nfig, ax = plt.subplots(1, 2, figsize=(12, 5))\n\nax[0].scatter(X[:, 0], X[:, 2], c=color, cmap=plt.cm.Spectral)\nax[0].set_title('Original 3D Data')\n\nax[1].scatter(X_isomap[:, 0], X_isomap[:, 1], c=color, cmap=plt.cm.Spectral)\nax[1].set_title('Isomap Reduced 2D Data')\n\nplt.show()\n```\n\n` [/GFGTABS]\n\nOutput:\n\n![Screenshot-(1391)](/seed-contents/ai-images/gfg-ai-7cefa38599f0.jpg)\n\nOutput of the above code\n\nScatter plot shows how Isomap clusters S shaped dataset together while preserving the dataset’s inherent structure.\n\n### 2. Applying Isomap to Digits Dataset\n\nHere Isomap is applied to the handwritten digits dataset that has 64 features per sample and reduces it to 2D. The scatter plot visually shows how Isomap groups similar digits together making patterns and clusters easier to identify in lower dimensions.\n```python\nfrom sklearn.datasets import load_digits\nfrom sklearn.manifold import Isomap\nimport matplotlib.pyplot as plt\n\ndigits = load_digits()\n\nisomap = Isomap(n_neighbors=30, n_components=2)\ndigits_isomap = isomap.fit_transform(digits.data)\n\nfig, ax = plt.subplots(1, 2, figsize=(12, 5))\n\nax[0].scatter(digits.data[:, 0], digits.data[:, 1], c=digits.target, cmap=plt.cm.tab10)\nax[0].set_title('Original 2D Data (First Two Features)')\n\nax[1].scatter(digits_isomap[:, 0], digits_isomap[:, 1], c=digits.target, cmap=plt.cm.tab10)\nax[1].set_title('Isomap Reduced 2D Data')\n\nplt.show()\n```\n\n` [/GFGTABS]\n\nOutput:"
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-t03-clustering-dimensionality-reduction-1",
+          "language": "python",
+          "label": "Python",
+          "title": "Isomap - A Non-linear Dimensionality Reduction Techn (Example 1)",
+          "code": "from sklearn.datasets import make_s_curve\nfrom sklearn.manifold import Isomap\nimport matplotlib.pyplot as plt\n\nX, color = make_s_curve(n_samples=1000, random_state=42)\n\nisomap = Isomap(n_neighbors=10, n_components=2)\nX_isomap = isomap.fit_transform(X)\n\nfig, ax = plt.subplots(1, 2, figsize=(12, 5))\n\nax[0].scatter(X[:, 0], X[:, 2], c=color, cmap=plt.cm.Spectral)\nax[0].set_title('Original 3D Data')\n\nax[1].scatter(X_isomap[:, 0], X_isomap[:, 1], c=color, cmap=plt.cm.Spectral)\nax[1].set_title('Isomap Reduced 2D Data')\n\nplt.show()"
+        },
+        {
+          "exampleId": "ex-t03-clustering-dimensionality-reduction-2",
+          "language": "python",
+          "label": "Python",
+          "title": "Isomap - A Non-linear Dimensionality Reduction Techn (Example 2)",
+          "code": "from sklearn.datasets import load_digits\nfrom sklearn.manifold import Isomap\nimport matplotlib.pyplot as plt\n\ndigits = load_digits()\n\nisomap = Isomap(n_neighbors=30, n_components=2)\ndigits_isomap = isomap.fit_transform(digits.data)\n\nfig, ax = plt.subplots(1, 2, figsize=(12, 5))\n\nax[0].scatter(digits.data[:, 0], digits.data[:, 1], c=digits.target, cmap=plt.cm.tab10)\nax[0].set_title('Original 2D Data (First Two Features)')\n\nax[1].scatter(digits_isomap[:, 0], digits_isomap[:, 1], c=digits.target, cmap=plt.cm.tab10)\nax[1].set_title('Isomap Reduced 2D Data')\n\nplt.show()"
+        }
+      ],
       "practiceProblems": [
         {
           "problemId": "MLPROJ04",
@@ -351,7 +620,12 @@
         }
       ],
       "_sourceFile": "machine-learning.json",
-      "_moduleTitle": "Practice Projects"
+      "_moduleTitle": "Practice Projects",
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Introduction to Dimensionality Reduction Dimensionality reduction is a technique used to reduce the number of features in a dataset while preserving important information. It transforms high-dimensional data into a lower...",
+        "content": "## Introduction to Dimensionality Reduction\n\nDimensionality reduction is a technique used to reduce the number of features in a dataset while preserving important information. It transforms high-dimensional data into a lower-dimensional space for simpler representation.\n\n-  Reduces computation time by lowering the number of features\n-  Helps prevent overfitting by removing irrelevant data\n-  Improves data visualization and understanding\n\nFor example, when you are building a model to predict house prices with features like bedrooms, square footage and location. If you add too many features such as room condition or flooring type, the dataset becomes large and complex.\n\n## Working\n\nLets understand how dimensionality Reduction is used with the help of example. Imagine a dataset where each data point exists in a 3D space defined by axes X, Y and Z. If most of the data variance occurs along X and Y then the Z-dimension may contribute very little to understanding the structure of the data.\n\n![dimension](/seed-contents/ai-images/gfg-ai-0ca5e1757644.webp)\n\nDimensionality Reduction\n\n- Before Reduction we can see that data exist in 3D (X,Y,Z). It has high redundancy and Z contributes little meaningful information\n- On the right after reducing the dimensionality the data is represented in lower-dimensional spaces. The top plot (X-Y) maintains the meaningful structure while the bottom plot (Z-Y) shows that the Z-dimension contributed little useful information.\n\nThis process makes data analysis more efficient hence improving computation speed and visualization while minimizing redundancy\n\n---\n\n## Dimensionality Reduction Techniques\n\nDimensionality reduction techniques can be broadly divided into two categories:\n\n### 1. Feature Selection\n\nFeature selection chooses the most relevant features from the dataset without altering them. It helps remove redundant or irrelevant features, improving model efficiency. Some common methods are:\n\n- Filter methods: Rank the features based on their relevance to the target variable.\n- Wrapper methods: Use the model performance as the criteria for selecting features.\n- Embedded methods: Combine feature selection with the model training process.\n- Missing Value Ratio: Variables with missing data beyond a set threshold are removed, improving dataset reliability.\n- Backward Feature Elimination: Starts with all features and removes the least significant ones in each iteration. The process continues until only the most impactful features remain, optimizing model performance.\n- Forward Feature Selection: It begins with one feature, adds others incrementally and keeps those improving model performance.\n- Random Forest: It uses decision trees to evaluate feature importance, automatically selecting the most relevant features without the need for manual coding, enhancing model accuracy.\n\n### 2. Feature Extraction\n\nFeature extraction involves creating new features by combining or transforming the original features. These new features retain most of the dataset’s important information in fewer dimensions. Common feature extraction methods are:\n\n- Principal Component Analysis (PCA): Converts correlated variables into uncorrelated principal components hence reducing dimensionality while maintaining as much variance as possible enabling more efficient analysis.\n- Factor Analysis: Groups variables by correlation and keeps the most relevant ones for further analysis.\n- Independent Component Analysis (ICA): Identifies statistically independent components, ideal for applications like ‘blind source separation’ where traditional correlation-based methods fall short.\n\n## Real World Use Case\n\n1. Text categorization: Reduces feature space (words/phrases) to classify documents accurately from large datasets.\n2. Image retrieval: Uses visual features like color, texture, and shape to improve search in large image databases.\n3. Gene expression analysis: Identifies key features to classify samples like leukemia with better speed and accuracy.\n4. Intrusion detection: Analyzes activity patterns to detect threats by selecting important features for monitoring.\n\n## Advantages\n\n---\n\n---\n\n## Isomap - A Non-linear Dimensionality Reduction Technique\n\nIsomap (Isometric Mapping) is a non-linear dimensionality reduction method that reduces features while keeping the structure of the data intact. It works well when the data lies on a curved or complex surface.\n\n- Handles non-linear datasets better than PCA\n- Preserves true manifold-based distances\n- Helps visualize high-dimensional patterns\n- Useful for images, shapes and other curved data\n\n![working_of_isomap](/seed-contents/ai-images/gfg-ai-954f7691ef48.webp)\n\nWorking of Isomap\n\n### Manifold Learning\n\nManifold learning assumes that high-dimensional data actually lies on a lower-dimensional surface called a manifold. Example: A 2D sheet of paper twisted into a 3D spiral. Even though it appears 3D, its true structure is still 2D. Manifold learning methods aim to unfold such shapes and find their simpler representation.\n\nIn manifold learning we distinguish between two types of distances:\n\n- Geodesic Distance is the shortest path between two points along the manifold’s surface\n- Euclidean Distance is the straight-line distance between two points in the original space.\n\nIsomap focuses on preserving geodesic distances because they show the true relationships in curved and non-linear datasets.\n\n## Working"
+      }
     },
     {
       "topicId": "t04-movie-review-sentiments-analyser",
@@ -359,8 +633,91 @@
       "description": "Study concepts and solve targeted engineering problems for Movie review sentiments analyser.",
       "mode": "PRACTICE",
       "readingTimeMinutes": 15,
-      "pages": [],
-      "codeExamples": [],
+      "pages": [
+        {
+          "pageId": "t04-movie-review-sentiments-analyser-p1",
+          "title": "Actor-Critic Algorithm in Reinforcement Learning",
+          "content": "## Actor-Critic Algorithm in Reinforcement Learning\n\nActor-Critic is a policy gradient reinforcement learning algorithm that combines two learning components: an Actor, which learns the policy for selecting actions and a Critic, which evaluates those actions by estimating the value of the current state.\n\n- By learning both the policy and value function simultaneously, the Actor-Critic algorithm achieves more stable and efficient learning than pure policy-based or value-based methods.\n- The Actor updates the policy to maximize long-term rewards, while the Critic provides feedback using value estimates that guide the Actor toward better decisions.\n\n## Components\n\n### 1. Policy (Actor)\n\n- The policy denoted as \\pi(a|s), represents the probability of taking action a in state s.\n- The actor seeks to maximize the expected return by optimizing this policy.\n- The policy is modeled by the actor network and its parameters are denoted by \\theta\n\n### 2. Value Function (Critic)\n\n- The value function, denoted as V(s), estimates the expected cumulative reward starting from state s.\n- The value function is modeled by the critic network and its parameters are denoted by w.\n\n## Working\n\n### Policy Gradient (Actor)\n\n> \\nabla_\\theta J(\\theta)\\approx \\frac{1}{N} \\sum_{i=0}^{N} \\nabla_\\theta \\log\\pi_\\theta (a_i|s_i)\\cdot A(s_i,a_i)\n\nHere,\n\n- J(θ) represents the expected return under the policy parameterized by θ\n- π_\\theta (a∣s) is the policy function\n- N is the number of sampled experiences.\n- A(s,a) is the advantage function representing the advantage of taking action a in state s.\n- **i** represents the index of the sample\n\n### Value Function Update (Critic)\n\n> \\nabla_w J(w) \\approx \\frac{1}{N}\\sum_{i=1}^{N} \\nabla_w (V_{w}(s_i)- Q_{w}(s_i , a_i))^2\n\nHere,\n\n- \\nabla_w J(w) is the gradient of the loss function with respect to the critic's parameters w.\n- N is number of samples\n- V_w(s_i) is the critic's estimate of value of state s with parameter w\n- Q_w (s_i , a_i)  is the critic's estimate of the action-value of taking action a\n- **i** represents the index of the sample\n\n### Update Rules\n\nThe update rules for the actor and critic involve adjusting their respective parameters using gradient ascent (for the actor) and gradient descent (for the critic).\n\nActor Update\n\n> \\theta_{t+1}= \\theta_t + \\alpha \\nabla_\\theta J(\\theta_t)\n\nHere,\n\n- \\alpha: learning rate for the actor\n- t is the time step within an episode\n\nCritic Update\n\n> w_{t} = w_t -\\beta \\nabla_w J(w_t)\n\nHere\n\n- w represents the parameters of the critic network\n- \\beta is the learning rate for the critic\n\n![Actor-Critic-Method](/seed-contents/ai-images/gfg-ai-96d1da46d05f.webp)\n\n### Advantage Function\n\nThe advantage function, A(s,a) measures the advantage of taking action a in state s over the expected value of the state under the current policy.\n\n> A(s,a)=Q(s,a)−V(s)\n\nA positive advantage indicates that the selected action performs better than expected, whereas a negative advantage suggests that another action would likely produce a better outcome.",
+          "checkpoint": {
+            "checkpointId": "cp-t04-movie-review-sentiments-analyser-1",
+            "title": "Concept Check: Movie review sentiments analyser",
+            "question": "How do machine learning algorithms make more precise predictions?",
+            "options": [
+              {
+                "id": "A",
+                "text": "The algorithms are typically run more powerful servers."
+              },
+              {
+                "id": "B",
+                "text": "The algorithms are better at seeing patterns in the data."
+              },
+              {
+                "id": "C",
+                "text": "Machine learning servers can host larger databases."
+              },
+              {
+                "id": "D",
+                "text": "The algorithms can run on unstructured data."
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: The algorithms are better at seeing patterns in the data."
+          }
+        },
+        {
+          "pageId": "t04-movie-review-sentiments-analyser-p2",
+          "title": "Training Agent: Actor-Critic Algorithm",
+          "content": "## Training Agent: Actor-Critic Algorithm\n\nLet's understand how the Actor-Critic algorithm works in practice. Below is an implementation of a simple Actor-Critic algorithm using TensorFlow and OpenAI Gym to train an agent in the CartPole environment.\n\n### Step 1: Import Libraries\n```python\nimport numpy as np\nimport tensorflow as tf\nimport gymnasium as gym\n```\n\n` [/GFGTABS]\n\n### Step 2: Creating CartPole Environment\n\nCreate the CartPole environment using the gym.make() function from the Gym library because it provides a standardized and convenient way to interact with various reinforcement learning tasks.\n```python\n# Create the CartPole Environment\nenv = gym.make(\"CartPole-v1\")\n```\n\n` [/GFGTABS]\n\n### Step 3: Defining Actor and Critic Networks\n\n---\n\n## AdaBoost in Machine Learning\n\nAdaBoost (Adaptive Boosting) is an ensemble learning technique that combines multiple weak classifiers to build a strong model. It works by sequentially focusing more on the misclassified data points from previous models.\n\n- Trains models sequentially, each correcting previous errors\n- Assigns higher weights to misclassified samples\n- Final prediction is made using weighted voting\n\n## Adaboost Working\n\nAdaBoost (Adaptive Boosting) assigns equal weights to all training samples initially and iteratively adjusts these weights by focusing more on misclassified data points for the next model. It effectively reduces bias and variance making it useful for classification tasks but it can be sensitive to noisy data and outliers.\n\n![420046939](/seed-contents/ai-images/gfg-ai-715b2ed97fe1.webp)\n\nTraining a boosting model\n\nThe above diagram explains the AdaBoost algorithm in a very simple way. Let’s try to understand it in a stepwise process:\n\n### Step 1: Initial Model (B1)\n\n- The dataset consists of multiple data points (red, blue and green circles).\n- Equal weight is assigned to each data point.\n- The first weak classifier attempts to create a decision boundary.\n- 8 data points are wrongly classified.\n\n### Step 2: Adjusting Weights (B2)\n\n- The misclassified points from B1 are assigned higher weights (shown as darker points in the next step).\n- A new classifier is trained with a refined decision boundary focusing more on the previously misclassified points.\n- Some previously misclassified points are now correctly classified.\n- 6 data points are wrongly classified.\n\n### Step 3: Further Adjustment (B3)\n\n- The newly misclassified points from B2 receive higher weights to ensure better classification.\n- The classifier adjusts again using an improved decision boundary and 4 data points remain misclassified.\n\n### Step 4: Final Strong Model (B4 - Ensemble Model)\n\n- The final ensemble classifier combines B1, B2 and B3 to get strengths of all weak classifiers.\n- By aggregating multiple models the ensemble model achieves higher accuracy than any individual weak model.\n\nNow that we have learned how boosting works using Adaboost now we will learn more about different types of boosting algorithms.",
+          "checkpoint": {
+            "checkpointId": "cp-t04-movie-review-sentiments-analyser-2",
+            "title": "Concept Check: Movie review sentiments analyser",
+            "question": "What is the missing information in this diagram?\n\n![Machine Learning Q18](images/machine-learning_Q18.jpg)",
+            "options": [
+              {
+                "id": "A",
+                "text": "Training Set"
+              },
+              {
+                "id": "B",
+                "text": "Unsupervised Data"
+              },
+              {
+                "id": "C",
+                "text": "Supervised Learning"
+              },
+              {
+                "id": "D",
+                "text": "Binary Classification"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: Supervised Learning"
+          }
+        },
+        {
+          "pageId": "t04-movie-review-sentiments-analyser-p3",
+          "title": "Types Of Boosting Algorithms",
+          "content": "## Types Of Boosting Algorithms\n\nThere are several types of boosting algorithms some of the most famous and useful models are as :\n\n1. Gradient Boosting: Gradient Boosting constructs models in a sequential manner where each weak learner minimizes the residual error of the previous one using gradient descent. Instead of adjusting sample weights like AdaBoost Gradient Boosting reduces error directly by optimizing a loss function.\n2. XGBoost: XGBoost is an optimized version of Gradient Boosting that uses regularization to prevent overfitting. It is faster, efficient and supports handling both numerical and categorical variables.\n3. CatBoost: CatBoost is particularly effective for datasets with categorical features. It employs symmetric decision trees and a unique encoding method that considers target values, making it superior in handling categorical data without preprocessing.\n\n## Advantages of Boosting\n\n- Improved Accuracy: By combining multiple weak learners it enhances predictive accuracy for both classification and regression tasks.\n- Robustness to Overfitting: Unlike traditional models it dynamically adjusts weights to prevent overfitting.\n- Handles Imbalanced Data Well: It prioritizes misclassified points making it effective for imbalanced datasets.\n- Better Interpretability: The sequential nature of helps break down decision-making making the model more interpretable.\n\nBy understanding Boosting and its applications we can use its capabilities to solve complex real-world problems effectively.\n\n### Related Article\n\n> - Implementing the AdaBoost Algorithm From Scratch"
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-t04-movie-review-sentiments-analyser-1",
+          "language": "python",
+          "label": "Python",
+          "title": "Actor-Critic Algorithm in Reinforcement Learning (Example 1)",
+          "code": "import numpy as np\nimport tensorflow as tf\nimport gymnasium as gym"
+        },
+        {
+          "exampleId": "ex-t04-movie-review-sentiments-analyser-2",
+          "language": "python",
+          "label": "Python",
+          "title": "Actor-Critic Algorithm in Reinforcement Learning (Example 2)",
+          "code": "# Create the CartPole Environment\nenv = gym.make(\"CartPole-v1\")"
+        }
+      ],
       "practiceProblems": [
         {
           "problemId": "MLPROJ07",
@@ -457,7 +814,352 @@
         }
       ],
       "_sourceFile": "machine-learning.json",
-      "_moduleTitle": "Practice Projects"
+      "_moduleTitle": "Practice Projects",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Actor-Critic Algorithm in Reinforcement Learning Actor-Critic is a policy gradient reinforcement learning algorithm that combines two learning components: an Actor, which learns the policy for selecting actions and a Cri...",
+        "content": "## Actor-Critic Algorithm in Reinforcement Learning\n\nActor-Critic is a policy gradient reinforcement learning algorithm that combines two learning components: an Actor, which learns the policy for selecting actions and a Critic, which evaluates those actions by estimating the value of the current state.\n\n- By learning both the policy and value function simultaneously, the Actor-Critic algorithm achieves more stable and efficient learning than pure policy-based or value-based methods.\n- The Actor updates the policy to maximize long-term rewards, while the Critic provides feedback using value estimates that guide the Actor toward better decisions.\n\n## Components\n\n### 1. Policy (Actor)\n\n- The policy denoted as \\pi(a|s), represents the probability of taking action a in state s.\n- The actor seeks to maximize the expected return by optimizing this policy.\n- The policy is modeled by the actor network and its parameters are denoted by \\theta\n\n### 2. Value Function (Critic)\n\n- The value function, denoted as V(s), estimates the expected cumulative reward starting from state s.\n- The value function is modeled by the critic network and its parameters are denoted by w.\n\n## Working\n\n### Policy Gradient (Actor)\n\n> \\nabla_\\theta J(\\theta)\\approx \\frac{1}{N} \\sum_{i=0}^{N} \\nabla_\\theta \\log\\pi_\\theta (a_i|s_i)\\cdot A(s_i,a_i)\n\nHere,\n\n- J(θ) represents the expected return under the policy parameterized by θ\n- π_\\theta (a∣s) is the policy function\n- N is the number of sampled experiences.\n- A(s,a) is the advantage function representing the advantage of taking action a in state s.\n- **i** represents the index of the sample\n\n### Value Function Update (Critic)\n\n> \\nabla_w J(w) \\approx \\frac{1}{N}\\sum_{i=1}^{N} \\nabla_w (V_{w}(s_i)- Q_{w}(s_i , a_i))^2\n\nHere,\n\n- \\nabla_w J(w) is the gradient of the loss function with respect to the critic's parameters w.\n- N is number of samples\n- V_w(s_i) is the critic's estimate of value of state s with parameter w\n- Q_w (s_i , a_i)  is the critic's estimate of the action-value of taking action a\n- **i** represents the index of the sample\n\n### Update Rules\n\nThe update rules for the actor and critic involve adjusting their respective parameters using gradient ascent (for the actor) and gradient descent (for the critic).\n\nActor Update\n\n> \\theta_{t+1}= \\theta_t + \\alpha \\nabla_\\theta J(\\theta_t)\n\nHere,\n\n- \\alpha: learning rate for the actor\n- t is the time step within an episode\n\nCritic Update\n\n> w_{t} = w_t -\\beta \\nabla_w J(w_t)\n\nHere\n\n- w represents the parameters of the critic network\n- \\beta is the learning rate for the critic\n\n![Actor-Critic-Method](/seed-contents/ai-images/gfg-ai-96d1da46d05f.webp)\n\n### Advantage Function\n\nThe advantage function, A(s,a) measures the advantage of taking action a in state s over the expected value of the state under the current policy.\n\n> A(s,a)=Q(s,a)−V(s)\n\nA positive advantage indicates that the selected action performs better than expected, whereas a negative advantage suggests that another action would likely produce a better outcome.\n\n---\n\n## Training Agent: Actor-Critic Algorithm\n\nLet's understand how the Actor-Critic algorithm works in practice. Below is an implementation of a simple Actor-Critic algorithm using TensorFlow and OpenAI Gym to train an agent in the CartPole environment.\n\n### Step 1: Import Libraries\n```python\nimport numpy as np\nimport tensorflow as tf\nimport gymnasium as gym\n```\n\n` [/GFGTABS]\n\n### Step 2: Creating CartPole Environment\n\nCreate the CartPole environment using the gym.make() function from the Gym library because it provides a standardized and convenient way to interact with various reinforcement learning tasks.\n```python\n# Create the CartPole Environment\nenv = gym.make(\"CartPole-v1\")\n```\n\n` [/GFGTABS]\n\n### Step 3: Defining Actor and Critic Networks\n\n---\n\n## AdaBoost in Machine Learning\n\nAdaBoost (Adaptive Boosting) is an ensemble learning technique that combines multiple weak classifiers to build a strong model. It works by sequentially focusing more on the misclassified data points from previous models.\n\n- Trains models sequentially, each correcting previous errors\n- Assigns higher weights to misclassified samples\n- Final prediction is made using weighted voting\n\n## Adaboost Working\n\nAdaBoost (Adaptive Boosting) assigns equal weights to all training samples initially and iteratively adjusts these weights by focusing more on misclassified data points for the next model. It effectively reduces bias and variance making it useful for classification tasks but it can be sensitive to noisy data and outliers.\n\n![420046939](/seed-contents/ai-images/gfg-ai-715b2ed97fe1.webp)\n\nTraining a boosting model\n\nThe above diagram explains the AdaBoost algorithm in a very simple way. Let’s try to understand it in a stepwise process:\n\n### Step 1: Initial Model (B1)\n\n- The dataset consists of multiple data points (red, blue and green circles).\n- Equal weight is assigned to each data point.\n- The first weak classifier attempts to create a decision boundary.\n- 8 data points are wrongly classified.\n\n### Step 2: Adjusting Weights (B2)\n\n- The misclassified points from B1 are assigned higher weights (shown as darker points in the next step).\n- A new classifier is trained with a refined decision boundary focusing more on the previously misclassified points.\n- Some previously misclassified points are now correctly classified.\n- 6 data points are wrongly classified.\n\n### Step 3: Further Adjustment (B3)"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m07-practice-projects",
+    "title": "Module Assessment: Practice Projects",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: AI/ML Conceptual & Mathematical MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-machi-07-q1",
+          "question": "Quantitative Analysis refers to ____.",
+          "options": [
+            "Data collection",
+            "Data interpretation",
+            "Identify patterns and trends",
+            "All of the mentioned above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The discipline of gathering and analyzing data with numbers and graphs to detect patterns and trends is known as quantitative analysis or statistical analysis.Quantitative analysis is a strategy for understanding behavior that employs mathematical and statistical modeling, measurement, and investigation. A particular reality is represented numerically by quantitative analysts. Quantitative analysis is used to measure, evaluate, and value financial instruments, as well as anticipate real-world occurrences.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-07-q2",
+          "question": "Which are the measures of the center?",
+          "options": [
+            "Mean",
+            "Median",
+            "Mode",
+            "All of the mentioned above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "The measurements of the centre are the mean, median, and mode. The average number obtained by summing all data points and dividing the total number of data points by the total number of data points. The middle number is obtained by sorting all of the data points and selecting the one in the centre. The most common number—that is, the number that appears the most frequently.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-07-q3",
+          "question": "Variance describes how much a random variable differs from its expected value. It entails computing squares of deviations.",
+          "options": [
+            "True",
+            "False",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The variance of a random variable defines how much it deviates from its predicted value. It requires calculating deviation squares. The difference between each element and the mean is referred to as the deviation. The population variance is the sum of the squared deviations. The sample variance is the average of the squared deviations from the mean.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-07-q4",
+          "question": "In PySpark, ____ library is provided, which makes integrating Python with Apache Spark easy.",
+          "options": [
+            "Py5j",
+            "Py4j",
+            "Py3j",
+            "Py2j"
+          ],
+          "correctAnswer": 1,
+          "explanation": "In PySpark, Py4j library is provided, which makes integrating Python with Apache Spark easy.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-07-q5",
+          "question": "Which of the following is/are the feature(s) of PySpark?",
+          "options": [
+            "Lazy Evaluation",
+            "Fault Tolerant",
+            "Persistence",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "The following are the features of PySpark -",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-07-q6",
+          "question": "When working with ____, Python's dynamic typing comes in handy.",
+          "options": [
+            "RDD",
+            "RCD",
+            "RBD",
+            "RAD"
+          ],
+          "correctAnswer": 0,
+          "explanation": "When working with RDD, Python's dynamic typing comes in handy.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-07-q7",
+          "question": "The Apache Software Foundation introduced Apache Spark, an open-source ____ framework.",
+          "options": [
+            "Clustering Calculative",
+            "Clustering Computing",
+            "Clustering Concise",
+            "Clustering Collective"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The Apache Software Foundation introduced Apache Spark, an open-source clustering computing framework.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-07-q8",
+          "question": "Programming in ____ is the official language of Apache Spark.",
+          "options": [
+            "Scala",
+            "PySpark",
+            "Spark",
+            "None"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Programming in Scala is the official language of Apache Spark.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-07-q9",
+          "question": "Scala is a ____ typed language as opposed to Python, which is an interpreted, ____ programming language.",
+          "options": [
+            "Statically, Dynamic",
+            "Dynamic, Statically",
+            "Dynamic, Partially Statically",
+            "Statically, Partially Dynamic"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Scala is a statically typed language as opposed to Python, which is an interpreted, dynamic programming language.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-07-q10",
+          "question": "A ____ program is written in Object-Oriented Programming (OOP).",
+          "options": [
+            "Python",
+            "Scala",
+            "Both A and B",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "A Python program is written in Object-Oriented Programming (OOP).",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-07-q11",
+          "question": "____ must be specified in Scala.",
+          "options": [
+            "Objects",
+            "Variables",
+            "Both A and B",
+            "None of the above"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Objects and variables must be specified in Scala.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-07-q12",
+          "question": "Python is __ times slower than Scala.",
+          "options": [
+            "2",
+            "5",
+            "10",
+            "20"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Python is 10 times slower than Scala.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-07-q13",
+          "question": "Which of the following is/are the feature(s) of the SparkConf?",
+          "options": [
+            "set (key, value)",
+            "setMastervalue (value)",
+            "setAppName (value)",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "The following are the features of the SparkConf -",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-07-q14",
+          "question": "Spark programs initially create a Spark____ object to instruct them how to access the cluster.",
+          "options": [
+            "Contact",
+            "Context",
+            "Content",
+            "Config"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Spark programs initially create a SparkContext object to instruct them how to access the cluster.",
+          "tags": [
+            "machine-learning"
+          ]
+        },
+        {
+          "questionId": "msa-machi-07-q15",
+          "question": "Pyspark provides SparkContext by default as __.",
+          "options": [
+            "sc",
+            "st",
+            "sp",
+            "se"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Pyspark provides SparkContext by default as sc.",
+          "tags": [
+            "machine-learning"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On ML & Python Implementation",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "MLDEV01",
+          "questionId": "MLDEV01",
+          "title": "Student Dropout Risk Analysis",
+          "difficulty": "Easy",
+          "description": "### **Project: Student Dropout Risk Analysis**\n\n\"Use predictive analytics to identify students at risk of dropping out, leveraging academic, demographic, and financial data to inform early interventions\"\n\n#### **Overview**\n\nEducational institutions face challenges in identifying students who are at risk of dropping out. Predictive analytics can help identify patterns that lead to student dropout and allow timely intervention. This project aims to build a model that predicts the risk of a student dropping out based on various academic, demographic, and financial features.\n\nThe project is divided into three stages:\n\n1. **Part 1:** Data Exploration, Preprocessing, and Feature Engineering \n2. **Part 2:** Preprocessing, Model Training, Regularization, and Evaluation \n3. **Part 3:** Ensemble Methods, Model Optimization, and Interpretation \n\n---\n\n#### **Part 1: Data Exploration, Preprocessing, and Feature Engineering**\n\nBefore developing predictive models, it's essential to thoroughly understand the dataset. In this part, you'll explore the structure and distribution of data related to student performance and financial behavior. You will also create meaningful new features that could improve predictive modeling later on.\n\nYou will:\n\n1. **Load the dataset using pandas**\n - Load a CSV file into a pandas DataFrame.\n\n2. **Understand the dataset structure**\n - Use `.shape` to display the number of rows and columns.\n - Use `.dtypes` to check data types of each feature.\n - Use `.isnull().sum()` to identify missing values in each column.\n\n3. **Analyze categorical feature distributions using `.value_counts()`**\n - `Gender`\n - `Course`\n - `Tuition fees up to date`\n - `Debtor`\n\n4. **Create new engineered features**\n - `approval_rate = approved / enrolled`: \n A feature showing the proportion of students approved relative to those enrolled.\n - `performance_score = approved / evaluations`: \n Indicates academic performance based on course evaluations and approvals.\n\nThis foundational exploration helps uncover key patterns, ensures data quality, and prepares features for future model development.\n\n\n```text\nDataset Shape: (4424, 35)\n\nData Types: \nMarital status int64\nApplication mode int64\nApplication order int64\nCourse int64\nDaytime/evening attendance int64\nPrevious qualification int64\nNacionality int64\nMother's qualification int64\nFather's qualification int64\nMother's occupation int64\nFather's occupation int64\nDisplaced int64\nEducational special needs int64\nDebtor int64\nTuition fees up to date int64\nGender int64\nScholarship holder int64\nAge at enrollment int64\nInternational int64\nCurricular units 1st sem (credited) int64\nCurricular units 1st sem (enrolled) int64\nCurricular units 1st sem (evaluations) int64\nCurricular units 1st sem (approved) int64\nCurricular units 1st sem (grade) float64\nCurricular units 1st sem (without evaluations) int64\nCurricular units 2nd sem (credited) int64\nCurricular units 2nd sem (enrolled) int64\nCurricular units 2nd sem (evaluations) int64\nCurricular units 2nd sem (approved) int64\nCurricular units 2nd sem (grade) float64\nCurricular units 2nd sem (without evaluations) int64\nUnemployment rate float64\nInflation rate float64\nGDP float64\nTarget object\ndtype: object\n\nMissing Values: \nMarital status 0\nApplication mode 0\nApplication order 0\nCourse 0\nDaytime/evening attendance 0\nPrevious qualification 0\nNacionality 0\nMother's qualification 0\nFather's qualification 0\nMother's occupation 0\nFather's occupation 0\nDisplaced 0\nEducational special needs 0\nDebtor 0\nTuition fees up to date 0\nGender 0\nScholarship holder 0\nAge at enrollment 0\nInternational 0\nCurricular units 1st sem (credited) 0\nCurricular units 1st sem (enrolled) 0\nCurricular units 1st sem (evaluations) 0\nCurricular units 1st sem (approved) 0\nCurricular units 1st sem (grade) 0\nCurricular units 1st sem (without evaluations) 0\nCurricular units 2nd sem (credited) 0\nCurricular units 2nd sem (enrolled) 0\nCurricular units 2nd sem (evaluations) 0\nCurricular units 2nd sem (approved) 0\nCurricular units 2nd sem (grade) 0\nCurricular units 2nd sem (without evaluations) 0\nUnemployment rate 0\nInflation rate 0\nGDP 0\nTarget 0\ndtype: int64\n\nGender Distribution: \nGender\n0 2868\n1 1556\nName: count, dtype: int64\n\nCourse Distribution: \nCourse\n12 766\n9 380\n10 355\n6 337\n15 331\n14 268\n17 268\n11 252\n5 226\n2 215\n3 215\n4 210\n16 192\n7 170\n8 141\n13 86\n1 12\nName: count, dtype: int64\n\nTuition Fees Up to Date Distribution: \nTuition fees up to date\n1 3896\n0 528\nName: count, dtype: int64\n\nDebtor Distribution: \nDebtor\n0 3921\n1 503\nName: count, dtype: int64\n\nData with new columns: \n Course Gender approval_rate performance_score\n0 2 1 NaN NaN\n1 11 1 1.000000 1.000000\n2 5 1 0.000000 NaN\n3 15 0 1.000000 0.750000\n4 3 0 0.833333 0.555556\n```\n\n### **Helpful Resources**\n- [Python Doc](https://docs.python.org/3/)\n- [Numpy Doc](https://numpy.org/doc/)\n- [Pandas Doc](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html)",
+          "problemStatement": "### **Project: Student Dropout Risk Analysis**\n\n\"Use predictive analytics to identify students at risk of dropping out, leveraging academic, demographic, and financial data to inform early interventions\"\n\n#### **Overview**\n\nEducational institutions face challenges in identifying students who are at risk of dropping out. Predictive analytics can help identify patterns that lead to student dropout and allow timely intervention. This project aims to build a model that predicts the risk of a student dropping out based on various academic, demographic, and financial features.\n\nThe project is divided into three stages:\n\n1. **Part 1:** Data Exploration, Preprocessing, and Feature Engineering \n2. **Part 2:** Preprocessing, Model Training, Regularization, and Evaluation \n3. **Part 3:** Ensemble Methods, Model Optimization, and Interpretation \n\n---\n\n#### **Part 1: Data Exploration, Preprocessing, and Feature Engineering**\n\nBefore developing predictive models, it's essential to thoroughly understand the dataset. In this part, you'll explore the structure and distribution of data related to student performance and financial behavior. You will also create meaningful new features that could improve predictive modeling later on.\n\nYou will:\n\n1. **Load the dataset using pandas**\n - Load a CSV file into a pandas DataFrame.\n\n2. **Understand the dataset structure**\n - Use `.shape` to display the number of rows and columns.\n - Use `.dtypes` to check data types of each feature.\n - Use `.isnull().sum()` to identify missing values in each column.\n\n3. **Analyze categorical feature distributions using `.value_counts()`**\n - `Gender`\n - `Course`\n - `Tuition fees up to date`\n - `Debtor`\n\n4. **Create new engineered features**\n - `approval_rate = approved / enrolled`: \n A feature showing the proportion of students approved relative to those enrolled.\n - `performance_score = approved / evaluations`: \n Indicates academic performance based on course evaluations and approvals.\n\nThis foundational exploration helps uncover key patterns, ensures data quality, and prepares features for future model development.\n\n\n```text\nDataset Shape: (4424, 35)\n\nData Types: \nMarital status int64\nApplication mode int64\nApplication order int64\nCourse int64\nDaytime/evening attendance int64\nPrevious qualification int64\nNacionality int64\nMother's qualification int64\nFather's qualification int64\nMother's occupation int64\nFather's occupation int64\nDisplaced int64\nEducational special needs int64\nDebtor int64\nTuition fees up to date int64\nGender int64\nScholarship holder int64\nAge at enrollment int64\nInternational int64\nCurricular units 1st sem (credited) int64\nCurricular units 1st sem (enrolled) int64\nCurricular units 1st sem (evaluations) int64\nCurricular units 1st sem (approved) int64\nCurricular units 1st sem (grade) float64\nCurricular units 1st sem (without evaluations) int64\nCurricular units 2nd sem (credited) int64\nCurricular units 2nd sem (enrolled) int64\nCurricular units 2nd sem (evaluations) int64\nCurricular units 2nd sem (approved) int64\nCurricular units 2nd sem (grade) float64\nCurricular units 2nd sem (without evaluations) int64\nUnemployment rate float64\nInflation rate float64\nGDP float64\nTarget object\ndtype: object\n\nMissing Values: \nMarital status 0\nApplication mode 0\nApplication order 0\nCourse 0\nDaytime/evening attendance 0\nPrevious qualification 0\nNacionality 0\nMother's qualification 0\nFather's qualification 0\nMother's occupation 0\nFather's occupation 0\nDisplaced 0\nEducational special needs 0\nDebtor 0\nTuition fees up to date 0\nGender 0\nScholarship holder 0\nAge at enrollment 0\nInternational 0\nCurricular units 1st sem (credited) 0\nCurricular units 1st sem (enrolled) 0\nCurricular units 1st sem (evaluations) 0\nCurricular units 1st sem (approved) 0\nCurricular units 1st sem (grade) 0\nCurricular units 1st sem (without evaluations) 0\nCurricular units 2nd sem (credited) 0\nCurricular units 2nd sem (enrolled) 0\nCurricular units 2nd sem (evaluations) 0\nCurricular units 2nd sem (approved) 0\nCurricular units 2nd sem (grade) 0\nCurricular units 2nd sem (without evaluations) 0\nUnemployment rate 0\nInflation rate 0\nGDP 0\nTarget 0\ndtype: int64\n\nGender Distribution: \nGender\n0 2868\n1 1556\nName: count, dtype: int64\n\nCourse Distribution: \nCourse\n12 766\n9 380\n10 355\n6 337\n15 331\n14 268\n17 268\n11 252\n5 226\n2 215\n3 215\n4 210\n16 192\n7 170\n8 141\n13 86\n1 12\nName: count, dtype: int64\n\nTuition Fees Up to Date Distribution: \nTuition fees up to date\n1 3896\n0 528\nName: count, dtype: int64\n\nDebtor Distribution: \nDebtor\n0 3921\n1 503\nName: count, dtype: int64\n\nData with new columns: \n Course Gender approval_rate performance_score\n0 2 1 NaN NaN\n1 11 1 1.000000 1.000000\n2 5 1 0.000000 NaN\n3 15 0 1.000000 0.750000\n4 3 0 0.833333 0.555556\n```\n\n### **Helpful Resources**\n- [Python Doc](https://docs.python.org/3/)\n- [Numpy Doc](https://numpy.org/doc/)\n- [Pandas Doc](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html)",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "MLDEV02",
+          "questionId": "MLDEV02",
+          "title": "Student Dropout Risk Analysis",
+          "difficulty": "Easy",
+          "description": "\"Prepare data, train a baseline model, and apply regularization techniques to predict student dropout and improve model generalization\"\n\n#### **Part 2: Preprocessing, Model Training, Regularization, and Evaluation**\n\nNow that you’ve explored the data, the next step is to prepare it for modeling. This involves handling missing values, encoding categorical variables, and training a baseline machine learning model. Additionally, you’ll apply regularization techniques to improve model generalization.\n\nYou will:\n\n1. **Feature Selection**\n - Choose relevant features such as:\n - `Age at enrollment`\n - `Gender`\n - `Debtor`\n - `Tuition fees up to date`\n - `Curricular units 1st sem (approved)`\n\n2. **Handle Missing Values**\n - For categorical columns: fill missing values with `'Unknown'`\n - For numerical columns: use `.fillna()` with the median\n\n3. **Encode Categorical Features**\n - Use one-hot encoding (`pd.get_dummies()`) to convert:\n - `Gender`\n - `Debtor`\n - `Tuition fees up to date`\n\n4. **Train/Test Split**\n - Split the dataset into 70% training and 30% testing using `train_test_split()` from `sklearn`\n\n5. **Train a Baseline Model**\n - Use `DecisionTreeClassifier` to predict student dropout risk based on selected features\n\n6. **Evaluate the Model**\n - Use `.score()` to measure accuracy\n - Generate a confusion matrix using `confusion_matrix()` to assess:\n - True Positives (TP)\n - False Positives (FP)\n - True Negatives (TN)\n - False Negatives (FN)\n\n7. **Apply Regularization**\n - Implement L1 (Lasso) regularization: \n `LogisticRegression(penalty='l1')`\n - Implement L2 (Ridge) regularization: \n `LogisticRegression(penalty='l2')`\n\nThis phase will give you a basic working model and introduce key concepts like overfitting, regularization, and performance evaluation.\n\n```text\nDecision Tree Model Accuracy: \n\nConfusion Matrix:\n [[297 46 98]\n [ 81 41 123]\n [ 54 44 544]]\n\nL2 Regularized Model Accuracy (Ridge): \n\nL1 Regularized Model Accuracy (Lasso): \n```\n\n### **Helpful Resources**\n- [DecisionTreeClassifier](https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html)\n- [train_test_split](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html)\n- [StandardScaler](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html)\n- [LogisticRegression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html)\n- [confusion_matrix](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html)",
+          "problemStatement": "\"Prepare data, train a baseline model, and apply regularization techniques to predict student dropout and improve model generalization\"\n\n#### **Part 2: Preprocessing, Model Training, Regularization, and Evaluation**\n\nNow that you’ve explored the data, the next step is to prepare it for modeling. This involves handling missing values, encoding categorical variables, and training a baseline machine learning model. Additionally, you’ll apply regularization techniques to improve model generalization.\n\nYou will:\n\n1. **Feature Selection**\n - Choose relevant features such as:\n - `Age at enrollment`\n - `Gender`\n - `Debtor`\n - `Tuition fees up to date`\n - `Curricular units 1st sem (approved)`\n\n2. **Handle Missing Values**\n - For categorical columns: fill missing values with `'Unknown'`\n - For numerical columns: use `.fillna()` with the median\n\n3. **Encode Categorical Features**\n - Use one-hot encoding (`pd.get_dummies()`) to convert:\n - `Gender`\n - `Debtor`\n - `Tuition fees up to date`\n\n4. **Train/Test Split**\n - Split the dataset into 70% training and 30% testing using `train_test_split()` from `sklearn`\n\n5. **Train a Baseline Model**\n - Use `DecisionTreeClassifier` to predict student dropout risk based on selected features\n\n6. **Evaluate the Model**\n - Use `.score()` to measure accuracy\n - Generate a confusion matrix using `confusion_matrix()` to assess:\n - True Positives (TP)\n - False Positives (FP)\n - True Negatives (TN)\n - False Negatives (FN)\n\n7. **Apply Regularization**\n - Implement L1 (Lasso) regularization: \n `LogisticRegression(penalty='l1')`\n - Implement L2 (Ridge) regularization: \n `LogisticRegression(penalty='l2')`\n\nThis phase will give you a basic working model and introduce key concepts like overfitting, regularization, and performance evaluation.\n\n```text\nDecision Tree Model Accuracy: \n\nConfusion Matrix:\n [[297 46 98]\n [ 81 41 123]\n [ 54 44 544]]\n\nL2 Regularized Model Accuracy (Ridge): \n\nL1 Regularized Model Accuracy (Lasso): \n```\n\n### **Helpful Resources**\n- [DecisionTreeClassifier](https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html)\n- [train_test_split](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html)\n- [StandardScaler](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html)\n- [LogisticRegression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html)\n- [confusion_matrix](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html)",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "DEVMLPRJ303B",
+          "questionId": "DEVMLPRJ303B",
+          "title": "Student Dropout Risk Analysis",
+          "difficulty": "Easy",
+          "description": "\"Use ensemble learning and model evaluation techniques to build a robust, high-performing model for predicting student dropout risk\"\n\n#### **Part 3: Ensemble Methods, Model Optimization, and Interpretation**\n\nTo boost predictive performance and improve model robustness, you will implement ensemble methods. These combine multiple models to reduce errors and generalize better. You’ll also compare the model metrics for final evaluation.\n\nYou will:\n\n1. **Ensemble Learning**\n - Use **Random Forest (Bagging)** via `RandomForestClassifier`\n\n\n2. **Evaluate and Compare Models**\n - Use the following metrics to assess performance:\n - **Accuracy**: Overall prediction correctness\n - **Precision**: Accuracy of positive predictions\n - **Recall**: Ability to find all positive cases\n\nThis final part helps determine the most reliable model for deployment and interprets how well it can identify at-risk students for proactive educational intervention.\n\n```text\nRandom Forest Model Accuracy: 0.6807228915662651\nRandom Forest Model Precision: 0.6495406357253748\nRandom Forest Model Recall: 0.6807228915662651\n```\n\n### **Helpful Resources**\n- [train_test_split](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html)\n- [RandomForestClassifier](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html)",
+          "problemStatement": "\"Use ensemble learning and model evaluation techniques to build a robust, high-performing model for predicting student dropout risk\"\n\n#### **Part 3: Ensemble Methods, Model Optimization, and Interpretation**\n\nTo boost predictive performance and improve model robustness, you will implement ensemble methods. These combine multiple models to reduce errors and generalize better. You’ll also compare the model metrics for final evaluation.\n\nYou will:\n\n1. **Ensemble Learning**\n - Use **Random Forest (Bagging)** via `RandomForestClassifier`\n\n\n2. **Evaluate and Compare Models**\n - Use the following metrics to assess performance:\n - **Accuracy**: Overall prediction correctness\n - **Precision**: Accuracy of positive predictions\n - **Recall**: Ability to find all positive cases\n\nThis final part helps determine the most reliable model for deployment and interprets how well it can identify at-risk students for proactive educational intervention.\n\n```text\nRandom Forest Model Accuracy: 0.6807228915662651\nRandom Forest Model Precision: 0.6495406357253748\nRandom Forest Model Recall: 0.6807228915662651\n```\n\n### **Helpful Resources**\n- [train_test_split](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html)\n- [RandomForestClassifier](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html)",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        }
+      ]
+    }
+  }
 }

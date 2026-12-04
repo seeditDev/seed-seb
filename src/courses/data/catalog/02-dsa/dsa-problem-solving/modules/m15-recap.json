@@ -12,18 +12,9 @@
       "readingTimeMinutes": 35,
       "pages": [
         {
-          "pageId": "p-LB08B",
-          "title": "Problem (Shoes) - Generate examples",
-          "content": "Now that we have understood the problem statement, let us write down a few more sample cases or examples.\\\nReview the sample input / output given in the table below.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key idea",
-            "text": "Focus on problem (shoes) - generate examples: trace the data flow, state changes, and edge conditions before coding."
-          },
-          "codeCard": {
-            "language": "c",
-            "code": "#include <stdio.h>\n\nint main(void) {\n    int n = 3;\n    printf(\"Input: %d\\n\", n);\n    printf(\"Next test: %d\\n\", n + 1);\n    return 0;\n}"
-          },
+          "pageId": "t01-recap-logic-building-p1",
+          "title": "Number of divisors / sum of divisors",
+          "content": "## Number of divisors / sum of divisors\n\nLast update: August 22, 2026 Created: April 18, 2018    Original\n\n## Number of divisors / sum of divisors\n\nIn this article we discuss how to compute the number of divisors $d(n)$ and the sum of divisors $\\sigma(n)$ of a given number $n$.\n\n## Number of divisors\n\nThe prime factors of a divisor $d$, including their multiplicities, have to form a submultiset of the prime factors of $n$; e.g. $6 = 2 \\cdot 3$ is a divisor of $60 = 2^2 \\cdot 3 \\cdot 5$. So we only need to count all different submultisets of the prime factorization of $n$.\n\nA set with $x$ distinct elements has $2^x$ subsets. In our case, however, some prime factors may appear multiple times in the prime factorization of $n$, so we are choosing from a multiset rather than a set.\n\nIf a prime factor $p$ appears $e$ times in the prime factorization of $n$, then we can use the factor $p$ up to $e$ times in the submultiset. Which means we have $e+1$ choices.\n\nTherefore if the prime factorization of $n$ is $p_1^{e_1} \\cdot p_2^{e_2} \\cdots p_k^{e_k}$, where $p_i$ are distinct prime numbers, then the number of divisors is: $$d(n) = (e_1 + 1) \\cdot (e_2 + 1) \\cdots (e_k + 1)$$\n\nA way of thinking about it is the following:\n\n-\n\nIf there is only one distinct prime divisor $n = p_1^{e_1}$, then there are obviously $e_1 + 1$ divisors ($1, p_1, p_1^2, \\dots, p_1^{e_1}$).\n-\n\nIf there are two distinct prime divisors $n = p_1^{e_1} \\cdot p_2^{e_2}$, then you can arrange all divisors in form of a tabular.\n $$\\begin{array}{c|ccccc} & 1 & p_2 & p_2^2 & \\dots & p_2^{e_2} \\\\\\\\\\hline 1 & 1 & p_2 & p_2^2 & \\dots & p_2^{e_2} \\\\\\\\ p_1 & p_1 & p_1 \\cdot p_2 & p_1 \\cdot p_2^2 & \\dots & p_1 \\cdot p_2^{e_2} \\\\\\\\ p_1^2 & p_1^2 & p_1^2 \\cdot p_2 & p_1^2 \\cdot p_2^2 & \\dots & p_1^2 \\cdot p_2^{e_2} \\\\\\\\ \\vdots & \\vdots & \\vdots & \\vdots & \\ddots & \\vdots \\\\\\\\ p_1^{e_1} & p_1^{e_1} & p_1^{e_1} \\cdot p_2 & p_1^{e_1} \\cdot p_2^2 & \\dots & p_1^{e_1} \\cdot p_2^{e_2} \\\\\\\\ \\end{array}$$\n\nSo the number of divisors is trivially $(e_1 + 1) \\cdot (e_2 + 1)$.\n\n- A similar argument can be made if there are more than two distinct prime factors.\n\n```cpp\nlong long numberOfDivisors(long long num) {\n    long long total = 1;\n    for (int i = 2; (long long)i * i <= num; i++) {\n        if (num % i == 0) {\n            int e = 0;\n            do {\n                e++;\n                num /= i;\n            } while (num % i == 0);\n            total *= e + 1;\n        }\n    }\n    if (num > 1) {\n        total *= 2;\n    }\n    return total;\n}\n```",
           "checkpoint": {
             "checkpointId": "cp-LB08B",
             "question": "While solving the Shoes example, which step is most useful before coding?",
@@ -36,15 +27,32 @@
             "correctAnswer": 0,
             "explanation": "This choice directly supports systematic problem solving and reliable debugging."
           }
+        },
+        {
+          "pageId": "t01-recap-logic-building-p2",
+          "title": "Sum of divisors¶",
+          "content": "## Sum of divisors\n\nWe can use the same argument of the previous section.\n\n- If there is only one distinct prime divisor $n = p_1^{e_1}$, then the sum is:\n $$1 + p_1 + p_1^2 + \\dots + p_1^{e_1} = \\frac{p_1^{e_1 + 1} - 1}{p_1 - 1}$$\n\n- If there are two distinct prime divisors $n = p_1^{e_1} \\cdot p_2^{e_2}$, then we can make the same table as before. The only difference is that now we want to compute the sum instead of counting the elements. It is easy to see, that the sum of each combination can be expressed as:\n $$\\left(1 + p_1 + p_1^2 + \\dots + p_1^{e_1}\\right) \\cdot \\left(1 + p_2 + p_2^2 + \\dots + p_2^{e_2}\\right)$$ $$ = \\frac{p_1^{e_1 + 1} - 1}{p_1 - 1} \\cdot \\frac{p_2^{e_2 + 1} - 1}{p_2 - 1}$$\n\n- In general, for $n = p_1^{e_1} \\cdot p_2^{e_2} \\cdots p_k^{e_k}$ we receive the formula:\n $$\\sigma(n) = \\frac{p_1^{e_1 + 1} - 1}{p_1 - 1} \\cdot \\frac{p_2^{e_2 + 1} - 1}{p_2 - 1} \\cdots \\frac{p_k^{e_k + 1} - 1}{p_k - 1}$$\n```cpp\nlong long SumOfDivisors(long long num) {\n    long long total = 1;\n\n    for (int i = 2; (long long)i * i <= num; i++) {\n        if (num % i == 0) {\n            int e = 0;\n            do {\n                e++;\n                num /= i;\n            } while (num % i == 0);\n\n            long long sum = 0, pow = 1;\n            do {\n                sum += pow;\n                pow *= i;\n            } while (e-- > 0);\n            total *= sum;\n        }\n    }\n    if (num > 1) {\n        total *= (1 + num);\n    }\n    return total;\n}\n```\n\n## Multiplicative functions\n\nA multiplicative function is a function $f(x)$ which satisfies $$f(a \\cdot b) = f(a) \\cdot f(b)$$\n\nif $a$ and $b$ are coprime.\n\nBoth $d(n)$ and $\\sigma(n)$ are multiplicative functions.\n\n---"
+        },
+        {
+          "pageId": "t01-recap-logic-building-p3",
+          "title": "Allocate Minimum Pages",
+          "content": "## Allocate Minimum Pages\n\nGiven an array arr[], where arr[i] represents the number of pages in the i-th book, and an integer k denoting the total number of students, allocate all books to the students such that:\n\n- Each student gets at least one book.\n- Books are allocated in a contiguous sequence.\n- The maximum number of pages assigned to any student is minimized.\n\nIf it is not possible to allocate all books among k students under these conditions, return -1.\n\nExamples:\n\n> Input: arr[] = [12, 34, 67, 90], k = 2\n> Output: 113\n> Explanation: Books can be distributed in following ways:\n> - [12] and [34, 67, 90] - The maximum pages assigned to a student is 34 + 67 + 90 = 191.\n> - [12, 34] and [67, 90] - The maximum pages assigned to a student is 67 + 90 = 157.\n> - [12, 34, 67] and [90] - The maximum pages assigned to a student is 12 + 34 + 67 = 113.\n> The third combination has the minimum pages assigned to a student which is 113.\n> Input: arr[] = [15, 17, 20], k = 5\n> Output: -1\n> Explanation: Since there are more students than total books, it's impossible to allocate a book to each student.\n> Input: arr[] = [22, 23, 67], k = 1\n> Output: 112\n> Explanation: Since there is only 1 student, all books are assigned to that student. So, maximum pages assigned to a student is 22 + 23 + 67 = 112.\n\nTable of Content\n\n- [Naive Approach] By Iterating Over All Possible Page Limits\n- [Expected Approach] Using Binary Search\n\n### [Naive Approach] By Iterating Over All Possible Page Limits\n\n> The approach is to search for the minimum possible value of the maximum number of pages that can be assigned to any student.\n> - The lowest possible page limit is the maximum number of pages in a single book, since that book must be assigned to some student.\n> - The highest possible page limit is the total number of pages across all books, which would happen if one student gets all the books.\n\nTo check if a given page limit can work, we simulate the process of assigning books to students:\n\n- Start with the first student and assign books one by one while the total pages remain within the current page limit.\n- If adding the next book exceeds the page limit, assign that book to the next student.\n- Repeat this process until all books have been assigned.\n- If all books can be allocated using at most k students, the current page limit is feasible.\n\nAs soon as we find the smallest page limit that allows us to allocate all books to exactly k students, we return it.\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\n#include <numeric>\nusing namespace std;\n\nbool check(vector<int> &arr, int k, long long pageLimit) {\n\n    // starting from the first student\n    int cnt = 1;\n    long long pageSum = 0;\n\n    for(int i = 0; i < arr.size(); i++) {\n\n        // if adding the current book exceeds the page\n        // limit, assign the book to the next student\n        if(pageSum + arr[i] > pageLimit) {\n            cnt++;\n            pageSum = arr[i];\n        }\n        else {\n            pageSum += arr[i];\n        }\n    }\n\n    // if books can assigned to less than k students then\n    // it can be assigned to exactly k students as well\n    return (cnt <= k);\n}\n\nint findPages(vector<int> &arr, int k) {\n\n    // if number of students are more than total books\n    // then allocation is not possible\n    if(k > arr.size())\n        return -1;\n\n    // minimum and maximum possible page limits\n    long long minPageLimit = *max_element(arr.begin(), arr.end());\n    long long maxPageLimit = accumulate(arr.begin(), arr.end(), 0LL);\n\n    // iterating over all possible page limits\n    for(long long i = minPageLimit; i <= maxPageLimit; i++) {\n\n        // return the first page limit with we can\n        // allocate books to all k students\n        if(check(arr, k, i))\n            return (int)i;\n    }\n\n    return -1;\n}\n\nint main() {\n    vector<int> arr = {12, 34, 67, 90};\n    int k = 2;\n    cout << findPages(arr, k);\n    return 0;\n}\n```\n\n`  C  `"
         }
       ],
       "codeExamples": [
         {
-          "exampleId": "ex-LB08B-c",
-          "language": "c",
-          "label": "C",
-          "title": "Problem (Shoes) - Generate examples (C)",
-          "code": "#include <stdio.h>\n\nint main() {\n    // Write your C code here\n    return 0;\n}"
+          "exampleId": "ex-t01-recap-logic-building-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Number of divisors / sum of divisors (Example 1)",
+          "code": "long long numberOfDivisors(long long num) {\n    long long total = 1;\n    for (int i = 2; (long long)i * i <= num; i++) {\n        if (num % i == 0) {\n            int e = 0;\n            do {\n                e++;\n                num /= i;\n            } while (num % i == 0);\n            total *= e + 1;\n        }\n    }\n    if (num > 1) {\n        total *= 2;\n    }\n    return total;\n}"
+        },
+        {
+          "exampleId": "ex-t01-recap-logic-building-2",
+          "language": "cpp",
+          "label": "C++",
+          "title": "Number of divisors / sum of divisors (Example 2)",
+          "code": "long long SumOfDivisors(long long num) {\n    long long total = 1;\n\n    for (int i = 2; (long long)i * i <= num; i++) {\n        if (num % i == 0) {\n            int e = 0;\n            do {\n                e++;\n                num /= i;\n            } while (num % i == 0);\n\n            long long sum = 0, pow = 1;\n            do {\n                sum += pow;\n                pow *= i;\n            } while (e-- > 0);\n            total *= sum;\n        }\n    }\n    if (num > 1) {\n        total *= (1 + num);\n    }\n    return total;\n}"
         }
       ],
       "practiceProblems": [
@@ -408,7 +416,437 @@
         }
       ],
       "_sourceFile": "c-beginner-v2-p2.json",
-      "_moduleTitle": "Recap"
+      "_moduleTitle": "Recap",
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Number of divisors / sum of divisors Last update: August 22, 2026 Created: April 18, 2018 Original Number of divisors / sum of divisors In this article we discuss how to compute the number of divisors $d(n)$ and the sum ...",
+        "content": "## Number of divisors / sum of divisors\n\nLast update: August 22, 2026 Created: April 18, 2018    Original\n\n## Number of divisors / sum of divisors\n\nIn this article we discuss how to compute the number of divisors $d(n)$ and the sum of divisors $\\sigma(n)$ of a given number $n$.\n\n## Number of divisors\n\nThe prime factors of a divisor $d$, including their multiplicities, have to form a submultiset of the prime factors of $n$; e.g. $6 = 2 \\cdot 3$ is a divisor of $60 = 2^2 \\cdot 3 \\cdot 5$. So we only need to count all different submultisets of the prime factorization of $n$.\n\nA set with $x$ distinct elements has $2^x$ subsets. In our case, however, some prime factors may appear multiple times in the prime factorization of $n$, so we are choosing from a multiset rather than a set.\n\nIf a prime factor $p$ appears $e$ times in the prime factorization of $n$, then we can use the factor $p$ up to $e$ times in the submultiset. Which means we have $e+1$ choices.\n\nTherefore if the prime factorization of $n$ is $p_1^{e_1} \\cdot p_2^{e_2} \\cdots p_k^{e_k}$, where $p_i$ are distinct prime numbers, then the number of divisors is: $$d(n) = (e_1 + 1) \\cdot (e_2 + 1) \\cdots (e_k + 1)$$\n\nA way of thinking about it is the following:\n\n-\n\nIf there is only one distinct prime divisor $n = p_1^{e_1}$, then there are obviously $e_1 + 1$ divisors ($1, p_1, p_1^2, \\dots, p_1^{e_1}$).\n-\n\nIf there are two distinct prime divisors $n = p_1^{e_1} \\cdot p_2^{e_2}$, then you can arrange all divisors in form of a tabular.\n $$\\begin{array}{c|ccccc} & 1 & p_2 & p_2^2 & \\dots & p_2^{e_2} \\\\\\\\\\hline 1 & 1 & p_2 & p_2^2 & \\dots & p_2^{e_2} \\\\\\\\ p_1 & p_1 & p_1 \\cdot p_2 & p_1 \\cdot p_2^2 & \\dots & p_1 \\cdot p_2^{e_2} \\\\\\\\ p_1^2 & p_1^2 & p_1^2 \\cdot p_2 & p_1^2 \\cdot p_2^2 & \\dots & p_1^2 \\cdot p_2^{e_2} \\\\\\\\ \\vdots & \\vdots & \\vdots & \\vdots & \\ddots & \\vdots \\\\\\\\ p_1^{e_1} & p_1^{e_1} & p_1^{e_1} \\cdot p_2 & p_1^{e_1} \\cdot p_2^2 & \\dots & p_1^{e_1} \\cdot p_2^{e_2} \\\\\\\\ \\end{array}$$\n\nSo the number of divisors is trivially $(e_1 + 1) \\cdot (e_2 + 1)$.\n\n- A similar argument can be made if there are more than two distinct prime factors.\n\n```cpp\nlong long numberOfDivisors(long long num) {\n    long long total = 1;\n    for (int i = 2; (long long)i * i <= num; i++) {\n        if (num % i == 0) {\n            int e = 0;\n            do {\n                e++;\n                num /= i;\n            } while (num % i == 0);\n            total *= e + 1;\n        }\n    }\n    if (num > 1) {\n        total *= 2;\n    }\n    return total;\n}\n```\n\n---\n\n## Sum of divisors\n\nWe can use the same argument of the previous section.\n\n- If there is only one distinct prime divisor $n = p_1^{e_1}$, then the sum is:\n $$1 + p_1 + p_1^2 + \\dots + p_1^{e_1} = \\frac{p_1^{e_1 + 1} - 1}{p_1 - 1}$$\n\n- If there are two distinct prime divisors $n = p_1^{e_1} \\cdot p_2^{e_2}$, then we can make the same table as before. The only difference is that now we want to compute the sum instead of counting the elements. It is easy to see, that the sum of each combination can be expressed as:\n $$\\left(1 + p_1 + p_1^2 + \\dots + p_1^{e_1}\\right) \\cdot \\left(1 + p_2 + p_2^2 + \\dots + p_2^{e_2}\\right)$$ $$ = \\frac{p_1^{e_1 + 1} - 1}{p_1 - 1} \\cdot \\frac{p_2^{e_2 + 1} - 1}{p_2 - 1}$$\n\n- In general, for $n = p_1^{e_1} \\cdot p_2^{e_2} \\cdots p_k^{e_k}$ we receive the formula:\n $$\\sigma(n) = \\frac{p_1^{e_1 + 1} - 1}{p_1 - 1} \\cdot \\frac{p_2^{e_2 + 1} - 1}{p_2 - 1} \\cdots \\frac{p_k^{e_k + 1} - 1}{p_k - 1}$$\n```cpp\nlong long SumOfDivisors(long long num) {\n    long long total = 1;\n\n    for (int i = 2; (long long)i * i <= num; i++) {\n        if (num % i == 0) {\n            int e = 0;\n            do {\n                e++;\n                num /= i;\n            } while (num % i == 0);\n\n            long long sum = 0, pow = 1;\n            do {\n                sum += pow;\n                pow *= i;\n            } while (e-- > 0);\n            total *= sum;\n        }\n    }\n    if (num > 1) {\n        total *= (1 + num);\n    }\n    return total;\n}\n```\n\n## Multiplicative functions\n\nA multiplicative function is a function $f(x)$ which satisfies $$f(a \\cdot b) = f(a) \\cdot f(b)$$\n\nif $a$ and $b$ are coprime.\n\nBoth $d(n)$ and $\\sigma(n)$ are multiplicative functions.\n\n---\n\n---\n\n## Allocate Minimum Pages\n\nGiven an array arr[], where arr[i] represents the number of pages in the i-th book, and an integer k denoting the total number of students, allocate all books to the students such that:\n\n- Each student gets at least one book.\n- Books are allocated in a contiguous sequence.\n- The maximum number of pages assigned to any student is minimized.\n\nIf it is not possible to allocate all books among k students under these conditions, return -1.\n\nExamples:"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m15-recap",
+    "title": "Module Assessment: Recap",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Algorithmic MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-dsa-problem-solving-15-q1",
+          "question": "While solving the Shoes example, which step is most useful before coding?",
+          "options": [
+            "Generate examples and derive the rule before implementing",
+            "Skip examples and guess a formula",
+            "Change the input format during implementation",
+            "Ignore boundary values"
+          ],
+          "correctAnswer": 0,
+          "explanation": "This choice directly supports systematic problem solving and reliable debugging.",
+          "tags": [
+            "Recap - Logic building"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-15-q2",
+          "question": "The minimum number of arithmetic operations required to evaluate the polynomial P(X) = X\n5\n + 4X\n3\n + 6X + 5 for a given value of X using only one temporary variable.",
+          "options": [
+            "6",
+            "7",
+            "8",
+            "9"
+          ],
+          "correctAnswer": 1,
+          "explanation": "P(X) = x 5 + 4x 3 + 6x + 5 =x ( x 4 + 4x 2 + 6 ) +5 =x ( x ( x 3 + 4x ) + 6 ) + 5 =x ( x ( x ( x 2 + 4 ) ) + 6 ) + 5 =x ( x ( x (x (x) + 4 ) ) + 6 ) + 5 Let T be a temporary variable to store intermediate results. 1. T = (x) * (x) 2. T = T + 4 3. T = (x) * (T) 4. T = (x) * (T) 5. T = T + 6 6. T = (x) * T 7. T = T + 5 Thus, we need 7 operations if we are to use only one temporary variable.",
+          "tags": [
+            "top-50-algorithms-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-15-q3",
+          "question": "In a complete k-ary tree, every internal node has exactly k children. The number of leaves in such a tree with n internal nodes is:",
+          "options": [
+            "nk",
+            "(n – 1) k+ 1",
+            "n( k – 1) + 1",
+            "n( k – 1)"
+          ],
+          "correctAnswer": 2,
+          "explanation": "For an k-ary tree where each node has k children or no children, following relation holds L = (k-1)*n + 1 Where L is the number of leaf nodes and n is the number of internal nodes. Let us see following for example k = 3 Number of internal nodes n = 4 Number of leaf nodes = (k-1)*n + 1 = (3-1)*4 + 1 = 9",
+          "tags": [
+            "top-50-algorithms-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-15-q4",
+          "question": "Number of comparisons required for an unsuccessful search of an element in a sequential search, organized, fixed length, symbol table of length L is",
+          "options": [
+            "L",
+            "L/2",
+            "(L+1)/2",
+            "2L"
+          ],
+          "correctAnswer": 0,
+          "explanation": "In Sequential search, in order to find a particular element, each element of the table is searched sequentially until the desired element is not found. So, in case of an unsuccessful search, the element would be searched until the last element and it would be a worst case when number of searches are equal to the size of the table. So, option (A) is correct.",
+          "tags": [
+            "top-50-algorithms-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-15-q5",
+          "question": "In the worst case, the number of comparisons needed to search a singly linked list of length n for a given element is",
+          "options": [
+            "log(2*n)",
+            "n/2",
+            "log(2*n) -1",
+            "n"
+          ],
+          "correctAnswer": 3,
+          "explanation": "In the worst case, the given element may not be present in the singly linked list of length n. Therefore, the search algorithm would need to traverse the entire list to determine that the element is not present. Therefore, the number of comparisons needed to search a singly linked list of length n in the worst case is equal to n, which is the length of the list.",
+          "tags": [
+            "top-50-data-structures-mcqs-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-15-q6",
+          "question": "which condition is needed to stop the recursion otherwise infinite loop will occur.",
+          "options": [
+            "Base case",
+            "Best case",
+            "worst case",
+            "None"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Base condition is needed to stop the recursion otherwise infinite loop will occur. Hence option (D) is correct.",
+          "tags": [
+            "top-mcqs-on-algorithms-dsa-quiz-for-beginners"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-15-q7",
+          "question": "Which bitwise operator can be used to quickly check if a number is even or odd?",
+          "options": [
+            "| Bitwise OR operator",
+            "& Bitwise AND Operator",
+            "^ Bitwise Exclusive OR",
+            "~~ Bitwise Negate Operator"
+          ],
+          "correctAnswer": 1,
+          "explanation": "& Bitwise AND Operator is used to find a number that is seven or odd. For more reference please visit: https://www.geeksforgeeks.org/check-if-a-number-is-odd-or-even-using-bitwise-operators/ Hence Option (B) is correct.",
+          "tags": [
+            "top-mcqs-on-algorithms-dsa-quiz-for-beginners"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-15-q8",
+          "question": "The number of tokens in the Fortran statement DO 10 I= 1.25 is",
+          "options": [
+            "3",
+            "4",
+            "5",
+            "None of above"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: 5",
+          "tags": [
+            "top-mcqs-on-algorithms-in-dsa-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-15-q9",
+          "question": "Consider the following program fragment for reversing the digits in a given integer to obtain a new integer. Let n = D1D2…Dm \n\n```\nint n, rev;rev = 0;while (n > 0){ rev = rev*10 + n%10; n = n/10;}\n```\n\nThe loop invariant condition at the end of the ith iteration is:",
+          "options": [
+            "n = D1D2….Dm-i and rev = DmDm-1…Dm-i+1",
+            "n = Dm-i+1…Dm-1Dm and rev = Dm-1….D2D1",
+            "n != rev",
+            "n = D1D2….Dm and rev = DmDm-1…D2D1"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The loop one by adds digits to rev starting from the last digit of n. It also removes digits from n starting from left.",
+          "tags": [
+            "top-mcqs-on-algorithms-in-dsa-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-15-q10",
+          "question": "The number of structurally different possible binary trees with 4 nodes is",
+          "options": [
+            "14",
+            "12",
+            "336",
+            "168"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The total number of structurally different possible binary trees can be found out using the Catalon number which is (2n)!/ (n! *(n+1)!). Here n=4, so, answer is 14.",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-15-q11",
+          "question": "The number of different binary trees with 6 nodes is ______.",
+          "options": [
+            "6",
+            "42",
+            "132",
+            "256"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The number of different binary trees with 6 nodes is fact(2n) / fact(n+1) * fac(n) where n is no nodes: If n= 6, then fact(2 * n) / fact(n+1) * fac(n) \n= fact(2 * 6) / fact(6 + 1) * fact(6) \n= fact(12) / fact(7) * fact(6) \n= 12 * 11 * 10 * 9 * 8 * fact(7) / fact(7) * fact(6) \n= 12 * 11 * 10 * 9 * 8 / 6 * 5 * 4 * 3 * 2 \n= 6 * 11 * 2 \n= 132. So, option (C) is correct.",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-15-q12",
+          "question": "Which of the following number of nodes can form a full binary tree?",
+          "options": [
+            "8",
+            "15",
+            "14",
+            "13"
+          ],
+          "correctAnswer": 1,
+          "explanation": "a full binary tree is a binary tree in which all nodes except leaves have two children. In a Full Binary, number of leaf nodes is number of internal nodes plus 1 L = I + 1 Where L = Number of leaf nodes, I = Number of internal nodes So, option (B) is correct.",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-15-q13",
+          "question": "The number of leaf nodes in a rooted tree of n nodes, with each node having 0 or 3 children is:",
+          "options": [
+            "n/2",
+            "(n-1)/3",
+            "(n-1)/2",
+            "(2n+1)/3"
+          ],
+          "correctAnswer": 3,
+          "explanation": "In a tree with nodes, some having 0 or 3 children: Let's call: n - as the total number of nodes. L -the number of leaf nodes. I - as the number of internal nodes. Now, here's the deal: each internal node with 3 children gives us 2 internal nodes and 1 leaf node. The root node doesn't play a role here, so we can say (L = 2I + 1). And we know that the total number of nodes n is just the sum of leaf nodes L and internal nodes I: n = L + I Now, if we substitute the L value from the first equation into the second one, we get n = (2I + 1) + I, which simplifies to n = 3I + 1. Solving this for I, we find I = (n-1)/3 Now, plug this back into the L equation, and we get L = 2((n-1)/3) + 1, which simplifies to L = (2n+1)/3. So, in simple terms, the number of leaf nodes L in a tree with nodes having 0 or 3 children is (2n+1)/3.",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-15-q14",
+          "question": "In a binary tree with n nodes, every node has an odd number of descendants. Every node is considered to be its own descendant. What is the number of nodes in the tree that have exactly one child?",
+          "options": [
+            "0",
+            "1",
+            "(n-1)/2",
+            "n-1"
+          ],
+          "correctAnswer": 0,
+          "explanation": "It is mentioned that each node has odd number of descendants including node itself, so all nodes must have even number of descendants 0, 2, 4 so on. Which means each node should have either 0 or 2 children. So there will be no node with 1 child. Hence 0 is answer. Following are few examples. a / \\\\ b c a / \\\\ b c / \\\\ d e Such a binary tree is full binary tree (a binary tree where every node has 0 or 2 children).",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        },
+        {
+          "questionId": "msa-dsa-problem-solving-15-q15",
+          "question": "A binary tree T has 20 leaves. The number of nodes in T having two children is",
+          "options": [
+            "18",
+            "19",
+            "17",
+            "Any number between 10 and 20"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Sum of all degrees = 2 * |E|. Here considering tree as a k-ary tree : Sum of degrees of leaves + Sum of degrees for Internal Node except root + Root's degree = 2 * (No. of nodes - 1). Putting values of above terms, L + (I-1)*(k+1) + k = 2 * (L + I - 1) L + k*I - k + I -1 + k = 2*L + 2I - 2 L + K*I + I - 1 = 2*L + 2*I - 2 K*I + 1 - I = L (K-1)*I + 1 = L Given k = 2, L=20 ==> (2-1)*I + 1 = 20 ==> I = 19 ==> T has 19 internal nodes which are having two children.",
+          "tags": [
+            "top-mcqs-on-binary-trees-data-structure-with-answers"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Coding Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "GSCP01A",
+          "questionId": "GSCP01A",
+          "title": "Echo N values",
+          "difficulty": "Easy",
+          "description": "Read $T$ integers and print each integer on its own line. This warm-up reinforces the complete judge flow: parse input, process each case, and produce exactly the required output.",
+          "problemStatement": "Read $T$ integers and print each integer on its own line. This warm-up reinforces the complete judge flow: parse input, process each case, and produce exactly the required output.",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$",
+            "- $-10^9 \\leq N \\leq 10^9$"
+          ],
+          "inputFormat": "- The first line contains $T$.\n- The next $T$ lines each contain an integer $N$.",
+          "outputFormat": "Print the same $N$ for each test case, one per line.",
+          "sampleTestCases": [
+            {
+              "input": "3\n7\n-2\n100",
+              "output": "7\n-2\n100",
+              "explanation": "Each input integer is echoed unchanged."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void) {\n    // Read input and solve the problem.\n    return 0;\n}",
+            "C++": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input and solve the problem.\n    return 0;\n}",
+            "Java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        // Read input and solve the problem.\n    }\n}",
+            "Python3": "import sys\n\ndef main():\n    # Read input and solve the problem.\n    pass\n\nif __name__ == '__main__':\n    main()\n",
+            "JavaScript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Read input and solve the problem.\n",
+            "Go": "package main\nimport \"fmt\"\nfunc main() { _ = fmt.Sprint(\"\")\n    // Read input and solve the problem.\n}",
+            "Rust": "use std::io::{self, Read};\nfn main() { let mut input = String::new(); io::stdin().read_to_string(&mut input).unwrap();\n    // Read input and solve the problem.\n}",
+            "C#": "using System;\nclass Program { static void Main() {\n    // Read input and solve the problem.\n} }",
+            "SQL": "-- SQL is not required for this C programming problem.\n"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "2\n0\n-100",
+              "output": "0\n-100",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "3\n1\n999999999\n-7",
+              "output": "1\n999999999\n-7",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "1\n42",
+              "output": "42",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "4\n-1\n0\n7\n8",
+              "output": "-1\n0\n7\n8",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "2\n1000000000\n-1000000000",
+              "output": "1000000000\n-1000000000",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            }
+          ]
+        },
+        {
+          "problemId": "LBCP00C",
+          "questionId": "LBCP00C",
+          "title": "Arithmetic progression middle term",
+          "difficulty": "Easy",
+          "description": "Given $A$ and $C$ with $A\\le C$, determine whether an integer $B$ exists such that $A,B,C$ form an arithmetic progression. Output $B$ when it exists; otherwise output $-1$.",
+          "problemStatement": "Given $A$ and $C$ with $A\\le C$, determine whether an integer $B$ exists such that $A,B,C$ form an arithmetic progression. Output $B$ when it exists; otherwise output $-1$.",
+          "constraints": [
+            "- $1 \\leq T \\leq 60$",
+            "- $1 \\leq A \\leq C \\leq 10^9$"
+          ],
+          "inputFormat": "The first line contains $T$. Each test case contains two integers $A$ and $C$.",
+          "outputFormat": "For each test case, print the required middle term $B$, or $-1$ if $C-A$ is odd.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 3\n2 10\n5 5\n4 9",
+              "output": "2\n6\n5\n-1",
+              "explanation": "For an arithmetic progression, $2B=A+C$."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void) {\n    // Read input and solve the problem.\n    return 0;\n}",
+            "C++": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input and solve the problem.\n    return 0;\n}",
+            "Java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        // Read input and solve the problem.\n    }\n}",
+            "Python3": "import sys\n\ndef main():\n    # Read input and solve the problem.\n    pass\n\nif __name__ == '__main__':\n    main()\n",
+            "JavaScript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Read input and solve the problem.\n",
+            "Go": "package main\nimport \"fmt\"\nfunc main() { _ = fmt.Sprint(\"\")\n    // Read input and solve the problem.\n}",
+            "Rust": "use std::io::{self, Read};\nfn main() { let mut input = String::new(); io::stdin().read_to_string(&mut input).unwrap();\n    // Read input and solve the problem.\n}",
+            "C#": "using System;\nclass Program { static void Main() {\n    // Read input and solve the problem.\n} }",
+            "SQL": "-- SQL is not required for this C programming problem.\n"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "3\n1 5\n2 2\n4 9",
+              "output": "3\n2\n-1",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "2\n10 20\n7 8",
+              "output": "15\n-1",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "1\n100 100",
+              "output": "100",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "2\n1 100\n99 101",
+              "output": "-1\n100",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "3\n5 7\n2 9\n1000000000 1000000000",
+              "output": "6\n-1\n1000000000",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            }
+          ]
+        },
+        {
+          "problemId": "LBCP08A",
+          "questionId": "LBCP08A",
+          "title": "Problem (Shoes)",
+          "difficulty": "Easy",
+          "description": "Chef needs one left shoe and one right shoe for each of $N$ friends. He already has $M$ left shoes. Find the minimum number of additional shoes needed to make $N$ complete pairs.",
+          "problemStatement": "Chef needs one left shoe and one right shoe for each of $N$ friends. He already has $M$ left shoes. Find the minimum number of additional shoes needed to make $N$ complete pairs.",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$",
+            "- $1 \\leq N \\leq 10^9$",
+            "- $0 \\leq M \\leq 10^9$"
+          ],
+          "inputFormat": "The first line contains $T$. Each test case contains two integers $N$ and $M$.",
+          "outputFormat": "For each test case, print the minimum number of shoes Chef must buy.",
+          "sampleTestCases": [
+            {
+              "input": "3\n2 4\n6 0\n4 3",
+              "output": "2\n12\n5",
+              "explanation": "He needs $N$ right shoes and enough left shoes to reach $N$: $N+\\max(0,N-M)$."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\nint main(void) {\n    // Read input and solve the problem.\n    return 0;\n}",
+            "C++": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    // Read input and solve the problem.\n    return 0;\n}",
+            "Java": "import java.io.*;\nimport java.util.*;\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        // Read input and solve the problem.\n    }\n}",
+            "Python3": "import sys\n\ndef main():\n    # Read input and solve the problem.\n    pass\n\nif __name__ == '__main__':\n    main()\n",
+            "JavaScript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n// Read input and solve the problem.\n",
+            "Go": "package main\nimport \"fmt\"\nfunc main() { _ = fmt.Sprint(\"\")\n    // Read input and solve the problem.\n}",
+            "Rust": "use std::io::{self, Read};\nfn main() { let mut input = String::new(); io::stdin().read_to_string(&mut input).unwrap();\n    // Read input and solve the problem.\n}",
+            "C#": "using System;\nclass Program { static void Main() {\n    // Read input and solve the problem.\n} }",
+            "SQL": "-- SQL is not required for this C programming problem.\n"
+          },
+          "hiddenTestCases": [
+            {
+              "input": "4\n1 0\n2 1\n5 2\n5 8",
+              "output": "2\n3\n8\n5",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "3\n100 0\n100 99\n100 100",
+              "output": "200\n101\n100",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "2\n1 1000000000\n1000000000 1",
+              "output": "1\n1999999999",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "1\n999999999 500000000",
+              "output": "1499999998",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            },
+            {
+              "input": "2\n7 7\n7 0",
+              "output": "7\n14",
+              "explanation": "Hidden case targets boundary, equality, repetition, or scale-related behavior for this concept."
+            }
+          ]
+        }
+      ]
+    }
+  }
 }

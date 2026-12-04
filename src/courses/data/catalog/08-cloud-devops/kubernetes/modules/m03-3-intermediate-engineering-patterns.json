@@ -13,16 +13,22 @@
       "order": 1,
       "seriesId": "core",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 3. Intermediate Engineering Patterns.",
-        "content": "### Understanding 3. Intermediate Engineering Patterns\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **3. Intermediate Engineering Patterns**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "16 mins",
+        "summary": "Kubernetes Statefulsets In Kubernetes, StatefulSets are a special type of workload API object used to manage stateful applications. Unlike a Deployment (which is used for stateless apps), StatefulSets are designed for ap...",
+        "content": "## Kubernetes Statefulsets\n\nIn Kubernetes, StatefulSets are a special type of workload API object used to manage stateful applications. Unlike a Deployment (which is used for stateless apps), StatefulSets are designed for applications that require stable network identities, persistent storage, and ordered scaling or updates.\n\nThere are two main ways to deploy applications in Kubernetes:\n\n1. Deployment – for stateless applications\n2. StatefulSet – for stateful applications\n\n## Stateless Applications\n\nA stateless application is an application that does not store any data or state about previous interactions. Each request is processed independently, and no information is saved once the request is completed. This means if the application crashes or restarts, it can continue working without needing to recover any past data.\n\nIn Kubernetes, stateless applications are usually deployed using Deployments because:\n\n- Pods can be freely created, destroyed, or replaced without affecting application behavior.\n- Load balancers can route requests to any Pod since they all behave the same way.\n- Scaling up or down is simple because Pods do not depend on local state.\n\n---\n\n## Stateful Applications\n\nA stateful application is an application that maintains data or state across sessions and requests. Unlike stateless applications, they cannot treat every request as independent because they rely on previously stored information. If such an application crashes or restarts, it must be able to recover its state to continue functioning correctly.\n\nIn Kubernetes, stateful applications are deployed using StatefulSets because:\n\n- Each Pod needs a stable, unique identity (name, network ID, and hostname).\n- Persistent storage must be attached to Pods so data survives restarts.\n- Scaling requires careful handling to ensure data consistency and ordering.\n\n![stateless_vs_stateful_applications_in_kubernetes](/seed-contents/devops-images/gfg-kube-a31cc5dace9c.webp)\n\nStateful Vs Stateless Application\n\n## Use Case of StatefulSets\n\nStatefulSets in Kubernetes are ideal for deploying stateful applications that require stable, unique network identifiers, persistent storage, and ordered, graceful deployment and scaling. They are suitable for applications like databases, key-value stores, and messaging queues that require consistent identity and storage.\n\n## Creation of a StatefulSet in Kubernetes\n\nHere is a step by step tutorial on how to use StatefulSets and some basic operations on StatefulSets.\n\n---\n\n### Create a Nginx StatefulSet Application\n\nStep 1. Create a StatefulSet file. you can do that by entering the following command:\n```yaml\ntouch example-statefulset.yaml\n```\n\nStep 2. Open this file in a code-editor and write the following code into it:\n```yaml\napiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  name: gfg-example-statefulset\n  annotations:\n    description: \"This is an example statefulset\"\nspec:\n  selector:\n    matchLabels:\n      app: nginx\n  serviceName: \"gfg-example-service\"\n  replicas: 3 # remember this, we will have 3 identical pods running\n  template:\n    metadata:\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - name: nginx\n        image: nginx\n        ports:\n        - containerPort: 80\n          name: web\n        volumeMounts:\n        - name: www\n          mountPath: /usr/share/nginx/html\n      volumes:\n      - name: www\n        persistentVolumeClaim:\n          claimName: myclaim\n```\n\nStep 3. Now we have to create a service file and a PersistentVolumeClaim file.\n```yaml\ntouch example-service.yaml\n```\n\n```yaml\ntouch example-persistentVolumeClaim.yaml\n```\n\n![Screenshot-from-2025-09-17-17-06-23](/seed-contents/devops-images/gfg-kube-d5110407ddb3.png)\n\n![Screenshot-from-2025-09-17-17-31-26](/seed-contents/devops-images/gfg-kube-49bfc2b71cd6.png)\n\n### Create a Service for the StatefulSet Application\n\nStep 4. Enter the following code into the service file:\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: gfg-example-service\n  annotations:\n    description: \"this is an example service\"\n  labels:\n    app: nginx\nspec:\n  ports:\n  - port: 80\n    name: web\n  clusterIP: None\n  selector:\n    app: nginx\n```\n\n---\n\n### Create a PersistentVolumeClaim for Application\n\n---\n\n## Kubernetes Persistent Storage: Volumes, PVs, and PVCs\n\nKubernetes provides different storage options for applications running inside Pods. Container filesystems are temporary by default, so data stored inside a container can be lost when the container is replaced.\n\n### Kubernetes Volume\n\nProvides storage that can be mounted inside one or more containers of a Pod. Unlike a container's writable filesystem, a Volume can provide storage that is shared between containers and, depending on the volume type, can survive container restarts.\n\nThe behavior and lifecycle of a Volume depend on its type. For example:\n\n- emptyDir provides temporary storage for a Pod.\n- hostPath mounts a directory from the node's filesystem.\n- Persistent storage can be provided through a PersistentVolume and PersistentVolumeClaim.\n- CSI-based storage can connect Kubernetes with external storage systems.\n\n### Types\n\nKubernetes supports different types of Volumes depending on the application's requirements. Some commonly used Volume types are:\n\n| Volume Type | Purpose |\n| --- | --- |\n| `emptyDir` | Temporary storage shared by containers in a Pod |\n| `hostPath` | Mounts a directory from the Kubernetes node |\n| PersistentVolume | Represents persistent storage available to the cluster |\n| CSI | Connects Kubernetes with external storage through CSI drivers |\n\nFor production applications, persistent storage is generally managed using PersistentVolumes, PersistentVolumeClaims, and StorageClasses.\n\n### Storage Integration"
       },
       "examples": [
         {
-          "exampleId": "ex-kubernetes-03-1",
-          "title": "Canonical 3. Intermediate Engineering Patterns Implementation",
-          "explanation": "Step-by-step walk-through of the standard pattern.",
-          "code": "// 3. Intermediate Engineering Patterns Pattern Template\nfunction solvePattern() {\n  // 1. Initialize pointers & state\n  // 2. Traverse structure invariant\n  // 3. Return verified result\n  return true;\n}"
+          "exampleId": "ex-top-kubernetes-03-01-1",
+          "title": "Kubernetes Statefulsets (Example 1)",
+          "explanation": "Applied kubernetes engineering pattern for 3. Intermediate Engineering Patterns.",
+          "code": "touch example-statefulset.yaml"
+        },
+        {
+          "exampleId": "ex-top-kubernetes-03-01-2",
+          "title": "Kubernetes Statefulsets (Example 2)",
+          "explanation": "Applied kubernetes engineering pattern for 3. Intermediate Engineering Patterns.",
+          "code": "apiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  name: gfg-example-statefulset\n  annotations:\n    description: \"This is an example statefulset\"\nspec:\n  selector:\n    matchLabels:\n      app: nginx\n  serviceName: \"gfg-example-service\"\n  replicas: 3 # remember this, we will have 3 identical pods running\n  template:\n    metadata:\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - name: nginx\n        image: nginx\n        ports:\n        - containerPort: 80\n          name: web\n        volumeMounts:\n        - name: www\n          mountPath: /usr/share/nginx/html\n      volumes:\n      - name: www\n        persistentVolumeClaim:\n          claimName: myclaim"
         }
       ],
       "practiceProblems": [
@@ -67,7 +73,97 @@
       "skillTracking": {
         "key": "KUBERNETES.3-INTERMEDIATE-ENGINEERING-PATTERNS",
         "competency": "core"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-kubernetes-03-01-p1",
+          "title": "Kubernetes Statefulsets",
+          "content": "## Kubernetes Statefulsets\n\nIn Kubernetes, StatefulSets are a special type of workload API object used to manage stateful applications. Unlike a Deployment (which is used for stateless apps), StatefulSets are designed for applications that require stable network identities, persistent storage, and ordered scaling or updates.\n\nThere are two main ways to deploy applications in Kubernetes:\n\n1. Deployment – for stateless applications\n2. StatefulSet – for stateful applications\n\n## Stateless Applications\n\nA stateless application is an application that does not store any data or state about previous interactions. Each request is processed independently, and no information is saved once the request is completed. This means if the application crashes or restarts, it can continue working without needing to recover any past data.\n\nIn Kubernetes, stateless applications are usually deployed using Deployments because:\n\n- Pods can be freely created, destroyed, or replaced without affecting application behavior.\n- Load balancers can route requests to any Pod since they all behave the same way.\n- Scaling up or down is simple because Pods do not depend on local state.",
+          "checkpoint": {
+            "checkpointId": "cp-top-kubernetes-03-01-1",
+            "title": "Concept Check: 3. Intermediate Engineering Patterns",
+            "question": "What is the practical advantage of using binaryData in a ConfigMap?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Enables encryption of configuration values"
+              },
+              {
+                "id": "B",
+                "text": "Allows non-string (binary) data to be stored"
+              },
+              {
+                "id": "C",
+                "text": "Automatically compresses large files"
+              },
+              {
+                "id": "D",
+                "text": "Improves read performance in Pods"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "The data field accepts only string values. binaryData allows binary content, encoded in base64, to coexist in the same ConfigMap."
+          }
+        },
+        {
+          "pageId": "top-kubernetes-03-01-p2",
+          "title": "Stateful Applications",
+          "content": "## Stateful Applications\n\nA stateful application is an application that maintains data or state across sessions and requests. Unlike stateless applications, they cannot treat every request as independent because they rely on previously stored information. If such an application crashes or restarts, it must be able to recover its state to continue functioning correctly.\n\nIn Kubernetes, stateful applications are deployed using StatefulSets because:\n\n- Each Pod needs a stable, unique identity (name, network ID, and hostname).\n- Persistent storage must be attached to Pods so data survives restarts.\n- Scaling requires careful handling to ensure data consistency and ordering.\n\n![stateless_vs_stateful_applications_in_kubernetes](/seed-contents/devops-images/gfg-kube-a31cc5dace9c.webp)\n\nStateful Vs Stateless Application\n\n## Use Case of StatefulSets\n\nStatefulSets in Kubernetes are ideal for deploying stateful applications that require stable, unique network identifiers, persistent storage, and ordered, graceful deployment and scaling. They are suitable for applications like databases, key-value stores, and messaging queues that require consistent identity and storage.\n\n## Creation of a StatefulSet in Kubernetes\n\nHere is a step by step tutorial on how to use StatefulSets and some basic operations on StatefulSets.",
+          "checkpoint": {
+            "checkpointId": "cp-top-kubernetes-03-01-2",
+            "title": "Concept Check: 3. Intermediate Engineering Patterns",
+            "question": "What happens to running Pods when a referenced ConfigMap is updated?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Pods automatically restart"
+              },
+              {
+                "id": "B",
+                "text": "Pods immediately reload the new values"
+              },
+              {
+                "id": "C",
+                "text": "Pods continue using old values until restarted"
+              },
+              {
+                "id": "D",
+                "text": "Pods enter CrashLoopBackOff"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Kubernetes does not restart Pods automatically when ConfigMaps change. Pods must be manually restarted to pick up updated configuration."
+          }
+        },
+        {
+          "pageId": "top-kubernetes-03-01-p3",
+          "title": "Create a Nginx StatefulSet Application",
+          "content": "### Create a Nginx StatefulSet Application\n\nStep 1. Create a StatefulSet file. you can do that by entering the following command:\n```yaml\ntouch example-statefulset.yaml\n```\n\nStep 2. Open this file in a code-editor and write the following code into it:\n```yaml\napiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  name: gfg-example-statefulset\n  annotations:\n    description: \"This is an example statefulset\"\nspec:\n  selector:\n    matchLabels:\n      app: nginx\n  serviceName: \"gfg-example-service\"\n  replicas: 3 # remember this, we will have 3 identical pods running\n  template:\n    metadata:\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - name: nginx\n        image: nginx\n        ports:\n        - containerPort: 80\n          name: web\n        volumeMounts:\n        - name: www\n          mountPath: /usr/share/nginx/html\n      volumes:\n      - name: www\n        persistentVolumeClaim:\n          claimName: myclaim\n```\n\nStep 3. Now we have to create a service file and a PersistentVolumeClaim file.\n```yaml\ntouch example-service.yaml\n```\n\n```yaml\ntouch example-persistentVolumeClaim.yaml\n```\n\n![Screenshot-from-2025-09-17-17-06-23](/seed-contents/devops-images/gfg-kube-d5110407ddb3.png)\n\n![Screenshot-from-2025-09-17-17-31-26](/seed-contents/devops-images/gfg-kube-49bfc2b71cd6.png)\n\n### Create a Service for the StatefulSet Application\n\nStep 4. Enter the following code into the service file:\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: gfg-example-service\n  annotations:\n    description: \"this is an example service\"\n  labels:\n    app: nginx\nspec:\n  ports:\n  - port: 80\n    name: web\n  clusterIP: None\n  selector:\n    app: nginx\n```"
+        },
+        {
+          "pageId": "top-kubernetes-03-01-p4",
+          "title": "Create a PersistentVolumeClaim for Application",
+          "content": "### Create a PersistentVolumeClaim for Application\n\n---\n\n## Kubernetes Persistent Storage: Volumes, PVs, and PVCs\n\nKubernetes provides different storage options for applications running inside Pods. Container filesystems are temporary by default, so data stored inside a container can be lost when the container is replaced.\n\n### Kubernetes Volume\n\nProvides storage that can be mounted inside one or more containers of a Pod. Unlike a container's writable filesystem, a Volume can provide storage that is shared between containers and, depending on the volume type, can survive container restarts.\n\nThe behavior and lifecycle of a Volume depend on its type. For example:\n\n- emptyDir provides temporary storage for a Pod.\n- hostPath mounts a directory from the node's filesystem.\n- Persistent storage can be provided through a PersistentVolume and PersistentVolumeClaim.\n- CSI-based storage can connect Kubernetes with external storage systems.\n\n### Types\n\nKubernetes supports different types of Volumes depending on the application's requirements. Some commonly used Volume types are:\n\n| Volume Type | Purpose |\n| --- | --- |\n| `emptyDir` | Temporary storage shared by containers in a Pod |\n| `hostPath` | Mounts a directory from the Kubernetes node |\n| PersistentVolume | Represents persistent storage available to the cluster |\n| CSI | Connects Kubernetes with external storage through CSI drivers |\n\nFor production applications, persistent storage is generally managed using PersistentVolumes, PersistentVolumeClaims, and StorageClasses.\n\n### Storage Integration\n\nKubernetes can integrate with different storage systems through storage plugins and the Container Storage Interface (CSI).\n\n#### Container Storage Interface (CSI)\n\nIt provides a standard interface for integrating storage systems with Kubernetes. CSI drivers allow Kubernetes to work with storage provided by cloud platforms, network storage systems, and other storage providers.\n\nCommon examples include:\n\n- AWS EBS\n- Azure Disk\n- Google Persistent Disk\n- NFS-based storage\n- Other third-party storage systems\n\nCSI-based storage is commonly used with StorageClasses and dynamic provisioning.\n\n#### NFS Storage\n\n- Network File System (NFS) provides network-based file storage that can be accessed by multiple systems.\n- Kubernetes can use NFS storage through the appropriate storage configuration or CSI driver.\n- NFS is useful when applications require shared file storage, particularly for workloads that need multiple Pods or nodes to access the same files.\n\n### PersistentVolume (PV)\n\nIt is a cluster-level storage resource in Kubernetes. A PV represents storage that can be used by applications independently of a particular Pod.\n\nPVs can be:\n\n- Statically provisioned by an administrator.\n- Dynamically provisioned using a StorageClass.\n\nA PV can represent storage provided by different backends, such as:\n\n- AWS EBS\n- Azure Disk\n- Google Persistent Disk\n- NFS\n- Local storage\n- Other CSI-supported storage systems\n\nThe PV contains information about the storage capacity, access modes, reclaim policy, and storage implementation.\n\n#### Usability\n\n- Without persistent storage, application data may be lost when containers or Pods are replaced.\n- PVs provide a separate storage layer that can be consumed by applications without requiring the application to know the details of the underlying storage system.\n\n### PersistentVolumeClaim (PVC)\n\nIt is a request for storage made by a user or application. Instead of directly configuring a Pod with the details of the underlying storage, the application requests storage through a PVC.\n\nA PVC can specify requirements such as:\n\n- Storage capacity\n- Access mode\n- StorageClass\n\nFor example, a PVC can request:\n\n- 2Gi of storage\n- ReadWriteOnce access\n- A specific StorageClass"
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-kubernetes-03-01-1",
+          "language": "yaml",
+          "label": "YAML",
+          "title": "Kubernetes Statefulsets (Example 1)",
+          "code": "touch example-statefulset.yaml"
+        },
+        {
+          "exampleId": "ex-top-kubernetes-03-01-2",
+          "language": "yaml",
+          "label": "YAML",
+          "title": "Kubernetes Statefulsets (Example 2)",
+          "code": "apiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  name: gfg-example-statefulset\n  annotations:\n    description: \"This is an example statefulset\"\nspec:\n  selector:\n    matchLabels:\n      app: nginx\n  serviceName: \"gfg-example-service\"\n  replicas: 3 # remember this, we will have 3 identical pods running\n  template:\n    metadata:\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - name: nginx\n        image: nginx\n        ports:\n        - containerPort: 80\n          name: web\n        volumeMounts:\n        - name: www\n          mountPath: /usr/share/nginx/html\n      volumes:\n      - name: www\n        persistentVolumeClaim:\n          claimName: myclaim"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +171,314 @@
     "title": "3. Intermediate Engineering Patterns Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Cloud, Containers & DevOps MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-kuber-03-q1",
+          "question": "What is the practical advantage of using binaryData in a ConfigMap?",
+          "options": [
+            "Enables encryption of configuration values",
+            "Allows non-string (binary) data to be stored",
+            "Automatically compresses large files",
+            "Improves read performance in Pods"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The data field accepts only string values. binaryData allows binary content, encoded in base64, to coexist in the same ConfigMap.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-03-q2",
+          "question": "A Pod fails to start because a referenced Secret key is missing. What is the most likely reason?",
+          "options": [
+            "Secrets are optional by default",
+            "Missing Secret keys cause startup failure unless marked optional",
+            "kubelet retries indefinitely without error",
+            "Secrets must be base64-decoded manually"
+          ],
+          "correctAnswer": 1,
+          "explanation": "When Secrets are used as environment variables, they are required by default. Missing keys cause the Pod startup to fail unless explicitly marked optional.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-03-q3",
+          "question": "Which Secret type is automatically created and used for Pod authentication with the Kubernetes API Server?",
+          "options": [
+            "Opaque",
+            "DockerConfigJson",
+            "TLS",
+            "ServiceAccount Token"
+          ],
+          "correctAnswer": 3,
+          "explanation": "ServiceAccount token Secrets authenticate Pods to the Kubernetes API Server, enabling secure API access.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-03-q4",
+          "question": "You have a gRPC service. Which probe type is most appropriate?",
+          "options": [
+            "HTTP Probe",
+            "TCP Probe",
+            "gRPC Probe",
+            "Exec Probe"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Kubernetes supports a grpc probe type to directly check gRPC services for health.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-03-q5",
+          "question": "What is the main benefit of using Startup probes along with Liveness probes?",
+          "options": [
+            "They reduce the number of pods in a cluster",
+            "They let readiness probes run faster",
+            "They prevent premature restarts of slow-starting containers",
+            "They automatically scale deployments"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Startup probes give slow applications time to initialize before liveness probes begin, preventing unnecessary restarts during startup.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-03-q6",
+          "question": "Why was Kubernetes created?",
+          "options": [
+            "To replace Docker completely",
+            "To manage containers at large scale automatically",
+            "To build monolithic applications",
+            "To write container images"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Containers solved packaging problems, but managing hundreds or thousands of containers created challenges like scalability, rolling updates, and resource management. Kubernetes was designed to orchestrate containers at scale.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-03-q7",
+          "question": "Which organization currently maintains Kubernetes?",
+          "options": [
+            "Google",
+            "Linux Foundation",
+            "Cloud Native Computing Foundation",
+            "Docker Inc."
+          ],
+          "correctAnswer": 2,
+          "explanation": "Google donated Kubernetes to CNCF in 2015, and CNCF now governs and maintains the project.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-03-q8",
+          "question": "What is the smallest deployable unit in Kubernetes?",
+          "options": [
+            "Container",
+            "Node",
+            "Pod",
+            "Service"
+          ],
+          "correctAnswer": 2,
+          "explanation": "A Pod is the smallest unit in Kubernetes and can contain one or more containers that share network and storage.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-03-q9",
+          "question": "Which component acts as the gateway to the Kubernetes cluster?",
+          "options": [
+            "Scheduler",
+            "API Server",
+            "kubelet",
+            "etcd"
+          ],
+          "correctAnswer": 1,
+          "explanation": "All requests (from kubectl or other clients) must pass through the API Server , which validates and forwards them.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-03-q10",
+          "question": "Which component decides where a Pod should run?",
+          "options": [
+            "Scheduler",
+            "Controller Manager",
+            "kube-proxy",
+            "kubelet"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The Scheduler selects the most suitable node based on resource availability and efficiency.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-03-q11",
+          "question": "What is the primary role of etcd?",
+          "options": [
+            "Running containers",
+            "Load balancing traffic",
+            "Storing cluster state",
+            "Scheduling Pods"
+          ],
+          "correctAnswer": 2,
+          "explanation": "etcd is a distributed key-value store that holds the entire cluster state, making it the “source of truth”.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-03-q12",
+          "question": "What role does kubectl primarily play in a Kubernetes cluster?",
+          "options": [
+            "It schedules Pods on worker nodes",
+            "It stores cluster state information",
+            "It acts as a client that sends authenticated API requests to the cluster",
+            "It runs containers inside Pods"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Kubectl is a client-side CLI tool . It converts user commands into authenticated API requests and sends them to the Kubernetes API Server. It does not schedule Pods or run containers itself.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-03-q13",
+          "question": "Which protocol does kubectl use to communicate with the Kubernetes API Server?",
+          "options": [
+            "FTP",
+            "HTTP / HTTPS",
+            "TCP only",
+            "SSH"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Kubectl communicates with the API Server using HTTP or HTTPS , ensuring secure and authenticated interactions with the cluster.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-03-q14",
+          "question": "Which kubectl command is best suited for both creating and updating Kubernetes resources defined in a YAML file?",
+          "options": [
+            "kubectl apply -f file.yaml",
+            "kubectl create -f file.yaml",
+            "kubectl update -f file.yaml",
+            "kubectl scale -f file.yaml"
+          ],
+          "correctAnswer": 0,
+          "explanation": "kubectl apply is declarative and can be used for both initial creation and subsequent updates , whereas kubectl create works only for first-time creation.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-03-q15",
+          "question": "What is the main advantage of using kubectx and kubens plugins?",
+          "options": [
+            "Managing Helm charts",
+            "Visualizing Pods in a UI",
+            "Simplifying cluster and namespace switching",
+            "Monitoring container logs"
+          ],
+          "correctAnswer": 2,
+          "explanation": "kubectx → switches between clusters kubens → switches between namespaces These plugins reduce errors and improve productivity in multi-cluster and multi-namespace environments .",
+          "tags": [
+            "kubernetes"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On CLI, IaC & Pipeline Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "devops-kuber-m03-c1",
+          "questionId": "devops-kuber-m03-c1",
+          "title": "Kubernetes: 3. Intermediate Engineering Patterns Configuration Challenge",
+          "difficulty": "Easy",
+          "description": "Author a clean, idempotent configuration or CLI script for **kubernetes configmap secret volumes persistent** (`3. Intermediate Engineering Patterns`) using least-privilege defaults and zero hardcoded secrets.",
+          "problemStatement": "Author a clean, idempotent configuration or CLI script for **kubernetes configmap secret volumes persistent** (`3. Intermediate Engineering Patterns`) using least-privilege defaults and zero hardcoded secrets.",
+          "constraints": [
+            "Must avoid plain-text secrets, root execution where unnecessary, and unpinned mutable tags.",
+            "Commands/manifests must be idempotent when re-applied."
+          ],
+          "inputFormat": "Structured CLI flags or environment key=value configuration matching sample scenarios.",
+          "outputFormat": "Verified resource status or deterministic CLI/YAML validation output.",
+          "starterCode": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-api\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web-api\n  template:\n    metadata:\n      labels:\n        app: web-api\n    spec:\n      containers:\n        - name: api\n          image: nginx:1.27-alpine\n          ports:\n            - containerPort: 80\n          readinessProbe:\n            httpGet:\n              path: /healthz\n              port: 80",
+          "sampleTestCases": [
+            {
+              "input": "env=staging",
+              "output": "status=verified",
+              "explanation": "Verified Kubernetes Deployment & Readiness Probe Manifest output for Kubernetes."
+            }
+          ]
+        },
+        {
+          "problemId": "devops-kuber-m03-c2",
+          "questionId": "devops-kuber-m03-c2",
+          "title": "Kubernetes: Troubleshooting & Health Validation",
+          "difficulty": "Medium",
+          "description": "Diagnose and repair misconfigured endpoints, permissions, or container probes in `kubernetes configmap secret volumes persistent` and output deterministic status verification.",
+          "problemStatement": "Diagnose and repair misconfigured endpoints, permissions, or container probes in `kubernetes configmap secret volumes persistent` and output deterministic status verification.",
+          "constraints": [
+            "Must avoid plain-text secrets, root execution where unnecessary, and unpinned mutable tags.",
+            "Commands/manifests must be idempotent when re-applied."
+          ],
+          "inputFormat": "Structured CLI flags or environment key=value configuration matching sample scenarios.",
+          "outputFormat": "Verified resource status or deterministic CLI/YAML validation output.",
+          "starterCode": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-api\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web-api\n  template:\n    metadata:\n      labels:\n        app: web-api\n    spec:\n      containers:\n        - name: api\n          image: nginx:1.27-alpine\n          ports:\n            - containerPort: 80\n          readinessProbe:\n            httpGet:\n              path: /healthz\n              port: 80",
+          "sampleTestCases": [
+            {
+              "input": "check=readiness",
+              "output": "healthy=true",
+              "explanation": "Verified Kubernetes Deployment & Readiness Probe Manifest output for Kubernetes."
+            }
+          ]
+        },
+        {
+          "problemId": "devops-kuber-m03-c3",
+          "questionId": "devops-kuber-m03-c3",
+          "title": "Kubernetes: Production Hardening & Rollout Scenario",
+          "difficulty": "Medium",
+          "description": "Implement automated rollback, scaling bounds, or backup verification for **3. Intermediate Engineering Patterns** meeting production reliability SLA targets.",
+          "problemStatement": "Implement automated rollback, scaling bounds, or backup verification for **3. Intermediate Engineering Patterns** meeting production reliability SLA targets.",
+          "constraints": [
+            "Must avoid plain-text secrets, root execution where unnecessary, and unpinned mutable tags.",
+            "Commands/manifests must be idempotent when re-applied."
+          ],
+          "inputFormat": "Structured CLI flags or environment key=value configuration matching sample scenarios.",
+          "outputFormat": "Verified resource status or deterministic CLI/YAML validation output.",
+          "starterCode": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-api\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web-api\n  template:\n    metadata:\n      labels:\n        app: web-api\n    spec:\n      containers:\n        - name: api\n          image: nginx:1.27-alpine\n          ports:\n            - containerPort: 80\n          readinessProbe:\n            httpGet:\n              path: /healthz\n              port: 80",
+          "sampleTestCases": [
+            {
+              "input": "rollout=canary",
+              "output": "promoted=true",
+              "explanation": "Verified Kubernetes Deployment & Readiness Probe Manifest output for Kubernetes."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

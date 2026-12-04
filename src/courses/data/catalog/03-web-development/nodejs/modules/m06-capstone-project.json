@@ -12,138 +12,92 @@
       "readingTimeMinutes": 45,
       "pages": [
         {
-          "pageId": "p-NODEPRO1A",
-          "title": "MCQ -1",
-          "content": "We are going to build 2 database table in mongodb- `users` and `transactions`.\nWhat do you think should be the data stored in the `users` table?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding MCQ -1 in Bank server is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "javascript",
-            "code": "// Write your JavaScript code here\n"
-          },
+          "pageId": "t01-bank-server-p1",
+          "title": "How to Build a Microservices Architecture with NodeJS",
+          "content": "## How to Build a Microservices Architecture with NodeJS\n\nMicroservices architecture allows us to break down complex applications into smaller, independently deployable services. Node.js, with its non-blocking I/O and event-driven nature, is an excellent choice for building microservices. How to Build a Microservices Architecture with NodeJS?\n\nMicroservices architecture can involve designing the application as a collection of loosely coupled services. Each service is independent, deployable, and communicates over the network. This article will guide you through creating a microservices architecture using NodeJS.\n\n## Prerequisites\n\n- Node.js and JavaScript\n- RESTful APIs.\n- SQL/NOSQL\n\n## Approach\n\nWe can build the microservices architecture with NodeJS. We will create a basic microservice architecture for Users. where we can create and access the list of users. we are going to do this all:\n\n- Identify and define the individual services.\n- Set up the environment for the each services\n- Implement the each service independently.\n- Set up the API Gateway to route the requests to the appropriate services.\n- Ensure communication between the services using REST APIs.",
           "checkpoint": {
-            "checkpointId": "cp-NODEPRO1A",
-            "question": "In Bank server, what is the key consideration regarding MCQ -1?",
+            "checkpointId": "cp-t01-bank-server-1",
+            "title": "Concept Check: Bank server",
+            "question": "Looking at the code below, what does the console show?\n\n```\nconst http = require('http');\n const hostname = '127.0.0.1'; const port = 3000;\n const server = http.createServer((req, res) => {\n  res.statusCode = 200;  res.setHeader(\"Content-Type\", \"text/plain\");  res.end(\"Hello World\\n\");\n});\nserver.listen(port, hostname, () => { console.log(`server running at http://${hostname}:${port}/`); });\n```",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Back-end development using Node JS Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": "server running at http://localhost:3000/"
+              },
+              {
+                "id": "B",
+                "text": "server running at port 3000"
+              },
+              {
+                "id": "C",
+                "text": "server running at http://localhost:4000/"
+              },
+              {
+                "id": "D",
+                "text": "server running at http://127.0.0.1:3000/"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "In Back-end development using Node JS Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "From official docs: [reference](https://nodejs.org/api/http.html#httpcreateserveroptions-requestlistener)"
           }
         },
         {
-          "pageId": "p-NODEPRO1B",
-          "title": "MCQ -2",
-          "content": "Imagine our banking application becomes very popular and we need to add 15 new API endpoints related to user profiles (e.g., update name, change password, get profile picture). Why does our organized folder structure make this task much easier?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding MCQ -2 in Bank server is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "javascript",
-            "code": "// Write your JavaScript code here\n"
-          },
+          "pageId": "t01-bank-server-p2",
+          "title": "Steps to Build Microservices Architecture with NodeJS",
+          "content": "## Steps to Build Microservices Architecture with NodeJS\n\nWe will create the user-service that will show the small architecture of user management. where we can create a user and that will store in the mongodb database and we can access all the users.\n\n### Step 1: Initialize the Project\n\nWe can initialize the project using below command.\n```javascript\nmkdir user-service\ncd user-service\nnpm init -y\n```\n\n### Step 2: Install the Required Dependencies\n\nThe user service required dependencies are express, mongoose and body-parser of the application. Use the following command\n```javascript\nnpm install express mongoose body-parser\n```\n\n### Project Structure\n\nFolder Structure\n\n### Updated dependencies\n\n```javascript\n\"dependencies\": {\n    \"express\": \"^4.19.2\",\n    \"mongoose\": \"^8.4.4\"\n  }\n```\n\nExample: Create the files for the schema and the controller functions.\n```javascript\n//models / userModel.js\nconst mongoose = require('mongoose');\n\nconst userSchema = new mongoose.Schema({\n    name: {\n        type: String,\n        required: true\n    },\n    email: {\n        type: String,\n        required: true,\n        unique: true\n    }\n});\n\nconst User = mongoose.model('User', userSchema);\n\nmodule.exports = User;\n```\n\n`  JavaScript  `\n```javascript\n// controllers/userController.js\nconst User = require('../models/userModel');\n\nexports.createUser = async (req, res) => {\n    try {\n        const user = new User(req.body);\n        await user.save();\n        res.status(201).send(user);\n    } catch (error) {\n        res.status(400).send(error);\n    }\n};\n\nexports.getUsers = async (req, res) => {\n    try {\n        const users = await User.find();\n        res.status(200).send(users);\n    } catch (error) {\n        res.status(500).send(error);\n    }\n};\n```\n\n`  JavaScript  `\n```javascript\n//index.js\n\nconst express = require('express');\nconst bodyParser = require('body-parser');\nconst mongoose = require('mongoose');\nconst userController = require('./controllers/userController');\n\nconst app = express();\napp.use(bodyParser.json());\n\nmongoose.connect('mongodb://localhost:27017/users',\n    { useNewUrlParser: true, useUnifiedTopology: true });\n\napp.post('/users', userController.createUser);\napp.get('/users', userController.getUsers);\n\napp.listen(3000, () => {\n    console.log('User service running on port 3000');\n});\n```\n\n` [/GFGTABS]\n\n#### Run the application using the following command\n\n```javascript\nnpm run start \n```\n\nHow to Build a Microservices Architecture with NodeJS?\n\n### Step 3: Testing the user-service\n\n- Create the User\n- Method: POST\n- paste the URL in the postman\n\n```javascript\n http://localhost:3000/users\n```\n\nOutputHow to Build a Microservices Architecture with NodeJS?\n\n- Get All the Users\n- Method: GET\n- paste the URL in the postman\n\n```javascript\nhttp://localhost:300/users\n```\n\nOutput:How to Build a Microservices Architecture with NodeJS?\n\n---",
           "checkpoint": {
-            "checkpointId": "cp-NODEPRO1B",
-            "question": "In Bank server, what is the key consideration regarding MCQ -2?",
+            "checkpointId": "cp-t01-bank-server-2",
+            "title": "Concept Check: Bank server",
+            "question": "Which file does node-gyp use to read the build configuration of a module?",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Back-end development using Node JS Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": ".gyprc"
+              },
+              {
+                "id": "B",
+                "text": "binding.gyp"
+              },
+              {
+                "id": "C",
+                "text": "gyp.json"
+              },
+              {
+                "id": "D",
+                "text": "package.gyp"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "In Back-end development using Node JS Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Correct answer: binding.gyp"
           }
         },
         {
-          "pageId": "p-NODEPRO1C",
-          "title": "MCQ -3",
-          "content": "Now we need to secure our API endpoints, like /payments/transfer, to ensure only logged-in users can access them. To do this, we must verify the JWT sent with the request. What is the best and most maintainable way to implement this verification logic?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding MCQ -3 in Bank server is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "javascript",
-            "code": "// Write your JavaScript code here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-NODEPRO1C",
-            "question": "In Bank server, what is the key consideration regarding MCQ -3?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Back-end development using Node JS Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Back-end development using Node JS Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
+          "pageId": "t01-bank-server-p3",
+          "title": "Node.js RESTful API",
+          "content": "## Node.js RESTful API\n\n## Node.js RESTful API\n\n    Share\n\n## Understanding RESTful APIs\n\nREST (Representational State Transfer) is an architectural style for designing networked applications that has become the standard for web services.\n\nRESTful APIs provide a flexible, lightweight way to integrate applications and enable communication between different systems.\n\n**Core Concepts:**-**Resources:** Everything is a resource (user, product, order)\n- **Representations:** Resources can have multiple representations (JSON, XML, etc.)\n- **Stateless:** Each request contains all necessary information\n- **Uniform Interface:** Consistent way to access and manipulate resources\n\nRESTful APIs use HTTP requests to perform CRUD operations (Create, Read, Update, Delete) on resources, which are represented as URLs.\n\nREST is stateless, meaning each request from a client to a server must contain all the information needed to understand and process the request.\n\nUnlike SOAP or RPC, REST is not a protocol but an architectural style that leverages existing web standards like HTTP, URI, JSON, and XML.\n\n## Core REST Principles\n\nUnderstanding these principles is crucial for designing effective RESTful APIs.\n\nThey ensure your API is scalable, maintainable, and easy to use.\n\n**Key Principles in Practice:**-**Resource-Based:** Focus on resources rather than actions\n- **Stateless:** Each request is independent and self-contained\n- **Cacheable:** Responses define their cacheability\n- **Uniform Interface:** Consistent resource identification and manipulation\n- **Layered System:** Client doesn't need to know about the underlying architecture\n\nThe core principles of REST architecture include:\n\n1. **Client-Server Architecture**: Separation of concerns between the client and the server\n2. **Statelessness**: No client context is stored on the server between requests\n3. **Cacheability**: Responses must define themselves as cacheable or non-cacheable\n4. **Layered System**: A client cannot tell whether it is connected directly to the end server\n5. **Uniform Interface**: Resources are identified in requests, resources are manipulated through representations, self-descriptive messages, and HATEOAS (Hypertext As The Engine Of Application State)"
         },
         {
-          "pageId": "p-NODEPRO1D",
-          "title": "MCQ -4",
-          "content": "What is the best and most maintainable way to design our Transaction schema to connect it to the User collection for easy data access and long-term consistency?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding MCQ -4 in Bank server is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "javascript",
-            "code": "// Write your JavaScript code here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-NODEPRO1D",
-            "question": "In Bank server, what is the key consideration regarding MCQ -4?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Back-end development using Node JS Mastery",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Back-end development using Node JS Mastery, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
+          "pageId": "t01-bank-server-p4",
+          "title": "HTTP Methods and Their Usage",
+          "content": "## HTTP Methods and Their Usage\n\nRESTful APIs use standard HTTP methods to perform operations on resources.\n\nEach method has specific semantics and should be used appropriately.\n\n**Idempotency and Safety:**-**Safe Methods:** GET, HEAD, OPTIONS (should not modify resources)\n- **Idempotent Methods:** GET, PUT, DELETE (multiple identical requests = same effect as one)\n- **Non-Idempotent:** POST, PATCH (may have different effects with multiple calls)\n\nAlways use the most specific method that matches your operation's intent.\n\n| Method | Action | Example |\n| --- | --- | --- |\n| GET | Retrieve resource(s) | GET /api/users |\n| POST | Create a new resource | POST /api/users |\n| PUT | Update a resource completely | PUT /api/users/123 |\n| PATCH | Update a resource partially | PATCH /api/users/123 |\n| DELETE | Delete a resource | DELETE /api/users/123 |\n\n### Example: Using Different HTTP Methods"
         }
       ],
       "codeExamples": [
         {
-          "exampleId": "ex-NODEPRO1A-javascript",
+          "exampleId": "ex-t01-bank-server-1",
           "language": "javascript",
           "label": "JavaScript",
-          "title": "MCQ -1 (JavaScript)",
-          "code": "// Write your JavaScript code here\n"
+          "title": "How to Build a Microservices Architecture with NodeJS (Example 1)",
+          "code": "\"dependencies\": {\n    \"express\": \"^4.19.2\",\n    \"mongoose\": \"^8.4.4\"\n  }"
         },
         {
-          "exampleId": "ex-NODEPRO1B-javascript",
+          "exampleId": "ex-t01-bank-server-2",
           "language": "javascript",
           "label": "JavaScript",
-          "title": "MCQ -2 (JavaScript)",
-          "code": "// Write your JavaScript code here\n"
-        },
-        {
-          "exampleId": "ex-NODEPRO1C-javascript",
-          "language": "javascript",
-          "label": "JavaScript",
-          "title": "MCQ -3 (JavaScript)",
-          "code": "// Write your JavaScript code here\n"
-        },
-        {
-          "exampleId": "ex-NODEPRO1D-javascript",
-          "language": "javascript",
-          "label": "JavaScript",
-          "title": "MCQ -4 (JavaScript)",
-          "code": "// Write your JavaScript code here\n"
+          "title": "How to Build a Microservices Architecture with NodeJS (Example 2)",
+          "code": "//models / userModel.js\nconst mongoose = require('mongoose');\n\nconst userSchema = new mongoose.Schema({\n    name: {\n        type: String,\n        required: true\n    },\n    email: {\n        type: String,\n        required: true,\n        unique: true\n    }\n});\n\nconst User = mongoose.model('User', userSchema);\n\nmodule.exports = User;"
         }
       ],
       "practiceProblems": [
@@ -339,7 +293,354 @@
         }
       ],
       "_sourceFile": "nodejs.json",
-      "_moduleTitle": "Capstone project"
+      "_moduleTitle": "Capstone project",
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "How to Build a Microservices Architecture with NodeJS Microservices architecture allows us to break down complex applications into smaller, independently deployable services. Node.js, with its non-blocking I/O and event-...",
+        "content": "## How to Build a Microservices Architecture with NodeJS\n\nMicroservices architecture allows us to break down complex applications into smaller, independently deployable services. Node.js, with its non-blocking I/O and event-driven nature, is an excellent choice for building microservices. How to Build a Microservices Architecture with NodeJS?\n\nMicroservices architecture can involve designing the application as a collection of loosely coupled services. Each service is independent, deployable, and communicates over the network. This article will guide you through creating a microservices architecture using NodeJS.\n\n## Prerequisites\n\n- Node.js and JavaScript\n- RESTful APIs.\n- SQL/NOSQL\n\n## Approach\n\nWe can build the microservices architecture with NodeJS. We will create a basic microservice architecture for Users. where we can create and access the list of users. we are going to do this all:\n\n- Identify and define the individual services.\n- Set up the environment for the each services\n- Implement the each service independently.\n- Set up the API Gateway to route the requests to the appropriate services.\n- Ensure communication between the services using REST APIs.\n\n---\n\n## Steps to Build Microservices Architecture with NodeJS\n\nWe will create the user-service that will show the small architecture of user management. where we can create a user and that will store in the mongodb database and we can access all the users.\n\n### Step 1: Initialize the Project\n\nWe can initialize the project using below command.\n```javascript\nmkdir user-service\ncd user-service\nnpm init -y\n```\n\n### Step 2: Install the Required Dependencies\n\nThe user service required dependencies are express, mongoose and body-parser of the application. Use the following command\n```javascript\nnpm install express mongoose body-parser\n```\n\n### Project Structure\n\nFolder Structure\n\n### Updated dependencies\n\n```javascript\n\"dependencies\": {\n    \"express\": \"^4.19.2\",\n    \"mongoose\": \"^8.4.4\"\n  }\n```\n\nExample: Create the files for the schema and the controller functions.\n```javascript\n//models / userModel.js\nconst mongoose = require('mongoose');\n\nconst userSchema = new mongoose.Schema({\n    name: {\n        type: String,\n        required: true\n    },\n    email: {\n        type: String,\n        required: true,\n        unique: true\n    }\n});\n\nconst User = mongoose.model('User', userSchema);\n\nmodule.exports = User;\n```\n\n`  JavaScript  `\n```javascript\n// controllers/userController.js\nconst User = require('../models/userModel');\n\nexports.createUser = async (req, res) => {\n    try {\n        const user = new User(req.body);\n        await user.save();\n        res.status(201).send(user);\n    } catch (error) {\n        res.status(400).send(error);\n    }\n};\n\nexports.getUsers = async (req, res) => {\n    try {\n        const users = await User.find();\n        res.status(200).send(users);\n    } catch (error) {\n        res.status(500).send(error);\n    }\n};\n```\n\n`  JavaScript  `\n```javascript\n//index.js\n\nconst express = require('express');\nconst bodyParser = require('body-parser');\nconst mongoose = require('mongoose');\nconst userController = require('./controllers/userController');\n\nconst app = express();\napp.use(bodyParser.json());\n\nmongoose.connect('mongodb://localhost:27017/users',\n    { useNewUrlParser: true, useUnifiedTopology: true });\n\napp.post('/users', userController.createUser);\napp.get('/users', userController.getUsers);\n\napp.listen(3000, () => {\n    console.log('User service running on port 3000');\n});\n```\n\n` [/GFGTABS]\n\n#### Run the application using the following command\n\n```javascript\nnpm run start \n```\n\nHow to Build a Microservices Architecture with NodeJS?\n\n### Step 3: Testing the user-service\n\n- Create the User\n- Method: POST\n- paste the URL in the postman\n\n```javascript\n http://localhost:3000/users\n```\n\nOutputHow to Build a Microservices Architecture with NodeJS?\n\n- Get All the Users\n- Method: GET\n- paste the URL in the postman\n\n```javascript\nhttp://localhost:300/users\n```\n\nOutput:How to Build a Microservices Architecture with NodeJS?\n\n---\n\n---\n\n## Node.js RESTful API\n\n## Node.js RESTful API\n\n    Share\n\n## Understanding RESTful APIs\n\nREST (Representational State Transfer) is an architectural style for designing networked applications that has become the standard for web services.\n\nRESTful APIs provide a flexible, lightweight way to integrate applications and enable communication between different systems.\n\n**Core Concepts:**-**Resources:** Everything is a resource (user, product, order)\n- **Representations:** Resources can have multiple representations (JSON, XML, etc.)\n- **Stateless:** Each request contains all necessary information\n- **Uniform Interface:** Consistent way to access and manipulate resources\n\nRESTful APIs use HTTP requests to perform CRUD operations (Create, Read, Update, Delete) on resources, which are represented as URLs.\n\nREST is stateless, meaning each request from a client to a server must contain all the information needed to understand and process the request.\n\nUnlike SOAP or RPC, REST is not a protocol but an architectural style that leverages existing web standards like HTTP, URI, JSON, and XML.\n\n## Core REST Principles\n\nUnderstanding these principles is crucial for designing effective RESTful APIs.\n\nThey ensure your API is scalable, maintainable, and easy to use."
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m06-capstone-project",
+    "title": "Module Assessment: Capstone project",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Conceptual & Web Architecture MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-nodejs-06-q1",
+          "question": "Which of the following module is required to create a web server?",
+          "options": [
+            "net module",
+            "http module",
+            "net module",
+            "url module"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: url module",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-06-q2",
+          "question": "How can you convert path segments into a string using the platform-specific separator as a delimiter?",
+          "options": [
+            "path.concat",
+            "path.join",
+            "path.format",
+            "path.parse"
+          ],
+          "correctAnswer": 1,
+          "explanation": "From official docs: [reference](https://www.w3schools.com/nodejs/met_path_join.asp)",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-06-q3",
+          "question": "What is the purpose of N-API?",
+          "options": [
+            "to allow users to make requests to the server",
+            "to insulate Addons from changes in the underlying JavaScript engine",
+            "to execute multi-threaded code in the Node environment",
+            "to provide a quick way for users to create REST APIs"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: to insulate Addons from changes in the underlying JavaScript engine",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-06-q4",
+          "question": "What is a process object and its role?",
+          "options": [
+            "a locally scoped object that provides information about the current node process",
+            "a global object that provides information about files",
+            "a global object that provides information about the database",
+            "a global object that provides information about the current node process"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: a global object that provides information about the current node process",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-06-q5",
+          "question": "Which assert module method is usually used to test the error-first argument in callbacks?",
+          "options": [
+            "fail",
+            "doesNotThrow",
+            "deepStrictEqual",
+            "ifError"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: ifError",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-06-q6",
+          "question": "Which choice is not a method on the util module?",
+          "options": [
+            "promisify",
+            "asyncify",
+            "types",
+            "callbackify"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: asyncify",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-06-q7",
+          "question": "Which choice is not a subclass of the Error class?",
+          "options": [
+            "GlobalError",
+            "TypeError",
+            "RangeError",
+            "AssertionError"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: GlobalError",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-06-q8",
+          "question": "What is Node built on?",
+          "options": [
+            "Python",
+            "V8 JavaScript engine",
+            "PHP",
+            "c"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: V8 JavaScript engine",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-06-q9",
+          "question": "How does it affect the performance of a web application when an execution path contains a CPU-heavy operation, such as calculating a long Fibonacci sequence?",
+          "options": [
+            "As Node.js is asynchronous, this is handled by a libuv and a threadpool. The performance will not notably degrade.",
+            "As the application code runs asynchronously within a single thread, the execution will block, accepting no more requests until the operation is completed.",
+            "As Node.js is asynchronous, this is handled by a threadpool and the performance will not notably degrade.",
+            "The current thread will block until the execution is completed and the operating system will spawn new threads to handle incoming requests. This can exhaust the number of allowed threads (255) and degrade performance over time."
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: The current thread will block until the execution is completed and the operating system will spawn new threads to handle incoming requests. This can exhaust the number of allowed threads (255) and degrade performance over time.",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-06-q10",
+          "question": "What is the importance of having good practices around status code in your response?",
+          "options": [
+            "It indicates success or failure to the client and helps with testing.",
+            "It is not important to have good practices regarding status codes",
+            "Response codes are the only way you can tell what is happening on the server.",
+            "It contains information about the current performance of the server."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: It indicates success or failure to the client and helps with testing.",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-06-q11",
+          "question": "How can ECMAScript modules be used natively in Node?",
+          "options": [
+            "ECMAScript modules cannot be used natively in Node.",
+            "ECMAScript modules can be used natively in Node with the .mjs file extension",
+            "ECMAScript modules can be used natively in Node only by using a compiler like Babel.",
+            "ECMAScript modules can be used natively in Node only by using a bundle like webpack."
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: ECMAScript modules can be used natively in Node with the .mjs file extension",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-06-q12",
+          "question": "When exploring the Node documentation's features, what are the stability ratings?",
+          "options": [
+            "They are an indication of the stability of Nodejs modules and usage recommendations.",
+            "They tell if a feature is ES6 compliant.",
+            "They are a Node command to validate stability of your code.",
+            "They tell if a feature is LTS (Long Term Supported)."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: They are an indication of the stability of Nodejs modules and usage recommendations.",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-06-q13",
+          "question": "Which DNS module method uses the underlying OS facilities and does not necessarily perform any network communication?",
+          "options": [
+            "resolve",
+            "reverse",
+            "lookup",
+            "resolve4"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: lookup",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-06-q14",
+          "question": "Which of the following statement is correct?",
+          "options": [
+            "js is Server Side Language.",
+            "js is the Client Side Language.",
+            "js is both Server Side and Client Side Language.",
+            "None of the above."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: js is Server Side Language.",
+          "tags": [
+            "nodejs"
+          ]
+        },
+        {
+          "questionId": "msa-nodejs-06-q15",
+          "question": "What does the REPL stand for?",
+          "options": [
+            "REPL stands for \"Read Eval Print Loop.\"",
+            "REPL stands for \"Research Eval Program Learn.\"",
+            "REPL stands for \"Read Earn Point Learn.\"",
+            "REPL stands for \"Read Eval Point Loop.\""
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: REPL stands for \"Read Eval Print Loop.\"",
+          "tags": [
+            "nodejs"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Implementation Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "NODEPRO1",
+          "questionId": "NODEPRO1",
+          "title": "Simple Bank Transfer System",
+          "difficulty": "Easy",
+          "description": "The **Simple Bank Transfer System** is a lightweight, secure web application that simulates one of the most essential banking functions: **direct, real-time money transfers between users**. With a clean, user-friendly interface and robust backend architecture, it allows customers to manage their funds seamlessly while giving administrators full visibility into transaction activities.\nFor this project the Frontend part is already given to you so the main focus should be on building the backend.\n\n#### Tech Stack\n\n**Backend Application Architecture**\n* **Backend**: Secure RESTful APIs with user authentication & role-based access control\n* **Database**: Persistent data storage and transaction logging\n* **Authentication**: Token-based (e.g., JWT) for secure sessions\n\n\n#### Key Features\n\nThe application provides two distinct experiences:\n\n#### Customer Dashboard\n\n* **Secure Registration & Login**\n * Users can register with their name, email, and password.\n * Every new account is initialized with a **₹10,000** balance.\n * Secure token-based login system ensures protected user sessions.\n\n* **Real-Time Money Transfer**\n * View current balance upon login\n * Transfer money to any other registered user via a dynamic dropdown\n * Transfers are validated and processed **instantly**\n * Prevents overdrafts: users cannot send more than their balance\n\n\n#### Admin Dashboard\n\n* **Role-Based Access**\n\n * Only users with the `Admin` role can access this section\n\n* **Complete Transaction Log**\n * View all transaction history in **reverse chronological order**\n * Each entry includes:\n * Sender Name\n * Recipient Name\n * Amount Transferred\n * Date & Time\n\n* **Read-Only & Auditable**\n\n * Ensures separation of duties and tamper-proof oversight\n\n\n#### How It Works: User Flow\n\n1. **Onboarding**\n * Register 3 users: one Admin, two Customers (e.g., Customer A & B)\n\n2. **Customer Action**\n * Customer A logs in → sees balance: ₹10,000\n * Selects Customer B → Enters ₹500 → Clicks \"Send Money\"\n * System processes transfer → Customer A’s new balance: ₹9,500\n * Customer B’s balance: ₹10,500\n\n3. **Admin Oversight**\n * Admin logs in → Sees a new log entry:\n\n ```\n Customer A sent ₹500 to Customer B \n On: [Date and Time]\n ```\n\n\n#### Highlights\n* Secure user sessions with role-based routing\n* Smooth multi-step money transfer logic\n* Fully auditable transaction history\n* Practical full-stack example of real-time state change\n\n\n#### Ideal For:\n* Full-stack development practice\n* Demonstrating secure and responsive web applications\n* Learning how to implement financial logic and audit systems",
+          "problemStatement": "The **Simple Bank Transfer System** is a lightweight, secure web application that simulates one of the most essential banking functions: **direct, real-time money transfers between users**. With a clean, user-friendly interface and robust backend architecture, it allows customers to manage their funds seamlessly while giving administrators full visibility into transaction activities.\nFor this project the Frontend part is already given to you so the main focus should be on building the backend.\n\n#### Tech Stack\n\n**Backend Application Architecture**\n* **Backend**: Secure RESTful APIs with user authentication & role-based access control\n* **Database**: Persistent data storage and transaction logging\n* **Authentication**: Token-based (e.g., JWT) for secure sessions\n\n\n#### Key Features\n\nThe application provides two distinct experiences:\n\n#### Customer Dashboard\n\n* **Secure Registration & Login**\n * Users can register with their name, email, and password.\n * Every new account is initialized with a **₹10,000** balance.\n * Secure token-based login system ensures protected user sessions.\n\n* **Real-Time Money Transfer**\n * View current balance upon login\n * Transfer money to any other registered user via a dynamic dropdown\n * Transfers are validated and processed **instantly**\n * Prevents overdrafts: users cannot send more than their balance\n\n\n#### Admin Dashboard\n\n* **Role-Based Access**\n\n * Only users with the `Admin` role can access this section\n\n* **Complete Transaction Log**\n * View all transaction history in **reverse chronological order**\n * Each entry includes:\n * Sender Name\n * Recipient Name\n * Amount Transferred\n * Date & Time\n\n* **Read-Only & Auditable**\n\n * Ensures separation of duties and tamper-proof oversight\n\n\n#### How It Works: User Flow\n\n1. **Onboarding**\n * Register 3 users: one Admin, two Customers (e.g., Customer A & B)\n\n2. **Customer Action**\n * Customer A logs in → sees balance: ₹10,000\n * Selects Customer B → Enters ₹500 → Clicks \"Send Money\"\n * System processes transfer → Customer A’s new balance: ₹9,500\n * Customer B’s balance: ₹10,500\n\n3. **Admin Oversight**\n * Admin logs in → Sees a new log entry:\n\n ```\n Customer A sent ₹500 to Customer B \n On: [Date and Time]\n ```\n\n\n#### Highlights\n* Secure user sessions with role-based routing\n* Smooth multi-step money transfer logic\n* Fully auditable transaction history\n* Practical full-stack example of real-time state change\n\n\n#### Ideal For:\n* Full-stack development practice\n* Demonstrating secure and responsive web applications\n* Learning how to implement financial logic and audit systems",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "NODEPRO2A",
+          "questionId": "NODEPRO2A",
+          "title": "User database and server setup",
+          "difficulty": "Easy",
+          "description": "Now we are going to build our application from scratch\n\nFirst of all we need to establish our backend server for which we are going to use express, mongoose, and dotenv. And we will setup our database for the users too here.\n\n### Task:\n1. Write your own mongo connection string in .env file. \n2. Write the user database schema to include all these: \n\n| Field | Type | Required | Unique | Default | Enum | Description |\n|-----------|--------|----------|--------|-----------|------------------------|-------------------|\n| name | String | No | No | None | N/A | User's name |\n| email | String | Yes | Yes | None | N/A | User's email |\n| password | String | Yes | No | None | N/A | User's password |\n| role | String | No | No | \"customer\"| \"customer\", \"admin\" | User's role |\n| balance | Number | No | No | 10000 | N/A | User's balance |\n\n3. Complete the `server.js` all the instructions are given in comments.",
+          "problemStatement": "Now we are going to build our application from scratch\n\nFirst of all we need to establish our backend server for which we are going to use express, mongoose, and dotenv. And we will setup our database for the users too here.\n\n### Task:\n1. Write your own mongo connection string in .env file. \n2. Write the user database schema to include all these: \n\n| Field | Type | Required | Unique | Default | Enum | Description |\n|-----------|--------|----------|--------|-----------|------------------------|-------------------|\n| name | String | No | No | None | N/A | User's name |\n| email | String | Yes | Yes | None | N/A | User's email |\n| password | String | Yes | No | None | N/A | User's password |\n| role | String | No | No | \"customer\"| \"customer\", \"admin\" | User's role |\n| balance | Number | No | No | 10000 | N/A | User's balance |\n\n3. Complete the `server.js` all the instructions are given in comments.",
+          "constraints": [
+            "Time Limit: 1s",
+            "Memory Limit: 256MB"
+          ],
+          "inputFormat": "Standard input",
+          "outputFormat": "Standard output",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "NODEPRO3A",
+          "questionId": "NODEPRO3A",
+          "title": "Registration for user",
+          "difficulty": "Easy",
+          "description": "Moving further, now we are going to make our authentication routes.\n\nTo do this we have created a routes folder in which all the routes would be stored. We have already given you the frontend parts of this project so don't worry about it.\n\n### Task:\n1. Complete the `authRoutes.js` to complete the register route:\n * If the user email already exist in the db, give response `User already exists`.\n * If the user is new, store the email, name, role and hashed password.\n * Hashed password should have the salt value of 10.\n * After sucessfully registering the user, give response message `Registered successfully`.\n\n2. Complete the server file:\n * Static load the public folder for the frontend files.\n * Use auth from authRoutes.\n * Serve the login.hthml from the public folder for home route `/`.\n\n\n#### Notes:\nBefore submitting, keep the website running for testing.",
+          "problemStatement": "Moving further, now we are going to make our authentication routes.\n\nTo do this we have created a routes folder in which all the routes would be stored. We have already given you the frontend parts of this project so don't worry about it.\n\n### Task:\n1. Complete the `authRoutes.js` to complete the register route:\n * If the user email already exist in the db, give response `User already exists`.\n * If the user is new, store the email, name, role and hashed password.\n * Hashed password should have the salt value of 10.\n * After sucessfully registering the user, give response message `Registered successfully`.\n\n2. Complete the server file:\n * Static load the public folder for the frontend files.\n * Use auth from authRoutes.\n * Serve the login.hthml from the public folder for home route `/`.\n\n\n#### Notes:\nBefore submitting, keep the website running for testing.",
+          "constraints": [
+            "Time Limit: 1s",
+            "Memory Limit: 256MB"
+          ],
+          "inputFormat": "Standard input",
+          "outputFormat": "Standard output",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        }
+      ]
+    }
+  }
 }

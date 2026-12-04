@@ -13,20 +13,93 @@
       "mode": "TEXT",
       "readingTimeMinutes": 20,
       "lesson": {
-        "readTime": "20 mins",
-        "summary": "A **voltage regulator** takes a messy, changing input voltage and turns it into a clean, steady output voltage that sensitive chips can actually trust.",
-        "content": "## Voltage Regulators: Keeping Voltage Steady\n\n> **Core Concept:** A **voltage regulator** takes a messy, changing input voltage and turns it into a clean, steady output voltage that sensitive chips can actually trust.\n\n### Why It Matters\n- A battery's voltage is not fixed, it sags as it drains, and raw power sources are often noisy or higher than a chip can safely handle.\n- Most microcontrollers and sensor chips expect a very specific, stable voltage (commonly 3.3V or 5V) and can ==behave strangely or get damaged== outside that range.\n- Without regulation, a project would work fine on a fresh battery and then glitch or fail as the battery ages, even though it is technically still supplying power.\n\n### Intuitive Analogy\nThink of a voltage regulator like a pressure valve on a garden hose that is\nconnected to an unpredictable water main. The main's pressure might swing up\nand down all day, but the valve always lets out a steady, predictable\ntrickle no matter what is happening upstream. A voltage regulator does the\nsame thing for electricity, absorbing the messiness of the input so\neverything downstream sees the same steady voltage every time.\n\n\n### Key Engineering Principles\n- A voltage regulator's job is to output a fixed, stable voltage even when the input voltage varies, like a battery slowly draining from 9V down to 7V. Downstream chips never see that sag, they always see the regulated output.\n- **Linear regulators** (like the classic 7805) are simple and cheap, they work by acting as a variable resistance that burns off the extra voltage as heat, which makes them ==inefficient== when the input is much higher than the output. A 7805 dropping 9V to 5V at 500mA wastes (9V - 5V) x 0.5A = 2 watts as heat, on top of the 2.5 watts it actually delivers.\n- **Switching regulators** (buck converters for step-down, boost converters for step-up) are more efficient, they rapidly switch the input on and off, tens of thousands to millions of times a second, and use an inductor and capacitor to smooth that into a steady output. They waste far less energy as heat, often 85 to 95% efficient, but cost more, take up more board space, and can introduce switching noise onto nearby signals.\n- Common target voltages are 3.3V and 5V, because those are what most microcontrollers, sensors, and USB devices expect. Many boards now carry both rails at once, an older 5V rail for legacy parts and a 3.3V rail for modern low-power chips.\n- A basic linear or buck regulator needs an input voltage higher than its output to work (a \"step-down\" type), it cannot boost a lower voltage up on its own. Boost converters do the opposite, stepping a lower voltage up, common in single-AA-cell (1.5V) devices that still need to run 3.3V or 5V electronics.\n- Regulators usually have a minimum input-to-output difference, called **dropout voltage**, below which they can no longer maintain a stable output. A standard 7805 needs roughly 2V of headroom, so a 6.5V input struggles to hold a clean 5V, while a \"low-dropout\" (LDO) regulator can work with as little as a few tenths of a volt of headroom.\n- Most regulators need small support components to work correctly and stay stable: input and output capacitors to smooth ripple and prevent oscillation, and switching regulators additionally need an inductor as part of their energy-storage stage.\n- A regulator also has its own **maximum current rating**, separate from its voltage rating. ==Asking a small regulator to supply more current than it's rated for== causes it to overheat, trigger thermal shutdown, or simply fail to hold its output voltage under load.\n- Some regulators include a ground or enable pin used to turn the output on or off entirely, useful for putting a whole downstream circuit to sleep to save battery power without physically disconnecting it.\n\n"
+        "readTime": "8 mins",
+        "summary": "Voltage Regulators: Keeping Voltage Steady Core Concept:** A **voltage regulator** takes a messy, changing input voltage and turns it into a clean, steady output voltage that sensitive chips can actually trust. Why It Ma...",
+        "content": "## Voltage Regulators: Keeping Voltage Steady\n\n> **Core Concept:** A **voltage regulator** takes a messy, changing input voltage and turns it into a clean, steady output voltage that sensitive chips can actually trust.\n\n### Why It Matters\n- A battery's voltage is not fixed, it sags as it drains, and raw power sources are often noisy or higher than a chip can safely handle.\n- Most microcontrollers and sensor chips expect a very specific, stable voltage (commonly 3.3V or 5V) and can ==behave strangely or get damaged== outside that range.\n- Without regulation, a project would work fine on a fresh battery and then glitch or fail as the battery ages, even though it is technically still supplying power.\n\n### Intuitive Analogy\nThink of a voltage regulator like a pressure valve on a garden hose that is\nconnected to an unpredictable water main. The main's pressure might swing up\nand down all day, but the valve always lets out a steady, predictable\ntrickle no matter what is happening upstream. A voltage regulator does the\nsame thing for electricity, absorbing the messiness of the input so\neverything downstream sees the same steady voltage every time.\n\n### Key Engineering Principles\n- A voltage regulator's job is to output a fixed, stable voltage even when the input voltage varies, like a battery slowly draining from 9V down to 7V. Downstream chips never see that sag, they always see the regulated output.\n- **Linear regulators** (like the classic 7805) are simple and cheap, they work by acting as a variable resistance that burns off the extra voltage as heat, which makes them ==inefficient== when the input is much higher than the output. A 7805 dropping 9V to 5V at 500mA wastes (9V - 5V) x 0.5A = 2 watts as heat, on top of the 2.5 watts it actually delivers.\n- **Switching regulators** (buck converters for step-down, boost converters for step-up) are more efficient, they rapidly switch the input on and off, tens of thousands to millions of times a second, and use an inductor and capacitor to smooth that into a steady output. They waste far less energy as heat, often 85 to 95% efficient, but cost more, take up more board space, and can introduce switching noise onto nearby signals.\n- Common target voltages are 3.3V and 5V, because those are what most microcontrollers, sensors, and USB devices expect. Many boards now carry both rails at once, an older 5V rail for legacy parts and a 3.3V rail for modern low-power chips.\n- A basic linear or buck regulator needs an input voltage higher than its output to work (a \"step-down\" type), it cannot boost a lower voltage up on its own. Boost converters do the opposite, stepping a lower voltage up, common in single-AA-cell (1.5V) devices that still need to run 3.3V or 5V electronics.\n- Regulators usually have a minimum input-to-output difference, called **dropout voltage**, below which they can no longer maintain a stable output. A standard 7805 needs roughly 2V of headroom, so a 6.5V input struggles to hold a clean 5V, while a \"low-dropout\" (LDO) regulator can work with as little as a few tenths of a volt of headroom.\n- Most regulators need small support components to work correctly and stay stable: input and output capacitors to smooth ripple and prevent oscillation, and switching regulators additionally need an inductor as part of their energy-storage stage.\n- A regulator also has its own **maximum current rating**, separate from its voltage rating. ==Asking a small regulator to supply more current than it's rated for== causes it to overheat, trigger thermal shutdown, or simply fail to hold its output voltage under load.\n- Some regulators include a ground or enable pin used to turn the output on or off entirely, useful for putting a whole downstream circuit to sleep to save battery power without physically disconnecting it.\n\n---\n\n## Reference Diagram & Theory: Block Coding in Digital Electronics\n\n![Block Coding in Digital Electronics Diagram](/seed-contents/cs-images/gfg-elect-d7887d60665e.png)\n\n![Block Coding in Digital Electronics Diagram](/seed-contents/cs-images/gfg-elect-cb4b492b121e.jpg)\n\nBlock coding is a technique used in digital communication and storage systems to improve the reliability of transmitted or stored data. It works by grouping data into fixed-size blocks and adding extra, redundant bits to each block. These additional bits help the system detect—and in many cases correct—errors caused by noise, interference, or other transmission issues. By combining block coding with error-correction methods, the data can be verified and restored accurately at the receiving end, making block coding an essential part of modern digital electronics.\n\n## Types of Block Codes"
       },
       "pages": [
         {
           "pageId": "p-top-electronics-hardware-8-1",
           "title": "Voltage Regulators: Keeping Voltage Steady",
-          "content": "## Voltage Regulators: Keeping Voltage Steady\n\n> **Core Concept:** A **voltage regulator** takes a messy, changing input voltage and turns it into a clean, steady output voltage that sensitive chips can actually trust.\n\n### Why It Matters\n- A battery's voltage is not fixed, it sags as it drains, and raw power sources are often noisy or higher than a chip can safely handle.\n- Most microcontrollers and sensor chips expect a very specific, stable voltage (commonly 3.3V or 5V) and can ==behave strangely or get damaged== outside that range.\n- Without regulation, a project would work fine on a fresh battery and then glitch or fail as the battery ages, even though it is technically still supplying power.\n\n### Intuitive Analogy\nThink of a voltage regulator like a pressure valve on a garden hose that is\nconnected to an unpredictable water main. The main's pressure might swing up\nand down all day, but the valve always lets out a steady, predictable\ntrickle no matter what is happening upstream. A voltage regulator does the\nsame thing for electricity, absorbing the messiness of the input so\neverything downstream sees the same steady voltage every time.\n\n\n### Key Engineering Principles\n- A voltage regulator's job is to output a fixed, stable voltage even when the input voltage varies, like a battery slowly draining from 9V down to 7V. Downstream chips never see that sag, they always see the regulated output.\n- **Linear regulators** (like the classic 7805) are simple and cheap, they work by acting as a variable resistance that burns off the extra voltage as heat, which makes them ==inefficient== when the input is much higher than the output. A 7805 dropping 9V to 5V at 500mA wastes (9V - 5V) x 0.5A = 2 watts as heat, on top of the 2.5 watts it actually delivers.\n- **Switching regulators** (buck converters for step-down, boost converters for step-up) are more efficient, they rapidly switch the input on and off, tens of thousands to millions of times a second, and use an inductor and capacitor to smooth that into a steady output. They waste far less energy as heat, often 85 to 95% efficient, but cost more, take up more board space, and can introduce switching noise onto nearby signals.\n- Common target voltages are 3.3V and 5V, because those are what most microcontrollers, sensors, and USB devices expect. Many boards now carry both rails at once, an older 5V rail for legacy parts and a 3.3V rail for modern low-power chips.\n- A basic linear or buck regulator needs an input voltage higher than its output to work (a \"step-down\" type), it cannot boost a lower voltage up on its own. Boost converters do the opposite, stepping a lower voltage up, common in single-AA-cell (1.5V) devices that still need to run 3.3V or 5V electronics.\n- Regulators usually have a minimum input-to-output difference, called **dropout voltage**, below which they can no longer maintain a stable output. A standard 7805 needs roughly 2V of headroom, so a 6.5V input struggles to hold a clean 5V, while a \"low-dropout\" (LDO) regulator can work with as little as a few tenths of a volt of headroom.\n- Most regulators need small support components to work correctly and stay stable: input and output capacitors to smooth ripple and prevent oscillation, and switching regulators additionally need an inductor as part of their energy-storage stage.\n- A regulator also has its own **maximum current rating**, separate from its voltage rating. ==Asking a small regulator to supply more current than it's rated for== causes it to overheat, trigger thermal shutdown, or simply fail to hold its output voltage under load.\n- Some regulators include a ground or enable pin used to turn the output on or off entirely, useful for putting a whole downstream circuit to sleep to save battery power without physically disconnecting it.\n\n",
+          "content": "## Voltage Regulators: Keeping Voltage Steady\n\n> **Core Concept:** A **voltage regulator** takes a messy, changing input voltage and turns it into a clean, steady output voltage that sensitive chips can actually trust.\n\n### Why It Matters\n- A battery's voltage is not fixed, it sags as it drains, and raw power sources are often noisy or higher than a chip can safely handle.\n- Most microcontrollers and sensor chips expect a very specific, stable voltage (commonly 3.3V or 5V) and can ==behave strangely or get damaged== outside that range.\n- Without regulation, a project would work fine on a fresh battery and then glitch or fail as the battery ages, even though it is technically still supplying power.\n\n### Intuitive Analogy\nThink of a voltage regulator like a pressure valve on a garden hose that is\nconnected to an unpredictable water main. The main's pressure might swing up\nand down all day, but the valve always lets out a steady, predictable\ntrickle no matter what is happening upstream. A voltage regulator does the\nsame thing for electricity, absorbing the messiness of the input so\neverything downstream sees the same steady voltage every time.\n\n### Key Engineering Principles\n- A voltage regulator's job is to output a fixed, stable voltage even when the input voltage varies, like a battery slowly draining from 9V down to 7V. Downstream chips never see that sag, they always see the regulated output.\n- **Linear regulators** (like the classic 7805) are simple and cheap, they work by acting as a variable resistance that burns off the extra voltage as heat, which makes them ==inefficient== when the input is much higher than the output. A 7805 dropping 9V to 5V at 500mA wastes (9V - 5V) x 0.5A = 2 watts as heat, on top of the 2.5 watts it actually delivers.\n- **Switching regulators** (buck converters for step-down, boost converters for step-up) are more efficient, they rapidly switch the input on and off, tens of thousands to millions of times a second, and use an inductor and capacitor to smooth that into a steady output. They waste far less energy as heat, often 85 to 95% efficient, but cost more, take up more board space, and can introduce switching noise onto nearby signals.\n- Common target voltages are 3.3V and 5V, because those are what most microcontrollers, sensors, and USB devices expect. Many boards now carry both rails at once, an older 5V rail for legacy parts and a 3.3V rail for modern low-power chips.\n- A basic linear or buck regulator needs an input voltage higher than its output to work (a \"step-down\" type), it cannot boost a lower voltage up on its own. Boost converters do the opposite, stepping a lower voltage up, common in single-AA-cell (1.5V) devices that still need to run 3.3V or 5V electronics.\n- Regulators usually have a minimum input-to-output difference, called **dropout voltage**, below which they can no longer maintain a stable output. A standard 7805 needs roughly 2V of headroom, so a 6.5V input struggles to hold a clean 5V, while a \"low-dropout\" (LDO) regulator can work with as little as a few tenths of a volt of headroom.\n- Most regulators need small support components to work correctly and stay stable: input and output capacitors to smooth ripple and prevent oscillation, and switching regulators additionally need an inductor as part of their energy-storage stage.\n- A regulator also has its own **maximum current rating**, separate from its voltage rating. ==Asking a small regulator to supply more current than it's rated for== causes it to overheat, trigger thermal shutdown, or simply fail to hold its output voltage under load.\n- Some regulators include a ground or enable pin used to turn the output on or off entirely, useful for putting a whole downstream circuit to sleep to save battery power without physically disconnecting it.",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Engineering Principle",
             "text": "A **voltage regulator** takes a messy, changing input voltage and turns it into a clean, steady output voltage that sensitive chips can actually trust."
+          },
+          "checkpoint": {
+            "checkpointId": "cp-top-electronics-hardware-8-1-1",
+            "title": "Concept Check: Voltage Regulators: Keeping Voltage Steady",
+            "question": "Convert (312) 8 into decimal",
+            "options": [
+              {
+                "id": "A",
+                "text": "(201) 10"
+              },
+              {
+                "id": "B",
+                "text": "(202) 10"
+              },
+              {
+                "id": "C",
+                "text": "(203) 10"
+              },
+              {
+                "id": "D",
+                "text": "(204) 10"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Octal to decimal conversion is usually obtained by multiplying 8 to the power of base along with the value at the index position. (312) 8 = 3 * 8 2 + 1* 8 1 + 2* 8 0 = 192 + 8 +2 = (202) 10"
           }
+        },
+        {
+          "pageId": "top-electronics-hardware-8-1-visual",
+          "title": "Visual Guide: Block Coding in Digital Electronics",
+          "content": "## Reference Diagram & Theory: Block Coding in Digital Electronics\n\n![Block Coding in Digital Electronics Diagram](/seed-contents/cs-images/gfg-elect-d7887d60665e.png)\n\n![Block Coding in Digital Electronics Diagram](/seed-contents/cs-images/gfg-elect-cb4b492b121e.jpg)\n\nBlock coding is a technique used in digital communication and storage systems to improve the reliability of transmitted or stored data. It works by grouping data into fixed-size blocks and adding extra, redundant bits to each block. These additional bits help the system detect—and in many cases correct—errors caused by noise, interference, or other transmission issues. By combining block coding with error-correction methods, the data can be verified and restored accurately at the receiving end, making block coding an essential part of modern digital electronics.\n\n## Types of Block Codes\n\n1. Hamming Codes: Hamming codes are a type of block code that can detect and correct single-bit errors. They are commonly used in digital systems to ensure the accuracy of transmitted data.\n2. Reed-Solomon Codes: Reed-Solomon codes are a type of block code that can correct multiple-bit errors. They are commonly used in storage systems, such as CD-ROMs and DVDs, to ensure the integrity of stored data.\n3. BCH Codes: BCH codes are a type of block code that can correct a specific number of errors. They are commonly used in digital communication systems to ensure the accuracy of transmitted data.\n4. Block coding can provide many benefits in digital electronics, including improved reliability, increased data accuracy, and greater efficiency in the transmission and storage of data. However, block coding also has some disadvantages, including increased complexity and increased overhead in terms of processing time and memory usage.",
+          "checkpoint": {
+            "checkpointId": "cp-top-electronics-hardware-8-1-2",
+            "title": "Concept Check: Voltage Regulators: Keeping Voltage Steady",
+            "question": "In an 8 -bit Johnson counter sequence, how many states orbit patterns are possible?",
+            "options": [
+              {
+                "id": "A",
+                "text": "240"
+              },
+              {
+                "id": "B",
+                "text": "228"
+              },
+              {
+                "id": "C",
+                "text": "232"
+              },
+              {
+                "id": "D",
+                "text": "220"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "As we know, the total number of states in the Jhonson counter is determined by the given formula 2 N = 2 8 = 256 Now, the total number of used states = 2N = 2* 8 = 16 therefore, the total number of unused states = 256-16 = 240"
+          }
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-electronics-hardware-8-1-1",
+          "language": "c",
+          "label": "C",
+          "title": "Execution and Throughput (Example 1)",
+          "code": "                     ETpipeline = k + n – 1 cycles\n                              = (k + n – 1) Tp"
+        },
+        {
+          "exampleId": "ex-top-electronics-hardware-8-1-2",
+          "language": "c",
+          "label": "C",
+          "title": "Execution and Throughput (Example 2)",
+          "code": "                    ETnon-pipeline = n * k * Tp"
         }
       ]
     },
@@ -37,20 +110,93 @@
       "mode": "TEXT",
       "readingTimeMinutes": 20,
       "lesson": {
-        "readTime": "20 mins",
-        "summary": "A **microcontroller** is a tiny, cheap computer whose only job is to read pins, run your code, and set other pins high or low.",
-        "content": "## What a Microcontroller Actually Is\n\n> **Core Concept:** A **microcontroller** is a tiny, cheap computer whose only job is to read pins, run your code, and set other pins high or low.\n\n### Why It Matters\n- Wiring up complex behavior (blink this LED unless that button is pressed, then also check a sensor) with plain components alone gets unmanageable fast.\n- You need something programmable: change the behavior by rewriting code, not by rewiring the whole circuit.\n- A full computer is overkill (and too expensive and power-hungry) for a project that just needs to blink a light or read a temperature sensor.\n\n### Intuitive Analogy\nA microcontroller is like a tiny, extremely literal assistant sitting between\nyour code and your circuit. You hand it a checklist (\"if this pin reads\nhigh, turn that pin on\"), and it runs that checklist thousands of times a\nsecond, forever, exactly as written, without needing sleep, food, or a\npaycheck. It's not smart, it's just fast and obedient.\n\n\n### Key Engineering Principles\n- A microcontroller is a whole small computer on one chip: a processor, memory, and a set of pins, all built into a single package, sometimes for well under a dollar in bulk.\n- Each pin can typically be set as an **input** (read a signal, like a button or sensor) or an **output** (send a signal, like turning on an LED), and that mode is chosen in your code, not fixed in hardware.\n- You write code on your regular computer, then upload (flash) it onto the microcontroller's own memory, which then runs that code entirely on its own, no computer attached, until it's powered off or reflashed.\n- **GPIO** stands for general purpose input/output, it's the generic term for those configurable pins, distinguishing them from pins with one fixed job, like power or ground.\n- A microcontroller runs one program in a loop, over and over, reacting to whatever it reads on its pins each pass. There's ==no operating system== juggling multiple programs like a laptop does, your code IS the whole show.\n- Popular beginner boards (like an Arduino Uno) wrap a microcontroller chip with a USB port and voltage regulation, so you can plug it into a computer without extra parts, but the board is not the same thing as the chip itself.\n- **Clock speed** (measured in megahertz or gigahertz) is how many times per second the microcontroller can execute a basic step, a modest 16MHz chip is still executing millions of instructions every second.\n- Memory on a microcontroller splits into **flash** (where your uploaded program lives, persists without power) and **RAM** (where variables live while running, cleared every time it restarts).\n- Digital pins read or write only two states, high or low. Some pins are also capable of analog input (reading a range of voltages) or PWM output (faking an analog-like output by switching rapidly), not every pin can do both.\n\n"
+        "readTime": "8 mins",
+        "summary": "What a Microcontroller Actually Is Core Concept:** A **microcontroller** is a tiny, cheap computer whose only job is to read pins, run your code, and set other pins high or low. Why It Matters Wiring up complex behavior ...",
+        "content": "## What a Microcontroller Actually Is\n\n> **Core Concept:** A **microcontroller** is a tiny, cheap computer whose only job is to read pins, run your code, and set other pins high or low.\n\n### Why It Matters\n- Wiring up complex behavior (blink this LED unless that button is pressed, then also check a sensor) with plain components alone gets unmanageable fast.\n- You need something programmable: change the behavior by rewriting code, not by rewiring the whole circuit.\n- A full computer is overkill (and too expensive and power-hungry) for a project that just needs to blink a light or read a temperature sensor.\n\n### Intuitive Analogy\nA microcontroller is like a tiny, extremely literal assistant sitting between\nyour code and your circuit. You hand it a checklist (\"if this pin reads\nhigh, turn that pin on\"), and it runs that checklist thousands of times a\nsecond, forever, exactly as written, without needing sleep, food, or a\npaycheck. It's not smart, it's just fast and obedient.\n\n### Key Engineering Principles\n- A microcontroller is a whole small computer on one chip: a processor, memory, and a set of pins, all built into a single package, sometimes for well under a dollar in bulk.\n- Each pin can typically be set as an **input** (read a signal, like a button or sensor) or an **output** (send a signal, like turning on an LED), and that mode is chosen in your code, not fixed in hardware.\n- You write code on your regular computer, then upload (flash) it onto the microcontroller's own memory, which then runs that code entirely on its own, no computer attached, until it's powered off or reflashed.\n- **GPIO** stands for general purpose input/output, it's the generic term for those configurable pins, distinguishing them from pins with one fixed job, like power or ground.\n- A microcontroller runs one program in a loop, over and over, reacting to whatever it reads on its pins each pass. There's ==no operating system== juggling multiple programs like a laptop does, your code IS the whole show.\n- Popular beginner boards (like an Arduino Uno) wrap a microcontroller chip with a USB port and voltage regulation, so you can plug it into a computer without extra parts, but the board is not the same thing as the chip itself.\n- **Clock speed** (measured in megahertz or gigahertz) is how many times per second the microcontroller can execute a basic step, a modest 16MHz chip is still executing millions of instructions every second.\n- Memory on a microcontroller splits into **flash** (where your uploaded program lives, persists without power) and **RAM** (where variables live while running, cleared every time it restarts).\n- Digital pins read or write only two states, high or low. Some pins are also capable of analog input (reading a range of voltages) or PWM output (faking an analog-like output by switching rapidly), not every pin can do both.\n\n---\n\n## Reference Diagram & Theory: What is a Computer?\n\n![What is a Computer? Diagram](/seed-contents/cs-images/gfg-compu-ef718005ea34.webp)\n\n![What is a Computer? Diagram](/seed-contents/cs-images/gfg-compu-02318111235d.webp)\n\nA computer is an electronic device that processes data according to instructions provided by software programs.\n\n- Accepts input (data), processes it using the CPU, and stores information.\n- Produces output (results) efficiently and accurately.\n- Used in education, business, communication, and entertainment.\n\n![2056958510-34](/seed-contents/cs-images/gfg-compu-ef718005ea34.webp)\n\n### Components of Computer\n\n- Software: It is a set of instructions that tells a computer how to perform a specific task. Examples are Microsoft Word, Microsoft PowerPoint, Google Sheets and Google Docs, all are types of software.\n- Hardware: It refers to the physical components of a computer that you can touch and see. It includes the CPU, Motherboard, RAM, Storage devices such as HDDs and SSDs, Input Devices such as the keyboard, mouse, and scanner, and Output Devices such as the monitor, printer, and speakers.\n\n![components_of_computer](/seed-contents/cs-images/gfg-compu-02318111235d.webp)\n\nComponents of Computer\n\n### Popular Computer Devices\n\nThere are various types of computers that are used today based on the needs of the user. Some of the types are:\n\n- Desktop: Desktops are mainly used for regular use, and they have separate components mounted together, like the monitor, keyboard, mouse, CPU, etc. Since the system is primarily kept on a desk for better usability, it is called a desktop.\n\n![desktop](/seed-contents/cs-images/gfg-compu-02c75175cac7.jpg)\n\nDesktop\n\n- Laptop: Laptops are a portable version of desktops, with all the components integrated into a single unit thus providing mobility to the system. They are great for on-the-go work and come with built-in webcams, Bluetooth and Wi-Fi.\n\n![laptop](/seed-contents/cs-images/gfg-compu-4c5ac07fba59.jpg)\n\nlaptop"
       },
       "pages": [
         {
           "pageId": "p-top-electronics-hardware-8-2",
           "title": "What a Microcontroller Actually Is",
-          "content": "## What a Microcontroller Actually Is\n\n> **Core Concept:** A **microcontroller** is a tiny, cheap computer whose only job is to read pins, run your code, and set other pins high or low.\n\n### Why It Matters\n- Wiring up complex behavior (blink this LED unless that button is pressed, then also check a sensor) with plain components alone gets unmanageable fast.\n- You need something programmable: change the behavior by rewriting code, not by rewiring the whole circuit.\n- A full computer is overkill (and too expensive and power-hungry) for a project that just needs to blink a light or read a temperature sensor.\n\n### Intuitive Analogy\nA microcontroller is like a tiny, extremely literal assistant sitting between\nyour code and your circuit. You hand it a checklist (\"if this pin reads\nhigh, turn that pin on\"), and it runs that checklist thousands of times a\nsecond, forever, exactly as written, without needing sleep, food, or a\npaycheck. It's not smart, it's just fast and obedient.\n\n\n### Key Engineering Principles\n- A microcontroller is a whole small computer on one chip: a processor, memory, and a set of pins, all built into a single package, sometimes for well under a dollar in bulk.\n- Each pin can typically be set as an **input** (read a signal, like a button or sensor) or an **output** (send a signal, like turning on an LED), and that mode is chosen in your code, not fixed in hardware.\n- You write code on your regular computer, then upload (flash) it onto the microcontroller's own memory, which then runs that code entirely on its own, no computer attached, until it's powered off or reflashed.\n- **GPIO** stands for general purpose input/output, it's the generic term for those configurable pins, distinguishing them from pins with one fixed job, like power or ground.\n- A microcontroller runs one program in a loop, over and over, reacting to whatever it reads on its pins each pass. There's ==no operating system== juggling multiple programs like a laptop does, your code IS the whole show.\n- Popular beginner boards (like an Arduino Uno) wrap a microcontroller chip with a USB port and voltage regulation, so you can plug it into a computer without extra parts, but the board is not the same thing as the chip itself.\n- **Clock speed** (measured in megahertz or gigahertz) is how many times per second the microcontroller can execute a basic step, a modest 16MHz chip is still executing millions of instructions every second.\n- Memory on a microcontroller splits into **flash** (where your uploaded program lives, persists without power) and **RAM** (where variables live while running, cleared every time it restarts).\n- Digital pins read or write only two states, high or low. Some pins are also capable of analog input (reading a range of voltages) or PWM output (faking an analog-like output by switching rapidly), not every pin can do both.\n\n",
+          "content": "## What a Microcontroller Actually Is\n\n> **Core Concept:** A **microcontroller** is a tiny, cheap computer whose only job is to read pins, run your code, and set other pins high or low.\n\n### Why It Matters\n- Wiring up complex behavior (blink this LED unless that button is pressed, then also check a sensor) with plain components alone gets unmanageable fast.\n- You need something programmable: change the behavior by rewriting code, not by rewiring the whole circuit.\n- A full computer is overkill (and too expensive and power-hungry) for a project that just needs to blink a light or read a temperature sensor.\n\n### Intuitive Analogy\nA microcontroller is like a tiny, extremely literal assistant sitting between\nyour code and your circuit. You hand it a checklist (\"if this pin reads\nhigh, turn that pin on\"), and it runs that checklist thousands of times a\nsecond, forever, exactly as written, without needing sleep, food, or a\npaycheck. It's not smart, it's just fast and obedient.\n\n### Key Engineering Principles\n- A microcontroller is a whole small computer on one chip: a processor, memory, and a set of pins, all built into a single package, sometimes for well under a dollar in bulk.\n- Each pin can typically be set as an **input** (read a signal, like a button or sensor) or an **output** (send a signal, like turning on an LED), and that mode is chosen in your code, not fixed in hardware.\n- You write code on your regular computer, then upload (flash) it onto the microcontroller's own memory, which then runs that code entirely on its own, no computer attached, until it's powered off or reflashed.\n- **GPIO** stands for general purpose input/output, it's the generic term for those configurable pins, distinguishing them from pins with one fixed job, like power or ground.\n- A microcontroller runs one program in a loop, over and over, reacting to whatever it reads on its pins each pass. There's ==no operating system== juggling multiple programs like a laptop does, your code IS the whole show.\n- Popular beginner boards (like an Arduino Uno) wrap a microcontroller chip with a USB port and voltage regulation, so you can plug it into a computer without extra parts, but the board is not the same thing as the chip itself.\n- **Clock speed** (measured in megahertz or gigahertz) is how many times per second the microcontroller can execute a basic step, a modest 16MHz chip is still executing millions of instructions every second.\n- Memory on a microcontroller splits into **flash** (where your uploaded program lives, persists without power) and **RAM** (where variables live while running, cleared every time it restarts).\n- Digital pins read or write only two states, high or low. Some pins are also capable of analog input (reading a range of voltages) or PWM output (faking an analog-like output by switching rapidly), not every pin can do both.",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Engineering Principle",
             "text": "A **microcontroller** is a tiny, cheap computer whose only job is to read pins, run your code, and set other pins high or low."
+          },
+          "checkpoint": {
+            "checkpointId": "cp-top-electronics-hardware-8-2-1",
+            "title": "Concept Check: What a Microcontroller Actually Is",
+            "question": "Conversion of an octal number 134\n8\n to a binary number is",
+            "options": [
+              {
+                "id": "A",
+                "text": "001011011 2"
+              },
+              {
+                "id": "B",
+                "text": "001101100 2"
+              },
+              {
+                "id": "C",
+                "text": "001011100 2"
+              },
+              {
+                "id": "D",
+                "text": "110011 2"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: 001011100 2"
           }
+        },
+        {
+          "pageId": "top-electronics-hardware-8-2-visual",
+          "title": "Visual Guide: What is a Computer?",
+          "content": "## Reference Diagram & Theory: What is a Computer?\n\n![What is a Computer? Diagram](/seed-contents/cs-images/gfg-compu-ef718005ea34.webp)\n\n![What is a Computer? Diagram](/seed-contents/cs-images/gfg-compu-02318111235d.webp)\n\nA computer is an electronic device that processes data according to instructions provided by software programs.\n\n- Accepts input (data), processes it using the CPU, and stores information.\n- Produces output (results) efficiently and accurately.\n- Used in education, business, communication, and entertainment.\n\n![2056958510-34](/seed-contents/cs-images/gfg-compu-ef718005ea34.webp)\n\n### Components of Computer\n\n- Software: It is a set of instructions that tells a computer how to perform a specific task. Examples are Microsoft Word, Microsoft PowerPoint, Google Sheets and Google Docs, all are types of software.\n- Hardware: It refers to the physical components of a computer that you can touch and see. It includes the CPU, Motherboard, RAM, Storage devices such as HDDs and SSDs, Input Devices such as the keyboard, mouse, and scanner, and Output Devices such as the monitor, printer, and speakers.\n\n![components_of_computer](/seed-contents/cs-images/gfg-compu-02318111235d.webp)\n\nComponents of Computer\n\n### Popular Computer Devices\n\nThere are various types of computers that are used today based on the needs of the user. Some of the types are:\n\n- Desktop: Desktops are mainly used for regular use, and they have separate components mounted together, like the monitor, keyboard, mouse, CPU, etc. Since the system is primarily kept on a desk for better usability, it is called a desktop.\n\n![desktop](/seed-contents/cs-images/gfg-compu-02c75175cac7.jpg)\n\nDesktop\n\n- Laptop: Laptops are a portable version of desktops, with all the components integrated into a single unit thus providing mobility to the system. They are great for on-the-go work and come with built-in webcams, Bluetooth and Wi-Fi.\n\n![laptop](/seed-contents/cs-images/gfg-compu-4c5ac07fba59.jpg)\n\nlaptop",
+          "checkpoint": {
+            "checkpointId": "cp-top-electronics-hardware-8-2-2",
+            "title": "Concept Check: What a Microcontroller Actually Is",
+            "question": "What is the 2's-complement representation of -24 in a 16-bit microcomputer?",
+            "options": [
+              {
+                "id": "A",
+                "text": "0000 0000 0001 1000"
+              },
+              {
+                "id": "B",
+                "text": "1111 1111 1110 0111"
+              },
+              {
+                "id": "C",
+                "text": "1111 1111 1110 1000"
+              },
+              {
+                "id": "D",
+                "text": "0001 0001 1111 0011"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "Correct answer: 1111 1111 1110 1000"
+          }
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-electronics-hardware-8-2-1",
+          "language": "c",
+          "label": "C",
+          "title": "Execution and Throughput (Example 1)",
+          "code": "                     ETpipeline = k + n – 1 cycles\n                              = (k + n – 1) Tp"
+        },
+        {
+          "exampleId": "ex-top-electronics-hardware-8-2-2",
+          "language": "c",
+          "label": "C",
+          "title": "Execution and Throughput (Example 2)",
+          "code": "                    ETnon-pipeline = n * k * Tp"
         }
       ]
     },
@@ -61,20 +207,93 @@
       "mode": "TEXT",
       "readingTimeMinutes": 20,
       "lesson": {
-        "readTime": "20 mins",
-        "summary": "A **semiconductor** is a material that can be switched between conducting and not conducting, and that controllable middle ground is what makes computers possible.",
-        "content": "## Semiconductors: Neither Wire Nor Insulator\n\n> **Core Concept:** A **semiconductor** is a material that can be switched between conducting and not conducting, and that controllable middle ground is what makes computers possible.\n\n### Why It Matters\n- Wires always conduct and rubber always insulates. Neither one can be told 'conduct now, but not a moment ago', so neither can act as a switch on its own at the microscopic level.\n- Building a computer chip needs **millions of tiny on/off switches** packed into a small space, and mechanical switches are far too big and slow for that.\n- Without a material that can change behavior on command, every digital device we use (phones, laptops, calculators) simply ==could not exist==.\n\n### Intuitive Analogy\nPicture a material as a nightclub bouncer. A conductor is a bouncer who waves\neveryone through no matter what, all the time. An insulator is a bouncer who\nnever opens the rope for anyone. A semiconductor is a bouncer who checks a\nguest list, sometimes letting people in and sometimes not, depending on a\ncondition you can control. That controllable \"sometimes\" is far more useful\nthan either extreme, because it means you can decide, on demand, exactly\nwhen current flows.\n\n\n### Key Engineering Principles\n- Silicon is the most common semiconductor, and on its own, pure silicon (called **intrinsic silicon**) barely conducts at all, it sits almost exactly between a conductor and an insulator, with a resistivity roughly a billion times higher than copper but far lower than glass.\n- Silicon conducts a little on its own because at room temperature, thermal energy occasionally knocks a valence electron loose from its atom, leaving behind both a free electron and a '**hole**' where that electron used to be. Both the electron and the hole can carry current, but there are too few of either for silicon to be a useful conductor untouched.\n- **Doping** is the process of adding a tiny, precisely controlled amount of another element into a silicon crystal, on the order of one dopant atom per million silicon atoms, to deliberately and permanently change how well it conducts.\n- Adding an element with one extra valence electron per atom (like phosphorus or arsenic) creates '**N-type**' silicon, where that spare electron is not needed for bonding and sits loosely attached, free to move as a charge carrier the moment a small voltage is applied.\n- Adding an element with one fewer valence electron per atom (like boron or gallium) creates '**P-type**' silicon, which leaves a 'hole', a missing bond where an electron could sit. A neighboring electron can hop into that hole, which makes the hole itself appear to move in the opposite direction, like a bubble rising through water. That apparent hole-movement carries current just as effectively as electron movement does.\n- Neither N-type nor P-type is special or charged by itself. Both remain **electrically neutral** overall, since every dopant atom still has the same number of protons and electrons, they just describe which type of charge carrier (free electrons or free holes) is now more plentiful and mobile.\n- The real power of semiconductors shows up when N-type and P-type silicon are placed right next to each other in a single crystal. That boundary, the **PN junction**, is where diodes and transistors come from, and it is the subject of the very next lesson.\n- Doping concentration is a dial, not a switch: heavily doped silicon (labeled N+ or P+) conducts more readily and is used for the terminals of a device, while lightly doped silicon is used where more control over the electric field is needed, such as inside a transistor's channel.\n- Being 'sometimes conductive' is the whole point. A material that can be pushed between conducting and not conducting, based on a condition like an applied voltage, is a material that can act as a **switch or a valve** for electricity, which is exactly the behavior digital logic is built from.\n- Temperature affects semiconductors far more than it affects metals. As silicon heats up, more electron-hole pairs are thermally generated and it conducts slightly better, ==the opposite of a metal==, which conducts slightly worse as it heats up. This is why overheating can make transistor behavior unpredictable.\n\n"
+        "readTime": "8 mins",
+        "summary": "Semiconductors: Neither Wire Nor Insulator Core Concept:** A **semiconductor** is a material that can be switched between conducting and not conducting, and that controllable middle ground is what makes computers possibl...",
+        "content": "## Semiconductors: Neither Wire Nor Insulator\n\n> **Core Concept:** A **semiconductor** is a material that can be switched between conducting and not conducting, and that controllable middle ground is what makes computers possible.\n\n### Why It Matters\n- Wires always conduct and rubber always insulates. Neither one can be told 'conduct now, but not a moment ago', so neither can act as a switch on its own at the microscopic level.\n- Building a computer chip needs **millions of tiny on/off switches** packed into a small space, and mechanical switches are far too big and slow for that.\n- Without a material that can change behavior on command, every digital device we use (phones, laptops, calculators) simply ==could not exist==.\n\n### Intuitive Analogy\nPicture a material as a nightclub bouncer. A conductor is a bouncer who waves\neveryone through no matter what, all the time. An insulator is a bouncer who\nnever opens the rope for anyone. A semiconductor is a bouncer who checks a\nguest list, sometimes letting people in and sometimes not, depending on a\ncondition you can control. That controllable \"sometimes\" is far more useful\nthan either extreme, because it means you can decide, on demand, exactly\nwhen current flows.\n\n### Key Engineering Principles\n- Silicon is the most common semiconductor, and on its own, pure silicon (called **intrinsic silicon**) barely conducts at all, it sits almost exactly between a conductor and an insulator, with a resistivity roughly a billion times higher than copper but far lower than glass.\n- Silicon conducts a little on its own because at room temperature, thermal energy occasionally knocks a valence electron loose from its atom, leaving behind both a free electron and a '**hole**' where that electron used to be. Both the electron and the hole can carry current, but there are too few of either for silicon to be a useful conductor untouched.\n- **Doping** is the process of adding a tiny, precisely controlled amount of another element into a silicon crystal, on the order of one dopant atom per million silicon atoms, to deliberately and permanently change how well it conducts.\n- Adding an element with one extra valence electron per atom (like phosphorus or arsenic) creates '**N-type**' silicon, where that spare electron is not needed for bonding and sits loosely attached, free to move as a charge carrier the moment a small voltage is applied.\n- Adding an element with one fewer valence electron per atom (like boron or gallium) creates '**P-type**' silicon, which leaves a 'hole', a missing bond where an electron could sit. A neighboring electron can hop into that hole, which makes the hole itself appear to move in the opposite direction, like a bubble rising through water. That apparent hole-movement carries current just as effectively as electron movement does.\n- Neither N-type nor P-type is special or charged by itself. Both remain **electrically neutral** overall, since every dopant atom still has the same number of protons and electrons, they just describe which type of charge carrier (free electrons or free holes) is now more plentiful and mobile.\n- The real power of semiconductors shows up when N-type and P-type silicon are placed right next to each other in a single crystal. That boundary, the **PN junction**, is where diodes and transistors come from, and it is the subject of the very next lesson.\n- Doping concentration is a dial, not a switch: heavily doped silicon (labeled N+ or P+) conducts more readily and is used for the terminals of a device, while lightly doped silicon is used where more control over the electric field is needed, such as inside a transistor's channel.\n- Being 'sometimes conductive' is the whole point. A material that can be pushed between conducting and not conducting, based on a condition like an applied voltage, is a material that can act as a **switch or a valve** for electricity, which is exactly the behavior digital logic is built from.\n- Temperature affects semiconductors far more than it affects metals. As silicon heats up, more electron-hole pairs are thermally generated and it conducts slightly better, ==the opposite of a metal==, which conducts slightly worse as it heats up. This is why overheating can make transistor behavior unpredictable.\n\n---\n\n## Reference Diagram & Theory: Half Adder and Half Subtractor using NAND NOR gates\n\n![Half Adder and Half Subtractor using NAND NOR gates Diagram](/seed-contents/cs-images/gfg-elect-3f86b8a2ea43.png)\n\n![Half Adder and Half Subtractor using NAND NOR gates Diagram](/seed-contents/cs-images/gfg-elect-fa539489ab3c.png)\n\nHalf Adders and Half Subtractors can be implemented using only NAND or NOR gates, as both are universal gates capable of realizing any Boolean function. This implementation is commonly used in digital circuit design when only a single type of logic gate is preferred.\n\n- Demonstrates how universal gates can realize Sum, Carry, Difference, and Borrow outputs.\n- Requires more gates than the standard implementation but uses only one gate type.\n\n## Implementation\n\n### Half Adder using NAND Gates\n\nA Half Adder can be implemented using five NAND gates. The circuit below generates the Sum (A ⊕ B) and Carry (A · B) outputs using only NAND gates.\n\n![Diagram](/seed-contents/cs-images/gfg-elect-3f86b8a2ea43.png)\n\n### Half Adder using NOR Gates\n\nA Half Adder can also be implemented using five NOR gates. The following circuit realizes the Sum and Carry outputs using only NOR gates."
       },
       "pages": [
         {
           "pageId": "p-top-electronics-hardware-8-3",
           "title": "Semiconductors: Neither Wire Nor Insulator",
-          "content": "## Semiconductors: Neither Wire Nor Insulator\n\n> **Core Concept:** A **semiconductor** is a material that can be switched between conducting and not conducting, and that controllable middle ground is what makes computers possible.\n\n### Why It Matters\n- Wires always conduct and rubber always insulates. Neither one can be told 'conduct now, but not a moment ago', so neither can act as a switch on its own at the microscopic level.\n- Building a computer chip needs **millions of tiny on/off switches** packed into a small space, and mechanical switches are far too big and slow for that.\n- Without a material that can change behavior on command, every digital device we use (phones, laptops, calculators) simply ==could not exist==.\n\n### Intuitive Analogy\nPicture a material as a nightclub bouncer. A conductor is a bouncer who waves\neveryone through no matter what, all the time. An insulator is a bouncer who\nnever opens the rope for anyone. A semiconductor is a bouncer who checks a\nguest list, sometimes letting people in and sometimes not, depending on a\ncondition you can control. That controllable \"sometimes\" is far more useful\nthan either extreme, because it means you can decide, on demand, exactly\nwhen current flows.\n\n\n### Key Engineering Principles\n- Silicon is the most common semiconductor, and on its own, pure silicon (called **intrinsic silicon**) barely conducts at all, it sits almost exactly between a conductor and an insulator, with a resistivity roughly a billion times higher than copper but far lower than glass.\n- Silicon conducts a little on its own because at room temperature, thermal energy occasionally knocks a valence electron loose from its atom, leaving behind both a free electron and a '**hole**' where that electron used to be. Both the electron and the hole can carry current, but there are too few of either for silicon to be a useful conductor untouched.\n- **Doping** is the process of adding a tiny, precisely controlled amount of another element into a silicon crystal, on the order of one dopant atom per million silicon atoms, to deliberately and permanently change how well it conducts.\n- Adding an element with one extra valence electron per atom (like phosphorus or arsenic) creates '**N-type**' silicon, where that spare electron is not needed for bonding and sits loosely attached, free to move as a charge carrier the moment a small voltage is applied.\n- Adding an element with one fewer valence electron per atom (like boron or gallium) creates '**P-type**' silicon, which leaves a 'hole', a missing bond where an electron could sit. A neighboring electron can hop into that hole, which makes the hole itself appear to move in the opposite direction, like a bubble rising through water. That apparent hole-movement carries current just as effectively as electron movement does.\n- Neither N-type nor P-type is special or charged by itself. Both remain **electrically neutral** overall, since every dopant atom still has the same number of protons and electrons, they just describe which type of charge carrier (free electrons or free holes) is now more plentiful and mobile.\n- The real power of semiconductors shows up when N-type and P-type silicon are placed right next to each other in a single crystal. That boundary, the **PN junction**, is where diodes and transistors come from, and it is the subject of the very next lesson.\n- Doping concentration is a dial, not a switch: heavily doped silicon (labeled N+ or P+) conducts more readily and is used for the terminals of a device, while lightly doped silicon is used where more control over the electric field is needed, such as inside a transistor's channel.\n- Being 'sometimes conductive' is the whole point. A material that can be pushed between conducting and not conducting, based on a condition like an applied voltage, is a material that can act as a **switch or a valve** for electricity, which is exactly the behavior digital logic is built from.\n- Temperature affects semiconductors far more than it affects metals. As silicon heats up, more electron-hole pairs are thermally generated and it conducts slightly better, ==the opposite of a metal==, which conducts slightly worse as it heats up. This is why overheating can make transistor behavior unpredictable.\n\n",
+          "content": "## Semiconductors: Neither Wire Nor Insulator\n\n> **Core Concept:** A **semiconductor** is a material that can be switched between conducting and not conducting, and that controllable middle ground is what makes computers possible.\n\n### Why It Matters\n- Wires always conduct and rubber always insulates. Neither one can be told 'conduct now, but not a moment ago', so neither can act as a switch on its own at the microscopic level.\n- Building a computer chip needs **millions of tiny on/off switches** packed into a small space, and mechanical switches are far too big and slow for that.\n- Without a material that can change behavior on command, every digital device we use (phones, laptops, calculators) simply ==could not exist==.\n\n### Intuitive Analogy\nPicture a material as a nightclub bouncer. A conductor is a bouncer who waves\neveryone through no matter what, all the time. An insulator is a bouncer who\nnever opens the rope for anyone. A semiconductor is a bouncer who checks a\nguest list, sometimes letting people in and sometimes not, depending on a\ncondition you can control. That controllable \"sometimes\" is far more useful\nthan either extreme, because it means you can decide, on demand, exactly\nwhen current flows.\n\n### Key Engineering Principles\n- Silicon is the most common semiconductor, and on its own, pure silicon (called **intrinsic silicon**) barely conducts at all, it sits almost exactly between a conductor and an insulator, with a resistivity roughly a billion times higher than copper but far lower than glass.\n- Silicon conducts a little on its own because at room temperature, thermal energy occasionally knocks a valence electron loose from its atom, leaving behind both a free electron and a '**hole**' where that electron used to be. Both the electron and the hole can carry current, but there are too few of either for silicon to be a useful conductor untouched.\n- **Doping** is the process of adding a tiny, precisely controlled amount of another element into a silicon crystal, on the order of one dopant atom per million silicon atoms, to deliberately and permanently change how well it conducts.\n- Adding an element with one extra valence electron per atom (like phosphorus or arsenic) creates '**N-type**' silicon, where that spare electron is not needed for bonding and sits loosely attached, free to move as a charge carrier the moment a small voltage is applied.\n- Adding an element with one fewer valence electron per atom (like boron or gallium) creates '**P-type**' silicon, which leaves a 'hole', a missing bond where an electron could sit. A neighboring electron can hop into that hole, which makes the hole itself appear to move in the opposite direction, like a bubble rising through water. That apparent hole-movement carries current just as effectively as electron movement does.\n- Neither N-type nor P-type is special or charged by itself. Both remain **electrically neutral** overall, since every dopant atom still has the same number of protons and electrons, they just describe which type of charge carrier (free electrons or free holes) is now more plentiful and mobile.\n- The real power of semiconductors shows up when N-type and P-type silicon are placed right next to each other in a single crystal. That boundary, the **PN junction**, is where diodes and transistors come from, and it is the subject of the very next lesson.\n- Doping concentration is a dial, not a switch: heavily doped silicon (labeled N+ or P+) conducts more readily and is used for the terminals of a device, while lightly doped silicon is used where more control over the electric field is needed, such as inside a transistor's channel.\n- Being 'sometimes conductive' is the whole point. A material that can be pushed between conducting and not conducting, based on a condition like an applied voltage, is a material that can act as a **switch or a valve** for electricity, which is exactly the behavior digital logic is built from.\n- Temperature affects semiconductors far more than it affects metals. As silicon heats up, more electron-hole pairs are thermally generated and it conducts slightly better, ==the opposite of a metal==, which conducts slightly worse as it heats up. This is why overheating can make transistor behavior unpredictable.",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Engineering Principle",
             "text": "A **semiconductor** is a material that can be switched between conducting and not conducting, and that controllable middle ground is what makes computers possible."
+          },
+          "checkpoint": {
+            "checkpointId": "cp-top-electronics-hardware-8-3-1",
+            "title": "Concept Check: Semiconductors: Neither Wire Nor Insulator",
+            "question": "Conversion of an octal number 142\n8\n to binary number is",
+            "options": [
+              {
+                "id": "A",
+                "text": "1100010 2"
+              },
+              {
+                "id": "B",
+                "text": "110110 2"
+              },
+              {
+                "id": "C",
+                "text": "1100011 2"
+              },
+              {
+                "id": "D",
+                "text": "1101101 2"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Correct answer: 1100010 2"
           }
+        },
+        {
+          "pageId": "top-electronics-hardware-8-3-visual",
+          "title": "Visual Guide: Half Adder and Half Subtractor using NAND NOR gates",
+          "content": "## Reference Diagram & Theory: Half Adder and Half Subtractor using NAND NOR gates\n\n![Half Adder and Half Subtractor using NAND NOR gates Diagram](/seed-contents/cs-images/gfg-elect-3f86b8a2ea43.png)\n\n![Half Adder and Half Subtractor using NAND NOR gates Diagram](/seed-contents/cs-images/gfg-elect-fa539489ab3c.png)\n\nHalf Adders and Half Subtractors can be implemented using only NAND or NOR gates, as both are universal gates capable of realizing any Boolean function. This implementation is commonly used in digital circuit design when only a single type of logic gate is preferred.\n\n- Demonstrates how universal gates can realize Sum, Carry, Difference, and Borrow outputs.\n- Requires more gates than the standard implementation but uses only one gate type.\n\n## Implementation\n\n### Half Adder using NAND Gates\n\nA Half Adder can be implemented using five NAND gates. The circuit below generates the Sum (A ⊕ B) and Carry (A · B) outputs using only NAND gates.\n\n![Diagram](/seed-contents/cs-images/gfg-elect-3f86b8a2ea43.png)\n\n### Half Adder using NOR Gates\n\nA Half Adder can also be implemented using five NOR gates. The following circuit realizes the Sum and Carry outputs using only NOR gates.\n\n![Diagram](/seed-contents/cs-images/gfg-elect-fa539489ab3c.png)\n\n### Half Subtractor using NAND Gates\n\nA Half Subtractor can be implemented using five NAND gates to generate the Difference (A ⊕ B) and Borrow (A' · B) outputs.\n\n![Diagram](/seed-contents/cs-images/gfg-elect-dbdfe6a510cc.png)\n\n### Half Subtractor using NOR Gates\n\nA Half Subtractor can also be realized using five NOR gates to generate the Difference and Borrow outputs.\n\n![Diagram](/seed-contents/cs-images/gfg-elect-97c81aeaff5c.png)\n\n## Advantages\n\n- Universal Gates: NAND and NOR gates can implement any Boolean function, including Half Adders and Half Subtractors.\n- Cost-Effective: Using a single type of gate simplifies manufacturing and reduces implementation cost.\n- Easy Standardization: Circuits designed with only NAND or NOR gates are easier to design, test, and integrate.\n\n## Disadvantages",
+          "checkpoint": {
+            "checkpointId": "cp-top-electronics-hardware-8-3-2",
+            "title": "Concept Check: Semiconductors: Neither Wire Nor Insulator",
+            "question": "The NOR gate is logically equivalent to an OR gate followed by an ________",
+            "options": [
+              {
+                "id": "A",
+                "text": "AND"
+              },
+              {
+                "id": "B",
+                "text": "XAND"
+              },
+              {
+                "id": "C",
+                "text": "XOR"
+              },
+              {
+                "id": "D",
+                "text": "Inverter"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Correct answer: Inverter"
+          }
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-electronics-hardware-8-3-1",
+          "language": "c",
+          "label": "C",
+          "title": "Execution and Throughput (Example 1)",
+          "code": "                     ETpipeline = k + n – 1 cycles\n                              = (k + n – 1) Tp"
+        },
+        {
+          "exampleId": "ex-top-electronics-hardware-8-3-2",
+          "language": "c",
+          "label": "C",
+          "title": "Execution and Throughput (Example 2)",
+          "code": "                    ETnon-pipeline = n * k * Tp"
         }
       ]
     },
@@ -85,22 +304,408 @@
       "mode": "TEXT",
       "readingTimeMinutes": 20,
       "lesson": {
-        "readTime": "20 mins",
-        "summary": "Electricity is just electrons being pushed through a wire. **Voltage** is the push, **current** is how many electrons are actually moving.",
-        "content": "## What Electricity Actually Is\n\n> **Core Concept:** Electricity is just electrons being pushed through a wire. **Voltage** is the push, **current** is how many electrons are actually moving.\n\n### Why It Matters\n- Every electronics idea from here on (Ohm's law, circuits, chips) is built on three words: voltage, current, resistance. Skipping past them makes everything after feel like memorized magic.\n- Beginners often ==mix up voltage and current==, then get confused why a 9V battery and a wall outlet behave so differently.\n- Without a working mental model, it is hard to predict whether a circuit is safe or about to fry a component.\n\n### Intuitive Analogy\nPicture water in a pipe. Voltage is like water pressure, how hard the water is\nbeing pushed. Current is like the actual flow rate, how much water passes a\npoint per second. Resistance is like a narrow section of pipe that fights the\nflow. A tall water tower (high voltage) pushing through a wide pipe (low\nresistance) gets you a lot of flow (high current). The same tower pushing\nthrough a coffee straw gets you a trickle, even though the pressure never\nchanged.\n\n\n### Key Engineering Principles\n- Voltage is measured in volts (V), it is the electrical push between two points, like the pressure difference between the top and bottom of that water tower. It only ever exists BETWEEN two points, there is no such thing as 'the voltage' of a single wire with nothing to compare it to.\n- Current is measured in amps (A), it is how many electrons actually flow past a point each second. One amp is a huge number of electrons, roughly 6.24 quintillion of them passing a point every second.\n- Resistance is measured in ohms (Ω), it is how much a material fights the flow of current. Thin wires, long wires, and certain materials (like the tungsten filament in an old incandescent bulb) all resist more than a short, thick copper wire.\n- These three are locked together by **Ohm's law**: Voltage = Current x Resistance (V = I x R). Rearranged, Current = Voltage / Resistance, and Resistance = Voltage / Current, the same relationship viewed from three angles.\n- Conductors (like copper and most metals) have very low resistance and let electrons move freely. Insulators (like rubber, glass, and plastic) have extremely high resistance and barely let electrons move at all, that is exactly why wires are coated in plastic.\n- A circuit is not electricity 'draining out', it is a **closed loop**. Electrons flow out of the power source, through the components, and back in. ==Break the loop anywhere== and everything stops, instantly, everywhere in that loop, not just at the break point.\n- Power (measured in watts) is how fast energy is being used or delivered, calculated as Power = Voltage x Current (P = V x I). A component can be perfectly safe at low current and dangerous at high current, even at the exact same voltage.\n- Direct current (DC) flows one direction only, like from a battery. Alternating current (AC) reverses direction rapidly and repeatedly, like the power from a wall outlet. Both are governed by the exact same voltage, current, and resistance ideas.\n- Static electricity is what happens when charge builds up somewhere with nowhere to flow, like a spark after shuffling on carpet. The moment it finds any path, even through the air, that stored charge discharges as current.\n\n"
+        "readTime": "8 mins",
+        "summary": "What Electricity Actually Is Core Concept:** Electricity is just electrons being pushed through a wire. **Voltage** is the push, **current** is how many electrons are actually moving. Why It Matters Every electronics ide...",
+        "content": "## What Electricity Actually Is\n\n> **Core Concept:** Electricity is just electrons being pushed through a wire. **Voltage** is the push, **current** is how many electrons are actually moving.\n\n### Why It Matters\n- Every electronics idea from here on (Ohm's law, circuits, chips) is built on three words: voltage, current, resistance. Skipping past them makes everything after feel like memorized magic.\n- Beginners often ==mix up voltage and current==, then get confused why a 9V battery and a wall outlet behave so differently.\n- Without a working mental model, it is hard to predict whether a circuit is safe or about to fry a component.\n\n### Intuitive Analogy\nPicture water in a pipe. Voltage is like water pressure, how hard the water is\nbeing pushed. Current is like the actual flow rate, how much water passes a\npoint per second. Resistance is like a narrow section of pipe that fights the\nflow. A tall water tower (high voltage) pushing through a wide pipe (low\nresistance) gets you a lot of flow (high current). The same tower pushing\nthrough a coffee straw gets you a trickle, even though the pressure never\nchanged.\n\n### Key Engineering Principles\n- Voltage is measured in volts (V), it is the electrical push between two points, like the pressure difference between the top and bottom of that water tower. It only ever exists BETWEEN two points, there is no such thing as 'the voltage' of a single wire with nothing to compare it to.\n- Current is measured in amps (A), it is how many electrons actually flow past a point each second. One amp is a huge number of electrons, roughly 6.24 quintillion of them passing a point every second.\n- Resistance is measured in ohms (Ω), it is how much a material fights the flow of current. Thin wires, long wires, and certain materials (like the tungsten filament in an old incandescent bulb) all resist more than a short, thick copper wire.\n- These three are locked together by **Ohm's law**: Voltage = Current x Resistance (V = I x R). Rearranged, Current = Voltage / Resistance, and Resistance = Voltage / Current, the same relationship viewed from three angles.\n- Conductors (like copper and most metals) have very low resistance and let electrons move freely. Insulators (like rubber, glass, and plastic) have extremely high resistance and barely let electrons move at all, that is exactly why wires are coated in plastic.\n- A circuit is not electricity 'draining out', it is a **closed loop**. Electrons flow out of the power source, through the components, and back in. ==Break the loop anywhere== and everything stops, instantly, everywhere in that loop, not just at the break point.\n- Power (measured in watts) is how fast energy is being used or delivered, calculated as Power = Voltage x Current (P = V x I). A component can be perfectly safe at low current and dangerous at high current, even at the exact same voltage.\n- Direct current (DC) flows one direction only, like from a battery. Alternating current (AC) reverses direction rapidly and repeatedly, like the power from a wall outlet. Both are governed by the exact same voltage, current, and resistance ideas.\n- Static electricity is what happens when charge builds up somewhere with nowhere to flow, like a spark after shuffling on carpet. The moment it finds any path, even through the air, that stored charge discharges as current.\n\n---\n\n## Reference Diagram & Theory: What is a Computer?\n\n![What is a Computer? Diagram](/seed-contents/cs-images/gfg-compu-ef718005ea34.webp)\n\n![What is a Computer? Diagram](/seed-contents/cs-images/gfg-compu-02318111235d.webp)\n\nA computer is an electronic device that processes data according to instructions provided by software programs.\n\n- Accepts input (data), processes it using the CPU, and stores information.\n- Produces output (results) efficiently and accurately.\n- Used in education, business, communication, and entertainment.\n\n![2056958510-34](/seed-contents/cs-images/gfg-compu-ef718005ea34.webp)\n\n### Components of Computer\n\n- Software: It is a set of instructions that tells a computer how to perform a specific task. Examples are Microsoft Word, Microsoft PowerPoint, Google Sheets and Google Docs, all are types of software.\n- Hardware: It refers to the physical components of a computer that you can touch and see. It includes the CPU, Motherboard, RAM, Storage devices such as HDDs and SSDs, Input Devices such as the keyboard, mouse, and scanner, and Output Devices such as the monitor, printer, and speakers.\n\n![components_of_computer](/seed-contents/cs-images/gfg-compu-02318111235d.webp)\n\nComponents of Computer\n\n### Popular Computer Devices\n\nThere are various types of computers that are used today based on the needs of the user. Some of the types are:\n\n- Desktop: Desktops are mainly used for regular use, and they have separate components mounted together, like the monitor, keyboard, mouse, CPU, etc. Since the system is primarily kept on a desk for better usability, it is called a desktop.\n\n![desktop](/seed-contents/cs-images/gfg-compu-02c75175cac7.jpg)\n\nDesktop\n\n- Laptop: Laptops are a portable version of desktops, with all the components integrated into a single unit thus providing mobility to the system. They are great for on-the-go work and come with built-in webcams, Bluetooth and Wi-Fi.\n\n![laptop](/seed-contents/cs-images/gfg-compu-4c5ac07fba59.jpg)\n\nlaptop"
       },
       "pages": [
         {
           "pageId": "p-top-electronics-hardware-8-4",
           "title": "What Electricity Actually Is",
-          "content": "## What Electricity Actually Is\n\n> **Core Concept:** Electricity is just electrons being pushed through a wire. **Voltage** is the push, **current** is how many electrons are actually moving.\n\n### Why It Matters\n- Every electronics idea from here on (Ohm's law, circuits, chips) is built on three words: voltage, current, resistance. Skipping past them makes everything after feel like memorized magic.\n- Beginners often ==mix up voltage and current==, then get confused why a 9V battery and a wall outlet behave so differently.\n- Without a working mental model, it is hard to predict whether a circuit is safe or about to fry a component.\n\n### Intuitive Analogy\nPicture water in a pipe. Voltage is like water pressure, how hard the water is\nbeing pushed. Current is like the actual flow rate, how much water passes a\npoint per second. Resistance is like a narrow section of pipe that fights the\nflow. A tall water tower (high voltage) pushing through a wide pipe (low\nresistance) gets you a lot of flow (high current). The same tower pushing\nthrough a coffee straw gets you a trickle, even though the pressure never\nchanged.\n\n\n### Key Engineering Principles\n- Voltage is measured in volts (V), it is the electrical push between two points, like the pressure difference between the top and bottom of that water tower. It only ever exists BETWEEN two points, there is no such thing as 'the voltage' of a single wire with nothing to compare it to.\n- Current is measured in amps (A), it is how many electrons actually flow past a point each second. One amp is a huge number of electrons, roughly 6.24 quintillion of them passing a point every second.\n- Resistance is measured in ohms (Ω), it is how much a material fights the flow of current. Thin wires, long wires, and certain materials (like the tungsten filament in an old incandescent bulb) all resist more than a short, thick copper wire.\n- These three are locked together by **Ohm's law**: Voltage = Current x Resistance (V = I x R). Rearranged, Current = Voltage / Resistance, and Resistance = Voltage / Current, the same relationship viewed from three angles.\n- Conductors (like copper and most metals) have very low resistance and let electrons move freely. Insulators (like rubber, glass, and plastic) have extremely high resistance and barely let electrons move at all, that is exactly why wires are coated in plastic.\n- A circuit is not electricity 'draining out', it is a **closed loop**. Electrons flow out of the power source, through the components, and back in. ==Break the loop anywhere== and everything stops, instantly, everywhere in that loop, not just at the break point.\n- Power (measured in watts) is how fast energy is being used or delivered, calculated as Power = Voltage x Current (P = V x I). A component can be perfectly safe at low current and dangerous at high current, even at the exact same voltage.\n- Direct current (DC) flows one direction only, like from a battery. Alternating current (AC) reverses direction rapidly and repeatedly, like the power from a wall outlet. Both are governed by the exact same voltage, current, and resistance ideas.\n- Static electricity is what happens when charge builds up somewhere with nowhere to flow, like a spark after shuffling on carpet. The moment it finds any path, even through the air, that stored charge discharges as current.\n\n",
+          "content": "## What Electricity Actually Is\n\n> **Core Concept:** Electricity is just electrons being pushed through a wire. **Voltage** is the push, **current** is how many electrons are actually moving.\n\n### Why It Matters\n- Every electronics idea from here on (Ohm's law, circuits, chips) is built on three words: voltage, current, resistance. Skipping past them makes everything after feel like memorized magic.\n- Beginners often ==mix up voltage and current==, then get confused why a 9V battery and a wall outlet behave so differently.\n- Without a working mental model, it is hard to predict whether a circuit is safe or about to fry a component.\n\n### Intuitive Analogy\nPicture water in a pipe. Voltage is like water pressure, how hard the water is\nbeing pushed. Current is like the actual flow rate, how much water passes a\npoint per second. Resistance is like a narrow section of pipe that fights the\nflow. A tall water tower (high voltage) pushing through a wide pipe (low\nresistance) gets you a lot of flow (high current). The same tower pushing\nthrough a coffee straw gets you a trickle, even though the pressure never\nchanged.\n\n### Key Engineering Principles\n- Voltage is measured in volts (V), it is the electrical push between two points, like the pressure difference between the top and bottom of that water tower. It only ever exists BETWEEN two points, there is no such thing as 'the voltage' of a single wire with nothing to compare it to.\n- Current is measured in amps (A), it is how many electrons actually flow past a point each second. One amp is a huge number of electrons, roughly 6.24 quintillion of them passing a point every second.\n- Resistance is measured in ohms (Ω), it is how much a material fights the flow of current. Thin wires, long wires, and certain materials (like the tungsten filament in an old incandescent bulb) all resist more than a short, thick copper wire.\n- These three are locked together by **Ohm's law**: Voltage = Current x Resistance (V = I x R). Rearranged, Current = Voltage / Resistance, and Resistance = Voltage / Current, the same relationship viewed from three angles.\n- Conductors (like copper and most metals) have very low resistance and let electrons move freely. Insulators (like rubber, glass, and plastic) have extremely high resistance and barely let electrons move at all, that is exactly why wires are coated in plastic.\n- A circuit is not electricity 'draining out', it is a **closed loop**. Electrons flow out of the power source, through the components, and back in. ==Break the loop anywhere== and everything stops, instantly, everywhere in that loop, not just at the break point.\n- Power (measured in watts) is how fast energy is being used or delivered, calculated as Power = Voltage x Current (P = V x I). A component can be perfectly safe at low current and dangerous at high current, even at the exact same voltage.\n- Direct current (DC) flows one direction only, like from a battery. Alternating current (AC) reverses direction rapidly and repeatedly, like the power from a wall outlet. Both are governed by the exact same voltage, current, and resistance ideas.\n- Static electricity is what happens when charge builds up somewhere with nowhere to flow, like a spark after shuffling on carpet. The moment it finds any path, even through the air, that stored charge discharges as current.",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Engineering Principle",
             "text": "Electricity is just electrons being pushed through a wire. **Voltage** is the push, **current** is how many electrons are actually moving."
+          },
+          "checkpoint": {
+            "checkpointId": "cp-top-electronics-hardware-8-4-1",
+            "title": "Concept Check: What Electricity Actually Is",
+            "question": "What is the addition of the binary number 101001+ 010011=?",
+            "options": [
+              {
+                "id": "A",
+                "text": "010100"
+              },
+              {
+                "id": "B",
+                "text": "111100"
+              },
+              {
+                "id": "C",
+                "text": "000111"
+              },
+              {
+                "id": "D",
+                "text": "101110"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "If you want to add any binary number, first, you need to know the binary addition rules. 0 + 1 = 1 1 + 0 = 1 0 + 0 = 0 1 + 1 = 0 (with carry 1) 101001+ 010011 = 111100"
           }
+        },
+        {
+          "pageId": "top-electronics-hardware-8-4-visual",
+          "title": "Visual Guide: What is a Computer?",
+          "content": "## Reference Diagram & Theory: What is a Computer?\n\n![What is a Computer? Diagram](/seed-contents/cs-images/gfg-compu-ef718005ea34.webp)\n\n![What is a Computer? Diagram](/seed-contents/cs-images/gfg-compu-02318111235d.webp)\n\nA computer is an electronic device that processes data according to instructions provided by software programs.\n\n- Accepts input (data), processes it using the CPU, and stores information.\n- Produces output (results) efficiently and accurately.\n- Used in education, business, communication, and entertainment.\n\n![2056958510-34](/seed-contents/cs-images/gfg-compu-ef718005ea34.webp)\n\n### Components of Computer\n\n- Software: It is a set of instructions that tells a computer how to perform a specific task. Examples are Microsoft Word, Microsoft PowerPoint, Google Sheets and Google Docs, all are types of software.\n- Hardware: It refers to the physical components of a computer that you can touch and see. It includes the CPU, Motherboard, RAM, Storage devices such as HDDs and SSDs, Input Devices such as the keyboard, mouse, and scanner, and Output Devices such as the monitor, printer, and speakers.\n\n![components_of_computer](/seed-contents/cs-images/gfg-compu-02318111235d.webp)\n\nComponents of Computer\n\n### Popular Computer Devices\n\nThere are various types of computers that are used today based on the needs of the user. Some of the types are:\n\n- Desktop: Desktops are mainly used for regular use, and they have separate components mounted together, like the monitor, keyboard, mouse, CPU, etc. Since the system is primarily kept on a desk for better usability, it is called a desktop.\n\n![desktop](/seed-contents/cs-images/gfg-compu-02c75175cac7.jpg)\n\nDesktop\n\n- Laptop: Laptops are a portable version of desktops, with all the components integrated into a single unit thus providing mobility to the system. They are great for on-the-go work and come with built-in webcams, Bluetooth and Wi-Fi.\n\n![laptop](/seed-contents/cs-images/gfg-compu-4c5ac07fba59.jpg)\n\nlaptop",
+          "checkpoint": {
+            "checkpointId": "cp-top-electronics-hardware-8-4-2",
+            "title": "Concept Check: What Electricity Actually Is",
+            "question": "What is the binary subtraction of 101001 - 010110 =?",
+            "options": [
+              {
+                "id": "A",
+                "text": "010011"
+              },
+              {
+                "id": "B",
+                "text": "100110"
+              },
+              {
+                "id": "C",
+                "text": "011001"
+              },
+              {
+                "id": "D",
+                "text": "010010"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "If you want to subtract any binary number, first, you need to know the binary subtraction rules. 1 - 0 = 1 0 - 1 = 1 (With borrow 1) 0 - 0 = 0 1 - 1 = 0 therefore, the subtraction of 101001 - 010110 = 010011"
+          }
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-electronics-hardware-8-4-1",
+          "language": "c",
+          "label": "C",
+          "title": "Execution and Throughput (Example 1)",
+          "code": "                     ETpipeline = k + n – 1 cycles\n                              = (k + n – 1) Tp"
+        },
+        {
+          "exampleId": "ex-top-electronics-hardware-8-4-2",
+          "language": "c",
+          "label": "C",
+          "title": "Execution and Throughput (Example 2)",
+          "code": "                    ETnon-pipeline = n * k * Tp"
         }
       ]
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m08-electronics-hardware",
+    "title": "Module Assessment: Module 8: Core Series Part 8",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Core Computer Science MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-elect-08-q1",
+          "question": "Dual slop ADC has the value of R = 1 K? and the value of C is 0.44 nano-farad has charging and discharging time for some specific voltage is nine ns and 3 ns, respectively. If the reference voltage is 4.4 V, what is the peak voltage reached by a triangular wave during the charging process?",
+          "options": [
+            "300 mV",
+            "30 mV",
+            "3 mV",
+            "3 mV"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: 30 mV",
+          "tags": [
+            "electronics-hardware"
+          ]
+        },
+        {
+          "questionId": "msa-elect-08-q2",
+          "question": "A step-up transformer has a turns ratio of 1:4. If the line voltage is 115 V rms, what is the peak secondary voltage?",
+          "options": [
+            "700 V",
+            "707 V",
+            "651 V",
+            "208 V"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: 651 V",
+          "tags": [
+            "electronics-hardware"
+          ]
+        },
+        {
+          "questionId": "msa-elect-08-q3",
+          "question": "Suppose the peak value of a sinusoidal voltage is 50 V. What is the rms value?",
+          "options": [
+            "37.4 V",
+            "35.4 V",
+            "38.74 V",
+            "30.4 V"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: 35.4 V",
+          "tags": [
+            "electronics-hardware"
+          ]
+        },
+        {
+          "questionId": "msa-elect-08-q4",
+          "question": "A zener diode has a voltage of 10 V and a current of 20 mA. What is the power dissipation?",
+          "options": [
+            "200 mW",
+            "300 mW",
+            "20 mW",
+            "10 mW"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: 200 mW",
+          "tags": [
+            "electronics-hardware"
+          ]
+        },
+        {
+          "questionId": "msa-elect-08-q5",
+          "question": "A step-down transformer has turns ration of 5:1. If the primary voltage is 120 Vrms, what is the secondary voltage?",
+          "options": [
+            "12 V",
+            "18 V",
+            "24 V",
+            "30 V"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: 24 V",
+          "tags": [
+            "electronics-hardware"
+          ]
+        },
+        {
+          "questionId": "msa-elect-08-q6",
+          "question": "Suppose the voltage from a power outlet is 120 Vrms. What is the peak voltage?",
+          "options": [
+            "100 V",
+            "120 V",
+            "170 V",
+            "180 V"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: 170 V",
+          "tags": [
+            "electronics-hardware"
+          ]
+        },
+        {
+          "questionId": "msa-elect-08-q7",
+          "question": "Consider the circuit shown below . In a certain steady state, the line Y is at ' 1 '. What are the possible values of A, B and C in this state? \n a). A=0, B=0, C=1 b). A=0, B=1, C=1 c). A=1, B=0, C=1 d). A=1, B=1, C=1",
+          "options": [
+            "b only",
+            "Both a and b",
+            "Both a and c",
+            "a, c and d"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Since f = 1, 2nd level AND gate must give 1 as a result for which C has to be 1 along with the lower first level NAND gate. Thus, C = 1 is compulsory Now NAND is 1 when any of the inputs are zero. Let G be the NAND gate with input A and H be the NAND with input B. Since, C =1 and H = 1 is needed so clearly we have following possibilities : B = 0 , G = 1 ………(1) B = 0 , G = 0 ………(2) B = 1, G = 0 ……….(3) Since G is also a NAND gate and f = 1 G = 1 means A = 0 and G = 0 means A = 1 using these in (1),(2) and (3) : A = 0 , B = 0 , C = 1 A = 1 , B = 0 , C = 1 A = 1, B = 1 , C = 1 Option (D) is correct.",
+          "tags": [
+            "logic-functions-and-minimization"
+          ]
+        },
+        {
+          "questionId": "msa-elect-08-q8",
+          "question": "What is a digital-to-analog converter?",
+          "options": [
+            "It stores digital data on the computer.",
+            "It converts alternating current (AC) into direct current (DC).",
+            "It converts electrical power into mechanical power.",
+            "It takes the digital data from an audio CD and converts it to a useful form."
+          ],
+          "correctAnswer": 3,
+          "explanation": "A \"digital-to-analog converter\" or DAC refers to an electronic device that converts the digital signals (discrete-time signal) to an analog signal (Continuous-time signal). In other words, we can say that an electronic device converts the signal of 0 and 1 (Binary) into the analog form. For example, the amplitude of the output signal varies according to the input values.",
+          "tags": [
+            "electronics-hardware"
+          ]
+        },
+        {
+          "questionId": "msa-elect-08-q9",
+          "question": "What is the main function of the filter in a rectifier circuit?",
+          "options": [
+            "Maximize AC input variations",
+            "To suppress odd harmonics.",
+            "Remove ripples from the rectified output.",
+            "Minimize DC input and AC output variations."
+          ],
+          "correctAnswer": 2,
+          "explanation": "The main function of the filter in a rectifier circuit is to remove ripples from the rectified output. As we know, rectifiers are primarily used to convert alternating current (AC) to direct current (DC). There we find a considerable AC component in the output, which is called ripple . Many electronic systems require pure direct current supply to drive or power them. To make a efficient continuous power supply that gives pure DC output, we need to remove the AC component from the output of rectifiers.",
+          "tags": [
+            "electronics-hardware"
+          ]
+        },
+        {
+          "questionId": "msa-elect-08-q10",
+          "question": "Conversion of an octal number 134\n8\n to a binary number is",
+          "options": [
+            "001011011 2",
+            "001101100 2",
+            "001011100 2",
+            "110011 2"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: 001011100 2",
+          "tags": [
+            "electronics-hardware"
+          ]
+        },
+        {
+          "questionId": "msa-elect-08-q11",
+          "question": "Conversion of an octal number 7432\n8\n to a binary number is",
+          "options": [
+            "1111000110111 2",
+            "111100011010 2",
+            "110011010111 2",
+            "111111111000 2"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: 111100011010 2",
+          "tags": [
+            "electronics-hardware"
+          ]
+        },
+        {
+          "questionId": "msa-elect-08-q12",
+          "question": "What is the hexadecimal equivalent of a binary number 10101111",
+          "options": [
+            "AF",
+            "9E",
+            "8C",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: AF",
+          "tags": [
+            "electronics-hardware"
+          ]
+        },
+        {
+          "questionId": "msa-elect-08-q13",
+          "question": "What is the inductive reactance of a 0.1-H coil that is operating at 1000 Hz?",
+          "options": [
+            "100 Ohm",
+            "Less than 1 Ohm",
+            "628 Ohm",
+            "444 Ohm"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: 628 Ohm",
+          "tags": [
+            "electronics-hardware"
+          ]
+        },
+        {
+          "questionId": "msa-elect-08-q14",
+          "question": "Which one of the following statements is true for the voltage in a parallel RL circuit?",
+          "options": [
+            "The voltage always has the same amplitude and phase for every part of the circuit",
+            "The total voltage is equal to the sum of the voltages across the resistance and inductance",
+            "The total voltage lags the total current by less than 90",
+            "The total voltages is less than the sum of the voltages across the resistance and inductance"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: The voltage always has the same amplitude and phase for every part of the circuit",
+          "tags": [
+            "electronics-hardware"
+          ]
+        },
+        {
+          "questionId": "msa-elect-08-q15",
+          "question": "Which one of the following statements is true for the voltage in a parallel RC circuit?",
+          "options": [
+            "The voltage always has the same amplitude and phase for every part of the circuit",
+            "The total voltage is equal to the sum of the voltages across the resistance and capacitance",
+            "The total voltage leads the total current by less than 90 degree",
+            "The total voltage is less than the sum of the voltages across the resistance and capacitance"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: The voltage always has the same amplitude and phase for every part of the circuit",
+          "tags": [
+            "electronics-hardware"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Systems & Design Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "cs-elect-m08-c1",
+          "questionId": "cs-elect-m08-c1",
+          "title": "Electronics Hardware: Module 8: Core Series Part 8 Simulation",
+          "difficulty": "Easy",
+          "description": "Implement a clean deterministic simulation or calculation module for **Module 8: Core Series Part** (`Module 8: Core Series Part 8`) in Electronics Hardware, handling boundary inputs cleanly.",
+          "problemStatement": "Implement a clean deterministic simulation or calculation module for **Module 8: Core Series Part** (`Module 8: Core Series Part 8`) in Electronics Hardware, handling boundary inputs cleanly.",
+          "constraints": [
+            "1 <= N <= 10^5",
+            "Handle empty and boundary inputs cleanly."
+          ],
+          "inputFormat": "Structured parameters matching the module exercise specification.",
+          "outputFormat": "Computed metrics, sequence, or status flag printed cleanly.",
+          "starterCode": "#include <stdio.h>\nint main(void) { return 0; }\n",
+          "sampleTestCases": [
+            {
+              "input": "N=4",
+              "output": "OK",
+              "explanation": "Processes baseline case within constraints."
+            }
+          ]
+        },
+        {
+          "problemId": "cs-elect-m08-c2",
+          "questionId": "cs-elect-m08-c2",
+          "title": "Electronics Hardware: State & Edge-Case Verification",
+          "difficulty": "Medium",
+          "description": "Validate state transitions and constraint checks for `Module 8: Core Series Part` so invalid frames/schedules/states are detected before execution.",
+          "problemStatement": "Validate state transitions and constraint checks for `Module 8: Core Series Part` so invalid frames/schedules/states are detected before execution.",
+          "constraints": [
+            "1 <= N <= 10^5",
+            "Handle empty and boundary inputs cleanly."
+          ],
+          "inputFormat": "Structured parameters matching the module exercise specification.",
+          "outputFormat": "Computed metrics, sequence, or status flag printed cleanly.",
+          "starterCode": "#include <stdio.h>\nint main(void) { return 0; }\n",
+          "sampleTestCases": [
+            {
+              "input": "N=4",
+              "output": "OK",
+              "explanation": "Processes baseline case within constraints."
+            }
+          ]
+        },
+        {
+          "problemId": "cs-elect-m08-c3",
+          "questionId": "cs-elect-m08-c3",
+          "title": "Electronics Hardware: Throughput & Latency Optimization",
+          "difficulty": "Medium",
+          "description": "Optimize a core Electronics Hardware algorithm in **Module 8: Core Series Part 8** to minimize overhead and guarantee deterministic O(N log N) or O(N) performance.",
+          "problemStatement": "Optimize a core Electronics Hardware algorithm in **Module 8: Core Series Part 8** to minimize overhead and guarantee deterministic O(N log N) or O(N) performance.",
+          "constraints": [
+            "1 <= N <= 10^5",
+            "Handle empty and boundary inputs cleanly."
+          ],
+          "inputFormat": "Structured parameters matching the module exercise specification.",
+          "outputFormat": "Computed metrics, sequence, or status flag printed cleanly.",
+          "starterCode": "#include <stdio.h>\nint main(void) { return 0; }\n",
+          "sampleTestCases": [
+            {
+              "input": "N=4",
+              "output": "OK",
+              "explanation": "Processes baseline case within constraints."
+            }
+          ]
+        }
+      ]
+    }
+  }
 }

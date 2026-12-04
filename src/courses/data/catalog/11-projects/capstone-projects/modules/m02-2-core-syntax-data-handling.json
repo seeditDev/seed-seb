@@ -13,16 +13,22 @@
       "order": 1,
       "seriesId": "core",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 2. Core Syntax & Data Handling.",
-        "content": "### Understanding 2. Core Syntax & Data Handling\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **2. Core Syntax & Data Handling**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "16 mins",
+        "summary": "Deploying Application Using Kubernetes This guide explains how to deploy separate frontend and backend applications on Kubernetes and expose the frontend for external access. It uses Kubernetes Deployments to manage appl...",
+        "content": "## Deploying Application Using Kubernetes\n\nThis guide explains how to deploy separate frontend and backend applications on Kubernetes and expose the frontend for external access. It uses Kubernetes Deployments to manage application Pods and Services to provide stable network connectivity.\n\n### Prerequisites\n\n- A running Kubernetes cluster (k3s, Minikube or Other).\n- `kubectl` command-line tool configured.\n- Basic understanding of Docker containers and images.\n\n## Overview\n\nThe deployment of a distributed application in a cloud-native ecosystem involves two primary stages.\n\n- The first is containerization, where the application and its dependencies are packaged into a lightweight, standalone, executable unit known as a container image.\n- This ensures environmental consistency and portability.\n- The second stage is orchestration, where these containers are deployed, scaled, and managed at scale.\n\nLet us understand workflow through the example of a \"Notes\" application, comprising a web-based frontend and a Python-based API backend.\n\n## Application Containerization with Docker\n\nThe foundational step is to containerize each tier of the application. Docker is utilized for this purpose, with a `Dockerfile` for each component defining the build instructions.\n\n### 1. Containerizing the Frontend\n\n![frontend](/seed-contents/projects-images/gfg-caps-404c7d7df512.jpg)\n\n---\n\n### 2. Containerizing the Backend\n\nThe backend, a Python-based Flask application, is containerized to package the application code and its library dependencies into a single portable image.\n\nBackend Dockerfile:\n```python\n# Use a slim Python image as the base\nFROM python:3.10-slim\n\n# Set the working directory inside the container\nWORKDIR /app\n\n# Copy the requirements file and install dependencies\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\n# Copy the application code into the container\nCOPY . .\n\n# Expose the port the app runs on\nEXPOSE 5000\n\n# Define the command to run the application\nCMD [\"python\", \"app.py\"]\n```\n\n` [/GFGTABS]\n\n![backend](/seed-contents/projects-images/gfg-caps-c6ea87c83f83.jpg)\n\n- `FROM python:3.10-slim`: It begins with a slim official Python base image to reduce the overall size.\n- `COPY requirements.txt .`: The dependencies file is copied into the image first.\n- `RUN pip install -r requirements.txt`: Leveraging Docker's layer caching, dependencies (which change infrequently) are installed in a separate step. This step is only re-run if `requirements.txt` changes.\n- `COPY . .`: The application source code (`app.py`) is copied into the image.\n- `CMD [\"python\", \"app.py\"]`: This defines the default command to execute when a container is started from this image, launching the Flask application.\n\nBuild and push the frontend image\n```python\ndocker build -t your-username/notes-frontend:latest .\ndocker push your-username/notes-frontend:latest\n```\n\nBuild and push the backend image\n```python\ndocker build -t your-username/notes-backend:latest . \ndocker push your-username/notes-backend:latest\n```\n\nOn Successful Push you will be able to see it on your Dockerhub:\n\n![dockerhub](/seed-contents/projects-images/gfg-caps-734505c4c64e.jpg)\n\n---\n\n## Orchestration with Kubernetes\n\nWith the container images available in a registry, the next phase is to deploy them in a Kubernetes cluster.\n\nYou can also set alias for a command. I have set the alias for kubectl as k. For this you can use the command :\n```python\nalias k=kubectl\n```\n\n### Step 1: Deploying the Backend Application\n\nWe will create a deployment named `backend` using a pre-built Docker image, with three replicas for high availability.\n\nExecute the following command:\n```python\nkubectl create deployment backend --image=iamarnavgupta/notes-backend:latest --replicas=3\n```\n\n- Create a new object of type `deployment`.\n- Name it `backend`.\n- Use the Docker image `iamarnavgupta/notes-backend:latest` for the containers.\n- Maintain `3` running replicas of the pod.\n\n---\n\n## Introduction to Distributed System\n\nA distributed system is a collection of independent computers, called nodes, that communicate over a network and coordinate their work to provide services or perform tasks. Although the nodes operate independently, the system is designed to appear as a unified environment to users.\n\n- Multiple nodes communicate and share data, resources, or computational tasks.\n- Distributed systems can improve scalability, performance, and resilience when designed with appropriate coordination and fault-handling mechanisms.\n\n> Example: An e-commerce platform may distribute product search, order processing, payments, and inventory management across multiple servers so that the system can handle large numbers of users and requests.\n\n![frame_1000002092](/seed-contents/projects-images/gfg-caps-867765418448.webp)\n\n---\n\n## Real-World Examples of Distributed Systems\n\nDistributed systems are used when applications need to process large workloads, serve users from different locations, or continue operating despite component failures.\n\n- Online Banking Systems: Banks use multiple servers and services to process transactions, maintain account data, and serve users across branches and digital channels.\n- E-Commerce Platforms: Platforms distribute order processing, payments, search, recommendations, and inventory operations across multiple systems.\n- Social Media Platforms: Social networks use distributed storage and processing systems to handle large volumes of user content, messages, and activity.\n\n## Types of Distributed Systems\n\nDistributed systems can be organized in different ways depending on how nodes communicate and how responsibilities are divided.\n\n### 1. Client-Server Systems"
       },
       "examples": [
         {
-          "exampleId": "ex-capstone-projects-02-1",
-          "title": "Canonical 2. Core Syntax & Data Handling Implementation",
-          "explanation": "Step-by-step walk-through of the standard pattern.",
-          "code": "// 2. Core Syntax & Data Handling Pattern Template\nfunction solvePattern() {\n  // 1. Initialize pointers & state\n  // 2. Traverse structure invariant\n  // 3. Return verified result\n  return true;\n}"
+          "exampleId": "ex-top-capstone-projects-02-01-1",
+          "title": "Deploying Application Using Kubernetes (Example 1)",
+          "explanation": "Applied capstone-projects implementation for 2. Core Syntax & Data Handling.",
+          "code": "# Use a slim Python image as the base\nFROM python:3.10-slim\n\n# Set the working directory inside the container\nWORKDIR /app\n\n# Copy the requirements file and install dependencies\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\n# Copy the application code into the container\nCOPY . .\n\n# Expose the port the app runs on\nEXPOSE 5000\n\n# Define the command to run the application\nCMD [\"python\", \"app.py\"]"
+        },
+        {
+          "exampleId": "ex-top-capstone-projects-02-01-2",
+          "title": "Deploying Application Using Kubernetes (Example 2)",
+          "explanation": "Applied capstone-projects implementation for 2. Core Syntax & Data Handling.",
+          "code": "docker build -t your-username/notes-frontend:latest .\ndocker push your-username/notes-frontend:latest"
         }
       ],
       "practiceProblems": [
@@ -195,7 +201,97 @@
       "skillTracking": {
         "key": "CAPSTONE-PROJECTS.2-CORE-SYNTAX-DATA-HANDLING",
         "competency": "core"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-capstone-projects-02-01-p1",
+          "title": "Deploying Application Using Kubernetes",
+          "content": "## Deploying Application Using Kubernetes\n\nThis guide explains how to deploy separate frontend and backend applications on Kubernetes and expose the frontend for external access. It uses Kubernetes Deployments to manage application Pods and Services to provide stable network connectivity.\n\n### Prerequisites\n\n- A running Kubernetes cluster (k3s, Minikube or Other).\n- `kubectl` command-line tool configured.\n- Basic understanding of Docker containers and images.\n\n## Overview\n\nThe deployment of a distributed application in a cloud-native ecosystem involves two primary stages.\n\n- The first is containerization, where the application and its dependencies are packaged into a lightweight, standalone, executable unit known as a container image.\n- This ensures environmental consistency and portability.\n- The second stage is orchestration, where these containers are deployed, scaled, and managed at scale.\n\nLet us understand workflow through the example of a \"Notes\" application, comprising a web-based frontend and a Python-based API backend.\n\n## Application Containerization with Docker\n\nThe foundational step is to containerize each tier of the application. Docker is utilized for this purpose, with a `Dockerfile` for each component defining the build instructions.\n\n### 1. Containerizing the Frontend\n\n![frontend](/seed-contents/projects-images/gfg-caps-404c7d7df512.jpg)",
+          "checkpoint": {
+            "checkpointId": "cp-top-capstone-projects-02-01-1",
+            "title": "Concept Check: 2. Core Syntax & Data Handling",
+            "question": "Which AWS service complies with the standards outlined in Payment Card Industry Data Security Standard (PCI DSS) Level 1 for the handling and transmission of credit card data?",
+            "options": [
+              {
+                "id": "A",
+                "text": "API Gateway"
+              },
+              {
+                "id": "B",
+                "text": "Simple Queue Service (SQS)"
+              },
+              {
+                "id": "C",
+                "text": "Kinesis Data Streams"
+              },
+              {
+                "id": "D",
+                "text": "All of the above"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Correct answer: All of the above"
+          }
+        },
+        {
+          "pageId": "top-capstone-projects-02-01-p2",
+          "title": "2. Containerizing the Backend",
+          "content": "### 2. Containerizing the Backend\n\nThe backend, a Python-based Flask application, is containerized to package the application code and its library dependencies into a single portable image.\n\nBackend Dockerfile:\n```python\n# Use a slim Python image as the base\nFROM python:3.10-slim\n\n# Set the working directory inside the container\nWORKDIR /app\n\n# Copy the requirements file and install dependencies\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\n# Copy the application code into the container\nCOPY . .\n\n# Expose the port the app runs on\nEXPOSE 5000\n\n# Define the command to run the application\nCMD [\"python\", \"app.py\"]\n```\n\n` [/GFGTABS]\n\n![backend](/seed-contents/projects-images/gfg-caps-c6ea87c83f83.jpg)\n\n- `FROM python:3.10-slim`: It begins with a slim official Python base image to reduce the overall size.\n- `COPY requirements.txt .`: The dependencies file is copied into the image first.\n- `RUN pip install -r requirements.txt`: Leveraging Docker's layer caching, dependencies (which change infrequently) are installed in a separate step. This step is only re-run if `requirements.txt` changes.\n- `COPY . .`: The application source code (`app.py`) is copied into the image.\n- `CMD [\"python\", \"app.py\"]`: This defines the default command to execute when a container is started from this image, launching the Flask application.\n\nBuild and push the frontend image\n```python\ndocker build -t your-username/notes-frontend:latest .\ndocker push your-username/notes-frontend:latest\n```\n\nBuild and push the backend image\n```python\ndocker build -t your-username/notes-backend:latest . \ndocker push your-username/notes-backend:latest\n```\n\nOn Successful Push you will be able to see it on your Dockerhub:\n\n![dockerhub](/seed-contents/projects-images/gfg-caps-734505c4c64e.jpg)",
+          "checkpoint": {
+            "checkpointId": "cp-top-capstone-projects-02-01-2",
+            "title": "Concept Check: 2. Core Syntax & Data Handling",
+            "question": "Which AWS service can be used to help generate the documentation required by various compliance standards, such as Payment Card Industry Data Security Standard (PCI DSS) Level 1 for the handling of credit card data?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Artifact"
+              },
+              {
+                "id": "B",
+                "text": "DocumentDB"
+              },
+              {
+                "id": "C",
+                "text": "Print out the AWS Compliance summary and keep it with your required documentation for an audit."
+              },
+              {
+                "id": "D",
+                "text": "Secrets Manager"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Correct answer: Artifact"
+          }
+        },
+        {
+          "pageId": "top-capstone-projects-02-01-p3",
+          "title": "Orchestration with Kubernetes",
+          "content": "## Orchestration with Kubernetes\n\nWith the container images available in a registry, the next phase is to deploy them in a Kubernetes cluster.\n\nYou can also set alias for a command. I have set the alias for kubectl as k. For this you can use the command :\n```python\nalias k=kubectl\n```\n\n### Step 1: Deploying the Backend Application\n\nWe will create a deployment named `backend` using a pre-built Docker image, with three replicas for high availability.\n\nExecute the following command:\n```python\nkubectl create deployment backend --image=iamarnavgupta/notes-backend:latest --replicas=3\n```\n\n- Create a new object of type `deployment`.\n- Name it `backend`.\n- Use the Docker image `iamarnavgupta/notes-backend:latest` for the containers.\n- Maintain `3` running replicas of the pod.\n\n---\n\n## Introduction to Distributed System\n\nA distributed system is a collection of independent computers, called nodes, that communicate over a network and coordinate their work to provide services or perform tasks. Although the nodes operate independently, the system is designed to appear as a unified environment to users.\n\n- Multiple nodes communicate and share data, resources, or computational tasks.\n- Distributed systems can improve scalability, performance, and resilience when designed with appropriate coordination and fault-handling mechanisms.\n\n> Example: An e-commerce platform may distribute product search, order processing, payments, and inventory management across multiple servers so that the system can handle large numbers of users and requests.\n\n![frame_1000002092](/seed-contents/projects-images/gfg-caps-867765418448.webp)"
+        },
+        {
+          "pageId": "top-capstone-projects-02-01-p4",
+          "title": "Real-World Examples of Distributed Systems",
+          "content": "## Real-World Examples of Distributed Systems\n\nDistributed systems are used when applications need to process large workloads, serve users from different locations, or continue operating despite component failures.\n\n- Online Banking Systems: Banks use multiple servers and services to process transactions, maintain account data, and serve users across branches and digital channels.\n- E-Commerce Platforms: Platforms distribute order processing, payments, search, recommendations, and inventory operations across multiple systems.\n- Social Media Platforms: Social networks use distributed storage and processing systems to handle large volumes of user content, messages, and activity.\n\n## Types of Distributed Systems\n\nDistributed systems can be organized in different ways depending on how nodes communicate and how responsibilities are divided.\n\n### 1. Client-Server Systems\n\nIn a distributed Client-Server Architecture, multiple clients communicate with one or more servers over a network to access applications, services, or resources.\n\n![frame_1000002093](/seed-contents/projects-images/gfg-caps-21e790824ad3.webp)\n\n- Clients send requests to servers through a network, such as the Internet or LAN.\n- Servers process incoming requests and return the appropriate responses.\n\n> Example: Web applications, email services, and online banking platforms.\n\n### 2. Peer-to-Peer Systems\n\nIn a peer-to-peer (P2P) system, nodes communicate directly with each other without relying on a single central server. Each peer can act as both a client and a server, requesting resources from other peers and also sharing its own resources.\n\n![frame_1000002094](/seed-contents/projects-images/gfg-caps-76b5928c2195.webp)\n\n- Communication happens directly between peers instead of depending on one central system.\n- Peers can share files, storage, bandwidth, or processing power with one another.\n- Some P2P systems are fully decentralized, while others may use limited coordination services.\n\n> Example: BitTorrent and some blockchain networks.\n\n### 3. Clustered Systems\n\nA clustered system consists of multiple connected computers, called nodes, that work together as a single system to handle workloads more efficiently. These nodes coordinate over a network and can share processing, storage, or application tasks to improve overall system performance and reliability.\n\n![frame_1000002095](/seed-contents/projects-images/gfg-caps-fb9acbdcf60f.webp)\n\n- Nodes in the cluster communicate with each other to manage tasks, share status, and maintain system operation.\n- Requests or jobs can be distributed across multiple nodes to balance load and improve efficiency.\n- Clusters can improve processing speed, support fault tolerance, and keep services available even if one node fails.\n\n> Example: Compute clusters, search clusters, and database clusters.\n\n### 4. Distributed Database Systems\n\nA Distributed Database System stores and manages data across multiple network-connected nodes while providing applications with a unified logical view of the database.\n\n![frame_1000002097](/seed-contents/projects-images/gfg-caps-bfc643ca42eb.webp)"
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-capstone-projects-02-01-1",
+          "language": "python",
+          "label": "Python",
+          "title": "Deploying Application Using Kubernetes (Example 1)",
+          "code": "# Use a slim Python image as the base\nFROM python:3.10-slim\n\n# Set the working directory inside the container\nWORKDIR /app\n\n# Copy the requirements file and install dependencies\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\n# Copy the application code into the container\nCOPY . .\n\n# Expose the port the app runs on\nEXPOSE 5000\n\n# Define the command to run the application\nCMD [\"python\", \"app.py\"]"
+        },
+        {
+          "exampleId": "ex-top-capstone-projects-02-01-2",
+          "language": "python",
+          "label": "Python",
+          "title": "Deploying Application Using Kubernetes (Example 2)",
+          "code": "docker build -t your-username/notes-frontend:latest .\ndocker push your-username/notes-frontend:latest"
+        }
+      ]
     }
   ],
   "msa": {
@@ -203,6 +299,314 @@
     "title": "2. Core Syntax & Data Handling Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: System Architecture & Stack Design MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-capst-02-q1",
+          "question": "Your corporate web application is hosted in Azure regional data centres around the world. You need to route user requests to the closest service endpoint based on response latency. Which routing method should you use?",
+          "options": [
+            "Application gateway",
+            "Front Door",
+            "API Management",
+            "Traffic manager"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: Traffic manager",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-02-q2",
+          "question": "Your company hosts an accounting application named App1 that is used by all the customers of the\n\ncompany.\nApp1 has low usage during the first three weeks of each month and very high usage during the last week of\neach month.\nWhich benefit of Azure Cloud Services supports cost management for this type of usage pattern?",
+          "options": [
+            "high availabilit",
+            "high latency",
+            "elasticity",
+            "load balancing Explanation/Reference: Explanation: Elasticity in this case is the ability to provide additional compute resource when needed and reduce the compute resource when not needed to reduce costs. Autoscaling is an example of elasticity. Elastic computing is the ability to quickly expand or decrease computer processing, memory and storage "
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: elasticity",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-02-q3",
+          "question": "You are developing an ASP.NET Core Web API web service. The web service uses Azure Application Insights for all telemetry and dependency tracking. The web\n\nservice reads and writes data to a database other than Microsoft SQL Server.\nYou need to ensure that dependency tracking works for calls to the third-party database.\nWhich two Dependency Telemetry properties should you store in the database? Each correct answer presents part of the solution.\nNOTE: Each correct selection is worth one point.",
+          "options": [
+            "Telemetry.Context.Operation.Id",
+            "Tetemetry.Context.Cloud.Rolelnstance",
+            "Telemetry.Id",
+            "Telemetry.ContextSession.Id"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: Telemetry.Context.Operation.Id",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-02-q4",
+          "question": "Which of the following services in GCP is used for analyzing the data to find meaningful results without the need for any database administrator?",
+          "options": [
+            "Google Bigtable",
+            "Cloud SQL",
+            "BigQuery",
+            "Google Cloud Datastore"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Google BigQuery service in GCP is used for analyzing the data to find meaningful results without the need for any database administrator.",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-02-q5",
+          "question": "Which of the following stackdriver features are responsible for gathering the network latency data from applications deployed in Google App Engine?",
+          "options": [
+            "Stackdriver tracing",
+            "Stackdriver debugging",
+            "Stackdriver profiler",
+            "Stack driver error reporting"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Google stackdriver Tracing feature is basically responsible for gathering the network latency data from applications deployed in Google App Engine.",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-02-q6",
+          "question": "Among Cloud firestore, Realtime database which one offers a low latency solution?",
+          "options": [
+            "Cloud firestore",
+            "Realtime database",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Realtime database offers low latency solution.",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-02-q7",
+          "question": "In most production service meshes, which component acts as the data plane responsible for handling live traffic?",
+          "options": [
+            "Kubernetes API Server",
+            "Control Plane",
+            "Sidecar proxies such as Envoy",
+            "Ingress Controller"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The data plane consists of sidecar proxies (commonly Envoy) that intercept and manage service-to-service traffic at runtime",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-02-q8",
+          "question": "On a non-pipelined sequential processor, a program segment, which is a part of the interrupt service routine, is given to transfer 500 bytes from an I/O device to memory.\n\n```\n Initialize the address register Initialize the count to 500 LOOP: Load a byte from device Store in memory at address given by address register Increment the address register Decrement the count If count != 0 go to LOOP \n```\n\nAssume that each statement in this program is equivalent to machine instruction which takes one clock cycle to execute if it is a non-load/store instruction. The load-store instructions take two clock cycles to execute. The designer of the system also has an alternate approach of using DMA controller to implement the same transfer. The DMA controller requires 20 clock cycles for initialization and other overheads. Each DMA transfer cycle takes two clock cycles to transfer one byte of data from the device to the memory. What is the approximate speedup when the DMA controller based design is used in place of the interrupt driven program based input-output?",
+          "options": [
+            "3.4",
+            "4.4",
+            "5.1",
+            "6.7"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Explanation: STATEMENT CLOCK CYCLE(S) NEEDED Initialize the address register 1 Initialize the count to 500 1 LOOP: Load a byte from device 2 Store in memory at address given by address register 2 Increment the address register 1 Decrement the count 1 If count != 0 go to LOOP 1 Interrupt driven transfer time = 1+1+500×(2+2+1+1+1) = 3502 DMA based transfer time = 20+500*2 = 1020 Speedup = 3502/1020 ≈ 3.4",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-02-q9",
+          "question": "Consider the following processors (ns stands for nanoseconds). Assume that the pipeline registers have zero latency. \n\n```\nP1: Four-stage pipeline with stage latencies 1 ns, 2 ns, 2 ns, 1 ns.P2: Four-stage pipeline with stage latencies 1 ns, 1.5 ns, 1.5 ns, 1.5 ns.P3: Five-stage pipeline with stage latencies 0.5 ns, 1 ns, 1 ns, 0.6 ns, 1 ns.P4: Five-stage pipeline with stage latencies 0.5 ns, 0.5 ns, 1 ns, 1 ns, 1.1 ns. \n```\n\n Which processor has the highest peak clock frequency?",
+          "options": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Peak clock frequency = 1 / Maximum latency Maximum of latencies is minimum in P3 i.e. P1 : f= 1/2 = 0.5 GHz P2: f=1/1.5 = 0.67 GHz P4: f=1/1.1 GHz P3 : f=1/1 GHz =1 Thus P3 is be the right answer",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-02-q10",
+          "question": "What might happen if a DevOps engineer runs the following Python script on a system with only 9 GB of free disk space? import shutil total, used, free = shutil.disk_usage(\"/\") if free < 10 * (2**30): print(\"Warning: Low disk space!\")",
+          "options": [
+            "It will print a warning message about low disk space",
+            "Nothing; the script will skip the if block since it's checking for high disk space",
+            "It will raise an error due to incorrect syntax in shutil.disk_usage()",
+            "It will try to free up disk space automatically"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The script checks if free space is less than 10 GB and will print a warning if so. It won’t automatically fix the issue.",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-02-q11",
+          "question": "In a Compose file you declare: XML services: db: image: postgres volumes: - pgdata:/var/lib/postgresql/data volumes: pgdata: No prior docker volume create has been run. What happens on docker compose up ?",
+          "options": [
+            "Fails until the named volume is created manually",
+            "Compose creates an anonymous volume at runtime",
+            "Compose auto-creates the named volume pgdata and attaches it",
+            "Compose silently uses a bind mount under /var/lib/docker/volumes"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Top-level volumes: entries are auto-created as named volumes if they don’t exist.",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-02-q12",
+          "question": "What AWS services can help you automate your development pipeline for continuous integration and continuous deployment?",
+          "options": [
+            "CodePipeline",
+            "CodeDeploy",
+            "CodeBuild",
+            "All of the above"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: All of the above",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-02-q13",
+          "question": "You have a large amount of files on your network-attached storage array that must be archived and maintained for a period of 10 years due to industry regulations. This data will be infrequently accessed but must be kept. What is the best AWS service for storing this data?",
+          "options": [
+            "EFS",
+            "Snowball",
+            "OEBS",
+            "S3 Glacier"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: S3 Glacier",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-02-q14",
+          "question": "You are creating a DynamoDB table to store all movies that have been released since 1938. Your application will allow users to search by movie title and see the details of that film. Given the sample below showing the movie data that you will be importing, what is the best set of keys to apply to this table?\n\n```json\n{\n  \"title\": \"The Avengers\",\n  \"year\": 2012,\n  \"cast\": [\"Mark Ruffalo\", \"Robert Downey, Jr.\"],\n  \"genres\": [\"Action\"]\n}\n```",
+          "options": [
+            "The primary key should be a partition key of the title field.",
+            "The primary key should be the title field and the partition key should be the genres field.",
+            "The primary key should be a composite key comprised of a partition key on the title field and a sort key on the year field.",
+            "The primary key should be created as a completely unique value, such as a sequential numerical list of movie IDs. The partition key should be the title field for fast lookup."
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: The primary key should be created as a completely unique value, such as a sequential numerical list of movie IDs. The partition key should be the title field for fast lookup.",
+          "tags": [
+            "capstone-projects"
+          ]
+        },
+        {
+          "questionId": "msa-capst-02-q15",
+          "question": "What data store provides a simple and quick way of storing basic user attributes in an object-based format?",
+          "options": [
+            "ORDS for Oracle",
+            "Redshift",
+            "Neptune",
+            "DynamoDB"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: DynamoDB",
+          "tags": [
+            "capstone-projects"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Project Implementation & Architecture Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "prj-capst-m02-c1",
+          "questionId": "prj-capst-m02-c1",
+          "title": "Capstone Projects: 2. Core Syntax & Data Handling Core Service",
+          "difficulty": "Easy",
+          "description": "Build the primary working module for **design uber geospatial indexing matching** (`2. Core Syntax & Data Handling`), structuring clean interfaces, input validation, and error responses.",
+          "problemStatement": "Build the primary working module for **design uber geospatial indexing matching** (`2. Core Syntax & Data Handling`), structuring clean interfaces, input validation, and error responses.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "class PaymentLedger:\n    def __init__(self):\n        self.processed = {}\n\n    def charge(self, idempotency_key: str, account_id: str, amount_cents: int) -> dict:\n        if idempotency_key in self.processed:\n            return self.processed[idempotency_key]\n        receipt = {'status': 'captured', 'account': account_id, 'amount': amount_cents}\n        self.processed[idempotency_key] = receipt\n        return receipt",
+          "sampleTestCases": [
+            {
+              "input": "action=create",
+              "output": "status=ok",
+              "explanation": "Verified Idempotent Payment Ledger Service behavior for Capstone Projects."
+            }
+          ]
+        },
+        {
+          "problemId": "prj-capst-m02-c2",
+          "questionId": "prj-capst-m02-c2",
+          "title": "Capstone Projects: State, Persistence & Edge Cases",
+          "difficulty": "Medium",
+          "description": "Implement persistent state updates, validation rules, or failure recovery for `design uber geospatial indexing matching` under malformed inputs and retries.",
+          "problemStatement": "Implement persistent state updates, validation rules, or failure recovery for `design uber geospatial indexing matching` under malformed inputs and retries.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "class PaymentLedger:\n    def __init__(self):\n        self.processed = {}\n\n    def charge(self, idempotency_key: str, account_id: str, amount_cents: int) -> dict:\n        if idempotency_key in self.processed:\n            return self.processed[idempotency_key]\n        receipt = {'status': 'captured', 'account': account_id, 'amount': amount_cents}\n        self.processed[idempotency_key] = receipt\n        return receipt",
+          "sampleTestCases": [
+            {
+              "input": "retry=2",
+              "output": "idempotent=true",
+              "explanation": "Verified Idempotent Payment Ledger Service behavior for Capstone Projects."
+            }
+          ]
+        },
+        {
+          "problemId": "prj-capst-m02-c3",
+          "questionId": "prj-capst-m02-c3",
+          "title": "Capstone Projects: End-to-End Integration & Scale",
+          "difficulty": "Medium",
+          "description": "Add performance tuning, caching/rate-limiting, or deployment readiness checks to **2. Core Syntax & Data Handling** meeting production SLA expectations.",
+          "problemStatement": "Add performance tuning, caching/rate-limiting, or deployment readiness checks to **2. Core Syntax & Data Handling** meeting production SLA expectations.",
+          "constraints": [
+            "Validate external inputs and avoid storing secrets or mutable global state unguarded.",
+            "Ensure deterministic output across repeated invocations."
+          ],
+          "inputFormat": "Structured JSON/CLI request payload matching project module specification.",
+          "outputFormat": "Verified response object or CLI execution output.",
+          "starterCode": "class PaymentLedger:\n    def __init__(self):\n        self.processed = {}\n\n    def charge(self, idempotency_key: str, account_id: str, amount_cents: int) -> dict:\n        if idempotency_key in self.processed:\n            return self.processed[idempotency_key]\n        receipt = {'status': 'captured', 'account': account_id, 'amount': amount_cents}\n        self.processed[idempotency_key] = receipt\n        return receipt",
+          "sampleTestCases": [
+            {
+              "input": "load=burst",
+              "output": "p95_ms<120",
+              "explanation": "Verified Idempotent Payment Ledger Service behavior for Capstone Projects."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

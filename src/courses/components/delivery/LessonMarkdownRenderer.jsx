@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { FaCopy, FaCheck } from 'react-icons/fa';
 import DiagramViewer, { MermaidDiagram } from './DiagramEngine';
 import { ProblemImage } from '../../../components/common/ProblemMarkdownRenderer';
+import ThirdPartyVideoNotice from '../../../components/common/ThirdPartyVideoNotice';
 
 /**
  * YouTubeBlock:
@@ -9,12 +10,13 @@ import { ProblemImage } from '../../../components/common/ProblemMarkdownRenderer
  */
 const YouTubeBlock = ({ videoId }) => {
   const cleanId = (videoId || '')
-    .replace(/^https?:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)/, '')
+    .replace(/^https?:\/\/(?:www\.)?(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)/, '')
     .split('&')[0]
     .split('?')[0]
     .trim();
 
   if (!cleanId) return null;
+  const watchUrl = `https://www.youtube.com/watch?v=${cleanId}`;
 
   return (
     <div className="lesson-youtube-container my-6 rounded-2xl overflow-hidden border border-gray-800 bg-[#0f172a] shadow-xl">
@@ -23,15 +25,8 @@ const YouTubeBlock = ({ videoId }) => {
           <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
           VISUAL ALGORITHM VIDEO LECTURE
         </span>
-        <a 
-          href={`https://www.youtube.com/watch?v=${cleanId}`} 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"
-        >
-          Watch on YouTube ↗
-        </a>
       </div>
+      <ThirdPartyVideoNotice watchUrl={watchUrl} compact />
       <div className="relative w-full" style={{ paddingBottom: '56.25%', height: 0 }}>
         <iframe
           className="absolute top-0 left-0 w-full h-full border-0"

@@ -13,16 +13,22 @@
       "order": 1,
       "seriesId": "core",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 2. Core Syntax & Data Handling.",
-        "content": "### Understanding 2. Core Syntax & Data Handling\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **2. Core Syntax & Data Handling**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "16 mins",
+        "summary": "Kubernetes - ClusterIP vs NodePort vs LoadBalancer Three main service types are used in Kubernetes networking: ClusterIP, NodePort, and LoadBalancer. Each has a specific function in controlling external access and servic...",
+        "content": "## Kubernetes - ClusterIP vs NodePort vs LoadBalancer\n\nThree main service types are used in Kubernetes networking: ClusterIP, NodePort, and LoadBalancer. Each has a specific function in controlling external access and service-to-service communication. Comprehending their distinctions is essential for efficiently coordinating applications. This article explores the differences between NodePort, ClusterIP, and LoadBalancer services and provides guidance on when and how to use each for the best Kubernetes networking experience.\n\n## ClusterIP vs NodePort vs LoadBalancer\n\nHere are the key differences between ClusterIP, NodePort, and LoadBalancer services in Kubernetes:\n\n| Feature | ClusterIP | NodePort | LoadBalancer |\n| --- | --- | --- | --- |\n| Accessibility | Accessible only within the cluster | Accessible externally via node's IP | Accessible externally via cloud load balancer |\n| Use Cases | Internal communication between services | External access for development/testing | External access for production applications |\n| Load Balancing | Load-balanced IP within the cluster | Each node forwards traffic on a specific port | External load balancer distributes traffic |\n| IP Addresses | Single virtual IP address | Each node's IP address | Typically uses a public IP provided by cloud |\n| Scaling | Scales horizontally with additional pods | Scales horizontally with additional nodes | Scales horizontally with additional nodes |\n\n---\n\n## What is a Kubernetes Service?\n\nThe definition of Kubernetes services refers to a” Service which is a method for exposing a network application that is running as one or more Pods in your cluster.” Service is a static IP address or a permanent IP address that can be attached to the Pod. We need Service because the life cycles of Service and the Pod are not connected, so even if the Pod dies, the Service and its IP address will stay so we don’t have to change that endpoint every time the Pod dies.\n\n![kubernetes](/seed-contents/devops-images/gfg-kube-3f21ab6f0482.webp)\n\nKubernetes\n\nTherefore, what Service does is it provides stable IP address to the Pods. A Kubernetes Service also provides load balancing because when you have pod replicas, For example, three replicas of a microservice application. The Service will basically get request targeted to the application and forward it to one of those pods. Because of this now clients can call a single stable IP Address instead of calling each pod individually, so services are a good abstraction for loose coupling and for communication within the cluster and outside it as well.\n\n---\n\n## Cluster IP\n\nClusterIP is a type of service that exposes an internal IP address within the cluster. It enables communication between different components of an application deployed within the Kubernetes cluster. ClusterIP services are typically used for internal communication between pods and are not accessible from outside the cluster. ClusterIP is the most common Service as well as it is the Default type of Service, meaning when you create a Service and not specify a type it will automatically take ClusterIP as a type.\n\nSeveral pods that satisfy a label selector can handle incoming traffic thanks to the load-balanced IP address provided by Kubernetes' ClusterIP service. To properly forward TCP/UDP communication to containers, this service requires the establishment of one or more ports for listening, with destination ports provided.\n\n![Diagram](/seed-contents/devops-images/gfg-kube-6ec0da23df7e.png)\n\n- This is the default service type that exposes the service on a cluster-internal IP by making the service only reachable within the cluster.\n- A Cluster service is the default Kubernetes service. It gives you a service inside your cluster that other apps inside your cluster can access.\n- There is no external process.\n\n###  When to use Cluster IP?\n\n- There are a few scenarios where you would use the Kubernetes proxy to access your services.\n- debugging your services, or connecting to them directly from your laptop for some reason\n- Allowing internal traffic, displaying internal dashboards, etc.\n\n## Node port\n\n---\n\n---\n\n## How to Create and Manage Kubernetes Pods\n\nA Pod represents a single instance of a running process in your cluster and can contain one or more containers. Think of a Pod as a lightweight, application-specific \"logical host\". All containers within a single Pod are guaranteed to be co-located on the same worker node, and they share the same environment. This shared context is the magic of the Pod abstraction and includes:\n\n- Shared Networking: Every Pod is assigned a unique IP address. All containers within that Pod share this IP address and port space, meaning they can communicate with each other using localhost.\n- Shared Storage: Containers within a Pod can share storage volumes, allowing them to have a common filesystem and exchange data seamlessly.\n\n![10_10_10_1](/seed-contents/devops-images/gfg-kube-f5082ea58eee.webp)\n\nIn the following diagram, you can see pods that contains one or more containers. The cylinder-like structures represent volumes, which are used to store data for containers. The large circles represent pods, which are the smallest deployable units in Kubernetes.\n\nA Pod can contain one or more containers, and all containers inside a Pod share:\n\n- The same IP address\n- Storage volumes\n- Network resources\n- Other required configurations\n\nPods allow easy movement of containers within a cluster. They are created and managed by controllers, which handle:\n\n- Rollouts (new versions of Pods)\n- Replication (keeping the right number of Pods running)\n- Health monitoring (restarting or replacing failed Pods)"
       },
       "examples": [
         {
-          "exampleId": "ex-kubernetes-02-1",
-          "title": "Canonical 2. Core Syntax & Data Handling Implementation",
-          "explanation": "Step-by-step walk-through of the standard pattern.",
-          "code": "// 2. Core Syntax & Data Handling Pattern Template\nfunction solvePattern() {\n  // 1. Initialize pointers & state\n  // 2. Traverse structure invariant\n  // 3. Return verified result\n  return true;\n}"
+          "exampleId": "ex-top-kubernetes-02-01-1",
+          "title": "Kubernetes - ClusterIP vs NodePort vs LoadBalancer (Example 1)",
+          "explanation": "Applied kubernetes engineering pattern for 2. Core Syntax & Data Handling.",
+          "code": "apiVersion: v1\nkind: Service\nmetadata:\n  name: my-service\n  namespace: prod\nspec:\n  type: ExternalName\n  externalName: my.database.example.com"
+        },
+        {
+          "exampleId": "ex-top-kubernetes-02-01-2",
+          "title": "How to Create and Manage Kubernetes Pods (Example 1)",
+          "explanation": "Applied kubernetes engineering pattern for 2. Core Syntax & Data Handling.",
+          "code": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: nginx\n  labels:\n    app: nginx\nspec:\n  containers:\n    - name: nginx\n      image: nginx:latest\n      ports:\n        - containerPort: 80"
         }
       ],
       "practiceProblems": [
@@ -195,7 +201,97 @@
       "skillTracking": {
         "key": "KUBERNETES.2-CORE-SYNTAX-DATA-HANDLING",
         "competency": "core"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-kubernetes-02-01-p1",
+          "title": "Kubernetes - ClusterIP vs NodePort vs LoadBalancer",
+          "content": "## Kubernetes - ClusterIP vs NodePort vs LoadBalancer\n\nThree main service types are used in Kubernetes networking: ClusterIP, NodePort, and LoadBalancer. Each has a specific function in controlling external access and service-to-service communication. Comprehending their distinctions is essential for efficiently coordinating applications. This article explores the differences between NodePort, ClusterIP, and LoadBalancer services and provides guidance on when and how to use each for the best Kubernetes networking experience.\n\n## ClusterIP vs NodePort vs LoadBalancer\n\nHere are the key differences between ClusterIP, NodePort, and LoadBalancer services in Kubernetes:\n\n| Feature | ClusterIP | NodePort | LoadBalancer |\n| --- | --- | --- | --- |\n| Accessibility | Accessible only within the cluster | Accessible externally via node's IP | Accessible externally via cloud load balancer |\n| Use Cases | Internal communication between services | External access for development/testing | External access for production applications |\n| Load Balancing | Load-balanced IP within the cluster | Each node forwards traffic on a specific port | External load balancer distributes traffic |\n| IP Addresses | Single virtual IP address | Each node's IP address | Typically uses a public IP provided by cloud |\n| Scaling | Scales horizontally with additional pods | Scales horizontally with additional nodes | Scales horizontally with additional nodes |",
+          "checkpoint": {
+            "checkpointId": "cp-top-kubernetes-02-01-1",
+            "title": "Concept Check: 2. Core Syntax & Data Handling",
+            "question": "Why does Kubernetes recommend using Deployments instead of directly managing ReplicaSets?",
+            "options": [
+              {
+                "id": "A",
+                "text": "ReplicaSets are deprecated"
+              },
+              {
+                "id": "B",
+                "text": "Deployments add orchestration, rollback, and rollout safety"
+              },
+              {
+                "id": "C",
+                "text": "ReplicaSets cannot run containers"
+              },
+              {
+                "id": "D",
+                "text": "Deployments reduce cluster resource usage"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Deployments wrap ReplicaSets and provide higher-level orchestration features like controlled updates, rollback, pause/resume, and revision tracking."
+          }
+        },
+        {
+          "pageId": "top-kubernetes-02-01-p2",
+          "title": "What is a Kubernetes Service?",
+          "content": "## What is a Kubernetes Service?\n\nThe definition of Kubernetes services refers to a” Service which is a method for exposing a network application that is running as one or more Pods in your cluster.” Service is a static IP address or a permanent IP address that can be attached to the Pod. We need Service because the life cycles of Service and the Pod are not connected, so even if the Pod dies, the Service and its IP address will stay so we don’t have to change that endpoint every time the Pod dies.\n\n![kubernetes](/seed-contents/devops-images/gfg-kube-3f21ab6f0482.webp)\n\nKubernetes\n\nTherefore, what Service does is it provides stable IP address to the Pods. A Kubernetes Service also provides load balancing because when you have pod replicas, For example, three replicas of a microservice application. The Service will basically get request targeted to the application and forward it to one of those pods. Because of this now clients can call a single stable IP Address instead of calling each pod individually, so services are a good abstraction for loose coupling and for communication within the cluster and outside it as well.",
+          "checkpoint": {
+            "checkpointId": "cp-top-kubernetes-02-01-2",
+            "title": "Concept Check: 2. Core Syntax & Data Handling",
+            "question": "In most production service meshes, which component acts as the data plane responsible for handling live traffic?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Kubernetes API Server"
+              },
+              {
+                "id": "B",
+                "text": "Control Plane"
+              },
+              {
+                "id": "C",
+                "text": "Sidecar proxies such as Envoy"
+              },
+              {
+                "id": "D",
+                "text": "Ingress Controller"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "The data plane consists of sidecar proxies (commonly Envoy) that intercept and manage service-to-service traffic at runtime"
+          }
+        },
+        {
+          "pageId": "top-kubernetes-02-01-p3",
+          "title": "Cluster IP",
+          "content": "## Cluster IP\n\nClusterIP is a type of service that exposes an internal IP address within the cluster. It enables communication between different components of an application deployed within the Kubernetes cluster. ClusterIP services are typically used for internal communication between pods and are not accessible from outside the cluster. ClusterIP is the most common Service as well as it is the Default type of Service, meaning when you create a Service and not specify a type it will automatically take ClusterIP as a type.\n\nSeveral pods that satisfy a label selector can handle incoming traffic thanks to the load-balanced IP address provided by Kubernetes' ClusterIP service. To properly forward TCP/UDP communication to containers, this service requires the establishment of one or more ports for listening, with destination ports provided.\n\n![Diagram](/seed-contents/devops-images/gfg-kube-6ec0da23df7e.png)\n\n- This is the default service type that exposes the service on a cluster-internal IP by making the service only reachable within the cluster.\n- A Cluster service is the default Kubernetes service. It gives you a service inside your cluster that other apps inside your cluster can access.\n- There is no external process.\n\n###  When to use Cluster IP?\n\n- There are a few scenarios where you would use the Kubernetes proxy to access your services.\n- debugging your services, or connecting to them directly from your laptop for some reason\n- Allowing internal traffic, displaying internal dashboards, etc.\n\n## Node port\n\n---"
+        },
+        {
+          "pageId": "top-kubernetes-02-01-p4",
+          "title": "How to Create and Manage Kubernetes Pods",
+          "content": "## How to Create and Manage Kubernetes Pods\n\nA Pod represents a single instance of a running process in your cluster and can contain one or more containers. Think of a Pod as a lightweight, application-specific \"logical host\". All containers within a single Pod are guaranteed to be co-located on the same worker node, and they share the same environment. This shared context is the magic of the Pod abstraction and includes:\n\n- Shared Networking: Every Pod is assigned a unique IP address. All containers within that Pod share this IP address and port space, meaning they can communicate with each other using localhost.\n- Shared Storage: Containers within a Pod can share storage volumes, allowing them to have a common filesystem and exchange data seamlessly.\n\n![10_10_10_1](/seed-contents/devops-images/gfg-kube-f5082ea58eee.webp)\n\nIn the following diagram, you can see pods that contains one or more containers. The cylinder-like structures represent volumes, which are used to store data for containers. The large circles represent pods, which are the smallest deployable units in Kubernetes.\n\nA Pod can contain one or more containers, and all containers inside a Pod share:\n\n- The same IP address\n- Storage volumes\n- Network resources\n- Other required configurations\n\nPods allow easy movement of containers within a cluster. They are created and managed by controllers, which handle:\n\n- Rollouts (new versions of Pods)\n- Replication (keeping the right number of Pods running)\n- Health monitoring (restarting or replacing failed Pods)\n\nIf a node fails in the cluster, the controller detects the unresponsive Pod and replicates it on another node to continue the same function.\n\nThe three commonly used controllers are:\n\n- Jobs: For batch tasks that run once and complete (ephemeral).\n- Deployments: For stateless and persistent applications, such as web services.\n- StatefulSets: For stateful and persistent applications, like databases\n\n## Pod YAML Structure\n\nA Kubernetes Pod can be defined using a YAML manifest. The manifest describes the desired configuration of the Pod.\n\nA basic Pod YAML file looks like this:\n```yaml\napiVersion: v1\nkind: Pod\nmetadata:\n  name: nginx\n  labels:\n    app: nginx\nspec:\n  containers:\n    - name: nginx\n      image: nginx:latest\n      ports:\n        - containerPort: 80\n```\n\n` [/GFGTABS]\n\nThe main fields in a Pod manifest are:\n\n- apiVersion: Specifies the Kubernetes API version used by the object.\n- kind: Specifies the type of Kubernetes object. For a Pod, it is `Pod`.\n- metadata: Contains information such as the Pod name and labels.\n- spec: Defines the desired configuration of the Pod.\n- containers: Specifies the containers that should run inside the Pod.\n- image: Specifies the container image to use.\n- ports: Specifies the container ports used by the application.\n\nThe `spec` section is where most of the Pod configuration is defined.\n\n## The Pod Lifecycle\n\nA Pod follows a defined lifecycle and exists in one of several high-level phases.\n\n### 1. Pending\n\nThe Pod has been accepted by Kubernetes, but it is not running yet.\n\nThis phase can occur when:\n\n- The Pod is waiting for the scheduler to assign a node.\n- Container images are being downloaded.\n- Required resources are not currently available.\n- The Pod is waiting for storage or other dependencies.\n\nA Pod can remain in the `Pending` phase until all required conditions are satisfied.\n\n### 2. Running\n\nThe Pod has been assigned to a node and its containers have been created.\n\nA Pod is in the `Running` phase when:\n\n- It has been scheduled to a node.\n- Its containers have been created.\n- At least one container is running.\n- A container may also be starting or restarting.\n\nThe `Running` phase does not necessarily mean that every container is ready to receive traffic."
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-kubernetes-02-01-1",
+          "language": "yaml",
+          "label": "YAML",
+          "title": "Kubernetes - ClusterIP vs NodePort vs LoadBalancer (Example 1)",
+          "code": "apiVersion: v1\nkind: Service\nmetadata:\n  name: my-service\n  namespace: prod\nspec:\n  type: ExternalName\n  externalName: my.database.example.com"
+        },
+        {
+          "exampleId": "ex-top-kubernetes-02-01-2",
+          "language": "yaml",
+          "label": "YAML",
+          "title": "How to Create and Manage Kubernetes Pods (Example 1)",
+          "code": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: nginx\n  labels:\n    app: nginx\nspec:\n  containers:\n    - name: nginx\n      image: nginx:latest\n      ports:\n        - containerPort: 80"
+        }
+      ]
     }
   ],
   "msa": {
@@ -203,6 +299,314 @@
     "title": "2. Core Syntax & Data Handling Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Cloud, Containers & DevOps MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-kuber-02-q1",
+          "question": "Why does Kubernetes recommend using Deployments instead of directly managing ReplicaSets?",
+          "options": [
+            "ReplicaSets are deprecated",
+            "Deployments add orchestration, rollback, and rollout safety",
+            "ReplicaSets cannot run containers",
+            "Deployments reduce cluster resource usage"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Deployments wrap ReplicaSets and provide higher-level orchestration features like controlled updates, rollback, pause/resume, and revision tracking.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-02-q2",
+          "question": "Why are Kubernetes Services necessary when Pods already have IP addresses?",
+          "options": [
+            "Pod IPs are not routable",
+            "Pod IPs change frequently due to Pod recreation",
+            "Pod IPs cannot handle traffic",
+            "Pod IPs are shared across nodes"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Pods are ephemeral and can be created or destroyed at any time, causing their IPs to change. Services provide a stable virtual IP and DNS name to reliably access Pods.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-02-q3",
+          "question": "Which Service type exposes Pods directly without allocating a ClusterIP?",
+          "options": [
+            "ExternalName",
+            "NodePort",
+            "LoadBalancer",
+            "Headless"
+          ],
+          "correctAnswer": 3,
+          "explanation": "A Headless Service (clusterIP: None) skips virtual IP allocation and returns DNS records for individual Pod IPs , enabling direct Pod-to-Pod communication.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-02-q4",
+          "question": "What is the main cost-related drawback of using LoadBalancer services extensively?",
+          "options": [
+            "Slower routing performance",
+            "Limited scalability",
+            "One cloud load balancer per service",
+            "No TLS support"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Each LoadBalancer service provisions its own cloud load balancer and IP, which can become expensive at scale.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-02-q5",
+          "question": "Which Kubernetes object ensures the desired number of identical Pods are running?",
+          "options": [
+            "Deployment",
+            "Service",
+            "Ingress",
+            "ReplicaSet"
+          ],
+          "correctAnswer": 3,
+          "explanation": "A ReplicaSet continuously monitors Pods and ensures the specified number of replicas are always running.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-02-q6",
+          "question": "Why does Kubernetes abstract containers using Pods instead of exposing containers directly?",
+          "options": [
+            "To allow replacement of container runtimes without affecting users",
+            "To enforce one container per application",
+            "To improve container startup speed",
+            "To simplify container image creation"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Pods create an abstraction layer over containers so users interact with Kubernetes objects instead of Docker or any specific runtime, enabling runtime flexibility and portability.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-02-q7",
+          "question": "Why is it considered a best practice to avoid creating standalone Pods directly in production?",
+          "options": [
+            "Pods cannot restart",
+            "Pods cannot scale",
+            "Pods are ephemeral and not self-healing",
+            "Pods cannot use volumes"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Standalone Pods are not rescheduled automatically . Controllers like Deployments or StatefulSets provide replication, healing, and rolling updates .",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-02-q8",
+          "question": "What happens to running Pods when a referenced ConfigMap is updated?",
+          "options": [
+            "Pods automatically restart",
+            "Pods immediately reload the new values",
+            "Pods continue using old values until restarted",
+            "Pods enter CrashLoopBackOff"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Kubernetes does not restart Pods automatically when ConfigMaps change. Pods must be manually restarted to pick up updated configuration.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-02-q9",
+          "question": "Why does Kubernetes require Secret data to be base64-encoded in manifests?",
+          "options": [
+            "To encrypt data securely",
+            "To ensure safe transport and storage as text",
+            "To reduce file size",
+            "To improve API performance"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Base64 encoding is not encryption. It ensures binary-safe transmission of data in YAML/JSON formats.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-02-q10",
+          "question": "How does a ReplicaSet identify which Pods it should manage?",
+          "options": [
+            "By Pod name prefix",
+            "By namespace matching",
+            "By label selectors and ownerReferences",
+            "By container image version"
+          ],
+          "correctAnswer": 2,
+          "explanation": "A ReplicaSet uses label selectors to find matching Pods and relies on metadata.ownerReferences to establish ownership and avoid unintentionally adopting Pods owned by other controllers.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-02-q11",
+          "question": "Why are Deployments considered ideal for stateless applications?",
+          "options": [
+            "They automatically persist application data",
+            "They manage Pod identity and ordering",
+            "They allow easy scaling, rollbacks, and replacement of Pods",
+            "They prevent Pods from being recreated"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Stateless apps do not rely on Pod identity or local data. Deployments excel at recreating, replacing, and scaling Pods without data consistency concerns.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-02-q12",
+          "question": "Which VPA component is responsible for restarting Pods to apply new resource recommendations?",
+          "options": [
+            "Metrics Server",
+            "Admission Controller",
+            "Recommender",
+            "Updater"
+          ],
+          "correctAnswer": 3,
+          "explanation": "The VPA Updater evicts Pods so they restart with updated CPU and memory settings based on recommendations.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-02-q13",
+          "question": "Why is the Retain reclaim policy often used for critical data?",
+          "options": [
+            "It preserves data even after PVC deletion",
+            "It automatically deletes storage after Pod deletion",
+            "It enables faster volume reattachment",
+            "It forces dynamic provisioning"
+          ],
+          "correctAnswer": 0,
+          "explanation": "With Retain, the data remains intact even after the PVC is deleted, preventing accidental data loss.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-02-q14",
+          "question": "Why are StatefulSets preferred over Deployments for databases?",
+          "options": [
+            "Faster Pod startup",
+            "Built-in load balancing",
+            "Stable identities and dedicated persistent storage per Pod",
+            "Lower resource consumption"
+          ],
+          "correctAnswer": 2,
+          "explanation": "StatefulSets guarantee stable Pod names, ordered deployment, and unique persistent volumes, which are critical for databases.",
+          "tags": [
+            "kubernetes"
+          ]
+        },
+        {
+          "questionId": "msa-kuber-02-q15",
+          "question": "In a NodePort Service, which component actually forwards traffic from the node port to Pod IPs?",
+          "options": [
+            "kube-proxy",
+            "kube-scheduler",
+            "API Server",
+            "CoreDNS"
+          ],
+          "correctAnswer": 0,
+          "explanation": "kube-proxy , running on every node, programs network rules that route traffic from the NodePort to the correct Pod endpoints.",
+          "tags": [
+            "kubernetes"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On CLI, IaC & Pipeline Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "devops-kuber-m02-c1",
+          "questionId": "devops-kuber-m02-c1",
+          "title": "Kubernetes: 2. Core Syntax & Data Handling Configuration Challenge",
+          "difficulty": "Easy",
+          "description": "Author a clean, idempotent configuration or CLI script for **kubernetes pods replicasets deployments services** (`2. Core Syntax & Data Handling`) using least-privilege defaults and zero hardcoded secrets.",
+          "problemStatement": "Author a clean, idempotent configuration or CLI script for **kubernetes pods replicasets deployments services** (`2. Core Syntax & Data Handling`) using least-privilege defaults and zero hardcoded secrets.",
+          "constraints": [
+            "Must avoid plain-text secrets, root execution where unnecessary, and unpinned mutable tags.",
+            "Commands/manifests must be idempotent when re-applied."
+          ],
+          "inputFormat": "Structured CLI flags or environment key=value configuration matching sample scenarios.",
+          "outputFormat": "Verified resource status or deterministic CLI/YAML validation output.",
+          "starterCode": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-api\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web-api\n  template:\n    metadata:\n      labels:\n        app: web-api\n    spec:\n      containers:\n        - name: api\n          image: nginx:1.27-alpine\n          ports:\n            - containerPort: 80\n          readinessProbe:\n            httpGet:\n              path: /healthz\n              port: 80",
+          "sampleTestCases": [
+            {
+              "input": "env=staging",
+              "output": "status=verified",
+              "explanation": "Verified Kubernetes Deployment & Readiness Probe Manifest output for Kubernetes."
+            }
+          ]
+        },
+        {
+          "problemId": "devops-kuber-m02-c2",
+          "questionId": "devops-kuber-m02-c2",
+          "title": "Kubernetes: Troubleshooting & Health Validation",
+          "difficulty": "Medium",
+          "description": "Diagnose and repair misconfigured endpoints, permissions, or container probes in `kubernetes pods replicasets deployments services` and output deterministic status verification.",
+          "problemStatement": "Diagnose and repair misconfigured endpoints, permissions, or container probes in `kubernetes pods replicasets deployments services` and output deterministic status verification.",
+          "constraints": [
+            "Must avoid plain-text secrets, root execution where unnecessary, and unpinned mutable tags.",
+            "Commands/manifests must be idempotent when re-applied."
+          ],
+          "inputFormat": "Structured CLI flags or environment key=value configuration matching sample scenarios.",
+          "outputFormat": "Verified resource status or deterministic CLI/YAML validation output.",
+          "starterCode": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-api\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web-api\n  template:\n    metadata:\n      labels:\n        app: web-api\n    spec:\n      containers:\n        - name: api\n          image: nginx:1.27-alpine\n          ports:\n            - containerPort: 80\n          readinessProbe:\n            httpGet:\n              path: /healthz\n              port: 80",
+          "sampleTestCases": [
+            {
+              "input": "check=readiness",
+              "output": "healthy=true",
+              "explanation": "Verified Kubernetes Deployment & Readiness Probe Manifest output for Kubernetes."
+            }
+          ]
+        },
+        {
+          "problemId": "devops-kuber-m02-c3",
+          "questionId": "devops-kuber-m02-c3",
+          "title": "Kubernetes: Production Hardening & Rollout Scenario",
+          "difficulty": "Medium",
+          "description": "Implement automated rollback, scaling bounds, or backup verification for **2. Core Syntax & Data Handling** meeting production reliability SLA targets.",
+          "problemStatement": "Implement automated rollback, scaling bounds, or backup verification for **2. Core Syntax & Data Handling** meeting production reliability SLA targets.",
+          "constraints": [
+            "Must avoid plain-text secrets, root execution where unnecessary, and unpinned mutable tags.",
+            "Commands/manifests must be idempotent when re-applied."
+          ],
+          "inputFormat": "Structured CLI flags or environment key=value configuration matching sample scenarios.",
+          "outputFormat": "Verified resource status or deterministic CLI/YAML validation output.",
+          "starterCode": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-api\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web-api\n  template:\n    metadata:\n      labels:\n        app: web-api\n    spec:\n      containers:\n        - name: api\n          image: nginx:1.27-alpine\n          ports:\n            - containerPort: 80\n          readinessProbe:\n            httpGet:\n              path: /healthz\n              port: 80",
+          "sampleTestCases": [
+            {
+              "input": "rollout=canary",
+              "output": "promoted=true",
+              "explanation": "Verified Kubernetes Deployment & Readiness Probe Manifest output for Kubernetes."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

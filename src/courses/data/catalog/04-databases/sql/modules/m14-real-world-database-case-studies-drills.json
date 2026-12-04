@@ -405,18 +405,9 @@
       "miniProjectPrompt": "Design an employee salary-band report with counts and payroll totals.",
       "pages": [
         {
-          "pageId": "sql-m7-t1-p1",
-          "title": "Understand the idea",
-          "content": "`CASE` lets a query turn raw values into categories or decisions. Think of it as SQL's if/else expression. A searched CASE is especially useful for business labels, score bands, and conditional calculations.\n\n```sql\nCASE\n  WHEN salary >= 80000 THEN 'Senior'\n  WHEN salary >= 60000 THEN 'Mid'\n  ELSE 'Junior'\nEND\n```\n\nThe expression returns one value for the first matching condition.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "Use CASE when the output depends on one or more conditions."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT employee_name, salary FROM employees ORDER BY employee_id;"
-          },
+          "pageId": "t01-case-conditional-logic-p1",
+          "title": "Banking Database Management Using SQL",
+          "content": "## Banking Database Management Using SQL\n\nThis SQL project focuses on designing and managing a banking database to store customer details, account information and transaction records. It uses PRIMARY KEY, FOREIGN KEY, UNIQUE, CHECK and DEFAULT constraints to maintain data integrity, consistency and accuracy.\n\n### Dataset Overview\n\nThe Banking Database consists of three main tables connected through primary and foreign keys.\n\n| Table | Description |\n| --- | --- |\n| Customers | Stores customer details, including name, email and phone number |\n| Accounts | Stores bank account details, including account type and balance |\n| Transactions | Stores deposit and withdrawal details for each account |\n\n### Step 1: Create the Customers Table\n\nFirst, create the customers table using the CREATE TABLE statement. The PRIMARY KEY constraint uniquely identifies each customer, while the UNIQUE constraint prevents duplicate email addresses.\n```sql\nCREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    customer_name VARCHAR(100) NOT NULL,\n    email VARCHAR(150) UNIQUE,\n    phone VARCHAR(15) UNIQUE\n);\n```\n\nOutput:\n\nThe customers table is created successfully with primary key, unique and not-null constraints.\n\n### Step 2: Create the Accounts Table\n\nNext, create the accounts table. The FOREIGN KEY constraint connects each account to an existing customer, while CHECK and DEFAULT constraints help validate and initialize account information.\n```sql\nCREATE TABLE accounts (\n    account_id INT PRIMARY KEY,\n    customer_id INT,\n    account_type VARCHAR(20)\n        CHECK (account_type IN ('Savings', 'Current')),\n    balance DECIMAL(12, 2) DEFAULT 0.00\n        CHECK (balance >= 0),\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id)\n);\n```\n\nOutput:\n\n### Step 3: Create the Transactions Table\n\nCreate a transactions table to record deposits and withdrawals. The CHECK constraint validates transaction types and amounts, while the foreign key associates each transaction with a bank account.\n```sql\nCREATE TABLE transactions (\n    transaction_id INT PRIMARY KEY,\n    account_id INT,\n    transaction_type VARCHAR(20)\n        CHECK (transaction_type IN ('Deposit', 'Withdrawal')),\n    amount DECIMAL(12, 2)\n        CHECK (amount > 0),\n    transaction_date DATE DEFAULT CURRENT_DATE,\n    FOREIGN KEY (account_id)\n        REFERENCES accounts(account_id)\n);\n```\n\nOutput:\n\n### Step 4: Insert Customer Records\n\nInsert sample customer details into the customers table.\n```sql\nINSERT INTO customers\n    (customer_id, customer_name, email, phone)\nVALUES\n    (101, 'James Wilson', 'james@example.com', '5551234567'),\n    (102, 'Emily Carter', 'emily@example.com', '5552345678'),\n    (103, 'Michael Brown', 'michael@example.com', '5553456789');\n```\n\nOutput:\n\nThis query inserts three customer records into the customers table.\n\n### Step 5: Insert Bank Account Records\n\nInsert account details for existing customers.\n```sql\nINSERT INTO accounts\n    (account_id, customer_id, account_type, balance)\nVALUES\n    (1001, 101, 'Savings', 15000.00),\n    (1002, 102, 'Current', 25000.00),\n    (1003, 103, 'Savings', 10000.00);\n```\n\nOutput:\n\nThis query creates three bank accounts associated with existing customers.\n\n### Step 6: Insert Transaction Records\n\nInsert deposit and withdrawal records into the transactions table.\n```sql\nINSERT INTO transactions\n    (transaction_id, account_id, transaction_type, amount)\nVALUES\n    (5001, 1001, 'Deposit', 5000.00),\n    (5002, 1002, 'Withdrawal', 2000.00),\n    (5003, 1003, 'Deposit', 3000.00);\n```\n\nOutput:\n\nThis query inserts three transactions. The transaction date is automatically set to the current date because the DEFAULT CURRENT_DATE constraint is defined.\n\n### Step 7: Prevent Duplicate Customer Emails\n\nA new customer tries to register using an email address that already exists.\n```sql\nINSERT INTO customers\n    (customer_id, customer_name, email)\nVALUES\n    (105, 'Michael Brown', 'james@example.com');\n```\n\nOutput:\n\n> Error: UNIQUE constraint failed: customers.email\n\nThis query fails because the UNIQUE constraint prevents duplicate email addresses.\n\n### Step 8: Prevent Accounts for Invalid Customers\n\n---",
           "checkpoint": {
             "checkpointId": "cp-sql-m7-t1-p1",
             "question": "Which SQL construct creates conditional labels inside a SELECT?",
@@ -431,80 +422,19 @@
           }
         },
         {
-          "pageId": "sql-m7-t1-p2",
-          "title": "Worked reasoning",
-          "content": "Suppose Engineering salaries are 90000, 70000 and 75000. A CASE with thresholds 80000 and 60000 should classify them as Senior, Mid, Mid.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "Use CASE when the output depends on one or more conditions."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT employee_name, CASE WHEN salary >= 80000 THEN 'Senior' WHEN salary >= 60000 THEN 'Mid' ELSE 'Junior' END AS level FROM employees ORDER BY employee_id;"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m7-t1-p2",
-            "question": "What happens for a salary of 55000 with thresholds 80000 and 60000?",
-            "options": [
-              "Senior",
-              "Mid",
-              "Junior",
-              "NULL"
-            ],
-            "correctAnswer": 2,
-            "explanation": "Use CASE when the output depends on one or more conditions."
-          }
+          "pageId": "t01-case-conditional-logic-p2",
+          "title": "How to Design a Database for Real-Time Reporting",
+          "content": "## How to Design a Database for Real-Time Reporting\n\nA well-designed relational database is important for storing and managing the data used in real-time reporting.\n\n- Uses MySQL to create and manage the real-time reporting database.\n- Allow SQL to store, retrieve and analyze reporting data.\n- Includes entities, attributes, primary keys and foreign keys to design the relational database.\n- Uses an ER diagram to represent relationships between different entities.\n- Analyzes users, reports, transactions, roles, data and permissions.\n\n### Creating the Real-Time Reporting Database\n\nFirstly, use MySQL Workbench to create the database for the real-time reporting system.\n\nQuery:\n```sql\nCREATE DATABASE real_time_reporting;\nUSE real_time_reporting;\n```\n\nAfter creating the database, the USE statement selects the real_time_reporting database so that the required tables can be created inside it.\n\nTo verify the database setup:\n```sql\nSHOW DATABASES;\n```\n\nThe SHOW DATABASES statement displays all databases available in the MySQL server and helps verify that the real_time_reporting database has been created successfully.\n\n### Real-Time Reporting Features\n\nReal-time reporting provides several features that help organizations monitor and analyze the latest available data.\n\n- Reporting tools use charts, graphs, and dashboards to display data and monitor important metrics.\n- Scalability allows databases to handle increasing data volumes and user demands.\n- Alerts and notifications help users identify important changes and potential issues.\n- Data ingestion and streaming collect updated information from transactions, applications, sensors, and other sources.\n- Access to current data helps organizations make timely decisions.\n- Sharing reports and dashboards helps teams stay informed and collaborate effectively.\n\n### Entities & Attributes of Real-Time Reporting\n\n#### 1. User\n\nUser represents the users who access and manage the reporting system.\n\n- user_id (Primary Key): A unique identifier for each user.\n- user_name: Stores the name of the user.\n- password: Stores the user's password.\n- user_email: Stores the user's email address.\n\n#### 2. Report\n\nReport represents the different reports generated or accessed in the system.\n\n- report_id (Primary Key): A unique identifier for each report.\n- report_name: Stores the name of the report.\n- description: Provides a brief description of the report.\n- user_id: A foreign key that references in the User entity.\n\n#### 3. Transaction\n\nTransaction represents financial transactions related to business operations.\n\n- transaction_id (Primary Key): A unique identifier for each transaction.\n- user_id: A foreign key that references user_id in the User entity.\n- amount: Stores the transaction amount.\n- status: Stores the current status of the transaction.\n\n#### 4. Role\n\nRole represents the roles assigned within the reporting system.\n\n- role_id (Primary Key): A unique identifier for each role.\n- role_name: Stores the name of the role.\n- description: Provides a brief description of the role.\n\n#### 5. Data\n\nData represents the information used for reporting.\n\n- data_id (Primary Key): A unique identifier for each data record.\n- data_type: Describes the type of data.\n- value: Stores the actual value of the data.\n\n#### 6. Permission\n\nPermission represents the permissions granted to roles for accessing reports.\n\n- permission_id (Primary Key): A unique identifier for each permission.\n- report_id: A foreign key that references report_id in the Report entity.\n- role_id: A foreign key that references role_id in the Role entity.\n\n### Relationships Between These Entities\n\n#### 1. User-Report Relationship\n\n- It shows a One-to-Many relationship.\n- A User can create multiple Reports.\n\n#### 2. Report-User Relationship\n\n- It shows a Many-to-One relationship.\n- Each Report is associated with one User.\n\n#### 3. Data-Report Relationship\n\n- It shows a One-to-Many relationship.\n- A Report can contain multiple Data records.\n\n#### 4. User-Transaction Relationship\n\n- It shows a One-to-Many relationship.\n- One User can generate multiple Transactions.\n\n#### 5. Permission-Role Relationship\n\n- It shows a Many-to-One relationship.\n- Each Permission is associated with one Role."
         },
         {
-          "pageId": "sql-m7-t1-p3",
-          "title": "Predict before you run",
-          "content": "The ELSE branch handles values that match none of the earlier WHEN conditions.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "Use CASE when the output depends on one or more conditions."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "If two WHEN conditions match, which branch wins?"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m7-t1-p3",
-            "question": [
-              "The last match",
-              "The first match",
-              "All matches are returned",
-              "It is an error"
-            ],
-            "options": 1,
-            "correctAnswer": "CASE stops at the first true WHEN.",
-            "explanation": "Use CASE when the output depends on one or more conditions."
-          }
+          "pageId": "t01-case-conditional-logic-notes",
+          "title": "CASE & Conditional Logic — Practical Walkthrough",
+          "content": "`CASE` lets a query turn raw values into categories or decisions. Think of it as SQL's if/else expression. A searched CASE is especially useful for business labels, score bands, and conditional calculations.\n\n```sql\nCASE\n  WHEN salary >= 80000 THEN 'Senior'\n  WHEN salary >= 60000 THEN 'Mid'\n  ELSE 'Junior'\nEND\n```\n\nThe expression returns one value for the first matching condition.\n\nSuppose Engineering salaries are 90000, 70000 and 75000. A CASE with thresholds 80000 and 60000 should classify them as Senior, Mid, Mid.\n\nThe ELSE branch handles values that match none of the earlier WHEN conditions.\n\nA common mistake is using CASE without a clear ELSE branch when unmatched values need a meaningful category."
         },
         {
-          "pageId": "sql-m7-t1-p4",
-          "title": "Debugging checklist",
-          "content": "A common mistake is using CASE without a clear ELSE branch when unmatched values need a meaningful category.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "Use CASE when the output depends on one or more conditions."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "CASE WHEN ... THEN ... ELSE ... END;\nCASE can be used in SELECT, ORDER BY, GROUP BY, and inside aggregates."
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m7-t1-p4",
-            "question": [
-              "When would CASE be clearer than storing a category column?",
-              "How would you classify scores into A/B/C bands?"
-            ],
-            "options": "Case logic should mirror the business rule in a readable top-to-bottom order.",
-            "correctAnswer": "## CASE in practice\n\nUse `CASE` to map numeric or text values to meaningful categories.\n\n### Example\n```sql\nSELECT employee_name,\n       CASE\n         WHEN salary >= 80000 THEN 'Senior'\n         WHEN salary >= 60000 THEN 'Mid'\n         ELSE 'Junior'\n       END AS salary_band\nFROM employees;\n```\n\nWhen `CASE` is nested inside `SUM` or `COUNT`, it becomes conditional aggregation. This lets one query answer questions like “How many completed orders are there?” without creating separate queries.",
-            "explanation": "Use CASE when the output depends on one or more conditions."
-          }
+          "pageId": "t01-case-conditional-logic-kh-ref",
+          "title": "Official Reference: Database normalization",
+          "content": "## Database normalization\n\nSQL Lesson 6: Multi-table queries with JOINs\n\nUp to now, we've been working with a single table, but entity data in the real world is often broken down into pieces and stored across multiple orthogonal tables using a process known as *normalization*^[1].\n\n## Database normalization\n\nDatabase normalization is useful because it minimizes duplicate data in any single table, and allows for data in the database to grow independently of each other (ie. Types of car engines can grow independent of each type of car). As a trade-off, queries get slightly more complex since they have to be able to find data from different parts of the database, and performance issues can arise when working with many large tables.\n\nIn order to answer questions about an entity that has data spanning multiple tables in a normalized database, we need to learn how to write a query that can combine all that data and pull out exactly the information we need.\n\n## Multi-table queries with JOINs\n\nTables that share information about a single entity need to have a *primary key* that identifies that entity *uniquely* across the database. One common primary key type is an auto-incrementing integer (because they are space efficient), but it can also be a string, hashed value, so long as it is unique.\n\nUsing the `JOIN` clause in a query, we can combine row data across two separate tables using this unique key. The first of the joins that we will introduce is the `INNER JOIN`.  Select query with INNER JOIN on multiple tables `SELECT column, another_table_column, … FROM mytable **INNER JOIN another_table ON mytable.id = another_table.id**WHERE**condition(s)* ORDER BY column, … ASC/DESC LIMIT num_limit OFFSET num_offset;`\n\nThe `INNER JOIN` is a process that matches rows from the first table and the second table which have the same key (as defined by the `ON` constraint) to create a result row with the combined columns from both tables. After the tables are joined, the other clauses we learned previously are then applied.  Did you know?\n\n You might see queries where the `INNER JOIN` is written simply as a `JOIN`. These two are equivalent, but we will continue to refer to these joins as inner-joins because they make the query easier to read once you start using other types of joins, which will be introduced in the following lesson.\n\n## Exercise\n\nWe've added a new table to the Pixar database so that you can try practicing some joins. The **BoxOffice** table stores information about the ratings and sales of each particular Pixar movie, and the *Movie_id* column in that table corresponds with the *Id* column in the **Movies** table 1-to-1. Try and solve the tasks below using the `INNER JOIN` introduced above.\n\n- Official Reference: [Sqlbolt — Database normalization](https://sqlbolt.com/lesson/select_queries_with_joins)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
         }
       ],
       "codeExamples": [
@@ -545,7 +475,12 @@
       "scenario": "HR analytics",
       "_sourceFile": "sql-interactive.json",
       "_moduleTitle": "Module 7: SQL Analytics & Conditional Logic",
-      "practiceProblems": []
+      "practiceProblems": [],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Banking Database Management Using SQL This SQL project focuses on designing and managing a banking database to store customer details, account information and transaction records. It uses PRIMARY KEY, FOREIGN KEY, UNIQUE...",
+        "content": "## Banking Database Management Using SQL\n\nThis SQL project focuses on designing and managing a banking database to store customer details, account information and transaction records. It uses PRIMARY KEY, FOREIGN KEY, UNIQUE, CHECK and DEFAULT constraints to maintain data integrity, consistency and accuracy.\n\n### Dataset Overview\n\nThe Banking Database consists of three main tables connected through primary and foreign keys.\n\n| Table | Description |\n| --- | --- |\n| Customers | Stores customer details, including name, email and phone number |\n| Accounts | Stores bank account details, including account type and balance |\n| Transactions | Stores deposit and withdrawal details for each account |\n\n### Step 1: Create the Customers Table\n\nFirst, create the customers table using the CREATE TABLE statement. The PRIMARY KEY constraint uniquely identifies each customer, while the UNIQUE constraint prevents duplicate email addresses.\n```sql\nCREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    customer_name VARCHAR(100) NOT NULL,\n    email VARCHAR(150) UNIQUE,\n    phone VARCHAR(15) UNIQUE\n);\n```\n\nOutput:\n\nThe customers table is created successfully with primary key, unique and not-null constraints.\n\n### Step 2: Create the Accounts Table\n\nNext, create the accounts table. The FOREIGN KEY constraint connects each account to an existing customer, while CHECK and DEFAULT constraints help validate and initialize account information.\n```sql\nCREATE TABLE accounts (\n    account_id INT PRIMARY KEY,\n    customer_id INT,\n    account_type VARCHAR(20)\n        CHECK (account_type IN ('Savings', 'Current')),\n    balance DECIMAL(12, 2) DEFAULT 0.00\n        CHECK (balance >= 0),\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id)\n);\n```\n\nOutput:\n\n### Step 3: Create the Transactions Table\n\nCreate a transactions table to record deposits and withdrawals. The CHECK constraint validates transaction types and amounts, while the foreign key associates each transaction with a bank account.\n```sql\nCREATE TABLE transactions (\n    transaction_id INT PRIMARY KEY,\n    account_id INT,\n    transaction_type VARCHAR(20)\n        CHECK (transaction_type IN ('Deposit', 'Withdrawal')),\n    amount DECIMAL(12, 2)\n        CHECK (amount > 0),\n    transaction_date DATE DEFAULT CURRENT_DATE,\n    FOREIGN KEY (account_id)\n        REFERENCES accounts(account_id)\n);\n```\n\nOutput:\n\n### Step 4: Insert Customer Records\n\nInsert sample customer details into the customers table.\n```sql\nINSERT INTO customers\n    (customer_id, customer_name, email, phone)\nVALUES\n    (101, 'James Wilson', 'james@example.com', '5551234567'),\n    (102, 'Emily Carter', 'emily@example.com', '5552345678'),\n    (103, 'Michael Brown', 'michael@example.com', '5553456789');\n```\n\nOutput:\n\nThis query inserts three customer records into the customers table.\n\n### Step 5: Insert Bank Account Records\n\nInsert account details for existing customers.\n```sql\nINSERT INTO accounts\n    (account_id, customer_id, account_type, balance)\nVALUES\n    (1001, 101, 'Savings', 15000.00),\n    (1002, 102, 'Current', 25000.00),\n    (1003, 103, 'Savings', 10000.00);\n```\n\nOutput:\n\nThis query creates three bank accounts associated with existing customers.\n\n### Step 6: Insert Transaction Records\n\nInsert deposit and withdrawal records into the transactions table.\n```sql\nINSERT INTO transactions\n    (transaction_id, account_id, transaction_type, amount)\nVALUES\n    (5001, 1001, 'Deposit', 5000.00),\n    (5002, 1002, 'Withdrawal', 2000.00),\n    (5003, 1003, 'Deposit', 3000.00);\n```\n\nOutput:\n\nThis query inserts three transactions. The transaction date is automatically set to the current date because the DEFAULT CURRENT_DATE constraint is defined.\n\n### Step 7: Prevent Duplicate Customer Emails\n\nA new customer tries to register using an email address that already exists.\n```sql\nINSERT INTO customers\n    (customer_id, customer_name, email)\nVALUES\n    (105, 'Michael Brown', 'james@example.com');\n```\n\nOutput:\n\n> Error: UNIQUE constraint failed: customers.email\n\nThis query fails because the UNIQUE constraint prevents duplicate email addresses.\n\n### Step 8: Prevent Accounts for Invalid Customers\n\n---\n\n---\n\n## How to Design a Database for Real-Time Reporting\n\nA well-designed relational database is important for storing and managing the data used in real-time reporting.\n\n- Uses MySQL to create and manage the real-time reporting database.\n- Allow SQL to store, retrieve and analyze reporting data.\n- Includes entities, attributes, primary keys and foreign keys to design the relational database.\n- Uses an ER diagram to represent relationships between different entities.\n- Analyzes users, reports, transactions, roles, data and permissions.\n\n### Creating the Real-Time Reporting Database\n\nFirstly, use MySQL Workbench to create the database for the real-time reporting system.\n\nQuery:\n```sql\nCREATE DATABASE real_time_reporting;\nUSE real_time_reporting;\n```\n\nAfter creating the database, the USE statement selects the real_time_reporting database so that the required tables can be created inside it.\n\nTo verify the database setup:\n```sql\nSHOW DATABASES;\n```\n\nThe SHOW DATABASES statement displays all databases available in the MySQL server and helps verify that the real_time_reporting database has been created successfully.\n\n### Real-Time Reporting Features\n\nReal-time reporting provides several features that help organizations monitor and analyze the latest available data."
+      }
     },
     {
       "topicId": "t02-capstone-e-commerce-sql-analytics",
@@ -902,18 +837,9 @@
       "miniProjectPrompt": "Final capstone: build an e-commerce reporting pack with customer, product, region, and ranking outputs.",
       "pages": [
         {
-          "pageId": "sql-m10-t5-p1",
-          "title": "Understand the idea",
-          "content": "A capstone is where individual SQL patterns become a complete analytical workflow. Do not start by writing SQL immediately. First identify entities, keys, the target grain, required filters, metrics, and ordering. Then build the query in layers and validate each layer.\n\nCapstone workflow: **schema → grain → relationships → filter → aggregate → analytic calculation → presentation**.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "A complex query becomes manageable when you explicitly define its pieces."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT * FROM orders ORDER BY order_id;"
-          },
+          "pageId": "t02-capstone-e-commerce-sql-analytics-p1",
+          "title": "Banking Database Management Using SQL",
+          "content": "## Banking Database Management Using SQL\n\nThis SQL project focuses on designing and managing a banking database to store customer details, account information and transaction records. It uses PRIMARY KEY, FOREIGN KEY, UNIQUE, CHECK and DEFAULT constraints to maintain data integrity, consistency and accuracy.\n\n### Dataset Overview\n\nThe Banking Database consists of three main tables connected through primary and foreign keys.\n\n| Table | Description |\n| --- | --- |\n| Customers | Stores customer details, including name, email and phone number |\n| Accounts | Stores bank account details, including account type and balance |\n| Transactions | Stores deposit and withdrawal details for each account |\n\n### Step 1: Create the Customers Table\n\nFirst, create the customers table using the CREATE TABLE statement. The PRIMARY KEY constraint uniquely identifies each customer, while the UNIQUE constraint prevents duplicate email addresses.\n```sql\nCREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    customer_name VARCHAR(100) NOT NULL,\n    email VARCHAR(150) UNIQUE,\n    phone VARCHAR(15) UNIQUE\n);\n```\n\nOutput:\n\nThe customers table is created successfully with primary key, unique and not-null constraints.\n\n### Step 2: Create the Accounts Table\n\nNext, create the accounts table. The FOREIGN KEY constraint connects each account to an existing customer, while CHECK and DEFAULT constraints help validate and initialize account information.\n```sql\nCREATE TABLE accounts (\n    account_id INT PRIMARY KEY,\n    customer_id INT,\n    account_type VARCHAR(20)\n        CHECK (account_type IN ('Savings', 'Current')),\n    balance DECIMAL(12, 2) DEFAULT 0.00\n        CHECK (balance >= 0),\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id)\n);\n```\n\nOutput:\n\n### Step 3: Create the Transactions Table\n\nCreate a transactions table to record deposits and withdrawals. The CHECK constraint validates transaction types and amounts, while the foreign key associates each transaction with a bank account.\n```sql\nCREATE TABLE transactions (\n    transaction_id INT PRIMARY KEY,\n    account_id INT,\n    transaction_type VARCHAR(20)\n        CHECK (transaction_type IN ('Deposit', 'Withdrawal')),\n    amount DECIMAL(12, 2)\n        CHECK (amount > 0),\n    transaction_date DATE DEFAULT CURRENT_DATE,\n    FOREIGN KEY (account_id)\n        REFERENCES accounts(account_id)\n);\n```\n\nOutput:\n\n### Step 4: Insert Customer Records\n\nInsert sample customer details into the customers table.\n```sql\nINSERT INTO customers\n    (customer_id, customer_name, email, phone)\nVALUES\n    (101, 'James Wilson', 'james@example.com', '5551234567'),\n    (102, 'Emily Carter', 'emily@example.com', '5552345678'),\n    (103, 'Michael Brown', 'michael@example.com', '5553456789');\n```\n\nOutput:\n\nThis query inserts three customer records into the customers table.\n\n### Step 5: Insert Bank Account Records\n\nInsert account details for existing customers.\n```sql\nINSERT INTO accounts\n    (account_id, customer_id, account_type, balance)\nVALUES\n    (1001, 101, 'Savings', 15000.00),\n    (1002, 102, 'Current', 25000.00),\n    (1003, 103, 'Savings', 10000.00);\n```\n\nOutput:\n\nThis query creates three bank accounts associated with existing customers.\n\n### Step 6: Insert Transaction Records\n\nInsert deposit and withdrawal records into the transactions table.\n```sql\nINSERT INTO transactions\n    (transaction_id, account_id, transaction_type, amount)\nVALUES\n    (5001, 1001, 'Deposit', 5000.00),\n    (5002, 1002, 'Withdrawal', 2000.00),\n    (5003, 1003, 'Deposit', 3000.00);\n```\n\nOutput:\n\nThis query inserts three transactions. The transaction date is automatically set to the current date because the DEFAULT CURRENT_DATE constraint is defined.\n\n### Step 7: Prevent Duplicate Customer Emails\n\nA new customer tries to register using an email address that already exists.\n```sql\nINSERT INTO customers\n    (customer_id, customer_name, email)\nVALUES\n    (105, 'Michael Brown', 'james@example.com');\n```\n\nOutput:\n\n> Error: UNIQUE constraint failed: customers.email\n\nThis query fails because the UNIQUE constraint prevents duplicate email addresses.\n\n### Step 8: Prevent Accounts for Invalid Customers\n\n---",
           "checkpoint": {
             "checkpointId": "cp-sql-m10-t5-p1",
             "question": "What should you identify before writing a complex analytical query?",
@@ -928,80 +854,19 @@
           }
         },
         {
-          "pageId": "sql-m10-t5-p2",
-          "title": "Worked reasoning",
-          "content": "The target grain is especially important for avoiding double counting.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "A complex query becomes manageable when you explicitly define its pieces."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT c.region, SUM(oi.quantity * oi.unit_price) AS revenue FROM orders o JOIN customers c ON o.customer_id=c.customer_id JOIN order_items oi ON o.order_id=oi.order_id WHERE o.status='Completed' GROUP BY c.region ORDER BY revenue DESC, c.region;"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m10-t5-p2",
-            "question": "Why can joining orders to order_items increase the number of rows?",
-            "options": [
-              "One order can contain multiple items",
-              "JOIN always duplicates rows randomly",
-              "GROUP BY causes multiplication",
-              "It cannot"
-            ],
-            "correctAnswer": 0,
-            "explanation": "A complex query becomes manageable when you explicitly define its pieces."
-          }
+          "pageId": "t02-capstone-e-commerce-sql-analytics-p2",
+          "title": "Bookstore Analytics with SQL",
+          "content": "## Bookstore Analytics with SQL\n\nBookstore Analytics is a SQL-based project designed to analyze bookstore data and generate meaningful insights from sales, books and customer records. It helps identify popular books, customer purchasing patterns, sales trends and overall bookstore performance.\n\n### Tools & Technologies\n\n- SQL (SQLite/PostgreSQL/MySQL)\n- Subqueries, Joins, Aggregations\n- Common Table Expressions (CTEs)\n\n### Dataset Overview\n\nThe bookstore database includes four key tables that represents books, customers, orders and marketing efforts. Each table connects through primary and foreign keys to form a robust relational database.\n\n| Table | Description |\n| --- | --- |\n| books | Contains book details and stock |\n| customers | Customer info with city and signup date |\n| orders | Purchase data linking books and customers |\n| marketing_spend | Cost to acquire each customer |\n\nBelow are the steps that you can follow for implementing this project:\n\n### Step 1: Creating tables\n\nWe begin by creating the tables using SQL CREATE TABLE statements. These include foreign key relationships for orders and marketing spend.\n```sql\nCREATE TABLE books (\n    book_id INT PRIMARY KEY,\n    title VARCHAR(200),\n    genre VARCHAR(100),\n    price DECIMAL(6,2),\n    stock INT\n);\n\nCREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    name VARCHAR(150),\n    city VARCHAR(100),\n    signup_date DATE\n);\n\nCREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    customer_id INT,\n    book_id INT,\n    quantity INT,\n    order_date DATE,\n    FOREIGN KEY (customer_id) REFERENCES customers(customer_id),\n    FOREIGN KEY (book_id) REFERENCES books(book_id)\n);\n\nCREATE TABLE marketing_spend (\n    spend_id INT PRIMARY KEY,\n    customer_id INT,\n    spend_amount DECIMAL(7,2),\n    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)\n);\n```\n\nOutput:\n\nTable: books\n\nTable: customers\n\nTable: orders\n\nTable: marketing_spend\n\n### Step 2: Inserting Sample Data\n\nIn this step we will insert sample data into all four tables: Books, Customers, Orders and MarketingSpend\n```sql\nINSERT INTO books VALUES\n(1, 'Data Science 101', 'Education', 29.99, 100),\n(2, 'The Art of SQL', 'Technology', 34.50, 50),\n(3, 'Mystery at the Bookstore', 'Fiction', 15.00, 20),\n(4, 'Learn Python the Hard Way', 'Education', 40.00, 30),\n(5, 'Fantasy World Chronicles', 'Fantasy', 22.50, 10);\n\nINSERT INTO customers VALUES\n(1, 'Alice', 'New York', '2023-01-10'),\n(2, 'Bob', 'San Francisco', '2023-03-15'),\n(3, 'Charlie', 'Austin', '2023-06-20'),\n(4, 'Diana', 'New York', '2024-01-10'),\n(5, 'Evan', 'Chicago', '2024-04-05');\n\nINSERT INTO orders VALUES\n(1, 1, 1, 2, '2024-06-01'),\n(2, 2, 2, 1, '2024-06-02'),\n(3, 1, 3, 1, '2024-06-03'),\n(4, 3, 1, 3, '2024-06-04'),\n(5, 4, 5, 2, '2024-06-04'),\n(6, 5, 2, 2, '2024-06-05'),\n(7, 2, 4, 1, '2024-06-05'),\n(8, 1, 1, 1, '2024-06-06');\n\nINSERT INTO marketing_spend VALUES\n(1, 1, 50.00),\n(2, 2, 75.00),\n(3, 3, 40.00),\n(4, 4, 60.00),\n(5, 5, 35.00);\n```\n\nOutput:\n\nTable: books\n\nTable: customers\n\nTable: orders\n\nTable: marketing_spend\n\n### Step 3: Analyzing Book Performance\n\nHere we will use SQL Joins and aggregations to calculate total units sold and total revenue per book.\n```sql\nSELECT \n    b.title,\n    SUM(o.quantity) AS total_units_sold,\n    SUM(o.quantity * b.price) AS total_revenue\nFROM orders o\nJOIN books b ON o.book_id = b.book_id\nGROUP BY b.title\nORDER BY total_revenue DESC;\n```\n\nOutput:book_performance\n\n### Step 4: Inventory Alerts\n\nIn this step we will trigger alerts for books running low on stock. We need to maintain healthy stock levels to prevent lost sales\n```sql\nSELECT \n    title, stock\nFROM books\nWHERE stock < 15;\n```\n\nOutput:\n\n### Step 5: Segmenting Customers Using RFM Analysis\n\nUse a Common Table Expression (CTE) to understand top customers and create segments.\n\n- Recency: Time since last purchase\n- Frequency: Number of orders\n- Monetary: Total spent"
         },
         {
-          "pageId": "sql-m10-t5-p3",
-          "title": "Predict before you run",
-          "content": "A one-to-many relationship creates multiple result rows per parent order.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "A complex query becomes manageable when you explicitly define its pieces."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "What should you test before trusting a revenue total?"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m10-t5-p3",
-            "question": [
-              "Row grain and join multiplicity",
-              "Font size",
-              "Column capitalization only",
-              "Comments"
-            ],
-            "options": 0,
-            "correctAnswer": "Correct business totals depend on correct row grain and joins.",
-            "explanation": "A complex query becomes manageable when you explicitly define its pieces."
-          }
+          "pageId": "t02-capstone-e-commerce-sql-analytics-notes",
+          "title": "Capstone: E-commerce SQL Analytics — Practical Walkthrough",
+          "content": "A capstone is where individual SQL patterns become a complete analytical workflow. Do not start by writing SQL immediately. First identify entities, keys, the target grain, required filters, metrics, and ordering. Then build the query in layers and validate each layer.\n\nCapstone workflow: **schema → grain → relationships → filter → aggregate → analytic calculation → presentation**.\n\nThe target grain is especially important for avoiding double counting.\n\nA one-to-many relationship creates multiple result rows per parent order.\n\nDo not blindly SUM after a join without understanding what one output row represents."
         },
         {
-          "pageId": "sql-m10-t5-p4",
-          "title": "Debugging checklist",
-          "content": "Do not blindly SUM after a join without understanding what one output row represents.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "A complex query becomes manageable when you explicitly define its pieces."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "Capstone checklist: define grain → validate joins → build metric → compare totals → add ranking/presentation."
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m10-t5-p4",
-            "question": [
-              "How would you validate a revenue query?",
-              "What business question does each column answer?"
-            ],
-            "options": "A production-quality SQL query is not just syntactically correct; its result grain and business meaning must also be correct.",
-            "correctAnswer": "## Capstone methodology\n\nUse this repeatable process:\n\n1. Write the business question in plain language.\n2. Define the result grain: one row per customer, order, month, region, etc.\n3. Identify primary/foreign-key paths.\n4. Build the smallest correct join.\n5. Add filters.\n6. Add aggregates or window functions.\n7. Validate row counts and totals.\n8. Add final sorting and presentation.\n\nThe capstone lab combines joins, CASE, date grouping, aggregation, and window functions.",
-            "explanation": "A complex query becomes manageable when you explicitly define its pieces."
-          }
+          "pageId": "t02-capstone-e-commerce-sql-analytics-kh-ref",
+          "title": "Official Reference: What is SQL?",
+          "content": "## What is SQL?\n\nIntroduction to SQL\n\nWelcome to SQLBolt, a series of interactive lessons and exercises designed to help you quickly learn SQL right in your browser.\n\n## What is SQL?\n\nSQL, or Structured Query Language, is a language designed to allow both technical and non-technical users to query, manipulate, and transform data from a relational database. And due to its simplicity, SQL databases provide safe and scalable storage for millions of websites and mobile applications.  Did you know?\n\n There are many popular SQL databases including SQLite, MySQL, Postgres, Oracle and Microsoft SQL Server. All of them support the common SQL language standard, which is what this site will be teaching, but each implementation can differ in the additional features and storage types it supports.\n\n## Relational databases\n\nBefore learning the SQL syntax, it's important to have a model for what a relational database actually is. A relational database represents a collection of related (two-dimensional) tables. Each of the tables are similar to an Excel spreadsheet, with a fixed number of named columns (the attributes or properties of the table) and any number of rows of data.\n\nFor example, if the Department of Motor Vehicles had a database, you might find a table containing all the known vehicles that people in the state are driving. This table might need to store the model name, type, number of wheels, and number of doors of each vehicle for example.  Table: Vehicles\n\n| Id | Make/Model | # Wheels | # Doors | Type |\n| --- | --- | --- | --- | --- |\n| 1 | Ford Focus | 4 | 4 | Sedan |\n| 2 | Tesla Roadster | 4 | 2 | Sports |\n| 3 | Kawakasi Ninja | 2 | 0 | Motorcycle |\n| 4 | McLaren Formula 1 | 4 | 0 | Race |\n| 5 | Tesla S | 4 | 4 | Sedan |\n\nIn such a database, you might find additional related tables containing information such as a list of all registered drivers in the state, the types of driving licenses that can be granted, or even driving violations for each driver.\n\nBy learning SQL, the goal is to learn how to answer specific questions about this data, like *\"What types of vehicles are on the road have less than four wheels?\"*, or *\"How many models of cars does Tesla produce?\"*, to help us make better decisions down the road.\n\n## About the lessons\n\nSince most users will be learning SQL to interact with an existing database, the lessons begin by introducing you to the various parts of an SQL query. The later lessons will then show you how to alter a table (or schema) and create new tables from scratch.\n\n- Official Reference: [Sqlbolt — What is SQL?](https://sqlbolt.com/lesson/introduction)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
         }
       ],
       "codeExamples": [
@@ -1042,7 +907,12 @@
       "scenario": "E-commerce analytics capstone",
       "_sourceFile": "sql-interactive.json",
       "_moduleTitle": "Module 10: SQL Engineering, Reliability & Projects",
-      "practiceProblems": []
+      "practiceProblems": [],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "Banking Database Management Using SQL This SQL project focuses on designing and managing a banking database to store customer details, account information and transaction records. It uses PRIMARY KEY, FOREIGN KEY, UNIQUE...",
+        "content": "## Banking Database Management Using SQL\n\nThis SQL project focuses on designing and managing a banking database to store customer details, account information and transaction records. It uses PRIMARY KEY, FOREIGN KEY, UNIQUE, CHECK and DEFAULT constraints to maintain data integrity, consistency and accuracy.\n\n### Dataset Overview\n\nThe Banking Database consists of three main tables connected through primary and foreign keys.\n\n| Table | Description |\n| --- | --- |\n| Customers | Stores customer details, including name, email and phone number |\n| Accounts | Stores bank account details, including account type and balance |\n| Transactions | Stores deposit and withdrawal details for each account |\n\n### Step 1: Create the Customers Table\n\nFirst, create the customers table using the CREATE TABLE statement. The PRIMARY KEY constraint uniquely identifies each customer, while the UNIQUE constraint prevents duplicate email addresses.\n```sql\nCREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    customer_name VARCHAR(100) NOT NULL,\n    email VARCHAR(150) UNIQUE,\n    phone VARCHAR(15) UNIQUE\n);\n```\n\nOutput:\n\nThe customers table is created successfully with primary key, unique and not-null constraints.\n\n### Step 2: Create the Accounts Table\n\nNext, create the accounts table. The FOREIGN KEY constraint connects each account to an existing customer, while CHECK and DEFAULT constraints help validate and initialize account information.\n```sql\nCREATE TABLE accounts (\n    account_id INT PRIMARY KEY,\n    customer_id INT,\n    account_type VARCHAR(20)\n        CHECK (account_type IN ('Savings', 'Current')),\n    balance DECIMAL(12, 2) DEFAULT 0.00\n        CHECK (balance >= 0),\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id)\n);\n```\n\nOutput:\n\n### Step 3: Create the Transactions Table\n\nCreate a transactions table to record deposits and withdrawals. The CHECK constraint validates transaction types and amounts, while the foreign key associates each transaction with a bank account.\n```sql\nCREATE TABLE transactions (\n    transaction_id INT PRIMARY KEY,\n    account_id INT,\n    transaction_type VARCHAR(20)\n        CHECK (transaction_type IN ('Deposit', 'Withdrawal')),\n    amount DECIMAL(12, 2)\n        CHECK (amount > 0),\n    transaction_date DATE DEFAULT CURRENT_DATE,\n    FOREIGN KEY (account_id)\n        REFERENCES accounts(account_id)\n);\n```\n\nOutput:\n\n### Step 4: Insert Customer Records\n\nInsert sample customer details into the customers table.\n```sql\nINSERT INTO customers\n    (customer_id, customer_name, email, phone)\nVALUES\n    (101, 'James Wilson', 'james@example.com', '5551234567'),\n    (102, 'Emily Carter', 'emily@example.com', '5552345678'),\n    (103, 'Michael Brown', 'michael@example.com', '5553456789');\n```\n\nOutput:\n\nThis query inserts three customer records into the customers table.\n\n### Step 5: Insert Bank Account Records\n\nInsert account details for existing customers.\n```sql\nINSERT INTO accounts\n    (account_id, customer_id, account_type, balance)\nVALUES\n    (1001, 101, 'Savings', 15000.00),\n    (1002, 102, 'Current', 25000.00),\n    (1003, 103, 'Savings', 10000.00);\n```\n\nOutput:\n\nThis query creates three bank accounts associated with existing customers.\n\n### Step 6: Insert Transaction Records\n\nInsert deposit and withdrawal records into the transactions table.\n```sql\nINSERT INTO transactions\n    (transaction_id, account_id, transaction_type, amount)\nVALUES\n    (5001, 1001, 'Deposit', 5000.00),\n    (5002, 1002, 'Withdrawal', 2000.00),\n    (5003, 1003, 'Deposit', 3000.00);\n```\n\nOutput:\n\nThis query inserts three transactions. The transaction date is automatically set to the current date because the DEFAULT CURRENT_DATE constraint is defined.\n\n### Step 7: Prevent Duplicate Customer Emails\n\nA new customer tries to register using an email address that already exists.\n```sql\nINSERT INTO customers\n    (customer_id, customer_name, email)\nVALUES\n    (105, 'Michael Brown', 'james@example.com');\n```\n\nOutput:\n\n> Error: UNIQUE constraint failed: customers.email\n\nThis query fails because the UNIQUE constraint prevents duplicate email addresses.\n\n### Step 8: Prevent Accounts for Invalid Customers\n\n---\n\n---\n\n## Bookstore Analytics with SQL\n\nBookstore Analytics is a SQL-based project designed to analyze bookstore data and generate meaningful insights from sales, books and customer records. It helps identify popular books, customer purchasing patterns, sales trends and overall bookstore performance.\n\n### Tools & Technologies\n\n- SQL (SQLite/PostgreSQL/MySQL)\n- Subqueries, Joins, Aggregations\n- Common Table Expressions (CTEs)\n\n### Dataset Overview\n\nThe bookstore database includes four key tables that represents books, customers, orders and marketing efforts. Each table connects through primary and foreign keys to form a robust relational database.\n\n| Table | Description |\n| --- | --- |\n| books | Contains book details and stock |\n| customers | Customer info with city and signup date |\n| orders | Purchase data linking books and customers |\n| marketing_spend | Cost to acquire each customer |\n\nBelow are the steps that you can follow for implementing this project:\n\n### Step 1: Creating tables\n\nWe begin by creating the tables using SQL CREATE TABLE statements. These include foreign key relationships for orders and marketing spend."
+      }
     },
     {
       "topicId": "t03-hospital-management-system",
@@ -1065,16 +935,30 @@
             "code": "-- Write your SQL query here\n"
           },
           "checkpoint": {
-            "checkpointId": "cp-ASQLPR101",
-            "question": "In Hospital management system, what is the key consideration regarding Project - Hospital Management System?",
+            "checkpointId": "cp-t03-hospital-management-system-1",
+            "title": "Concept Check: Hospital management system",
+            "question": "The SQLite database management system is an ____ database.",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": "Embedded relational"
+              },
+              {
+                "id": "B",
+                "text": "Non-embedded relational"
+              },
+              {
+                "id": "C",
+                "text": "Non-relational"
+              },
+              {
+                "id": "D",
+                "text": "Structural"
+              }
             ],
+            "correctOption": "A",
             "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "explanation": "The SQLite database management system is an embedded relational database."
           }
         },
         {
@@ -1091,22 +975,36 @@
             "code": "-- Write your SQL query here\n"
           },
           "checkpoint": {
-            "checkpointId": "cp-ASQLPR101A",
-            "question": "In Hospital management system, what is the key consideration regarding Schema Design - MCQ-1?",
+            "checkpointId": "cp-t03-hospital-management-system-2",
+            "title": "Concept Check: Hospital management system",
+            "question": "This open-source database management system is compatible with both big- and little-endian architectures, including ____ operating systems.",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": "32-bit"
+              },
+              {
+                "id": "B",
+                "text": "64-bit"
+              },
+              {
+                "id": "C",
+                "text": "Both A and B"
+              },
+              {
+                "id": "D",
+                "text": "None of the above"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "This open-source database management system is compatible with both big- and little-endian architectures, including 32-bit and 64-bit operating systems."
           }
         },
         {
           "pageId": "p-ASQLPR101B",
           "title": "Schema Design - MCQ-2",
-          "content": "**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nHow should `Gender` be stored in the `Patients` table?",
+          "content": "**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nHow should `Gender` be stored in the `Patients` table?\n\n**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nWhat is the best way to ensure that a doctor’s `specialization` is not left empty?\n\n**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nWhy do we will need a Billing table separately?",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Engineering Principle",
@@ -1115,76 +1013,12 @@
           "codeCard": {
             "language": "sql",
             "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR101B",
-            "question": "In Hospital management system, what is the key consideration regarding Schema Design - MCQ-2?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-ASQLPR101C",
-          "title": "Schema Design - MCQ-3",
-          "content": "**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nWhat is the best way to ensure that a doctor’s `specialization` is not left empty?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Schema Design - MCQ-3 in Hospital management system is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR101C",
-            "question": "In Hospital management system, what is the key consideration regarding Schema Design - MCQ-3?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-ASQLPR101D",
-          "title": "Schema Design - MCQ-4",
-          "content": "**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nWhy do we will need a Billing table separately?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Schema Design - MCQ-4 in Hospital management system is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR101D",
-            "question": "In Hospital management system, what is the key consideration regarding Schema Design - MCQ-4?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
           }
         },
         {
           "pageId": "p-ASQLPR101E",
           "title": "Schema Design - MCQ-5",
-          "content": "**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nThe hospital wants to keep track of which doctor is assigned to which patient for a specific visit. \\\nWhich tables are required to establish this relationship?",
+          "content": "**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nThe hospital wants to keep track of which doctor is assigned to which patient for a specific visit. \\\nWhich tables are required to establish this relationship?\n\n**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nThe hospital management system must ensure data consistency and integrity while efficiently handling patient appointments, treatments, and billing. \\\nLet's say that we have decided to have the following tables in our schema: \\\n`Doctors`, `Patients`, `Appointments`, `Treatments`, `MedicalRecords`, `Billing` \\\nConsidering data relationships and constraints, which of the given statements is MOST accurate when designing the database schema?",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Engineering Principle",
@@ -1193,44 +1027,6 @@
           "codeCard": {
             "language": "sql",
             "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR101E",
-            "question": "In Hospital management system, what is the key consideration regarding Schema Design - MCQ-5?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-ASQLPR101F",
-          "title": "Schema Design - MCQ-6",
-          "content": "**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nThe hospital management system must ensure data consistency and integrity while efficiently handling patient appointments, treatments, and billing. \\\nLet's say that we have decided to have the following tables in our schema: \\\n`Doctors`, `Patients`, `Appointments`, `Treatments`, `MedicalRecords`, `Billing` \\\nConsidering data relationships and constraints, which of the given statements is MOST accurate when designing the database schema?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Schema Design - MCQ-6 in Hospital management system is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR101F",
-            "question": "In Hospital management system, what is the key consideration regarding Schema Design - MCQ-6?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
           }
         },
         {
@@ -1245,110 +1041,28 @@
           "codeCard": {
             "language": "sql",
             "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR101G",
-            "question": "In Hospital management system, what is the key consideration regarding Schema Design - MCQ-7?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
           }
         },
         {
-          "pageId": "p-ASQLPR114",
-          "title": "Congratulations on Completing the Project!",
-          "content": "### Well Done! \n___\n\nYou’ve successfully built and managed the Hospital Management System Database, applying advanced SQL concepts to design, query, and analyze a real-world hospital database.\n\n___\n\n**Through this project, you:**\n\n Designed and structured a fully functional hospital database with well-defined relationships. \\\n Implemented complex queries using Joins, Subqueries, and Set Operations to retrieve meaningful insights. \\\n Analyzed hospital performance with Aggregations and Analytical Functions. \\\n Used PARTITION BY to rank doctors based on treatment count within their department. \\\n Applied CASE statements to dynamically categorize doctors without modifying the schema. \n\nYou now have hands-on experience in real-world database administration, preparing you for larger and more complex SQL challenges. \n\n**Keep practicing, explore advanced SQL techniques, and take on new database challenges!** \n\n#### Happy Querying! ",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Congratulations on Completing the Project! in Hospital management system is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR114",
-            "question": "In Hospital management system, what is the key consideration regarding Congratulations on Completing the Project!?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
+          "pageId": "t03-hospital-management-system-kh-ref",
+          "title": "Official Reference: Database normalization",
+          "content": "## Database normalization\n\nSQL Lesson 6: Multi-table queries with JOINs\n\nUp to now, we've been working with a single table, but entity data in the real world is often broken down into pieces and stored across multiple orthogonal tables using a process known as *normalization*^[1].\n\n## Database normalization\n\nDatabase normalization is useful because it minimizes duplicate data in any single table, and allows for data in the database to grow independently of each other (ie. Types of car engines can grow independent of each type of car). As a trade-off, queries get slightly more complex since they have to be able to find data from different parts of the database, and performance issues can arise when working with many large tables.\n\nIn order to answer questions about an entity that has data spanning multiple tables in a normalized database, we need to learn how to write a query that can combine all that data and pull out exactly the information we need.\n\n## Multi-table queries with JOINs\n\nTables that share information about a single entity need to have a *primary key* that identifies that entity *uniquely* across the database. One common primary key type is an auto-incrementing integer (because they are space efficient), but it can also be a string, hashed value, so long as it is unique.\n\nUsing the `JOIN` clause in a query, we can combine row data across two separate tables using this unique key. The first of the joins that we will introduce is the `INNER JOIN`.  Select query with INNER JOIN on multiple tables `SELECT column, another_table_column, … FROM mytable **INNER JOIN another_table ON mytable.id = another_table.id**WHERE**condition(s)* ORDER BY column, … ASC/DESC LIMIT num_limit OFFSET num_offset;`\n\nThe `INNER JOIN` is a process that matches rows from the first table and the second table which have the same key (as defined by the `ON` constraint) to create a result row with the combined columns from both tables. After the tables are joined, the other clauses we learned previously are then applied.  Did you know?\n\n You might see queries where the `INNER JOIN` is written simply as a `JOIN`. These two are equivalent, but we will continue to refer to these joins as inner-joins because they make the query easier to read once you start using other types of joins, which will be introduced in the following lesson.\n\n## Exercise\n\nWe've added a new table to the Pixar database so that you can try practicing some joins. The **BoxOffice** table stores information about the ratings and sales of each particular Pixar movie, and the *Movie_id* column in that table corresponds with the *Id* column in the **Movies** table 1-to-1. Try and solve the tasks below using the `INNER JOIN` introduced above.\n\n- Official Reference: [Sqlbolt — Database normalization](https://sqlbolt.com/lesson/select_queries_with_joins)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
         }
       ],
       "codeExamples": [
         {
-          "exampleId": "ex-ASQLPR101-sql",
+          "exampleId": "ex-t03-hospital-management-system-1",
           "language": "sql",
           "label": "SQL",
-          "title": "Project - Hospital Management System (SQL)",
-          "code": "-- Write your SQL query here\n"
+          "title": "Banking Database Management Using SQL (Example 1)",
+          "code": "CREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    customer_name VARCHAR(100) NOT NULL,\n    email VARCHAR(150) UNIQUE,\n    phone VARCHAR(15) UNIQUE\n);"
         },
         {
-          "exampleId": "ex-ASQLPR101A-sql",
+          "exampleId": "ex-t03-hospital-management-system-2",
           "language": "sql",
           "label": "SQL",
-          "title": "Schema Design - MCQ-1 (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR101B-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Schema Design - MCQ-2 (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR101C-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Schema Design - MCQ-3 (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR101D-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Schema Design - MCQ-4 (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR101E-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Schema Design - MCQ-5 (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR101F-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Schema Design - MCQ-6 (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR101G-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Schema Design - MCQ-7 (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR114-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Congratulations on Completing the Project! (SQL)",
-          "code": "-- Write your SQL query here\n"
+          "title": "Banking Database Management Using SQL (Example 2)",
+          "code": "CREATE TABLE accounts (\n    account_id INT PRIMARY KEY,\n    customer_id INT,\n    account_type VARCHAR(20)\n        CHECK (account_type IN ('Savings', 'Current')),\n    balance DECIMAL(12, 2) DEFAULT 0.00\n        CHECK (balance >= 0),\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id)\n);"
         }
       ],
       "practiceProblems": [
@@ -1726,7 +1440,12 @@
         }
       ],
       "_sourceFile": "sql-intermediate.json",
-      "_moduleTitle": "Practice case studies"
+      "_moduleTitle": "Practice case studies",
+      "lesson": {
+        "readTime": "24 mins",
+        "summary": "Welcome to the Hospital Management System ___ This hands-on SQL project will guide you through building and managing a real-world Hospital Management System using Advanced SQL concepts that you have learnt. ___ Imagine y...",
+        "content": "### Welcome to the Hospital Management System \n___\n\nThis hands-on SQL project will guide you through building and managing a real-world Hospital Management System using Advanced SQL concepts that you have learnt.\n\n___\nImagine you are a database administrator for a hospital. As a database administrator, your task is to design and optimize a relational database that efficiently stores and manages doctors, patients, appointments, treatments, medical history, and billing records.\n\n**What You Will Learn & Implement:**\n\n Joins & Relationships – Retrieving complex patient and doctor data different JOINS \\\n Subqueries & Set Operations – Filtering critical data using Subqueries \\\n Aggregations & Analytical Functions – To analyze hospital performance \\\n Using PARTITION BY - For Advanced Analytics \\\n Applying CASE - For Dynamic Data Categorization \\\nand more. \n\nBy the end of this project, you will have a fully functional database that mimics a real-world hospital system. You'll also strengthen your problem-solving skills by debugging and optimizing queries.\n\n#### Let's get started and build something amazing!\n\n---\n\n**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:* \nWhen designing a database for a Hospital Management System, which of the following is the **minimum set of tables absolutely required** to build a functional system that can track patients, doctors, and their interactions (such as appointments and treatments)?\n\n---\n\n**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nHow should `Gender` be stored in the `Patients` table?\n\n**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nWhat is the best way to ensure that a doctor’s `specialization` is not left empty?\n\n**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nWhy do we will need a Billing table separately?\n\n---\n\n**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nThe hospital wants to keep track of which doctor is assigned to which patient for a specific visit. \\\nWhich tables are required to establish this relationship?\n\n**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nThe hospital management system must ensure data consistency and integrity while efficiently handling patient appointments, treatments, and billing. \\\nLet's say that we have decided to have the following tables in our schema: \\\n`Doctors`, `Patients`, `Appointments`, `Treatments`, `MedicalRecords`, `Billing` \\\nConsidering data relationships and constraints, which of the given statements is MOST accurate when designing the database schema?\n\n---\n\n**We are about to design the database schema for a Hospital Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nA well-structured Hospital Management System must handle patient visits, doctor consultations, medical records, billing, and ensure referential integrity. \\\nLet's say that we have decided to have the following tables in our schema: \\\n`Doctors`, `Patients`, `Appointments`, `Treatments`, `MedicalRecords`, `Billing`\n\nConsidering all tables in the schema, which of the given design choices is the most correct and ensures data consistency?\n\n---\n\n## Database normalization\n\nSQL Lesson 6: Multi-table queries with JOINs\n\nUp to now, we've been working with a single table, but entity data in the real world is often broken down into pieces and stored across multiple orthogonal tables using a process known as *normalization*^[1].\n\n## Database normalization\n\nDatabase normalization is useful because it minimizes duplicate data in any single table, and allows for data in the database to grow independently of each other (ie. Types of car engines can grow independent of each type of car). As a trade-off, queries get slightly more complex since they have to be able to find data from different parts of the database, and performance issues can arise when working with many large tables.\n\nIn order to answer questions about an entity that has data spanning multiple tables in a normalized database, we need to learn how to write a query that can combine all that data and pull out exactly the information we need.\n\n## Multi-table queries with JOINs\n\nTables that share information about a single entity need to have a *primary key* that identifies that entity *uniquely* across the database. One common primary key type is an auto-incrementing integer (because they are space efficient), but it can also be a string, hashed value, so long as it is unique."
+      }
     },
     {
       "topicId": "t04-e-commerce-order-management-system",
@@ -1749,16 +1468,30 @@
             "code": "-- Write your SQL query here\n"
           },
           "checkpoint": {
-            "checkpointId": "cp-ASQLPR201",
-            "question": "In E-commerce order management system, what is the key consideration regarding Project - E-Commerce Order Management System?",
+            "checkpointId": "cp-t04-e-commerce-order-management-system-1",
+            "title": "Concept Check: E-commerce order management system",
+            "question": "In an inventory management system implemented at a trading corporation, there are several tables designed to hold all the information. Amongst these, the following two tables hold information on which items are supplied by which suppliers, and which warehouse keeps which items along with the stock-level of these items. Supply = (supplierid, itemcode) Inventory = (itemcode, warehouse, stocklevel) For a specific information required by the management, following SQL query has been written \n\n```\nSelect distinct STMP.supplieridFrom Supply as STMPWhere not unique (Select ITMP.supplierid From Inventory, Supply as ITMP Where STMP.supplierid = ITMP.supplierid And ITMP.itemcode = Inventory.itemcode And Inventory.warehouse = 'Nagpur');\n```\n\n For the warehouse at Nagpur, this query will find all suppliers who",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": "do not supply any item"
+              },
+              {
+                "id": "B",
+                "text": "supply exactly one item"
+              },
+              {
+                "id": "C",
+                "text": "supply one or more items"
+              },
+              {
+                "id": "D",
+                "text": "supply two or more items"
+              }
             ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "Here [not unique] in nested query ensures that only for those suppliers it return True which supplies more than 1 item in which case supplier id in inner query will be repeated for that supplier. Hence, answer is (D) supply two or more items."
           }
         },
         {
@@ -1775,22 +1508,36 @@
             "code": "-- Write your SQL query here\n"
           },
           "checkpoint": {
-            "checkpointId": "cp-ASQLPR201A",
-            "question": "In E-commerce order management system, what is the key consideration regarding Schema Design - MCQ-1?",
+            "checkpointId": "cp-t04-e-commerce-order-management-system-2",
+            "title": "Concept Check: E-commerce order management system",
+            "question": "Which type of index is automatically created by the database management system to enforce the PRIMARY KEY constraint?",
             "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
+              {
+                "id": "A",
+                "text": "Clustered index"
+              },
+              {
+                "id": "B",
+                "text": "Non-clustered index"
+              },
+              {
+                "id": "C",
+                "text": "Unique index"
+              },
+              {
+                "id": "D",
+                "text": "Composite index"
+              }
             ],
+            "correctOption": "A",
             "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
+            "explanation": "A clustered index is automatically created by the database management system to enforce the PRIMARY KEY constraint."
           }
         },
         {
           "pageId": "p-ASQLPR201B",
           "title": "Schema Design - MCQ-2",
-          "content": "**We are about to design the database schema for an E-Commerce Order Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nIf you need to store the name of a product in the `Products` table, which data type would be most suitable?",
+          "content": "**We are about to design the database schema for an E-Commerce Order Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nIf you need to store the name of a product in the `Products` table, which data type would be most suitable?\n\n**We are about to design the database schema for an E-Commerce Order Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nWhich attribute would be most appropriate as the primary key for a Customers table in an E-Commerce Order Management System database?",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Engineering Principle",
@@ -1799,50 +1546,12 @@
           "codeCard": {
             "language": "sql",
             "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR201B",
-            "question": "In E-commerce order management system, what is the key consideration regarding Schema Design - MCQ-2?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-ASQLPR201C",
-          "title": "Schema Design - MCQ-3",
-          "content": "**We are about to design the database schema for an E-Commerce Order Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nWhich attribute would be most appropriate as the primary key for a Customers table in an E-Commerce Order Management System database?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Schema Design - MCQ-3 in E-commerce order management system is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR201C",
-            "question": "In E-commerce order management system, what is the key consideration regarding Schema Design - MCQ-3?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
           }
         },
         {
           "pageId": "p-ASQLPR201D",
           "title": "Schema Design - MCQ-4",
-          "content": "**We are about to design the database schema for an E-Commerce Order Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nWhich table in an E-Commerce Order Management System would most likely contain a foreign key referencing the Customers table?",
+          "content": "**We are about to design the database schema for an E-Commerce Order Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nWhich table in an E-Commerce Order Management System would most likely contain a foreign key referencing the Customers table?\n\n**We are about to design the database schema for an E-Commerce Order Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nIn the Orders table, how can we represent that an order can be in \"Pending\", \"Shipped\", \"Delivered\", or \"Cancelled\" state?",
           "callout": {
             "type": "KEY_CONCEPT",
             "title": "Engineering Principle",
@@ -1851,44 +1560,6 @@
           "codeCard": {
             "language": "sql",
             "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR201D",
-            "question": "In E-commerce order management system, what is the key consideration regarding Schema Design - MCQ-4?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-ASQLPR201E",
-          "title": "Schema Design - MCQ-5",
-          "content": "**We are about to design the database schema for an E-Commerce Order Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nIn the Orders table, how can we represent that an order can be in \"Pending\", \"Shipped\", \"Delivered\", or \"Cancelled\" state?",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Schema Design - MCQ-5 in E-commerce order management system is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR201E",
-            "question": "In E-commerce order management system, what is the key consideration regarding Schema Design - MCQ-5?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
           }
         },
         {
@@ -1903,268 +1574,28 @@
           "codeCard": {
             "language": "sql",
             "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR201F",
-            "question": "In E-commerce order management system, what is the key consideration regarding Schema Design - MCQ-6?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
           }
         },
         {
-          "pageId": "p-ASQLPR204",
-          "title": "A Quick Normalization Challenge",
-          "content": "#### Before we proceed, here is a quick test to brush up your Normalization knowledge: \n__________\n\nGiven below are the details of the tables for your reference:\n\nTable Name: Customers\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------:|\n | CustomerID | INT | PRIMARY KEY |\n | FirstName | VARCHAR(50) | NOT NULL |\n | LastName | VARCHAR(50) | NOT NULL |\n | Email | VARCHAR(100) | UNIQUE NOT NULL |\n | Phone | VARCHAR(20) | |\n | Address | VARCHAR(255)| |\n | City | VARCHAR(50) | |\n | Region | VARCHAR(50) | |\n | Country | VARCHAR(50) | |\n | PostalCode | VARCHAR(10) | |\n\n\n\n\n\nTable Name: Products\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------:|\n | ProductID | INT | PRIMARY KEY |\n | ProductName | VARCHAR(255) | NOT NULL |\n | Description | TEXT | |\n | CategoryID | INT | FOREIGN KEY referencing Categories(CategoryID) |\n | Price | DECIMAL(10, 2)| NOT NULL |\n | StockQuantity | INT | DEFAULT 0 |\n\n\n\n\nTable Name: Orders\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | OrderID | INT | PRIMARY KEY |\n | CustomerID | INT | FOREIGN KEY referencing Customers(CustomerID) |\n | OrderDate | DATE | NOT NULL |\n | ShippingAddress | VARCHAR(255) | |\n | OrderStatus | VARCHAR(50) | DEFAULT 'Pending' |\n\n\n\n\nTable Name: OrderDetails\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | OrderDetailID | INT | PRIMARY KEY |\n | OrderID | INT | FOREIGN KEY referencing Orders(OrderID) |\n | ProductID | INT | FOREIGN KEY referencing Products(ProductID) |\n | Quantity | INT | NOT NULL |\n | UnitPrice | DECIMAL(10, 2)| NOT NULL |\n\n\n\n\nTable Name: Payments\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | PaymentID | INT | PRIMARY KEY |\n | OrderID | INT | FOREIGN KEY referencing Orders(OrderID) |\n | PaymentDate | DATE | NOT NULL |\n | Amount | DECIMAL(10, 2)| NOT NULL |\n | PaymentMethod | VARCHAR(50) | |\n | TransactionID | VARCHAR(100) | |\n\n\n\n\nTable Name: Shipping\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | ShippingID | INT | PRIMARY KEY |\n | OrderID | INT | FOREIGN KEY referencing Orders(OrderID) |\n | ShippingDate | DATE | |\n | TrackingNumber| VARCHAR(100) | |\n | Shipper | VARCHAR(50) | |\n | DeliveryDate | DATE | |\n | ShippingCost | DECIMAL(10, 2)| |\n\n\n\nTable Name: Categories\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------:|\n | CategoryID | INT | PRIMARY KEY |\n | CategoryName | VARCHAR(255) | NOT NULL |\n | Description | TEXT | |",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding A Quick Normalization Challenge in E-commerce order management system is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR204",
-            "question": "In E-commerce order management system, what is the key consideration regarding A Quick Normalization Challenge?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-ASQLPR216",
-          "title": "Task-15 Understanding Price Trends",
-          "content": "****Consider the following query that makes use of the LEAD() and LAG() functions and also the PARTITION BY clause**** \n\n```sql\nSELECT\n P.ProductName,\n O.OrderDate,\n OD.UnitPrice,\n LAG(OD.UnitPrice, 1, OD.UnitPrice) OVER (PARTITION BY P.ProductName ORDER BY O.OrderDate) AS PreviousPrice,\n LEAD(OD.UnitPrice, 1, OD.UnitPrice) OVER (PARTITION BY P.ProductName ORDER BY O.OrderDate) AS NextPrice\nFROM OrderDetails AS OD\nJOIN Orders AS O ON OD.OrderID = O.OrderID\nJOIN Products AS P ON OD.ProductID = P.ProductID\nORDER BY P.ProductName, O.OrderDate;\n```\n___\nAnalyze the query and identify what it does.\n\n____\n**Given below are the details of all the tables in this schema for your reference:**\n\n\nTable Name: Customers\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------:|\n | CustomerID | INT | PRIMARY KEY |\n | FirstName | VARCHAR(50) | NOT NULL |\n | LastName | VARCHAR(50) | NOT NULL |\n | Email | VARCHAR(100) | UNIQUE NOT NULL |\n | Phone | VARCHAR(20) | |\n | Address | VARCHAR(255)| |\n | City | VARCHAR(50) | |\n | Region | VARCHAR(50) | |\n | Country | VARCHAR(50) | |\n | PostalCode | VARCHAR(10) | |\n\n\n\n\n\nTable Name: Products\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------:|\n | ProductID | INT | PRIMARY KEY |\n | ProductName | VARCHAR(255) | NOT NULL |\n | Description | TEXT | |\n | CategoryID | INT | FOREIGN KEY referencing Categories(CategoryID) |\n | Price | DECIMAL(10, 2)| NOT NULL |\n | StockQuantity | INT | DEFAULT 0 |\n\n\n\n\nTable Name: Orders\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | OrderID | INT | PRIMARY KEY |\n | CustomerID | INT | FOREIGN KEY referencing Customers(CustomerID) |\n | OrderDate | DATE | NOT NULL |\n | ShippingAddress | VARCHAR(255) | |\n | OrderStatus | VARCHAR(50) | DEFAULT 'Pending' |\n\n\n\n\nTable Name: OrderDetails\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | OrderDetailID | INT | PRIMARY KEY |\n | OrderID | INT | FOREIGN KEY referencing Orders(OrderID) |\n | ProductID | INT | FOREIGN KEY referencing Products(ProductID) |\n | Quantity | INT | NOT NULL |\n | UnitPrice | DECIMAL(10, 2)| NOT NULL |\n\n\n\n\nTable Name: Payments\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | PaymentID | INT | PRIMARY KEY |\n | OrderID | INT | FOREIGN KEY referencing Orders(OrderID) |\n | PaymentDate | DATE | NOT NULL |\n | Amount | DECIMAL(10, 2)| NOT NULL |\n | PaymentMethod | VARCHAR(50) | |\n | TransactionID | VARCHAR(100) | |\n\n\n\n\nTable Name: Shipping\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | ShippingID | INT | PRIMARY KEY |\n | OrderID | INT | FOREIGN KEY referencing Orders(OrderID) |\n | ShippingDate | DATE | |\n | TrackingNumber| VARCHAR(100) | |\n | Shipper | VARCHAR(50) | |\n | DeliveryDate | DATE | |\n | ShippingCost | DECIMAL(10, 2)| |\n\n\n\nTable Name: Categories\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------:|\n | CategoryID | INT | PRIMARY KEY |\n | CategoryName | VARCHAR(255) | NOT NULL |\n | Description | TEXT | |",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Task-15 Understanding Price Trends in E-commerce order management system is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR216",
-            "question": "In E-commerce order management system, what is the key consideration regarding Task-15 Understanding Price Trends?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-ASQLPR217",
-          "title": "Task-16 Sales Analysis Using Window Functions",
-          "content": "****Consider the following query that makes use of Window functions and also the PARTITION BY clause**** \n\n```sql\nSELECT\n C.Region,\n P.ProductName,\n SUM(OD.Quantity * OD.UnitPrice) AS TotalSales,\n SUM(SUM(OD.Quantity * OD.UnitPrice)) OVER (PARTITION BY C.Region) AS RegionTotalSales,\n SUM(OD.Quantity * OD.UnitPrice) * 100.0 / SUM(SUM(OD.Quantity * OD.UnitPrice)) OVER (PARTITION BY C.Region) AS PercentageOfRegionSales\nFROM Customers AS C\nJOIN Orders AS O ON C.CustomerID = O.CustomerID\nJOIN OrderDetails AS OD ON O.OrderID = OD.OrderID\nJOIN Products AS P ON OD.ProductID = P.ProductID\nGROUP BY C.Region, P.ProductName\nORDER BY C.Region, TotalSales DESC;\n\n```\n___\nAnalyze the query and identify what it does.\n\n____\n**Given below are the details of all the tables in this schema for your reference:**\n\n\nTable Name: Customers\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------:|\n | CustomerID | INT | PRIMARY KEY |\n | FirstName | VARCHAR(50) | NOT NULL |\n | LastName | VARCHAR(50) | NOT NULL |\n | Email | VARCHAR(100) | UNIQUE NOT NULL |\n | Phone | VARCHAR(20) | |\n | Address | VARCHAR(255)| |\n | City | VARCHAR(50) | |\n | Region | VARCHAR(50) | |\n | Country | VARCHAR(50) | |\n | PostalCode | VARCHAR(10) | |\n\n\n\n\n\nTable Name: Products\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------:|\n | ProductID | INT | PRIMARY KEY |\n | ProductName | VARCHAR(255) | NOT NULL |\n | Description | TEXT | |\n | CategoryID | INT | FOREIGN KEY referencing Categories(CategoryID) |\n | Price | DECIMAL(10, 2)| NOT NULL |\n | StockQuantity | INT | DEFAULT 0 |\n\n\n\n\nTable Name: Orders\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | OrderID | INT | PRIMARY KEY |\n | CustomerID | INT | FOREIGN KEY referencing Customers(CustomerID) |\n | OrderDate | DATE | NOT NULL |\n | ShippingAddress | VARCHAR(255) | |\n | OrderStatus | VARCHAR(50) | DEFAULT 'Pending' |\n\n\n\n\nTable Name: OrderDetails\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | OrderDetailID | INT | PRIMARY KEY |\n | OrderID | INT | FOREIGN KEY referencing Orders(OrderID) |\n | ProductID | INT | FOREIGN KEY referencing Products(ProductID) |\n | Quantity | INT | NOT NULL |\n | UnitPrice | DECIMAL(10, 2)| NOT NULL |\n\n\n\n\nTable Name: Payments\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | PaymentID | INT | PRIMARY KEY |\n | OrderID | INT | FOREIGN KEY referencing Orders(OrderID) |\n | PaymentDate | DATE | NOT NULL |\n | Amount | DECIMAL(10, 2)| NOT NULL |\n | PaymentMethod | VARCHAR(50) | |\n | TransactionID | VARCHAR(100) | |\n\n\n\n\nTable Name: Shipping\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | ShippingID | INT | PRIMARY KEY |\n | OrderID | INT | FOREIGN KEY referencing Orders(OrderID) |\n | ShippingDate | DATE | |\n | TrackingNumber| VARCHAR(100) | |\n | Shipper | VARCHAR(50) | |\n | DeliveryDate | DATE | |\n | ShippingCost | DECIMAL(10, 2)| |\n\n\n\nTable Name: Categories\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------:|\n | CategoryID | INT | PRIMARY KEY |\n | CategoryName | VARCHAR(255) | NOT NULL |\n | Description | TEXT | |",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Task-16 Sales Analysis Using Window Functions in E-commerce order management system is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR217",
-            "question": "In E-commerce order management system, what is the key consideration regarding Task-16 Sales Analysis Using Window Functions?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-ASQLPR220",
-          "title": "Task-19 Understanding Table Relationships",
-          "content": "****In the database schema of this project, which of the options to the right best describes the relationship between the Customers and Orders entities?**** \n\n____\n**Given below are the details of all the tables in this schema for your reference:**\n\n\nTable Name: Customers\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------:|\n | CustomerID | INT | PRIMARY KEY |\n | FirstName | VARCHAR(50) | NOT NULL |\n | LastName | VARCHAR(50) | NOT NULL |\n | Email | VARCHAR(100) | UNIQUE NOT NULL |\n | Phone | VARCHAR(20) | |\n | Address | VARCHAR(255)| |\n | City | VARCHAR(50) | |\n | Region | VARCHAR(50) | |\n | Country | VARCHAR(50) | |\n | PostalCode | VARCHAR(10) | |\n\n\n\n\n\nTable Name: Products\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------:|\n | ProductID | INT | PRIMARY KEY |\n | ProductName | VARCHAR(255) | NOT NULL |\n | Description | TEXT | |\n | CategoryID | INT | FOREIGN KEY referencing Categories(CategoryID) |\n | Price | DECIMAL(10, 2)| NOT NULL |\n | StockQuantity | INT | DEFAULT 0 |\n\n\n\n\nTable Name: Orders\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | OrderID | INT | PRIMARY KEY |\n | CustomerID | INT | FOREIGN KEY referencing Customers(CustomerID) |\n | OrderDate | DATE | NOT NULL |\n | ShippingAddress | VARCHAR(255) | |\n | OrderStatus | VARCHAR(50) | DEFAULT 'Pending' |\n\n\n\n\nTable Name: OrderDetails\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | OrderDetailID | INT | PRIMARY KEY |\n | OrderID | INT | FOREIGN KEY referencing Orders(OrderID) |\n | ProductID | INT | FOREIGN KEY referencing Products(ProductID) |\n | Quantity | INT | NOT NULL |\n | UnitPrice | DECIMAL(10, 2)| NOT NULL |\n\n\n\n\nTable Name: Payments\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | PaymentID | INT | PRIMARY KEY |\n | OrderID | INT | FOREIGN KEY referencing Orders(OrderID) |\n | PaymentDate | DATE | NOT NULL |\n | Amount | DECIMAL(10, 2)| NOT NULL |\n | PaymentMethod | VARCHAR(50) | |\n | TransactionID | VARCHAR(100) | |\n\n\n\n\nTable Name: Shipping\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | ShippingID | INT | PRIMARY KEY |\n | OrderID | INT | FOREIGN KEY referencing Orders(OrderID) |\n | ShippingDate | DATE | |\n | TrackingNumber| VARCHAR(100) | |\n | Shipper | VARCHAR(50) | |\n | DeliveryDate | DATE | |\n | ShippingCost | DECIMAL(10, 2)| |\n\n\n\nTable Name: Categories\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------:|\n | CategoryID | INT | PRIMARY KEY |\n | CategoryName | VARCHAR(255) | NOT NULL |\n | Description | TEXT | |",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Task-19 Understanding Table Relationships in E-commerce order management system is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR220",
-            "question": "In E-commerce order management system, what is the key consideration regarding Task-19 Understanding Table Relationships?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-ASQLPR221",
-          "title": "Task-20 Understanding Table Relationships",
-          "content": "****With respect to the database schema of this project, which of the statements to the right is TRUE regarding the relationship between Orders and Products?****\n\n____\n**Given below are the details of all the tables in this schema for your reference:**\n\n\nTable Name: Customers\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------:|\n | CustomerID | INT | PRIMARY KEY |\n | FirstName | VARCHAR(50) | NOT NULL |\n | LastName | VARCHAR(50) | NOT NULL |\n | Email | VARCHAR(100) | UNIQUE NOT NULL |\n | Phone | VARCHAR(20) | |\n | Address | VARCHAR(255)| |\n | City | VARCHAR(50) | |\n | Region | VARCHAR(50) | |\n | Country | VARCHAR(50) | |\n | PostalCode | VARCHAR(10) | |\n\n\n\n\n\nTable Name: Products\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------:|\n | ProductID | INT | PRIMARY KEY |\n | ProductName | VARCHAR(255) | NOT NULL |\n | Description | TEXT | |\n | CategoryID | INT | FOREIGN KEY referencing Categories(CategoryID) |\n | Price | DECIMAL(10, 2)| NOT NULL |\n | StockQuantity | INT | DEFAULT 0 |\n\n\n\n\nTable Name: Orders\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | OrderID | INT | PRIMARY KEY |\n | CustomerID | INT | FOREIGN KEY referencing Customers(CustomerID) |\n | OrderDate | DATE | NOT NULL |\n | ShippingAddress | VARCHAR(255) | |\n | OrderStatus | VARCHAR(50) | DEFAULT 'Pending' |\n\n\n\n\nTable Name: OrderDetails\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | OrderDetailID | INT | PRIMARY KEY |\n | OrderID | INT | FOREIGN KEY referencing Orders(OrderID) |\n | ProductID | INT | FOREIGN KEY referencing Products(ProductID) |\n | Quantity | INT | NOT NULL |\n | UnitPrice | DECIMAL(10, 2)| NOT NULL |\n\n\n\n\nTable Name: Payments\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | PaymentID | INT | PRIMARY KEY |\n | OrderID | INT | FOREIGN KEY referencing Orders(OrderID) |\n | PaymentDate | DATE | NOT NULL |\n | Amount | DECIMAL(10, 2)| NOT NULL |\n | PaymentMethod | VARCHAR(50) | |\n | TransactionID | VARCHAR(100) | |\n\n\n\n\nTable Name: Shipping\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------------------------:|\n | ShippingID | INT | PRIMARY KEY |\n | OrderID | INT | FOREIGN KEY referencing Orders(OrderID) |\n | ShippingDate | DATE | |\n | TrackingNumber| VARCHAR(100) | |\n | Shipper | VARCHAR(50) | |\n | DeliveryDate | DATE | |\n | ShippingCost | DECIMAL(10, 2)| |\n\n\n\nTable Name: Categories\n\n\n | **Field** | **Datatype** | **Constraint** |\n |:-------------:|:-------------:|:-------------:|\n | CategoryID | INT | PRIMARY KEY |\n | CategoryName | VARCHAR(255) | NOT NULL |\n | Description | TEXT | |",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Task-20 Understanding Table Relationships in E-commerce order management system is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR221",
-            "question": "In E-commerce order management system, what is the key consideration regarding Task-20 Understanding Table Relationships?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
-        },
-        {
-          "pageId": "p-ASQLPR222",
-          "title": "Congratulations on completing the project",
-          "content": "****You've successfully completed the E-Commerce Order Management System project!**** \n\nYou've taken on the role of a database administrator and built a fully functional system, demonstrating mastery of key SQL concepts. \\\n**You've gained hands-on experience with:**\n\n Joins & Relationships \\\n Subqueries & Set Operations \\\n Aggregations & Analytical Functions \\\n PARTITION BY and advanced analytics \n\nYou are now equipped to design, build, and optimize real-world database solutions.\n\nWe hope this project has inspired you to continue exploring the world of databases and SQL. \\\n**Keep building, keep learning, and keep creating amazing things!** ",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Engineering Principle",
-            "text": "Understanding Congratulations on completing the project in E-commerce order management system is vital for architectural correctness and optimal performance."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "-- Write your SQL query here\n"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-ASQLPR222",
-            "question": "In E-commerce order management system, what is the key consideration regarding Congratulations on completing the project?",
-            "options": [
-              "Ensures correct data encapsulation, invariant safety, and expected execution in Learn Advanced SQL",
-              "Relies on unconstrained global mutable memory buffers across thread boundaries",
-              "Bypasses syntax validation and type checking at compile/runtime",
-              "Forces unbounded recursion without an explicit termination condition"
-            ],
-            "correctAnswer": 0,
-            "explanation": "In Learn Advanced SQL, maintaining clean abstractions and invariants prevents side effects and runtime regressions."
-          }
+          "pageId": "t04-e-commerce-order-management-system-kh-ref",
+          "title": "Official Reference: Database normalization",
+          "content": "## Database normalization\n\nSQL Lesson 6: Multi-table queries with JOINs\n\nUp to now, we've been working with a single table, but entity data in the real world is often broken down into pieces and stored across multiple orthogonal tables using a process known as *normalization*^[1].\n\n## Database normalization\n\nDatabase normalization is useful because it minimizes duplicate data in any single table, and allows for data in the database to grow independently of each other (ie. Types of car engines can grow independent of each type of car). As a trade-off, queries get slightly more complex since they have to be able to find data from different parts of the database, and performance issues can arise when working with many large tables.\n\nIn order to answer questions about an entity that has data spanning multiple tables in a normalized database, we need to learn how to write a query that can combine all that data and pull out exactly the information we need.\n\n## Multi-table queries with JOINs\n\nTables that share information about a single entity need to have a *primary key* that identifies that entity *uniquely* across the database. One common primary key type is an auto-incrementing integer (because they are space efficient), but it can also be a string, hashed value, so long as it is unique.\n\nUsing the `JOIN` clause in a query, we can combine row data across two separate tables using this unique key. The first of the joins that we will introduce is the `INNER JOIN`.  Select query with INNER JOIN on multiple tables `SELECT column, another_table_column, … FROM mytable **INNER JOIN another_table ON mytable.id = another_table.id**WHERE**condition(s)* ORDER BY column, … ASC/DESC LIMIT num_limit OFFSET num_offset;`\n\nThe `INNER JOIN` is a process that matches rows from the first table and the second table which have the same key (as defined by the `ON` constraint) to create a result row with the combined columns from both tables. After the tables are joined, the other clauses we learned previously are then applied.  Did you know?\n\n You might see queries where the `INNER JOIN` is written simply as a `JOIN`. These two are equivalent, but we will continue to refer to these joins as inner-joins because they make the query easier to read once you start using other types of joins, which will be introduced in the following lesson.\n\n## Exercise\n\nWe've added a new table to the Pixar database so that you can try practicing some joins. The **BoxOffice** table stores information about the ratings and sales of each particular Pixar movie, and the *Movie_id* column in that table corresponds with the *Id* column in the **Movies** table 1-to-1. Try and solve the tasks below using the `INNER JOIN` introduced above.\n\n- Official Reference: [Sqlbolt — Database normalization](https://sqlbolt.com/lesson/select_queries_with_joins)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
         }
       ],
       "codeExamples": [
         {
-          "exampleId": "ex-ASQLPR201-sql",
+          "exampleId": "ex-t04-e-commerce-order-management-system-1",
           "language": "sql",
           "label": "SQL",
-          "title": "Project - E-Commerce Order Management System (SQL)",
-          "code": "-- Write your SQL query here\n"
+          "title": "Banking Database Management Using SQL (Example 1)",
+          "code": "CREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    customer_name VARCHAR(100) NOT NULL,\n    email VARCHAR(150) UNIQUE,\n    phone VARCHAR(15) UNIQUE\n);"
         },
         {
-          "exampleId": "ex-ASQLPR201A-sql",
+          "exampleId": "ex-t04-e-commerce-order-management-system-2",
           "language": "sql",
           "label": "SQL",
-          "title": "Schema Design - MCQ-1 (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR201B-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Schema Design - MCQ-2 (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR201C-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Schema Design - MCQ-3 (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR201D-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Schema Design - MCQ-4 (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR201E-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Schema Design - MCQ-5 (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR201F-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Schema Design - MCQ-6 (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR204-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "A Quick Normalization Challenge (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR216-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Task-15 Understanding Price Trends (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR217-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Task-16 Sales Analysis Using Window Functions (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR220-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Task-19 Understanding Table Relationships (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR221-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Task-20 Understanding Table Relationships (SQL)",
-          "code": "-- Write your SQL query here\n"
-        },
-        {
-          "exampleId": "ex-ASQLPR222-sql",
-          "language": "sql",
-          "label": "SQL",
-          "title": "Congratulations on completing the project (SQL)",
-          "code": "-- Write your SQL query here\n"
+          "title": "Banking Database Management Using SQL (Example 2)",
+          "code": "CREATE TABLE accounts (\n    account_id INT PRIMARY KEY,\n    customer_id INT,\n    account_type VARCHAR(20)\n        CHECK (account_type IN ('Savings', 'Current')),\n    balance DECIMAL(12, 2) DEFAULT 0.00\n        CHECK (balance >= 0),\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id)\n);"
         }
       ],
       "practiceProblems": [
@@ -2666,7 +2097,352 @@
         }
       ],
       "_sourceFile": "sql-intermediate.json",
-      "_moduleTitle": "Practice case studies"
+      "_moduleTitle": "Practice case studies",
+      "lesson": {
+        "readTime": "24 mins",
+        "summary": "Welcome to E-Commerce Order Management System ___ This hands-on SQL project will guide you through building and managing a real-world E-Commerce Order Management System using the Advanced SQL concepts that you have learn...",
+        "content": "### Welcome to E-Commerce Order Management System \n___\n\nThis hands-on SQL project will guide you through building and managing a real-world E-Commerce Order Management System using the Advanced SQL concepts that you have learnt.\n\n___\nImagine you are a database administrator for an online retail platform. Your task is to design and optimize a relational database that efficiently tracks customers, orders, products, payments, and shipping details.\n\n**What You Will Learn & Implement:**\n\n Joins & Relationships – Retrieve complex order and product data using different JOINS \\\n Subqueries & Set Operations – Filter and merge critical data using Subqueries, UNION, INTERSECT, and EXCEPT \\\n Aggregations & Analytical Functions – Analyze business performance with COUNT(), SUM(), RANK(), LEAD(), and LAG() \\\n Using PARTITION BY – Perform advanced analytics by segmenting sales data per region \\\nand more. \n\nBy the end of this project, you will have a fully functional E-Commerce Order Management System that mimics real-world retail operations. You'll also strengthen your problem-solving skills by debugging and optimizing queries.\n\n#### Let's get started and build something amazing!\n\n---\n\n**We are about to design the database schema for an E-Commerce Order Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nWhen designing a database for an E-Commerce Order Management System, which of the given minimum sets of tables are absolutely required to build a functional E-Commerce Order Management System that can track customers, products, and orders?\n\n---\n\n**We are about to design the database schema for an E-Commerce Order Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nIf you need to store the name of a product in the `Products` table, which data type would be most suitable?\n\n**We are about to design the database schema for an E-Commerce Order Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nWhich attribute would be most appropriate as the primary key for a Customers table in an E-Commerce Order Management System database?\n\n---\n\n**We are about to design the database schema for an E-Commerce Order Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nWhich table in an E-Commerce Order Management System would most likely contain a foreign key referencing the Customers table?\n\n**We are about to design the database schema for an E-Commerce Order Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nIn the Orders table, how can we represent that an order can be in \"Pending\", \"Shipped\", \"Delivered\", or \"Cancelled\" state?\n\n---\n\n**We are about to design the database schema for an E-Commerce Order Management System.** \\\nBut before diving in, let's first explore some key considerations to help shape the design effectively.\n______\n### *Question:*\nLet's say that we have decided to have the following tables in our E-Commerce Order Management System: \\\n`Customers`, `Products`, `Orders`, `Payments`, `Shipping`, `OrderDetails`, `Categories`. \\\nHow would you best extend the schema to efficiently handle products that may have multiple images associated with them ? \\\n(e.g., a product might have several photos showing different angles or details)\n\n---\n\n## Database normalization\n\nSQL Lesson 6: Multi-table queries with JOINs\n\nUp to now, we've been working with a single table, but entity data in the real world is often broken down into pieces and stored across multiple orthogonal tables using a process known as *normalization*^[1].\n\n## Database normalization\n\nDatabase normalization is useful because it minimizes duplicate data in any single table, and allows for data in the database to grow independently of each other (ie. Types of car engines can grow independent of each type of car). As a trade-off, queries get slightly more complex since they have to be able to find data from different parts of the database, and performance issues can arise when working with many large tables.\n\nIn order to answer questions about an entity that has data spanning multiple tables in a normalized database, we need to learn how to write a query that can combine all that data and pull out exactly the information we need.\n\n## Multi-table queries with JOINs\n\nTables that share information about a single entity need to have a *primary key* that identifies that entity *uniquely* across the database. One common primary key type is an auto-incrementing integer (because they are space efficient), but it can also be a string, hashed value, so long as it is unique.\n\nUsing the `JOIN` clause in a query, we can combine row data across two separate tables using this unique key. The first of the joins that we will introduce is the `INNER JOIN`.  Select query with INNER JOIN on multiple tables `SELECT column, another_table_column, … FROM mytable **INNER JOIN another_table ON mytable.id = another_table.id**WHERE**condition(s)* ORDER BY column, … ASC/DESC LIMIT num_limit OFFSET num_offset;`\n\nThe `INNER JOIN` is a process that matches rows from the first table and the second table which have the same key (as defined by the `ON` constraint) to create a result row with the combined columns from both tables. After the tables are joined, the other clauses we learned previously are then applied.  Did you know?"
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m14-real-world-database-case-studies-drills",
+    "title": "Module Assessment: Real-World Database Case Studies & Drills",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Database Concepts & Querying MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-sql-12-q1",
+          "question": "Which SQL construct creates conditional labels inside a SELECT?",
+          "options": [
+            "CASE",
+            "GROUP BY",
+            "INDEX",
+            "TRIGGER"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Use CASE when the output depends on one or more conditions.",
+          "tags": [
+            "CASE & Conditional Logic"
+          ]
+        },
+        {
+          "questionId": "msa-sql-12-q2",
+          "question": "What should you identify before writing a complex analytical query?",
+          "options": [
+            "Only the final SELECT clause",
+            "Tables, relationships, grain, filters, and metrics",
+            "Only the database name",
+            "Only the ORDER BY"
+          ],
+          "correctAnswer": 1,
+          "explanation": "A complex query becomes manageable when you explicitly define its pieces.",
+          "tags": [
+            "Capstone: E-commerce SQL Analytics"
+          ]
+        },
+        {
+          "questionId": "msa-sql-12-q3",
+          "question": "Why can joining orders to order_items increase the number of rows?",
+          "options": [
+            "One order can contain multiple items",
+            "JOIN always duplicates rows randomly",
+            "GROUP BY causes multiplication",
+            "It cannot"
+          ],
+          "correctAnswer": 0,
+          "explanation": "A complex query becomes manageable when you explicitly define its pieces.",
+          "tags": [
+            "Capstone: E-commerce SQL Analytics"
+          ]
+        },
+        {
+          "questionId": "msa-sql-12-q4",
+          "question": "The SQLite database management system is an ____ database.",
+          "options": [
+            "Embedded relational",
+            "Non-embedded relational",
+            "Non-relational",
+            "Structural"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The SQLite database management system is an embedded relational database.",
+          "tags": [
+            "sqlite-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-sql-12-q5",
+          "question": "This open-source database management system is compatible with both big- and little-endian architectures, including ____ operating systems.",
+          "options": [
+            "32-bit",
+            "64-bit",
+            "Both A and B",
+            "None of the above"
+          ],
+          "correctAnswer": 2,
+          "explanation": "This open-source database management system is compatible with both big- and little-endian architectures, including 32-bit and 64-bit operating systems.",
+          "tags": [
+            "sqlite-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-sql-12-q6",
+          "question": "In order to use a record management system",
+          "options": [
+            "You need to understand the low-level details of how information in stored",
+            "You need to understand the model the record management system uses",
+            "Both (a) and (b)",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: You need to understand the model the record management system uses",
+          "tags": [
+            "database-design"
+          ]
+        },
+        {
+          "questionId": "msa-sql-12-q7",
+          "question": "What is the name given to the database management system which is able to handle full text data, image data, audio and video?",
+          "options": [
+            "Full media",
+            "Graphics media",
+            "Multimedia",
+            "Hypertext"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: Multimedia",
+          "tags": [
+            "database-design"
+          ]
+        },
+        {
+          "questionId": "msa-sql-12-q8",
+          "question": "A database management system might consist of application programs and a software package called",
+          "options": [
+            "FORTRAN",
+            "AUTOFLOW",
+            "BPL",
+            "TOTAL"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: BPL",
+          "tags": [
+            "database-design"
+          ]
+        },
+        {
+          "questionId": "msa-sql-12-q9",
+          "question": "When using a database management system, the first thing that you must do is to",
+          "options": [
+            "Create a database file",
+            "Activate file editor",
+            "Load the software into your micro-computer",
+            "Keep a floppy disk in readiness"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: Load the software into your micro-computer",
+          "tags": [
+            "database-design"
+          ]
+        },
+        {
+          "questionId": "msa-sql-12-q10",
+          "question": "Which of the following hardware components is the most important to the operation of a database management system?",
+          "options": [
+            "High-resolution video display",
+            "Printer",
+            "High speed, large-capacity disk",
+            "Plotter"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: High speed, large-capacity disk",
+          "tags": [
+            "database-design"
+          ]
+        },
+        {
+          "questionId": "msa-sql-12-q11",
+          "question": "What happens for a salary of 55000 with thresholds 80000 and 60000?",
+          "options": [
+            "Senior",
+            "Mid",
+            "Junior",
+            "NULL"
+          ],
+          "correctAnswer": 2,
+          "explanation": "Use CASE when the output depends on one or more conditions.",
+          "tags": [
+            "CASE & Conditional Logic"
+          ]
+        },
+        {
+          "questionId": "msa-sql-12-q12",
+          "question": "A CASE SQL statement is ________?",
+          "options": [
+            "A way to establish a loop in SQL.",
+            "A way to establish an IF-THEN-ELSE in SQL",
+            "A way to establish a data definition in SQL",
+            "All of the above."
+          ],
+          "correctAnswer": 1,
+          "explanation": "One control flow function that enables us to express an if-else or if-then-else logic in a SQL query is the CASE statement. When the first criterion is met, this expression stops traversing and checks a variety of criteria before displaying the output. In the event that any condition is false, the else block is executed. If the else block cannot be located, a null value is shown.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-12-q13",
+          "question": "What is the primary purpose of the SQL CASE statement?",
+          "options": [
+            "To carry out a series of instructions",
+            "To deal with mistakes",
+            "To carry out if-then-else logic",
+            "To iterate over the records"
+          ],
+          "correctAnswer": 2,
+          "explanation": "If-then-else logic relates to conditional queries that are created with the CASE statement.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-12-q14",
+          "question": "The statement that is executed automatically by the system as a side effect of the modification of the database is",
+          "options": [
+            "backup",
+            "assertion",
+            "recovery",
+            "trigger"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Triggers are the SQL codes that are automatically executed in response to certain events on a particular table. \nThese are used to maintain the integrity of the data. \n \nA trigger in SQL works similar to a real-world trigger. For example, when the gun trigger is pulled a bullet is Fired.",
+          "tags": [
+            "sql-gq"
+          ]
+        },
+        {
+          "questionId": "msa-sql-12-q15",
+          "question": "Which MySQL feature allows you to execute multiple SQL statements as a single unit that can be rolled back entirely in case of an error?",
+          "options": [
+            "Temporary table",
+            "Transaction",
+            "Event scheduler",
+            "Trigger"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Transactions ensure atomicity — either all operations succeed or none are applied. They’re controlled via `START TRANSACTION`, `COMMIT`, and `ROLLBACK`.",
+          "tags": [
+            "mysql"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Database Query & Design Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "ASQLPR102",
+          "questionId": "ASQLPR102",
+          "title": "Task-1 Let us Design the Database Schema",
+          "difficulty": "Easy",
+          "description": "### Create and Define the tables with proper constraints:\n****Note: Use the exact table and field names mentioned here. Ensure that each field's datatype and constraints are defined exactly as specified.**** \n\nThere should be 6 tables in this database. \n1. **Doctors** - Stores information about doctors, including specialization and contact details.\n2. **Patients** - Contains patient details such as name, date of birth, gender, and contact information.\n3. **Appointments** - Manages scheduled consultations between patients and doctors with status tracking.\n3. **Treatments** - Records diagnoses and treatments provided by doctors to patients.\n3. **MedicalRecords** - Maintains patient medical history, including treatment notes and observations.\n3. **Billing** - Handles patient billing details, including treatment costs and payment status. \n\n\n**CREATE the tables with the following fields and constraints:**\n\n\n| **Table Name: Doctors** | | |\n|-------------------------|---------------|----------------------------|\n| **Field** | **Datatype** | **Constraint** |\n| DoctorID | INT | PRIMARY KEY |\n| Name | VARCHAR(100) | NOT NULL |\n| Specialization | VARCHAR(100) | |\n| ContactNumber | VARCHAR(15) | |\n| Email | VARCHAR(100) | NOT NULL |\n\n| **Table Name: Patients** | | |\n|--------------------------|---------------|---------------------------------------------|\n| **Field** | **Datatype** | **Constraint** |\n| PatientID | INT | PRIMARY KEY |\n| Name | VARCHAR(100) | NOT NULL |\n| DOB | DATE | |\n| Gender | TEXT | CHECK Gender IN ('Male', 'Female', 'Other') |\n| ContactNumber | VARCHAR(15) | |\n| Address | TEXT | |\n\n| **Table Name: Appointments** | | |\n|------------------------------|--------------|----------------------------------------------------------------------------|\n| **Field** | **Datatype** | **Constraint** |\n| AppointmentID | INT | PRIMARY KEY |\n| PatientID | INT | FOREIGN KEY (PatientID) REFERENCES Patients(PatientID) ON DELETE CASCADE |\n| DoctorID | INT | FOREIGN KEY (DoctorID) REFERENCES Doctors(DoctorID) ON DELETE SET NULL |\n| AppointmentDate | DATE | |\n| Status | TEXT | CHECK Status IN ('Scheduled', 'Completed', 'Cancelled') |\n\n| **Table Name: Treatments** | | |\n|----------------------------|--------------|----------------------------------------------------------------------------|\n| **Field** | **Datatype** | **Constraint** |\n| TreatmentID | INT | PRIMARY KEY |\n| PatientID | INT | FOREIGN KEY (PatientID) REFERENCES Patients(PatientID) ON DELETE CASCADE |\n| DoctorID | INT | FOREIGN KEY (DoctorID) REFERENCES Doctors(DoctorID) ON DELETE SET NULL |\n| Diagnosis | VARCHAR(255) | |\n| TreatmentDescription | TEXT | |\n| TreatmentDate | DATE | |\n\n| **Table Name: MedicalRecords** | | |\n|--------------------------------|--------------|----------------------------------------------------------------------------------|\n| **Field** | **Datatype** | **Constraint** |\n| RecordID | INT | PRIMARY KEY |\n| PatientID | INT | FOREIGN KEY (PatientID) REFERENCES Patients(PatientID) ON DELETE CASCADE |\n| TreatmentID | INT | FOREIGN KEY (TreatmentID) REFERENCES Treatments(TreatmentID) ON DELETE CASCADE |\n| Notes | TEXT | |\n| RecordDate | DATE | |\n\n| **Table Name: Billing** | | |\n|-------------------------|--------------|----------------------------------------------------------------------------------|\n| **Field** | **Datatype** | **Constraint** |\n| BillID | INT | PRIMARY KEY |\n| PatientID | INT | FOREIGN KEY (PatientID) REFERENCES Patients(PatientID) ON DELETE CASCADE |\n| TreatmentID | INT | FOREIGN KEY (TreatmentID) REFERENCES Treatments(TreatmentID) ON DELETE CASCADE |\n| Amount | REAL | |\n| BillDate | DATE | |\n| Status | TEXT | CHECK Status IN ('Paid', 'Unpaid') |",
+          "problemStatement": "### Create and Define the tables with proper constraints:\n****Note: Use the exact table and field names mentioned here. Ensure that each field's datatype and constraints are defined exactly as specified.**** \n\nThere should be 6 tables in this database. \n1. **Doctors** - Stores information about doctors, including specialization and contact details.\n2. **Patients** - Contains patient details such as name, date of birth, gender, and contact information.\n3. **Appointments** - Manages scheduled consultations between patients and doctors with status tracking.\n3. **Treatments** - Records diagnoses and treatments provided by doctors to patients.\n3. **MedicalRecords** - Maintains patient medical history, including treatment notes and observations.\n3. **Billing** - Handles patient billing details, including treatment costs and payment status. \n\n\n**CREATE the tables with the following fields and constraints:**\n\n\n| **Table Name: Doctors** | | |\n|-------------------------|---------------|----------------------------|\n| **Field** | **Datatype** | **Constraint** |\n| DoctorID | INT | PRIMARY KEY |\n| Name | VARCHAR(100) | NOT NULL |\n| Specialization | VARCHAR(100) | |\n| ContactNumber | VARCHAR(15) | |\n| Email | VARCHAR(100) | NOT NULL |\n\n| **Table Name: Patients** | | |\n|--------------------------|---------------|---------------------------------------------|\n| **Field** | **Datatype** | **Constraint** |\n| PatientID | INT | PRIMARY KEY |\n| Name | VARCHAR(100) | NOT NULL |\n| DOB | DATE | |\n| Gender | TEXT | CHECK Gender IN ('Male', 'Female', 'Other') |\n| ContactNumber | VARCHAR(15) | |\n| Address | TEXT | |\n\n| **Table Name: Appointments** | | |\n|------------------------------|--------------|----------------------------------------------------------------------------|\n| **Field** | **Datatype** | **Constraint** |\n| AppointmentID | INT | PRIMARY KEY |\n| PatientID | INT | FOREIGN KEY (PatientID) REFERENCES Patients(PatientID) ON DELETE CASCADE |\n| DoctorID | INT | FOREIGN KEY (DoctorID) REFERENCES Doctors(DoctorID) ON DELETE SET NULL |\n| AppointmentDate | DATE | |\n| Status | TEXT | CHECK Status IN ('Scheduled', 'Completed', 'Cancelled') |\n\n| **Table Name: Treatments** | | |\n|----------------------------|--------------|----------------------------------------------------------------------------|\n| **Field** | **Datatype** | **Constraint** |\n| TreatmentID | INT | PRIMARY KEY |\n| PatientID | INT | FOREIGN KEY (PatientID) REFERENCES Patients(PatientID) ON DELETE CASCADE |\n| DoctorID | INT | FOREIGN KEY (DoctorID) REFERENCES Doctors(DoctorID) ON DELETE SET NULL |\n| Diagnosis | VARCHAR(255) | |\n| TreatmentDescription | TEXT | |\n| TreatmentDate | DATE | |\n\n| **Table Name: MedicalRecords** | | |\n|--------------------------------|--------------|----------------------------------------------------------------------------------|\n| **Field** | **Datatype** | **Constraint** |\n| RecordID | INT | PRIMARY KEY |\n| PatientID | INT | FOREIGN KEY (PatientID) REFERENCES Patients(PatientID) ON DELETE CASCADE |\n| TreatmentID | INT | FOREIGN KEY (TreatmentID) REFERENCES Treatments(TreatmentID) ON DELETE CASCADE |\n| Notes | TEXT | |\n| RecordDate | DATE | |\n\n| **Table Name: Billing** | | |\n|-------------------------|--------------|----------------------------------------------------------------------------------|\n| **Field** | **Datatype** | **Constraint** |\n| BillID | INT | PRIMARY KEY |\n| PatientID | INT | FOREIGN KEY (PatientID) REFERENCES Patients(PatientID) ON DELETE CASCADE |\n| TreatmentID | INT | FOREIGN KEY (TreatmentID) REFERENCES Treatments(TreatmentID) ON DELETE CASCADE |\n| Amount | REAL | |\n| BillDate | DATE | |\n| Status | TEXT | CHECK Status IN ('Paid', 'Unpaid') |",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "ASQLPR103",
+          "questionId": "ASQLPR103",
+          "title": "Task-2 Populate Data",
+          "difficulty": "Easy",
+          "description": "#### Step 1: \nInsert the following data into the tables exactly as given below: \\\n***Note: Use the exact table names, field names & data as mentioned below.*** \n#### Step 2: \nAfter inserting the data, also write the queries for retrieving the **first records** from the **first three tables** (Doctors, Patients, Appointments).\n\n| **Doctors Table** | | | | |\n|-------------------|----------------|--------------------|-------------------|-------------------------|\n| **DoctorID** | **Name** | **Specialization** | **ContactNumber** | **Email** |\n| 1 | Dr. John Smith | Cardiology | 1234567890 | john.smith@hospital.com |\n| 2 | Dr. Lisa Brown | Neurology | 987654321 | lisa.brown@hospital.com |\n\n| **Patients Table** | | | | | |\n|--------------------|---------------|------------|------------|-------------------|-------------|\n| **PatientID** | **Name** | **DOB** | **Gender** | **ContactNumber** | **Address** |\n| 1 | Alice Johnson | 21-05-1990 | Female | 1112223333 | 123 Main St |\n| 2 | Bob Martin | 14-08-1985 | Male | 4445556666 | 456 Elm St |\n\n| **Appointments Table** | | | | |\n|------------------------|---------------|--------------|---------------------|------------|\n| **AppointmentID** | **PatientID** | **DoctorID** | **AppointmentDate** | **Status** |\n| 1 | 1 | 1 | 15-02-2025 0.00 | Scheduled |\n| 2 | 2 | 2 | 16-02-2025 0.00 | Completed |\n\n| **Treatments Table** | | | | | |\n|----------------------|---------------|--------------|---------------|--------------------------|-------------------|\n| **TreatmentID** | **PatientID** | **DoctorID** | **Diagnosis** | **TreatmentDescription** | **TreatmentDate** |\n| 1 | 1 | 1 | Hypertension | Prescribed medication | 15-02-2025 |\n| 2 | 2 | 2 | Migraine | MRI Scan and medications | 16-02-2025 |\n\n| **MedicalRecords Table** | | | | |\n|--------------------------|---------------|-----------------|--------------------------------------|----------------|\n| **RecordID** | **PatientID** | **TreatmentID** | **Notes** | **RecordDate** |\n| 1 | 1 | 1 | Patient responding well to treatment | 25-02-2025 |\n| 2 | 2 | 2 | Further evaluation required | 25-02-2025 |\n\n| **Billing Table** | | | | | |\n|-------------------|---------------|-----------------|------------|--------------|------------|\n| **BillID** | **PatientID** | **TreatmentID** | **Amount** | **BillDate** | **Status** |\n| 1 | 1 | 1 | 200 | 15-02-2025 | Paid |\n| 2 | 2 | 2 | 500 | 16-02-2025 | Unpaid |",
+          "problemStatement": "#### Step 1: \nInsert the following data into the tables exactly as given below: \\\n***Note: Use the exact table names, field names & data as mentioned below.*** \n#### Step 2: \nAfter inserting the data, also write the queries for retrieving the **first records** from the **first three tables** (Doctors, Patients, Appointments).\n\n| **Doctors Table** | | | | |\n|-------------------|----------------|--------------------|-------------------|-------------------------|\n| **DoctorID** | **Name** | **Specialization** | **ContactNumber** | **Email** |\n| 1 | Dr. John Smith | Cardiology | 1234567890 | john.smith@hospital.com |\n| 2 | Dr. Lisa Brown | Neurology | 987654321 | lisa.brown@hospital.com |\n\n| **Patients Table** | | | | | |\n|--------------------|---------------|------------|------------|-------------------|-------------|\n| **PatientID** | **Name** | **DOB** | **Gender** | **ContactNumber** | **Address** |\n| 1 | Alice Johnson | 21-05-1990 | Female | 1112223333 | 123 Main St |\n| 2 | Bob Martin | 14-08-1985 | Male | 4445556666 | 456 Elm St |\n\n| **Appointments Table** | | | | |\n|------------------------|---------------|--------------|---------------------|------------|\n| **AppointmentID** | **PatientID** | **DoctorID** | **AppointmentDate** | **Status** |\n| 1 | 1 | 1 | 15-02-2025 0.00 | Scheduled |\n| 2 | 2 | 2 | 16-02-2025 0.00 | Completed |\n\n| **Treatments Table** | | | | | |\n|----------------------|---------------|--------------|---------------|--------------------------|-------------------|\n| **TreatmentID** | **PatientID** | **DoctorID** | **Diagnosis** | **TreatmentDescription** | **TreatmentDate** |\n| 1 | 1 | 1 | Hypertension | Prescribed medication | 15-02-2025 |\n| 2 | 2 | 2 | Migraine | MRI Scan and medications | 16-02-2025 |\n\n| **MedicalRecords Table** | | | | |\n|--------------------------|---------------|-----------------|--------------------------------------|----------------|\n| **RecordID** | **PatientID** | **TreatmentID** | **Notes** | **RecordDate** |\n| 1 | 1 | 1 | Patient responding well to treatment | 25-02-2025 |\n| 2 | 2 | 2 | Further evaluation required | 25-02-2025 |\n\n| **Billing Table** | | | | | |\n|-------------------|---------------|-----------------|------------|--------------|------------|\n| **BillID** | **PatientID** | **TreatmentID** | **Amount** | **BillDate** | **Status** |\n| 1 | 1 | 1 | 200 | 15-02-2025 | Paid |\n| 2 | 2 | 2 | 500 | 16-02-2025 | Unpaid |",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "ASQLPR104",
+          "questionId": "ASQLPR104",
+          "title": "Task-3 Fetch Scheduled Consultations",
+          "difficulty": "Easy",
+          "description": "#### Using the concepts of `Joins & Relationships`, Fetch all the Scheduled Consultations.\n____\nThe output should contain: **AppointmentID, Patient, Doctor, AppointmentDate**\n____\n\n**The tables that you have to make use of here are:**\n\n| **Appointments Table** | | | | |\n|------------------------|---------------|--------------|---------------------|------------|\n| **AppointmentID** | **PatientID** | **DoctorID** | **AppointmentDate** | **Status** |\n| 1 | 1 | 1 | 15-02-2025 0.00 | Scheduled |\n| 2 | 2 | 2 | 16-02-2025 0.00 | Completed |\n\n| **Doctors Table** | | | | |\n|-------------------|----------------|--------------------|-------------------|-------------------------|\n| **DoctorID** | **Name** | **Specialization** | **ContactNumber** | **Email** |\n| 1 | Dr. John Smith | Cardiology | 1234567890 | john.smith@hospital.com |\n| 2 | Dr. Lisa Brown | Neurology | 987654321 | lisa.brown@hospital.com |\n\n| **Patients Table** | | | | | |\n|--------------------|---------------|------------|------------|-------------------|-------------|\n| **PatientID** | **Name** | **DOB** | **Gender** | **ContactNumber** | **Address** |\n| 1 | Alice Johnson | 21-05-1990 | Female | 1112223333 | 123 Main St |\n| 2 | Bob Martin | 14-08-1985 | Male | 4445556666 | 456 Elm St |\n_____\n_____\n\n**Expected Output**\n| **AppointmentID** | **Patient** | **Doctor** | **AppointmentDate** |\n|:-----------------:|:-------------:|:--------------:|:-------------------:|\n| 1 | Alice Johnson | Dr. John Smith | 15-02-2025 |",
+          "problemStatement": "#### Using the concepts of `Joins & Relationships`, Fetch all the Scheduled Consultations.\n____\nThe output should contain: **AppointmentID, Patient, Doctor, AppointmentDate**\n____\n\n**The tables that you have to make use of here are:**\n\n| **Appointments Table** | | | | |\n|------------------------|---------------|--------------|---------------------|------------|\n| **AppointmentID** | **PatientID** | **DoctorID** | **AppointmentDate** | **Status** |\n| 1 | 1 | 1 | 15-02-2025 0.00 | Scheduled |\n| 2 | 2 | 2 | 16-02-2025 0.00 | Completed |\n\n| **Doctors Table** | | | | |\n|-------------------|----------------|--------------------|-------------------|-------------------------|\n| **DoctorID** | **Name** | **Specialization** | **ContactNumber** | **Email** |\n| 1 | Dr. John Smith | Cardiology | 1234567890 | john.smith@hospital.com |\n| 2 | Dr. Lisa Brown | Neurology | 987654321 | lisa.brown@hospital.com |\n\n| **Patients Table** | | | | | |\n|--------------------|---------------|------------|------------|-------------------|-------------|\n| **PatientID** | **Name** | **DOB** | **Gender** | **ContactNumber** | **Address** |\n| 1 | Alice Johnson | 21-05-1990 | Female | 1112223333 | 123 Main St |\n| 2 | Bob Martin | 14-08-1985 | Male | 4445556666 | 456 Elm St |\n_____\n_____\n\n**Expected Output**\n| **AppointmentID** | **Patient** | **Doctor** | **AppointmentDate** |\n|:-----------------:|:-------------:|:--------------:|:-------------------:|\n| 1 | Alice Johnson | Dr. John Smith | 15-02-2025 |",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        }
+      ]
+    }
+  }
 }

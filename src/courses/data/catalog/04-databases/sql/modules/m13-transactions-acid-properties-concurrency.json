@@ -344,6 +344,16 @@
             "correctAnswer": 0,
             "explanation": "Prediction plus result inspection builds reliable query reasoning."
           }
+        },
+        {
+          "pageId": "t01-constraints-transactions-acid-and-normalization-basics-visual",
+          "title": "Visual Guide: SQL AND Operator",
+          "content": "## Visual Architecture & Reference: SQL AND Operator\n\n![SQL AND Operator Diagram](/seed-contents/db-images/w3-sql-02b459d3a951.png)\n\n## SQL AND Operator\n\n     Share\n\n## The SQL AND Operator\n\nThe `WHERE` clause can contain one or many ` AND` operators.\n\nThe `AND` operator is used to filter records based on more than one condition.\n\n**Note:**The `AND` operator displays a record if**all** the conditions are TRUE.\n\nThe following SQL selects all customers from Spain that starts with the letter 'G':\n\n### Example\n\n Select all customers where Country is \"Spain\" AND CustomerName starts with the letter 'G':\n```sql\nSELECT *\n\n FROM Customers\n\n WHERE Country = 'Spain' AND CustomerName LIKE 'G%';\n```\n\n## AND Syntax\n\n` SELECT *column1*,* column2, ...*\n FROM *table_name*\n WHERE *condition1* AND *condition2* AND *condition3 ...*;`\n\n## Demo Database\n\nBelow is a selection from the **Customers** table used in the examples:\n\n| CustomerID | CustomerName | ContactName | Address | City | PostalCode | Country |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | Alfreds Futterkiste | Maria Anders | Obere Str. 57 | Berlin | 12209 | Germany |\n| 2 | Ana Trujillo Emparedados y helados | Ana Trujillo | Avda. de la Constitución 2222 | México D.F. | 05021 | Mexico |\n| 3 | Antonio Moreno Taquería | Antonio Moreno | Mataderos 2312 | México D.F. | 05023 | Mexico |\n| 4 | Around the Horn | Thomas Hardy | 120 Hanover Sq. | London | WA1 1DP | UK |\n| 5 | Berglunds snabbköp | Christina Berglund | Berguvsvägen 8 | Luleå | S-958 22 | Sweden |\n\n## All Conditions Must Be True\n\nThe following SQL selects all customers where Country is \"Brazil\" AND City is \"Rio de Janeiro\" AND CustomerID is higher than 50:\n\n### Example\n\n```sql\nSELECT * FROM Customers\nWHERE Country = 'Brazil'\nAND City = 'Rio de \n  Janeiro'\nAND CustomerID > 50;\n```\n\n## AND vs. OR\n\nThe `AND` operator displays a record if **all** the conditions are TRUE."
+        },
+        {
+          "pageId": "t01-constraints-transactions-acid-and-normalization-basics-kh-ref",
+          "title": "Official Reference: Database normalization",
+          "content": "## Database normalization\n\nSQL Lesson 6: Multi-table queries with JOINs\n\nUp to now, we've been working with a single table, but entity data in the real world is often broken down into pieces and stored across multiple orthogonal tables using a process known as *normalization*^[1].\n\n## Database normalization\n\nDatabase normalization is useful because it minimizes duplicate data in any single table, and allows for data in the database to grow independently of each other (ie. Types of car engines can grow independent of each type of car). As a trade-off, queries get slightly more complex since they have to be able to find data from different parts of the database, and performance issues can arise when working with many large tables.\n\nIn order to answer questions about an entity that has data spanning multiple tables in a normalized database, we need to learn how to write a query that can combine all that data and pull out exactly the information we need.\n\n## Multi-table queries with JOINs\n\nTables that share information about a single entity need to have a *primary key* that identifies that entity *uniquely* across the database. One common primary key type is an auto-incrementing integer (because they are space efficient), but it can also be a string, hashed value, so long as it is unique.\n\nUsing the `JOIN` clause in a query, we can combine row data across two separate tables using this unique key. The first of the joins that we will introduce is the `INNER JOIN`.  Select query with INNER JOIN on multiple tables `SELECT column, another_table_column, … FROM mytable **INNER JOIN another_table ON mytable.id = another_table.id**WHERE**condition(s)* ORDER BY column, … ASC/DESC LIMIT num_limit OFFSET num_offset;`\n\nThe `INNER JOIN` is a process that matches rows from the first table and the second table which have the same key (as defined by the `ON` constraint) to create a result row with the combined columns from both tables. After the tables are joined, the other clauses we learned previously are then applied.  Did you know?\n\n You might see queries where the `INNER JOIN` is written simply as a `JOIN`. These two are equivalent, but we will continue to refer to these joins as inner-joins because they make the query easier to read once you start using other types of joins, which will be introduced in the following lesson.\n\n## Exercise\n\nWe've added a new table to the Pixar database so that you can try practicing some joins. The **BoxOffice** table stores information about the ratings and sales of each particular Pixar movie, and the *Movie_id* column in that table corresponds with the *Id* column in the **Movies** table 1-to-1. Try and solve the tasks below using the `INNER JOIN` introduced above.\n\n- Official Reference: [Sqlbolt — Database normalization](https://sqlbolt.com/lesson/select_queries_with_joins)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
         }
       ],
       "codeExamples": [
@@ -385,7 +395,12 @@
       ],
       "_sourceFile": "sql-interactive.json",
       "_moduleTitle": "Module 6: SQL & Database Fundamentals",
-      "practiceProblems": []
+      "practiceProblems": [],
+      "lesson": {
+        "readTime": "20 mins",
+        "summary": "What you'll learn Explain constraints as data-integrity rules. Understand transaction boundaries. Describe atomicity, consistency, isolation, and durability. Recognize why normalization reduces unnecessary duplication. W...",
+        "content": "### What you'll learn\n- Explain constraints as data-integrity rules.\n- Understand transaction boundaries.\n- Describe atomicity, consistency, isolation, and durability.\n- Recognize why normalization reduces unnecessary duplication.\n\n### Why this matters\nSQL is easiest to master when you connect each clause to a concrete change in the result set. This lesson uses the live database already attached to the exercise, so you can run the examples and inspect the result.\n\n### Rule of thumb\n`PRIMARY KEY, NOT NULL, UNIQUE, CHECK, FOREIGN KEY protect data; BEGIN/COMMIT/ROLLBACK control transaction boundaries.`\n\n---\n\nLet's trace this example step by step.\n\n**Task:** Create a constrained account table.\n\n**Query:**\n```sql\nCREATE TABLE accounts (account_id INTEGER PRIMARY KEY, account_holder TEXT NOT NULL, balance REAL CHECK (balance >= 0));\n```\n\n1. Identify the source.\n2. Identify the requested output columns.\n3. Apply filtering/grouping/sorting if present.\n4. Compare the returned rows with the task requirement.\n\n**Teaching point:** The schema rejects invalid states.\n\n---\n\n### Common mistakes\n- Treating application validation as a substitute for database constraints.\n- Committing half of a multi-step update.\n- Thinking normalization means 'more tables' without considering relationships.\n\n### Try this before Submit\nRun the query with a small change and predict how the result should change. Then restore it and submit the exact task.\n\n### Self-check\nCan you explain why the query returns exactly the rows shown?\n\n---\n\n## Visual Architecture & Reference: SQL AND Operator\n\n![SQL AND Operator Diagram](/seed-contents/db-images/w3-sql-02b459d3a951.png)\n\n## SQL AND Operator\n\n     Share\n\n## The SQL AND Operator\n\nThe `WHERE` clause can contain one or many ` AND` operators.\n\nThe `AND` operator is used to filter records based on more than one condition.\n\n**Note:**The `AND` operator displays a record if**all** the conditions are TRUE.\n\nThe following SQL selects all customers from Spain that starts with the letter 'G':\n\n### Example\n\n Select all customers where Country is \"Spain\" AND CustomerName starts with the letter 'G':\n```sql\nSELECT *\n\n FROM Customers\n\n WHERE Country = 'Spain' AND CustomerName LIKE 'G%';\n```\n\n## AND Syntax\n\n` SELECT *column1*,* column2, ...*\n FROM *table_name*\n WHERE *condition1* AND *condition2* AND *condition3 ...*;`\n\n## Demo Database\n\nBelow is a selection from the **Customers** table used in the examples:\n\n| CustomerID | CustomerName | ContactName | Address | City | PostalCode | Country |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | Alfreds Futterkiste | Maria Anders | Obere Str. 57 | Berlin | 12209 | Germany |\n| 2 | Ana Trujillo Emparedados y helados | Ana Trujillo | Avda. de la Constitución 2222 | México D.F. | 05021 | Mexico |\n| 3 | Antonio Moreno Taquería | Antonio Moreno | Mataderos 2312 | México D.F. | 05023 | Mexico |\n| 4 | Around the Horn | Thomas Hardy | 120 Hanover Sq. | London | WA1 1DP | UK |\n| 5 | Berglunds snabbköp | Christina Berglund | Berguvsvägen 8 | Luleå | S-958 22 | Sweden |\n\n## All Conditions Must Be True\n\nThe following SQL selects all customers where Country is \"Brazil\" AND City is \"Rio de Janeiro\" AND CustomerID is higher than 50:\n\n### Example\n\n```sql\nSELECT * FROM Customers\nWHERE Country = 'Brazil'\nAND City = 'Rio de \n  Janeiro'\nAND CustomerID > 50;\n```\n\n## AND vs. OR\n\nThe `AND` operator displays a record if **all** the conditions are TRUE.\n\n---\n\n## Database normalization\n\nSQL Lesson 6: Multi-table queries with JOINs\n\nUp to now, we've been working with a single table, but entity data in the real world is often broken down into pieces and stored across multiple orthogonal tables using a process known as *normalization*^[1].\n\n## Database normalization\n\nDatabase normalization is useful because it minimizes duplicate data in any single table, and allows for data in the database to grow independently of each other (ie. Types of car engines can grow independent of each type of car). As a trade-off, queries get slightly more complex since they have to be able to find data from different parts of the database, and performance issues can arise when working with many large tables.\n\nIn order to answer questions about an entity that has data spanning multiple tables in a normalized database, we need to learn how to write a query that can combine all that data and pull out exactly the information we need.\n\n## Multi-table queries with JOINs\n\nTables that share information about a single entity need to have a *primary key* that identifies that entity *uniquely* across the database. One common primary key type is an auto-incrementing integer (because they are space efficient), but it can also be a string, hashed value, so long as it is unique.\n\nUsing the `JOIN` clause in a query, we can combine row data across two separate tables using this unique key. The first of the joins that we will introduce is the `INNER JOIN`.  Select query with INNER JOIN on multiple tables `SELECT column, another_table_column, … FROM mytable **INNER JOIN another_table ON mytable.id = another_table.id**WHERE**condition(s)* ORDER BY column, … ASC/DESC LIMIT num_limit OFFSET num_offset;`\n\nThe `INNER JOIN` is a process that matches rows from the first table and the second table which have the same key (as defined by the `ON` constraint) to create a result row with the combined columns from both tables. After the tables are joined, the other clauses we learned previously are then applied.  Did you know?\n\n You might see queries where the `INNER JOIN` is written simply as a `JOIN`. These two are equivalent, but we will continue to refer to these joins as inner-joins because they make the query easier to read once you start using other types of joins, which will be introduced in the following lesson.\n\n## Exercise"
+      }
     },
     {
       "topicId": "t02-transactions-savepoint-acid",
@@ -599,18 +614,9 @@
       "miniProjectPrompt": "Build and test a safe money-transfer transaction.",
       "pages": [
         {
-          "pageId": "sql-m10-t3-p1",
-          "title": "Understand the idea",
-          "content": "Transactions group changes into one logical unit of work. The usual lifecycle is `BEGIN`, perform changes, then `COMMIT` or `ROLLBACK`. A rollback discards changes made in the current transaction. SQLite supports transactions, and the same concepts underpin ACID behavior in larger systems.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "COMMIT makes the transaction changes durable according to the database engine."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "SELECT * FROM accounts ORDER BY account_id;"
-          },
+          "pageId": "t02-transactions-savepoint-acid-p1",
+          "title": "SQL HAVING Clause",
+          "content": "## SQL HAVING Clause\n\nThe SQL HAVING clause filters the results of grouped data after using the GROUP BY clause. It is used with aggregate functions such as SUM(), COUNT() or AVG() to display only those groups that meet specific conditions.\n\nExample: First, we will create a demo SQL database and table, on which we will use the HAVING Clause command.\n\nQuery:\n```sql\nSELECT department, COUNT(emp_id) AS employee_Count\nFROM employee\nGROUP BY department\nHAVING COUNT(emp_id) > 1;\n```\n\nOutput:\n\n### Syntax\n\n```sql\nSELECT column_name, AGGREGATE_FUNCTION(column_name)\nFROM table_name\nGROUP BY column_name\nHAVING condition;\n```\n\n> Note: When HAVING is used without GROUP BY, the entire table is treated as a single group. This works only with aggregate functions.\n\n## Examples of HAVING Clause\n\nFirst, we create the employee table and insert sample data to demonstrate the HAVING clause.\n\n### Example 1: Filter Total salary\n\nIn this example, we calculate the total salary of all employee and display it only if it meets the specified condition.\n\nQuery:\n```sql\nSELECT SUM(salary) AS total_salary\nFROM employee\nGROUP BY (SELECT 1)\nHAVING SUM(salary) >= 250000;\n```\n\nOutput:\n\n- SUM(salary) adds up salaries of all employee.\n- GROUP BY (SELECT 1) treats the entire table as one single group.\n- HAVING SUM(salary) >= 250000 filters the result and shows it only when the condition is met.\n\n> Note: GROUP BY (SELECT 1) is database-specific and may not work in all SQL databases. So alternatively, you can omit GROUP BY and use HAVING directly with aggregate functions.\n\n### Example 2: Filter Average salary\n\nIn this example, we calculate the average salary of all employee and display it only if the average exceeds 55,000.\n\nQuery:\n```sql\nSELECT department, AVG(salary) AS average_salary\nFROM employee\nGROUP BY department\nHAVING AVG(salary) > 55000;\n```\n\nOutput:\n\n- GROUP BY department calculates average salary per department.\n- AVG(salary) finds the department-wise average.\n- HAVING AVG(salary) > 55000 shows only departments whose average salary exceeds 55,000.\n\n### Example 3: Filter Maximum salary\n\nIn this example, we find the highest salary among employee and display it only if it exceeds 70,000.\n\nQuery:\n```sql\nSELECT MAX(salary) AS max_salary\nFROM employee\nHAVING MAX(salary) > 70000;\n```\n\nOutput:\n\n### Example 4: Filter Minimum Experience\n\nIn this example, we find the least experienced employee and display it only if their experience is less than 3 years.\n\nQuery:\n```sql\nSELECT MIN(experience) AS min_experience\nFROM employee\nHAVING MIN(experience) < 3;\n```\n\nOutput:\n\n### Example 5: Multiple Conditions\n\nIn this example, we calculate both the total and average salary of employee and display the results only if the total salary is at least 250,000 and the average salary exceeds 55,000.\n\nQuery:\n```sql\nSELECT SUM(salary) AS total_salary, AVG(salary) AS average_salary\nFROM employee\nHAVING SUM(salary) >= 250000 AND AVG(salary) > 55000;\n```\n\nOutput:\n\n---",
           "checkpoint": {
             "checkpointId": "cp-sql-m10-t3-p1",
             "question": "Which command makes a transaction's changes permanent?",
@@ -625,80 +631,19 @@
           }
         },
         {
-          "pageId": "sql-m10-t3-p2",
-          "title": "Worked reasoning",
-          "content": "Use rollback when a transaction should be undone.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "COMMIT makes the transaction changes durable according to the database engine."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "BEGIN; UPDATE accounts SET balance = balance - 500 WHERE account_id = 1; UPDATE accounts SET balance = balance + 500 WHERE account_id = 2; COMMIT;"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m10-t3-p2",
-            "question": "What does ROLLBACK do?",
-            "options": [
-              "Undo uncommitted changes in the current transaction",
-              "Delete the database",
-              "Create a savepoint",
-              "Commit changes"
-            ],
-            "correctAnswer": 0,
-            "explanation": "COMMIT makes the transaction changes durable according to the database engine."
-          }
+          "pageId": "t02-transactions-savepoint-acid-p2",
+          "title": "SQL Hosting",
+          "content": "## SQL Hosting\n\nSQL Hosting is the method of storing and managing databases on a web server using SQL. It allows websites and applications to store, access, and manage data in a secure and efficient way. It is an essential service when we need to perform tasks like:\n\n- Store website and user data on a remote server.\n- Access and manage databases using SQL queries.\n- Provide security, backups, and data reliability.\n- Support scalable and high-performance web applications.\n\n## Types of Hosting\n\nSQL Hosting comes in different types that offer various levels of cost, performance, and scalability, allowing users to choose the best option based on their needs.\n\n### 1. On-Premises Hosting\n\nOn-premises hosting stores databases on servers located within the organization’s own infrastructure.\n\n- Provides full control over hardware, software, and configuration.\n- Ensures strong data security but has limited scalability and higher maintenance effort.\n\n### 2. Cloud Hosting\n\nCloud hosting runs databases on remote cloud platforms instead of local servers.\n\n- Allows easy scaling of storage and resources as needed.\n- Offers flexibility and cost efficiency with pay-as-you-go pricing.\n\n### 3. Shared Hosting\n\nShared hosting places multiple databases or websites on the same server.\n\n- Very cost-effective for small applications.\n- Performance may decrease during high traffic on the shared server.\n\n### 4. Dedicated Hosting\n\nDedicated hosting uses a single server exclusively for one database or application.\n\n- Provides high performance and strong security.\n- Expensive and requires technical expertise to manage.\n\n### 5. Managed Hosting\n\nManaged hosting outsources database administration to a service provider.\n\n- Handles backups, updates, security, and performance tuning.\n- Reduces administrative effort for development teams.\n\n### 6. Serverless Hosting\n\nServerless hosting runs database operations without managing servers.\n\n- Automatically scales based on demand.\n- Charges only for the resources actually used.\n- Examples include Azure Functions and Google Cloud Functions.\n\n## Uses of SQL Hosting\n\nSQL hosting is used to store, manage, and access website and application data in a secure and efficient way.\n\n- Data Storage: SQL hosting allows websites and applications to store large amounts of data in a structured and organized way on a remote server.\n- User Management: It helps manage user accounts, login information, and personal details securely for different applications.\n- E-commerce: SQL hosting stores product details, customer information, and order records for online shopping websites.\n- Security: It provides built-in security features to protect sensitive data from unauthorized access and cyber threats.\n- Remote Access: SQL hosting allows database administrators and applications to access data from anywhere using the internet."
         },
         {
-          "pageId": "sql-m10-t3-p3",
-          "title": "Predict before you run",
-          "content": "ROLLBACK abandons the current transaction changes.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "COMMIT makes the transaction changes durable according to the database engine."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "Why is a transfer a good transaction example?"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m10-t3-p3",
-            "question": [
-              "Both account updates must succeed together",
-              "It needs a SELECT only",
-              "It avoids all constraints",
-              "It replaces indexes"
-            ],
-            "options": 0,
-            "correctAnswer": "A transfer should not leave one account debited without the corresponding credit.",
-            "explanation": "COMMIT makes the transaction changes durable according to the database engine."
-          }
+          "pageId": "t02-transactions-savepoint-acid-p3",
+          "title": "Popular SQL Hosting Databases",
+          "content": "## Popular SQL Hosting Databases\n\nDifferent SQL databases are used for hosting based on traffic volume, performance needs, and application complexity.\n\n### 1. Oracle\n\nOracle is an enterprise-grade database widely used for high-traffic and mission-critical applications.\n\n- High performance with fast data access and low latency.\n- Robust and reliable for large, demanding systems.\n\n### 2. MySQL\n\nMySQL is a popular relational database known for its simplicity and efficiency.\n\n- High performance with fast data retrieval.\n- Secure, easy to manage, and cost-effective.\n\n### 3. MS SQL Server\n\nMicrosoft SQL Server, developed by Microsoft and first released in 1989, is a powerful relational database used for websites and applications with very high traffic.\n\n- Highly scalable and capable of handling large workloads.\n- Easy to use with strong security and high traffic-handling capacity.\n\n### 4. MS Access\n\nMS Access is a lightweight database suitable for small or low-traffic applications.\n\n- Cost-effective and user-friendly.\n- Not suitable for complex or high-traffic websites.\n- MS Access is much less efficient than MySQL, Oracle, or MS SQL.\n\n## Examples of SQL Hosting\n\nSQL hosting is widely used across different applications to store, manage, and retrieve structured data efficiently."
         },
         {
-          "pageId": "sql-m10-t3-p4",
-          "title": "Debugging checklist",
-          "content": "In a real system, transaction behavior also depends on isolation and concurrent access.",
-          "callout": {
-            "type": "KEY_CONCEPT",
-            "title": "Key takeaway",
-            "text": "COMMIT makes the transaction changes durable according to the database engine."
-          },
-          "codeCard": {
-            "language": "sql",
-            "code": "BEGIN;\n...\nCOMMIT;\nBEGIN;\n...\nROLLBACK;"
-          },
-          "checkpoint": {
-            "checkpointId": "cp-sql-m10-t3-p4",
-            "question": [
-              "What should be atomic?",
-              "What should happen on failure?"
-            ],
-            "options": "Think of a transaction as an all-or-nothing unit of work.",
-            "correctAnswer": "## Transaction lab\n\nA bank transfer is a useful mental model:\n\n```sql\nBEGIN;\nUPDATE accounts SET balance = balance - 500 WHERE account_id = 1;\nUPDATE accounts SET balance = balance + 500 WHERE account_id = 2;\nCOMMIT;\n```\n\nIf a later step fails, the correct recovery path is usually to roll back the transaction rather than leave a partial state.",
-            "explanation": "COMMIT makes the transaction changes durable according to the database engine."
-          }
+          "pageId": "t02-transactions-savepoint-acid-kh-ref",
+          "title": "Official Reference: PostgreSQL: Documentation: 19: 3.4. Transactions",
+          "content": "## PostgreSQL: Documentation: 19: 3.4. Transactions\n\n| 3.4. Transactions |  |  |  |  |\n| --- | --- | --- | --- | --- |\n| Prev | Up | Chapter 3. Advanced Features | Home | Next |\n\n## 3.4. Transactions #\n\n*Transactions* are a fundamental concept of all database systems. The essential point of a transaction is that it bundles multiple steps into a single, all-or-nothing operation. The intermediate states between the steps are not visible to other concurrent transactions, and if an error occurs that prevents the transaction from completing, then none of the steps affect the database at all.\n\nFor example, consider a bank database that contains balances for various customer accounts, as well as total deposit balances for branches. Suppose that we want to record a payment of $100.00 from Alice's account to Bob's account. Simplifying outrageously, the SQL commands for this might look like:\n```sql\nUPDATE accounts SET balance = balance - 100.00\n    WHERE name = 'Alice';\nUPDATE branches SET balance = balance - 100.00\n    WHERE name = (SELECT branch_name FROM accounts WHERE name = 'Alice');\nUPDATE accounts SET balance = balance + 100.00\n    WHERE name = 'Bob';\nUPDATE branches SET balance = balance + 100.00\n    WHERE name = (SELECT branch_name FROM accounts WHERE name = 'Bob');\n```\n\nThe details of these commands are not important here; the important point is that there are several separate updates involved to accomplish this rather simple operation. Our bank's officers will want to be assured that either all these updates happen, or none of them happen. It would certainly not do for a system failure to result in Bob receiving $100.00 that was not debited from Alice. Nor would Alice long remain a happy customer if she was debited without Bob being credited. We need a guarantee that if something goes wrong partway through the operation, none of the steps executed so far will take effect. Grouping the updates into a *transaction* gives us this guarantee. A transaction is said to be *atomic*: from the point of view of other transactions, it either happens completely or not at all.\n\nWe also want a guarantee that once a transaction is completed and acknowledged by the database system, it has indeed been permanently recorded and won't be lost even if a crash ensues shortly thereafter. For example, if we are recording a cash withdrawal by Bob, we do not want any chance that the debit to his account will disappear in a crash just after he walks out the bank door. A transactional database guarantees that all the updates made by a transaction are logged in permanent storage (i.e., on disk) before the transaction is reported complete.\n\n- Official Reference: [Postgresql — PostgreSQL: Documentation: 19: 3.4. Transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html)\n- Step-by-Step Visualizer / Sandbox: [https://sqlbolt.com/](https://sqlbolt.com/)"
         }
       ],
       "codeExamples": [
@@ -722,6 +667,13 @@
           "label": "SQL",
           "title": "Savepoint",
           "code": "BEGIN; SAVEPOINT s1; UPDATE accounts SET balance=balance+100 WHERE account_id=1; ROLLBACK TO s1; COMMIT;"
+        },
+        {
+          "exampleId": "ex-t02-transactions-savepoint-acid-kh",
+          "language": "sql",
+          "label": "SQL",
+          "title": "Postgresql: PostgreSQL: Documentation: 19: 3.4. Transacti",
+          "code": "UPDATE accounts SET balance = balance - 100.00\n    WHERE name = 'Alice';\nUPDATE branches SET balance = balance - 100.00\n    WHERE name = (SELECT branch_name FROM accounts WHERE name = 'Alice');\nUPDATE accounts SET balance = balance + 100.00\n    WHERE name = 'Bob';\nUPDATE branches SET balance = balance + 100.00\n    WHERE name = (SELECT branch_name FROM accounts WHERE name = 'Bob');"
         }
       ],
       "workedExampleCount": 3,
@@ -739,7 +691,352 @@
       "scenario": "Transaction reliability",
       "_sourceFile": "sql-interactive.json",
       "_moduleTitle": "Module 10: SQL Engineering, Reliability & Projects",
-      "practiceProblems": []
+      "practiceProblems": [],
+      "lesson": {
+        "readTime": "16 mins",
+        "summary": "SQL HAVING Clause The SQL HAVING clause filters the results of grouped data after using the GROUP BY clause. It is used with aggregate functions such as SUM(), COUNT() or AVG() to display only those groups that meet spec...",
+        "content": "## SQL HAVING Clause\n\nThe SQL HAVING clause filters the results of grouped data after using the GROUP BY clause. It is used with aggregate functions such as SUM(), COUNT() or AVG() to display only those groups that meet specific conditions.\n\nExample: First, we will create a demo SQL database and table, on which we will use the HAVING Clause command.\n\nQuery:\n```sql\nSELECT department, COUNT(emp_id) AS employee_Count\nFROM employee\nGROUP BY department\nHAVING COUNT(emp_id) > 1;\n```\n\nOutput:\n\n### Syntax\n\n```sql\nSELECT column_name, AGGREGATE_FUNCTION(column_name)\nFROM table_name\nGROUP BY column_name\nHAVING condition;\n```\n\n> Note: When HAVING is used without GROUP BY, the entire table is treated as a single group. This works only with aggregate functions.\n\n## Examples of HAVING Clause\n\nFirst, we create the employee table and insert sample data to demonstrate the HAVING clause.\n\n### Example 1: Filter Total salary\n\nIn this example, we calculate the total salary of all employee and display it only if it meets the specified condition.\n\nQuery:\n```sql\nSELECT SUM(salary) AS total_salary\nFROM employee\nGROUP BY (SELECT 1)\nHAVING SUM(salary) >= 250000;\n```\n\nOutput:\n\n- SUM(salary) adds up salaries of all employee.\n- GROUP BY (SELECT 1) treats the entire table as one single group.\n- HAVING SUM(salary) >= 250000 filters the result and shows it only when the condition is met.\n\n> Note: GROUP BY (SELECT 1) is database-specific and may not work in all SQL databases. So alternatively, you can omit GROUP BY and use HAVING directly with aggregate functions.\n\n### Example 2: Filter Average salary\n\nIn this example, we calculate the average salary of all employee and display it only if the average exceeds 55,000.\n\nQuery:\n```sql\nSELECT department, AVG(salary) AS average_salary\nFROM employee\nGROUP BY department\nHAVING AVG(salary) > 55000;\n```\n\nOutput:\n\n- GROUP BY department calculates average salary per department.\n- AVG(salary) finds the department-wise average.\n- HAVING AVG(salary) > 55000 shows only departments whose average salary exceeds 55,000.\n\n### Example 3: Filter Maximum salary\n\nIn this example, we find the highest salary among employee and display it only if it exceeds 70,000.\n\nQuery:\n```sql\nSELECT MAX(salary) AS max_salary\nFROM employee\nHAVING MAX(salary) > 70000;\n```\n\nOutput:\n\n### Example 4: Filter Minimum Experience\n\nIn this example, we find the least experienced employee and display it only if their experience is less than 3 years.\n\nQuery:\n```sql\nSELECT MIN(experience) AS min_experience\nFROM employee\nHAVING MIN(experience) < 3;\n```\n\nOutput:\n\n### Example 5: Multiple Conditions\n\nIn this example, we calculate both the total and average salary of employee and display the results only if the total salary is at least 250,000 and the average salary exceeds 55,000.\n\nQuery:\n```sql\nSELECT SUM(salary) AS total_salary, AVG(salary) AS average_salary\nFROM employee\nHAVING SUM(salary) >= 250000 AND AVG(salary) > 55000;\n```\n\nOutput:\n\n---\n\n---\n\n## SQL Hosting\n\nSQL Hosting is the method of storing and managing databases on a web server using SQL. It allows websites and applications to store, access, and manage data in a secure and efficient way. It is an essential service when we need to perform tasks like:\n\n- Store website and user data on a remote server.\n- Access and manage databases using SQL queries.\n- Provide security, backups, and data reliability.\n- Support scalable and high-performance web applications.\n\n## Types of Hosting\n\nSQL Hosting comes in different types that offer various levels of cost, performance, and scalability, allowing users to choose the best option based on their needs.\n\n### 1. On-Premises Hosting\n\nOn-premises hosting stores databases on servers located within the organization’s own infrastructure.\n\n- Provides full control over hardware, software, and configuration.\n- Ensures strong data security but has limited scalability and higher maintenance effort.\n\n### 2. Cloud Hosting\n\nCloud hosting runs databases on remote cloud platforms instead of local servers.\n\n- Allows easy scaling of storage and resources as needed.\n- Offers flexibility and cost efficiency with pay-as-you-go pricing.\n\n### 3. Shared Hosting\n\nShared hosting places multiple databases or websites on the same server.\n\n- Very cost-effective for small applications.\n- Performance may decrease during high traffic on the shared server.\n\n### 4. Dedicated Hosting\n\nDedicated hosting uses a single server exclusively for one database or application.\n\n- Provides high performance and strong security.\n- Expensive and requires technical expertise to manage.\n\n### 5. Managed Hosting\n\nManaged hosting outsources database administration to a service provider.\n\n- Handles backups, updates, security, and performance tuning.\n- Reduces administrative effort for development teams.\n\n### 6. Serverless Hosting\n\nServerless hosting runs database operations without managing servers.\n\n- Automatically scales based on demand.\n- Charges only for the resources actually used.\n- Examples include Azure Functions and Google Cloud Functions.\n\n## Uses of SQL Hosting\n\nSQL hosting is used to store, manage, and access website and application data in a secure and efficient way."
+      }
     }
-  ]
+  ],
+  "msa": {
+    "assessmentId": "msa-m13-transactions-acid-properties-concurrency",
+    "title": "Module Assessment: Transactions, ACID Properties & Concurrency",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Database Concepts & Querying MCQs",
+      "durationMinutes": 20,
+      "questions": [
+        {
+          "questionId": "msa-sql-11-q1",
+          "question": "Which command makes a transaction's changes permanent?",
+          "options": [
+            "COMMIT",
+            "ROLLBACK",
+            "SAVEPOINT",
+            "BEGIN"
+          ],
+          "correctAnswer": 0,
+          "explanation": "COMMIT makes the transaction changes durable according to the database engine.",
+          "tags": [
+            "Transactions, SAVEPOINT & ACID"
+          ]
+        },
+        {
+          "questionId": "msa-sql-11-q2",
+          "question": "What does ROLLBACK do?",
+          "options": [
+            "Undo uncommitted changes in the current transaction",
+            "Delete the database",
+            "Create a savepoint",
+            "Commit changes"
+          ],
+          "correctAnswer": 0,
+          "explanation": "COMMIT makes the transaction changes durable according to the database engine.",
+          "tags": [
+            "Transactions, SAVEPOINT & ACID"
+          ]
+        },
+        {
+          "questionId": "msa-sql-11-q3",
+          "question": "How many properties of transactions are there?",
+          "options": [
+            "2",
+            "3",
+            "5",
+            "4"
+          ],
+          "correctAnswer": 3,
+          "explanation": "The transaction has four properties, which are referred to as ACID properties- Atomicity, consistency, Isolation, Durability.",
+          "tags": [
+            "transact-sql-t-sql-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-sql-11-q4",
+          "question": "What is the difference between a PRIMARY KEY and a UNIQUE KEY?",
+          "options": [
+            "Primary key can store null value, whereas a unique key cannot store null value.",
+            "We can have only one primary key in a table while we can have multiple unique keys",
+            "Primary key cannot be a date variable whereas unique key can be",
+            "None of these"
+          ],
+          "correctAnswer": 1,
+          "explanation": "A single field, or a combination of fields, serves as the primary key, uniquely identifying each entry in a table. A NULL value cannot be entered. There can only be one primary key per table. A date variable can also be constructed and used as a table's primary key. Every table row is uniquely determined by the unique key, however it is capable of accepting null values. There may be more than one distinct key for a table. A date variable cannot be made into a unique key in a table.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-11-q5",
+          "question": "Which of the following statement is correct regarding the difference between TRUNCATE, DELETE and DROP command?",
+          "options": [
+            "I and III",
+            "II and III",
+            "II and IV",
+            "II and IV"
+          ],
+          "correctAnswer": 0,
+          "explanation": "DELETE is used to remove existing records from the database. DELETE command is a DML statement so that it can be rolled back. DROP is used to delete the whole table, including its structure. DROP is a DDL command that lost the data permanently, and it cannot be rolled back. TRUNCATE is used to delete the whole records, but it preserves the table's schema or structure. TRUNCATE is a DDL command, so it cannot be rolled back. Hence, option A is the correct answer.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-11-q6",
+          "question": "What is a transaction in SQL?",
+          "options": [
+            "A set of operations that are executed as a single unit of work",
+            "A temporary storage area used for intermediate data processing",
+            "A constraint that ensures data integrity",
+            "A function that calculates aggregate values"
+          ],
+          "correctAnswer": 0,
+          "explanation": "A transaction in SQL is a set of operations that are executed as a single unit of work, either all successfully completed or all being rolled back if any operation fails.",
+          "tags": [
+            "sql-indexes-transactions-quiz"
+          ]
+        },
+        {
+          "questionId": "msa-sql-11-q7",
+          "question": "Which SQL statement is used to begin a transaction?",
+          "options": [
+            "BEGIN TRANSACTION",
+            "START TRANSACTION",
+            "INITIATE TRANSACTION",
+            "TRANSACTION BEGIN"
+          ],
+          "correctAnswer": 0,
+          "explanation": "The BEGIN TRANSACTION statement is used to begin a transaction in SQL.",
+          "tags": [
+            "sql-indexes-transactions-quiz"
+          ]
+        },
+        {
+          "questionId": "msa-sql-11-q8",
+          "question": "What is the purpose of a rollback in SQL?",
+          "options": [
+            "To commit the changes made by a transaction",
+            "To save the changes made by a transaction",
+            "To undo the changes made by a transaction",
+            "To finalize the changes made by a transaction"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The ROLLBACK statement in SQL is used to undo the changes made by a transaction and restore the database to its state before the transaction begins.",
+          "tags": [
+            "sql-indexes-transactions-quiz"
+          ]
+        },
+        {
+          "questionId": "msa-sql-11-q9",
+          "question": "What role does \"inventory\" play?\n\n```tsql\nselect bookid, boooktitle, bookauthor,quantityonhand from inventory.books;\n```",
+          "options": [
+            "you only want to see results from books currently in inventory",
+            "it instructs the query engine to find the books table in the inventory schema",
+            "it instructs the query engine to find the books table in the inventory database",
+            "it instructs the query engine to join the books table to the inventory schema > `select * from dbo.books` here `dbo` is a schema and the inventory is also schema. If we'd like to specify a database we should use `db_name.schema_name.table_name`"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correct answer: it instructs the query engine to find the books table in the inventory schema",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-11-q10",
+          "question": "Refer to the figure below.\n\n![T-SQL-Q33](images/Q33.jpg)",
+          "options": [
+            "`UPDATE Students SET last_name='Smith', email = 'dsmith@rouxacademy.com' WHERE id='56295';`",
+            "`UPDATE Students SET last_name='Smith' AND email = 'dsmith@rouxacademy.com' WHERE id='56295';`",
+            "`UPDATE Students SET last_name='Smith' AND email = 'dsmith@rouxacademy.com' WHERE id=56295;`",
+            "`UPDATE Students SET last_name='Smith', email = 'dsmith@rouxacademy.com' WHERE id=56295;`"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Correct answer: `UPDATE Students SET last_name='Smith', email = 'dsmith@rouxacademy.com' WHERE id=56295;`",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-11-q11",
+          "question": "In T-SQL Pivot and Unpivot are the ____.",
+          "options": [
+            "Arithmetic Operators.",
+            "Relational Operators.",
+            "Logical Operators.",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "In T-SQL Pivot and Unpivot are the relational operators.",
+          "tags": [
+            "transact-sql-t-sql-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-sql-11-q12",
+          "question": "Among PIVOT operators and UNPIVOT operators, which type of operator in T-SQL converts the row data into column data?",
+          "options": [
+            "PIVOT Operators.",
+            "UNPIVOT Operators.",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 0,
+          "explanation": "PIVOT operator is the type of operator in T-SQL which converts the row data into column data.",
+          "tags": [
+            "transact-sql-t-sql-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-sql-11-q13",
+          "question": "Among PIVOT operators and UNPIVOT operators, which type of operator in T-SQL converts the column-based data into row-based data and vice versa?",
+          "options": [
+            "PIVOT Operators.",
+            "UNPIVOT Operators.",
+            "None of the above",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "UNPIVOT operators are the type of operator in T-SQL which Converts column-based data into row-based data and vice versa.",
+          "tags": [
+            "transact-sql-t-sql-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-sql-11-q14",
+          "question": "Which of the following commands is used to save the changes in the transaction?",
+          "options": [
+            "COMMIT",
+            "ROLLBACK",
+            "SAVEPOINT",
+            "Set Transport"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Commit command in the transaction is used to save the changes in the transaction.",
+          "tags": [
+            "transact-sql-t-sql-mcqs"
+          ]
+        },
+        {
+          "questionId": "msa-sql-11-q15",
+          "question": "Which of the following commands is used to return a name on the transaction?",
+          "options": [
+            "COMMIT",
+            "ROLLBACK",
+            "SAVEPOINT",
+            "Set Transport"
+          ],
+          "correctAnswer": 3,
+          "explanation": "Set transport command is used to return a name on the transaction.",
+          "tags": [
+            "transact-sql-t-sql-mcqs"
+          ]
+        }
+      ],
+      "totalQuestions": 15,
+      "passCutoffPercent": 90
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Hands-On Database Query & Design Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "SQLKEY01",
+          "questionId": "SQLKEY01",
+          "title": "Foreign Key and Unique Key",
+          "difficulty": "Easy",
+          "description": "A `foreign key` is a column (or set of columns) in one table that refers to the primary key of another table. Foreign keys are used to enforce referential integrity in a relational database, ensuring that relationships between tables are consistent. They are used to link two tables together. \nA `unique key` on a table enforces that a column or a combination of columns is unique across all the rows of the table. This allows us to implement important rules related to database records.\n\n**Example:**\n\nLet's consider two tables: `Customers` and `Orders`. We will use unique keys for emails to ensure that each email is accepted only once, preventing duplication. \n\n**Table: `Customers`**\n\n| customer_id | customer_name | city | customer_email |\n|-------------|---------------|-----------|-----------------------|\n| 1 | John Doe | New York | john.doe@example.com |\n| 2 | Jane Smith | London | jane.smith@example.com |\n| 3 | David Lee | Paris | david.lee@example.com |\n\n**Table: `Orders`**\n\n| order_id | customer_id | order_date | amount |\n|----------|-------------|------------|--------|\n| 101 | 1 | 2023-01-15 | 100 |\n| 102 | 2 | 2023-02-20 | 250 |\n| 103 | 1 | 2023-03-10 | 50 |\n| 104 | 4 | 2023-04-05 | 120 |\n\nIn this example:\n\n* `customer_id` in the `Customers` table is the primary key.\n* `customer_email` in the `Customers` table has a unique property, so any future records or edits that duplicate other emails will not pass.\n* `customer_id` in the `Orders` table is a foreign key referencing the `Customers` table.\n\n**SQL (Creating the tables with foreign key and unique key constraint):**\n```sql\nCREATE TABLE parent_table (\n parent_column_id INT PRIMARY KEY,\n parent_column1 VARCHAR(255),\n parent_column2 VARCHAR(255) UNIQUE, -- Unique constraint on a single column\n parent_column3 INT,\n UNIQUE (parent_column1, parent_column3) -- Composite Unique constraint\n);\n\nCREATE TABLE child_table (\n child_column_id INT PRIMARY KEY,\n child_column1 VARCHAR(255),\n parent_column_id INT,\n FOREIGN KEY (parent_column_id) REFERENCES parent_table(parent_column_id) -- Foreign key constraint\n);\n```\n### Task\n* Write the SQL query to create the tables given above (`Customers` & `Orders`) with the given constraints like primary key, unique key, foreign key (do not insert data into the table).\n\n**Explanation:**\n\n* The `FOREIGN KEY (customer_id)` clause in the `Orders` table specifies that the `customer_id` column is a foreign key.\n* `REFERENCES Customers(customer_id)` indicates that this foreign key references the `customer_id` column in the `Customers` table.\n* The `UNIQUE` constraint on the `customer_email` column in the `Customers` table ensures that each email address is unique, preventing duplicate entries.\n\n**What the Foreign Key Constraint Enforces:**\n\n* An order cannot be created for a `customer_id` that does not exist in the `Customers` table. This ensures that orders are always associated with valid customers. If customer 4 doesn't exist in the `Customers` table, it will not be possible to add the value to the `Orders` table with `customer_id` 4.\n* The unique constraint on the email column will not allow duplicate emails to be entered into the customers table.",
+          "problemStatement": "A `foreign key` is a column (or set of columns) in one table that refers to the primary key of another table. Foreign keys are used to enforce referential integrity in a relational database, ensuring that relationships between tables are consistent. They are used to link two tables together. \nA `unique key` on a table enforces that a column or a combination of columns is unique across all the rows of the table. This allows us to implement important rules related to database records.\n\n**Example:**\n\nLet's consider two tables: `Customers` and `Orders`. We will use unique keys for emails to ensure that each email is accepted only once, preventing duplication. \n\n**Table: `Customers`**\n\n| customer_id | customer_name | city | customer_email |\n|-------------|---------------|-----------|-----------------------|\n| 1 | John Doe | New York | john.doe@example.com |\n| 2 | Jane Smith | London | jane.smith@example.com |\n| 3 | David Lee | Paris | david.lee@example.com |\n\n**Table: `Orders`**\n\n| order_id | customer_id | order_date | amount |\n|----------|-------------|------------|--------|\n| 101 | 1 | 2023-01-15 | 100 |\n| 102 | 2 | 2023-02-20 | 250 |\n| 103 | 1 | 2023-03-10 | 50 |\n| 104 | 4 | 2023-04-05 | 120 |\n\nIn this example:\n\n* `customer_id` in the `Customers` table is the primary key.\n* `customer_email` in the `Customers` table has a unique property, so any future records or edits that duplicate other emails will not pass.\n* `customer_id` in the `Orders` table is a foreign key referencing the `Customers` table.\n\n**SQL (Creating the tables with foreign key and unique key constraint):**\n```sql\nCREATE TABLE parent_table (\n parent_column_id INT PRIMARY KEY,\n parent_column1 VARCHAR(255),\n parent_column2 VARCHAR(255) UNIQUE, -- Unique constraint on a single column\n parent_column3 INT,\n UNIQUE (parent_column1, parent_column3) -- Composite Unique constraint\n);\n\nCREATE TABLE child_table (\n child_column_id INT PRIMARY KEY,\n child_column1 VARCHAR(255),\n parent_column_id INT,\n FOREIGN KEY (parent_column_id) REFERENCES parent_table(parent_column_id) -- Foreign key constraint\n);\n```\n### Task\n* Write the SQL query to create the tables given above (`Customers` & `Orders`) with the given constraints like primary key, unique key, foreign key (do not insert data into the table).\n\n**Explanation:**\n\n* The `FOREIGN KEY (customer_id)` clause in the `Orders` table specifies that the `customer_id` column is a foreign key.\n* `REFERENCES Customers(customer_id)` indicates that this foreign key references the `customer_id` column in the `Customers` table.\n* The `UNIQUE` constraint on the `customer_email` column in the `Customers` table ensures that each email address is unique, preventing duplicate entries.\n\n**What the Foreign Key Constraint Enforces:**\n\n* An order cannot be created for a `customer_id` that does not exist in the `Customers` table. This ensures that orders are always associated with valid customers. If customer 4 doesn't exist in the `Customers` table, it will not be possible to add the value to the `Orders` table with `customer_id` 4.\n* The unique constraint on the email column will not allow duplicate emails to be entered into the customers table.",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "GSQ61",
+          "questionId": "GSQ61",
+          "title": "Combining tables with SQL",
+          "difficulty": "Easy",
+          "description": "In the previous problem our task was to find name of David Lee's Mathematics professor. \n- We were able to do that manually because the number of tables and data in them were few. \n- Combining tables manually takes a lot of effort and is not practical.\n\nIn SQL, we use the concept of **JOIN** to achieve this.\\\nBelow is the query to join two tables 'employee' and 'department' in an organisation database.\n\n```sql\n SELECT *\n FROM employee\n JOIN department\n ON employee.employee_id = department.employee_id;\n```\n\nThe above query does the following\n- Joins two tables and outputs a single table. \n- The column 'employee_id' is used to match rows of the tables. i.e. Rows of the tables 'employee' are matched with the rows of the table 'department' which has the same employee_id by applying the condition **employee.employee_id = department.employee_id**.\n- Many a times multiple tables will have similar column names, thus to identify a particular column of a table we use the syntax **table_name.column_name**. \n\nBelow mentioned are the tables 'employee' and 'department' \n\nTable employee: \n\n\n| **employee_id** | **employee_Name** | **Desination**\n|:----:|:-----:|:-----:|\n|1001|\tJohn Smith|\tSales Manager|\n|1002|\tEmily Brown|\tOperations Executive|\t\n|1003|\tDavid Lee\t|HR Executive\t|\n\n\n\nTable department: \n\n\n|**employee_id**|**department_id** |**department_Name**\n|:----:|:-----:|:-----:|\n|1001|SL01|Sales|\n|1002|OP01|Operations|\n|1003|HR01|Humar Resouce|\n\n\n\nThe output of the above query is mentioned below:\n\n\n\n| **employee_id** | **employee_Name** | **Desination**|**employee_id**|**department_id** |**department_Name**\n|:----:|:-----:|:-----:|:-----:|:-----:|:-----:|\n|1001|\tJohn Smith|\tSales Manager|1001|SL01|Sales|\n|1002|\tEmily Brown|\tOperations Executive|1002|OP01|Operations|\n|1003|\tDavid Lee\t|HR Executive\t|1003|HR01|Humar Resouce|",
+          "problemStatement": "In the previous problem our task was to find name of David Lee's Mathematics professor. \n- We were able to do that manually because the number of tables and data in them were few. \n- Combining tables manually takes a lot of effort and is not practical.\n\nIn SQL, we use the concept of **JOIN** to achieve this.\\\nBelow is the query to join two tables 'employee' and 'department' in an organisation database.\n\n```sql\n SELECT *\n FROM employee\n JOIN department\n ON employee.employee_id = department.employee_id;\n```\n\nThe above query does the following\n- Joins two tables and outputs a single table. \n- The column 'employee_id' is used to match rows of the tables. i.e. Rows of the tables 'employee' are matched with the rows of the table 'department' which has the same employee_id by applying the condition **employee.employee_id = department.employee_id**.\n- Many a times multiple tables will have similar column names, thus to identify a particular column of a table we use the syntax **table_name.column_name**. \n\nBelow mentioned are the tables 'employee' and 'department' \n\nTable employee: \n\n\n| **employee_id** | **employee_Name** | **Desination**\n|:----:|:-----:|:-----:|\n|1001|\tJohn Smith|\tSales Manager|\n|1002|\tEmily Brown|\tOperations Executive|\t\n|1003|\tDavid Lee\t|HR Executive\t|\n\n\n\nTable department: \n\n\n|**employee_id**|**department_id** |**department_Name**\n|:----:|:-----:|:-----:|\n|1001|SL01|Sales|\n|1002|OP01|Operations|\n|1003|HR01|Humar Resouce|\n\n\n\nThe output of the above query is mentioned below:\n\n\n\n| **employee_id** | **employee_Name** | **Desination**|**employee_id**|**department_id** |**department_Name**\n|:----:|:-----:|:-----:|:-----:|:-----:|:-----:|\n|1001|\tJohn Smith|\tSales Manager|1001|SL01|Sales|\n|1002|\tEmily Brown|\tOperations Executive|1002|OP01|Operations|\n|1003|\tDavid Lee\t|HR Executive\t|1003|HR01|Humar Resouce|",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        },
+        {
+          "problemId": "GSQ61A",
+          "questionId": "GSQ61A",
+          "title": "Combining tables with SQL",
+          "difficulty": "Easy",
+          "description": "Ok - lets use the concept.\n\nWrite a query which does the following\n- Join the tables 'student' and 'course' \n- Uses 'Course_id' to match both the tables and output the joined table\n- Output all entries from the joined table\n\nExpected output\n| St_id | St_Name | Department | Course_id | Course_id | Course_Name | Credits | Prof_id |\n|-------|----------------|------------------|-----------|-----------|----------------------------------|---------|---------|\n| 1001 | John Smith | Computer Science | CS101 | CS101 | Introduction to Computer Science | 3 | 2001 |\n| 1002 | Emily Brown | History | HIS102 | HIS102 | World History II | 3 | 2004 |\n| 1003 | David Lee | Mathematics | MAT202 | MAT202 | Linear Algebra | 2 | 2002 |\n| 1004 | Sarah Johnson | English | ENG201 | ENG201 | Advanced Writing | 4 | 2003 |\n| 1005 | Michael Chen | Biology | BIO103 | BIO103 | Principles of Biology | 4 | 2005 |",
+          "problemStatement": "Ok - lets use the concept.\n\nWrite a query which does the following\n- Join the tables 'student' and 'course' \n- Uses 'Course_id' to match both the tables and output the joined table\n- Output all entries from the joined table\n\nExpected output\n| St_id | St_Name | Department | Course_id | Course_id | Course_Name | Credits | Prof_id |\n|-------|----------------|------------------|-----------|-----------|----------------------------------|---------|---------|\n| 1001 | John Smith | Computer Science | CS101 | CS101 | Introduction to Computer Science | 3 | 2001 |\n| 1002 | Emily Brown | History | HIS102 | HIS102 | World History II | 3 | 2004 |\n| 1003 | David Lee | Mathematics | MAT202 | MAT202 | Linear Algebra | 2 | 2002 |\n| 1004 | Sarah Johnson | English | ENG201 | ENG201 | Advanced Writing | 4 | 2003 |\n| 1005 | Michael Chen | Biology | BIO103 | BIO103 | Principles of Biology | 4 | 2005 |",
+          "constraints": [
+            "- $1 \\leq T \\leq 100$\n- $1 \\leq N \\leq 100$\n- $1 \\leq M \\leq N\\cdot(N-1)/2$\n- $1 \\leq u_i, v_i \\leq N$\n- $u_i \\neq v_i$ for each $1 \\leq i \\leq M$.\n- The sum of $N$ over all test cases won't exceed $100$."
+          ],
+          "inputFormat": "- The first line of input will contain a single integer $T$, denoting the number of test cases.\n- Each test case consists of multiple lines of input.\n - The first line of each test case contains two space-separated integers $N$ and $M$ — the number of vertices and edges of the graph, respectively.\n - The next $M$ lines describe the edges. The $i$-th of these $M$ lines contains two space-separated integers $u_i$ and $v_i$, denoting an edge between $u_i$ and $v_i$.",
+          "outputFormat": "For each test case, output on a new line the number of good subgraphs of $G$, modulo $10^9 + 7$.",
+          "sampleTestCases": [
+            {
+              "input": "4\n1 2 3 4",
+              "output": "10",
+              "explanation": "Sum of the elements is 10."
+            }
+          ],
+          "boilerPlates": {
+            "C": "#include <stdio.h>\n\nint main() {\n // Write your C code here\n return 0;\n}",
+            "C++": "#include <iostream>\nusing namespace std;\n\nint main() {\n // Write your C++ code here\n return 0;\n}",
+            "Java": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n public static void main(String[] args) {\n // Write your Java code here\n }\n}",
+            "Python3": "# Write your Python code here\n",
+            "JavaScript": "// Write your JavaScript code here\n",
+            "Go": "package main\n\nimport \"fmt\"\n\nfunc main() {\n // Write your Go code here\n}",
+            "Rust": "fn main() {\n // Write your Rust code here\n}",
+            "C#": "using System;\n\nclass Program {\n static void Main() {\n // Write your C# code here\n }\n}",
+            "SQL": "-- Write your SQL query here\n"
+          }
+        }
+      ]
+    }
+  }
 }

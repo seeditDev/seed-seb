@@ -13,16 +13,22 @@
       "order": 1,
       "seriesId": "intermediate",
       "lesson": {
-        "readTime": "15 mins",
-        "summary": "Master the essential principles and design patterns of 4. Advanced Architecture & Performance.",
-        "content": "### Understanding 4. Advanced Architecture & Performance\n\nIn this lesson, we explore the fundamental mechanics, theoretical guarantees, and practical engineering applications of **4. Advanced Architecture & Performance**.\n\n#### Key Learning Objectives:\n1. Core concepts, definitions, and mental models\n2. Complexity analysis and asymptotic bounds\n3. Common edge cases and defensive patterns\n4. Real-world industry benchmarks and applications"
+        "readTime": "16 mins",
+        "summary": "Common Table Expression (CTE) in SQL A Common Table Expression (CTE) is a temporary result set in SQL that you can reference within a single query. CTEs simplify complex queries, make them easier to read and can be reuse...",
+        "content": "## Common Table Expression (CTE) in SQL\n\nA Common Table Expression (CTE) is a temporary result set in SQL that you can reference within a single query. CTEs simplify complex queries, make them easier to read and can be reused multiple times within the same query. It is used for:\n\n- Performing recursive operations, such as traversing hierarchical data.\n- Breaking down multi-step calculations into manageable parts.\n- Replacing nested subqueries in complex data retrieval tasks.\n\nConsider an employees table containing employee details such as employee_id, name, department, salary and manager_id. We will use this table to demonstrate Common Table Expression (CTE) examples.\n\n![5](/seed-contents/interview-images/gfg-sql-55600c4f8fb0.png)\n\nThis table represents the hierarchical structure of employees within an organization, based on a recursive CTE query.\n\n![1](/seed-contents/interview-images/gfg-sql-c7f6552fa033.png)\n\n### Example: Calculate Average salary by department\n\nThis example uses a CTE to find the average salary of each department, making the query simpler and easier to read.\n\nQuery:\n```sql\nWITH avg_salary_by_dept AS (\n    SELECT department, AVG(salary) AS avg_salary\n    FROM employees\n    GROUP BY department\n)\nSELECT *\nFROM avg_salary_by_dept;\n```\n\nOutput:\n\n![3](/seed-contents/interview-images/gfg-sql-9118a5a4445f.png)\n\n- The WITH clause defines a CTE named avg_salary_by_dept.\n- The main query references this CTE to retrieve the average salary for each department.\n\n---\n\n### Syntax\n\n```sql\nWITH cte_name AS (\n    SELECT query\n)\nSELECT *\nFROM cte_name;\n```\n\n- cte_name: A unique name for the CTE expression.\n- query: A valid SQL query that returns a result set, which will be treated as a virtual table within the main query.\n- SELECT: The main query that can reference the CTE by its name.\n\n## Recursive Common Table Expression\n\nA recursive CTE references itself to retrieve hierarchical data, such as employee-manager relationships. Use `MAXRECURSION` to prevent infinite loops. It consist of two parts:\n\n- Anchor member: The initial query that selects the base case (e.g., top-level managers).\n- Recursive member: The query that references the CTE itself, pulling the next level of data.\n\n---\n\n### Example: Hierarchical Employee Data\n\nThe recursive CTE can be used to represent employees according to their reporting hierarchy. The following steps show how to identify top-level employees, find their reporting employees and display the hierarchy.\n\nStep 1: Select Top-Level Employees\n```sql\nSELECT employee_id,\n       first_name,\n       last_name,\n       manager_id,\n       1 AS emp_level\nFROM employees\nWHERE manager_id IS NULL;\n```\n\n- This selects employees who do not have a manager and assigns them Level 1.\n\nStep 2: Find Employees Reporting to Them\n```sql\nUNION ALL\n\nSELECT e.employee_id,\n       e.first_name,\n       e.last_name,\n       e.manager_id,\n       r.emp_level + 1\nFROM employees e\nINNER JOIN cte_reports r\n    ON e.manager_id = r.employee_id;\n```\n\n- This finds employees who report to the selected managers and increases their hierarchy level by `1`.\n\nStep 3: Display the Hierarchy\n```sql\nSELECT first_name || ' ' || last_name AS full_name,\n       emp_level,\n       (\n           SELECT first_name || ' ' || last_name\n           FROM employees\n           WHERE employee_id = cte_reports.manager_id\n       ) AS manager\nFROM cte_reports\nORDER BY emp_level, manager_id;\n```\n\n- This displays the employee's full name, hierarchy level and manager name.\n\n### Complete Query\n\n---\n\n---\n\n## SQL Subquery\n\nA subquery in SQL is a query nested inside another SQL query. It allows complex filtering, aggregation and data manipulation by using the result of one query inside another. They are an essential tool when we need to perform operations like:\n\n- Filtering records based on conditions retrieved from other queries.\n- Performing complex data retrieval and comparisons without writing multiple separate queries.\n\nExample: Create a demo SQL database and tables, on which we use the SQL Subqueries.\n\nQuery:\n```sql\nSELECT * FROM students\nWHERE score > (\n    SELECT AVG(score)\n    FROM students\n);\n```\n\nOutput:\n\n- The subquery calculates the average score of all students.\n- The main query returns only the students whose score is higher than that average.\n\nSyntax:\n```sql\nSELECT column_name\nFROM table_name\nWHERE column_name operator\n      (SELECT column_name \n       FROM table_name \n       WHERE condition);\n```\n\n> Note: Subqueries do not have a single fixed syntax, as they can be used in different clauses like SELECT, WHERE, FROM and HAVING\n\n### SQL Clauses for Subqueries\n\nClauses that can be used with subqueries are:\n\n- Retrieves data from one or more tables using the SELECT clause\n- Filters rows in the outer query based on the results returned by the WHERE clause.\n- Treats the subquery as a temporary (derived) table that can be queried like a normal table using the FROM clause.\n- Filters grouped or aggregated results using values produced by the HAVING clause.\n\n### Types of Subqueries\n\nConsider the following two tables for examples:\n\n![sql_subquery2](/seed-contents/interview-images/gfg-sql-e725da2f1160.png)\n\nemployees\n\n![sql_subquery3](/seed-contents/interview-images/gfg-sql-cf46ab5edcf8.png)\n\ndepartments\n\n#### Single-Row Subquery\n\nA single-row subquery returns at most one row, which may contain one or more columns.\n\n- Returns at most one row as the result.\n- Commonly used with comparison operators such as =, > and <.\n- When used with scalar comparison operators, it must return a single column.\n\nExample:\n```sql\nSELECT * FROM employees\nWHERE salary = (SELECT MAX(salary) FROM employees);\n```\n\nOutput:\n\n- Finds the highest salary in the employees table.\n- Returns the employee(s) whose salary matches that maximum value."
       },
       "examples": [
         {
-          "exampleId": "ex-sql-interview-04-1",
-          "title": "Canonical 4. Advanced Architecture & Performance Implementation",
-          "explanation": "Step-by-step walk-through of the standard pattern.",
-          "code": "// 4. Advanced Architecture & Performance Pattern Template\nfunction solvePattern() {\n  // 1. Initialize pointers & state\n  // 2. Traverse structure invariant\n  // 3. Return verified result\n  return true;\n}"
+          "exampleId": "ex-top-sql-interview-04-01-1",
+          "title": "Common Table Expression (CTE) in SQL (Example 1)",
+          "explanation": "Applied sql pattern for 4. Advanced Architecture & Performance.",
+          "code": "WITH avg_salary_by_dept AS (\n    SELECT department, AVG(salary) AS avg_salary\n    FROM employees\n    GROUP BY department\n)\nSELECT *\nFROM avg_salary_by_dept;"
+        },
+        {
+          "exampleId": "ex-top-sql-interview-04-01-2",
+          "title": "Common Table Expression (CTE) in SQL (Example 2)",
+          "explanation": "Applied sql pattern for 4. Advanced Architecture & Performance.",
+          "code": "WITH cte_name AS (\n    SELECT query\n)\nSELECT *\nFROM cte_name;"
         }
       ],
       "practiceProblems": [
@@ -67,7 +73,97 @@
       "skillTracking": {
         "key": "SQL-INTERVIEW.4-ADVANCED-ARCHITECTURE-PERFORMANCE",
         "competency": "intermediate"
-      }
+      },
+      "pages": [
+        {
+          "pageId": "top-sql-interview-04-01-p1",
+          "title": "Common Table Expression (CTE) in SQL",
+          "content": "## Common Table Expression (CTE) in SQL\n\nA Common Table Expression (CTE) is a temporary result set in SQL that you can reference within a single query. CTEs simplify complex queries, make them easier to read and can be reused multiple times within the same query. It is used for:\n\n- Performing recursive operations, such as traversing hierarchical data.\n- Breaking down multi-step calculations into manageable parts.\n- Replacing nested subqueries in complex data retrieval tasks.\n\nConsider an employees table containing employee details such as employee_id, name, department, salary and manager_id. We will use this table to demonstrate Common Table Expression (CTE) examples.\n\n![5](/seed-contents/interview-images/gfg-sql-55600c4f8fb0.png)\n\nThis table represents the hierarchical structure of employees within an organization, based on a recursive CTE query.\n\n![1](/seed-contents/interview-images/gfg-sql-c7f6552fa033.png)\n\n### Example: Calculate Average salary by department\n\nThis example uses a CTE to find the average salary of each department, making the query simpler and easier to read.\n\nQuery:\n```sql\nWITH avg_salary_by_dept AS (\n    SELECT department, AVG(salary) AS avg_salary\n    FROM employees\n    GROUP BY department\n)\nSELECT *\nFROM avg_salary_by_dept;\n```\n\nOutput:\n\n![3](/seed-contents/interview-images/gfg-sql-9118a5a4445f.png)\n\n- The WITH clause defines a CTE named avg_salary_by_dept.\n- The main query references this CTE to retrieve the average salary for each department.",
+          "checkpoint": {
+            "checkpointId": "cp-top-sql-interview-04-01-1",
+            "title": "Concept Check: 4. Advanced Architecture & Performance",
+            "question": "How would you use a subquery in a SELECT statement to return values based on a column in another table?",
+            "options": [
+              {
+                "id": "A",
+                "text": "SELECT column1 FROM table1 WHERE column2 = (SELECT column2 FROM table2);"
+              },
+              {
+                "id": "B",
+                "text": "SELECT column1 FROM table1 JOIN (SELECT column2 FROM table2) ON column1 = column2;"
+              },
+              {
+                "id": "C",
+                "text": "SELECT column1 FROM table1 WHERE column2 IN (SELECT column2 FROM table2);"
+              },
+              {
+                "id": "D",
+                "text": "SELECT column1, column2 FROM table1 WHERE column1 = (SELECT column1 FROM table2);"
+              }
+            ],
+            "correctOption": "A",
+            "correctAnswer": 0,
+            "explanation": "Here, a subquery is used in the WHERE clause to return values based on a column in another table."
+          }
+        },
+        {
+          "pageId": "top-sql-interview-04-01-p2",
+          "title": "Syntax",
+          "content": "### Syntax\n\n```sql\nWITH cte_name AS (\n    SELECT query\n)\nSELECT *\nFROM cte_name;\n```\n\n- cte_name: A unique name for the CTE expression.\n- query: A valid SQL query that returns a result set, which will be treated as a virtual table within the main query.\n- SELECT: The main query that can reference the CTE by its name.\n\n## Recursive Common Table Expression\n\nA recursive CTE references itself to retrieve hierarchical data, such as employee-manager relationships. Use `MAXRECURSION` to prevent infinite loops. It consist of two parts:\n\n- Anchor member: The initial query that selects the base case (e.g., top-level managers).\n- Recursive member: The query that references the CTE itself, pulling the next level of data.",
+          "checkpoint": {
+            "checkpointId": "cp-top-sql-interview-04-01-2",
+            "title": "Concept Check: 4. Advanced Architecture & Performance",
+            "question": "A table frequently filters data using both product_id and quantity. Which index type is most efficient for such queries?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Single-column index on product_id only"
+              },
+              {
+                "id": "B",
+                "text": "Multi-column index on (product_id, quantity)"
+              },
+              {
+                "id": "C",
+                "text": "Unique index on product_id"
+              },
+              {
+                "id": "D",
+                "text": "Non-indexed table scan"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "A multi-column index improves performance when queries frequently use multiple columns together in filtering or joins, such as product_id and quantity."
+          }
+        },
+        {
+          "pageId": "top-sql-interview-04-01-p3",
+          "title": "Example: Hierarchical Employee Data",
+          "content": "### Example: Hierarchical Employee Data\n\nThe recursive CTE can be used to represent employees according to their reporting hierarchy. The following steps show how to identify top-level employees, find their reporting employees and display the hierarchy.\n\nStep 1: Select Top-Level Employees\n```sql\nSELECT employee_id,\n       first_name,\n       last_name,\n       manager_id,\n       1 AS emp_level\nFROM employees\nWHERE manager_id IS NULL;\n```\n\n- This selects employees who do not have a manager and assigns them Level 1.\n\nStep 2: Find Employees Reporting to Them\n```sql\nUNION ALL\n\nSELECT e.employee_id,\n       e.first_name,\n       e.last_name,\n       e.manager_id,\n       r.emp_level + 1\nFROM employees e\nINNER JOIN cte_reports r\n    ON e.manager_id = r.employee_id;\n```\n\n- This finds employees who report to the selected managers and increases their hierarchy level by `1`.\n\nStep 3: Display the Hierarchy\n```sql\nSELECT first_name || ' ' || last_name AS full_name,\n       emp_level,\n       (\n           SELECT first_name || ' ' || last_name\n           FROM employees\n           WHERE employee_id = cte_reports.manager_id\n       ) AS manager\nFROM cte_reports\nORDER BY emp_level, manager_id;\n```\n\n- This displays the employee's full name, hierarchy level and manager name.\n\n### Complete Query\n\n---"
+        },
+        {
+          "pageId": "top-sql-interview-04-01-p4",
+          "title": "SQL Subquery",
+          "content": "## SQL Subquery\n\nA subquery in SQL is a query nested inside another SQL query. It allows complex filtering, aggregation and data manipulation by using the result of one query inside another. They are an essential tool when we need to perform operations like:\n\n- Filtering records based on conditions retrieved from other queries.\n- Performing complex data retrieval and comparisons without writing multiple separate queries.\n\nExample: Create a demo SQL database and tables, on which we use the SQL Subqueries.\n\nQuery:\n```sql\nSELECT * FROM students\nWHERE score > (\n    SELECT AVG(score)\n    FROM students\n);\n```\n\nOutput:\n\n- The subquery calculates the average score of all students.\n- The main query returns only the students whose score is higher than that average.\n\nSyntax:\n```sql\nSELECT column_name\nFROM table_name\nWHERE column_name operator\n      (SELECT column_name \n       FROM table_name \n       WHERE condition);\n```\n\n> Note: Subqueries do not have a single fixed syntax, as they can be used in different clauses like SELECT, WHERE, FROM and HAVING\n\n### SQL Clauses for Subqueries\n\nClauses that can be used with subqueries are:\n\n- Retrieves data from one or more tables using the SELECT clause\n- Filters rows in the outer query based on the results returned by the WHERE clause.\n- Treats the subquery as a temporary (derived) table that can be queried like a normal table using the FROM clause.\n- Filters grouped or aggregated results using values produced by the HAVING clause.\n\n### Types of Subqueries\n\nConsider the following two tables for examples:\n\n![sql_subquery2](/seed-contents/interview-images/gfg-sql-e725da2f1160.png)\n\nemployees\n\n![sql_subquery3](/seed-contents/interview-images/gfg-sql-cf46ab5edcf8.png)\n\ndepartments\n\n#### Single-Row Subquery\n\nA single-row subquery returns at most one row, which may contain one or more columns.\n\n- Returns at most one row as the result.\n- Commonly used with comparison operators such as =, > and <.\n- When used with scalar comparison operators, it must return a single column.\n\nExample:\n```sql\nSELECT * FROM employees\nWHERE salary = (SELECT MAX(salary) FROM employees);\n```\n\nOutput:\n\n- Finds the highest salary in the employees table.\n- Returns the employee(s) whose salary matches that maximum value.\n\n#### Multi-Row Subquery\n\nA multi-row subquery is a subquery that returns more than one value.\n\n- Returns multiple rows as the result.\n- Requires operators that can handle multiple values, such as IN, ANY or ALL\n\nExample:\n```sql\nSELECT * FROM employees\nWHERE department_id IN (\n    SELECT department_id\n    FROM departments\n    WHERE location = 'New York'\n);\n```\n\nOutput:\n\n![sql_subquery5](/seed-contents/interview-images/gfg-sql-d326d635cb9b.png)\n\n- Identifies all departments located in New York.\n- Returns the employees who belong to any of those departments.\n\n#### Correlated Subquery\n\nA correlated subquery is a subquery that depends on the outer query for its values.\n\n- A dependent subquery: it references columns from the outer query.\n- Executed once for each row of the outer query, making it slower for large datasets.\n\nExample:\n```sql\nSELECT e.employee_name, e.salary\nFROM employees e\nWHERE e.salary > (\n    SELECT AVG(salary)\n    FROM employees\n    WHERE department_id = e.department_id\n);\n```\n\nOutput:\n\n- Calculates the average salary within each employee's department.\n- Returns employees whose salary is higher than their department’s average.\n\n### Examples\n\nConsider the following two tables:student_section\n\n![sql_subquery8](/seed-contents/interview-images/gfg-sql-71d75eb16cfd.png)\n\nstudent_info\n\n#### Example 1: Fetching Data Using Subquery in WHERE Clause"
+        }
+      ],
+      "codeExamples": [
+        {
+          "exampleId": "ex-top-sql-interview-04-01-1",
+          "language": "sql",
+          "label": "SQL",
+          "title": "Common Table Expression (CTE) in SQL (Example 1)",
+          "code": "WITH avg_salary_by_dept AS (\n    SELECT department, AVG(salary) AS avg_salary\n    FROM employees\n    GROUP BY department\n)\nSELECT *\nFROM avg_salary_by_dept;"
+        },
+        {
+          "exampleId": "ex-top-sql-interview-04-01-2",
+          "language": "sql",
+          "label": "SQL",
+          "title": "Common Table Expression (CTE) in SQL (Example 2)",
+          "code": "WITH cte_name AS (\n    SELECT query\n)\nSELECT *\nFROM cte_name;"
+        }
+      ]
     }
   ],
   "msa": {
@@ -75,6 +171,314 @@
     "title": "4. Advanced Architecture & Performance Mastery Assessment",
     "description": "Dual 90% Pass Gate validation on theory & coding practice.",
     "passScorePercent": 90,
-    "durationMinutes": 45
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: Technical, CS Core & Behavioral MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-sql-04-q1",
+          "question": "How would you use a subquery in a SELECT statement to return values based on a column in another table?",
+          "options": [
+            "SELECT column1 FROM table1 WHERE column2 = (SELECT column2 FROM table2);",
+            "SELECT column1 FROM table1 JOIN (SELECT column2 FROM table2) ON column1 = column2;",
+            "SELECT column1 FROM table1 WHERE column2 IN (SELECT column2 FROM table2);",
+            "SELECT column1, column2 FROM table1 WHERE column1 = (SELECT column1 FROM table2);"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Here, a subquery is used in the WHERE clause to return values based on a column in another table.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q2",
+          "question": "Which SQL statement is used to add a new column to an existing table?",
+          "options": [
+            "MODIFY",
+            "INSERT",
+            "ALTER",
+            "ADD"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The ALTER TABLE statement is used to modify the structure of an existing table, including adding new columns.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q3",
+          "question": "Which SQL statement is used to create a new table?",
+          "options": [
+            "INSERT",
+            "CREATE",
+            "ADD",
+            "MAKE"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The CREATE TABLE statement is used to create a new table in a database.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q4",
+          "question": "Which SQL statement is used to insert new data into a table?",
+          "options": [
+            "UPDATE",
+            "INSERT",
+            "ADD",
+            "APPEND"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The INSERT INTO statement is used to insert new records into a table.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q5",
+          "question": "Which SQL statement is used to update existing data in a table?",
+          "options": [
+            "MODIFY",
+            "ALTER",
+            "UPDATE",
+            "CHANGE"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The UPDATE statement is used to modify the existing records in a table.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q6",
+          "question": "Which SQL statement is used to delete a table from a database?",
+          "options": [
+            "REMOVE",
+            "DROP",
+            "DELETE",
+            "DESTROY"
+          ],
+          "correctAnswer": 1,
+          "explanation": "The DROP TABLE statement is used to delete a table from a database.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q7",
+          "question": "Which SQL statement is used to modify the structure of an existing table?",
+          "options": [
+            "MODIFY",
+            "CHANGE",
+            "ALTER",
+            "UPDATE"
+          ],
+          "correctAnswer": 2,
+          "explanation": "The ALTER TABLE statement is used to modify the structure of an existing table, including adding, modifying, or deleting columns.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q8",
+          "question": "Which type of index does not alter the physical order of the table's rows and is typically faster to update than a clustered index?",
+          "options": [
+            "Clustered index",
+            "Non-clustered index",
+            "Unique index",
+            "Composite index"
+          ],
+          "correctAnswer": 1,
+          "explanation": "A non-clustered index in SQL does not alter the physical order of the table's rows and is typically faster to update than a clustered index.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q9",
+          "question": "Write an SQL query to retrieve all columns from the \"employees\" table.",
+          "options": [
+            "SELECT * FROM employees;",
+            "SELECT ALL employees;",
+            "SELECT COLUMN employees;",
+            "SELECT employees;"
+          ],
+          "correctAnswer": 0,
+          "explanation": "This query selects all columns from the \"employees\" table.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q10",
+          "question": "Write an SQL query to retrieve distinct values from the \"department\" column of the \"employees\" table.",
+          "options": [
+            "SELECT DISTINCT department FROM employees;",
+            "SELECT UNIQUE department FROM employees;",
+            "SELECT department FROM employees DISTINCT;",
+            "SELECT department DISTINCT FROM employees;"
+          ],
+          "correctAnswer": 0,
+          "explanation": "This query retrieves distinct values from the \"department\" column of the \"employees\" table.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q11",
+          "question": "Write an SQL query to retrieve the highest salary from the \"employees\" table.",
+          "options": [
+            "SELECT TOP 1 salary FROM employees ORDER BY salary DESC;",
+            "SELECT salary FROM employees WHERE salary = MAX(salary);",
+            "SELECT salary FROM employees ORDER BY salary DESC LIMIT 1;",
+            "SELECT MAX(salary) FROM employees;"
+          ],
+          "correctAnswer": 0,
+          "explanation": "These query retrieves the highest salary from the \"employees\" table.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q12",
+          "question": "What is the maximum allowed character length for table names in SQL according to the standard rules mentioned?",
+          "options": [
+            "30 characters",
+            "20 characters",
+            "15 characters",
+            "No fixed limit"
+          ],
+          "correctAnswer": 3,
+          "explanation": "The official SQL standard (such as SQL:2011 and later) does not explicitly define a maximum character length for identifiers like table names. It leaves this decision to the specific database system (RDBMS) you are using.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q13",
+          "question": "Which DDL command would permanently remove both table structure and data?",
+          "options": [
+            "TRUNCATE",
+            "DELETE",
+            "DROP",
+            "ALTER"
+          ],
+          "correctAnswer": 2,
+          "explanation": "DROP deletes the table and its schema, while TRUNCATE/DELETE only remove data, and ALTER modifies structure.",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q14",
+          "question": "Which command combination would you use to modify a table column's data type?",
+          "options": [
+            "UPDATE + SET",
+            "ALTER + DROP",
+            "CHANGE + COLUMN",
+            "ALTER + MODIFY"
+          ],
+          "correctAnswer": 3,
+          "explanation": "ALTER TABLE with MODIFY COLUMN changes column definitions (syntax varies by DBMS).",
+          "tags": [
+            "sql"
+          ]
+        },
+        {
+          "questionId": "msa-sql-04-q15",
+          "question": "A correlated subquery differs from a regular subquery because it:",
+          "options": [
+            "Returns only one row",
+            "References columns from the outer query",
+            "Must use EXISTS operator",
+            "Cannot be used with UPDATE statements"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Correlated subqueries depend on the outer query's values (e.g., WHERE e.salary > (SELECT AVG(salary) FROM employees WHERE department = e.department)).",
+          "tags": [
+            "sql"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: Interview Round Coding & Design Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "int-sql-m04-c1",
+          "questionId": "int-sql-m04-c1",
+          "title": "SQL: 4. Advanced Architecture & Perform Interview Drill",
+          "difficulty": "Easy",
+          "description": "Solve a realistic interview round problem covering **sql subquery cte common table** (`4. Advanced Architecture & Performance`), optimizing time complexity and handling boundary inputs.",
+          "problemStatement": "Solve a realistic interview round problem covering **sql subquery cte common table** (`4. Advanced Architecture & Performance`), optimizing time complexity and handling boundary inputs.",
+          "constraints": [
+            "Achieve optimal asymptotic time/space complexity for interview scale constraints.",
+            "Include defensive validation for empty/boundary inputs."
+          ],
+          "inputFormat": "Standard structured input or query schema matching sample test cases.",
+          "outputFormat": "Verified deterministic output matching expected interview specification.",
+          "starterCode": "WITH ranked_emp AS (\n  SELECT\n    d.dept_name,\n    e.emp_name,\n    e.salary,\n    DENSE_RANK() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC) AS rnk\n  FROM employees e\n  JOIN departments d ON e.dept_id = d.dept_id\n)\nSELECT dept_name, emp_name, salary\nFROM ranked_emp\nWHERE rnk <= 2;",
+          "sampleTestCases": [
+            {
+              "input": "input=sample_1",
+              "output": "status=optimal",
+              "explanation": "Verified Department Top Salaries using DENSE_RANK() check for SQL."
+            }
+          ]
+        },
+        {
+          "problemId": "int-sql-m04-c2",
+          "questionId": "int-sql-m04-c2",
+          "title": "SQL: Edge-Case & Complexity Tradeoff",
+          "difficulty": "Medium",
+          "description": "Handle empty, duplicate, skewed, or concurrency edge cases in `sql subquery cte common table` while maintaining strict space and latency guarantees.",
+          "problemStatement": "Handle empty, duplicate, skewed, or concurrency edge cases in `sql subquery cte common table` while maintaining strict space and latency guarantees.",
+          "constraints": [
+            "Achieve optimal asymptotic time/space complexity for interview scale constraints.",
+            "Include defensive validation for empty/boundary inputs."
+          ],
+          "inputFormat": "Standard structured input or query schema matching sample test cases.",
+          "outputFormat": "Verified deterministic output matching expected interview specification.",
+          "starterCode": "WITH ranked_emp AS (\n  SELECT\n    d.dept_name,\n    e.emp_name,\n    e.salary,\n    DENSE_RANK() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC) AS rnk\n  FROM employees e\n  JOIN departments d ON e.dept_id = d.dept_id\n)\nSELECT dept_name, emp_name, salary\nFROM ranked_emp\nWHERE rnk <= 2;",
+          "sampleTestCases": [
+            {
+              "input": "edge=empty_or_dup",
+              "output": "handled=true",
+              "explanation": "Verified Department Top Salaries using DENSE_RANK() check for SQL."
+            }
+          ]
+        },
+        {
+          "problemId": "int-sql-m04-c3",
+          "questionId": "int-sql-m04-c3",
+          "title": "SQL: Production Rubric & Verification",
+          "difficulty": "Medium",
+          "description": "Refactor and verify an interview-ready solution for **4. Advanced Architecture & Performance** with clear dry-run invariants, SQL/query tuning, or STAR explanation.",
+          "problemStatement": "Refactor and verify an interview-ready solution for **4. Advanced Architecture & Performance** with clear dry-run invariants, SQL/query tuning, or STAR explanation.",
+          "constraints": [
+            "Achieve optimal asymptotic time/space complexity for interview scale constraints.",
+            "Include defensive validation for empty/boundary inputs."
+          ],
+          "inputFormat": "Standard structured input or query schema matching sample test cases.",
+          "outputFormat": "Verified deterministic output matching expected interview specification.",
+          "starterCode": "WITH ranked_emp AS (\n  SELECT\n    d.dept_name,\n    e.emp_name,\n    e.salary,\n    DENSE_RANK() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC) AS rnk\n  FROM employees e\n  JOIN departments d ON e.dept_id = d.dept_id\n)\nSELECT dept_name, emp_name, salary\nFROM ranked_emp\nWHERE rnk <= 2;",
+          "sampleTestCases": [
+            {
+              "input": "rubric=full",
+              "output": "passed=true",
+              "explanation": "Verified Department Top Salaries using DENSE_RANK() check for SQL."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

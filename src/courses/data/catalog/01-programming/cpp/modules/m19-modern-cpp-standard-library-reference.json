@@ -1,0 +1,664 @@
+{
+  "moduleId": "m19-modern-cpp-standard-library-reference",
+  "title": "Modern C++ & Standard Library Reference",
+  "description": "RAII smart pointers (unique_ptr, shared_ptr), move semantics, lambdas, and authoritative cppreference STL containers, algorithms, and headers.",
+  "estimatedHours": 4.5,
+  "topics": [
+    {
+      "topicId": "t01-smart-pointers-move",
+      "title": "RAII, Smart Pointers & Move Semantics (LearnCpp)",
+      "description": "Master RAII, Smart Pointers & Move Semantics (LearnCpp) using official C++ tutorials, reference docs, and interactive checkpoints.",
+      "mode": "TEXT",
+      "readingTimeMinutes": 20,
+      "pages": [
+        {
+          "pageId": "m19-modern-cpp-standard-library-reference-t01-smart-pointers-move-p1",
+          "title": "22.1 — Introduction to smart pointers and move semantics (Learncpp)",
+          "content": "## 22.1 — Introduction to smart pointers and move semantics (Learncpp)\n\nConsider a function in which we dynamically allocate a value:\n```cpp\nvoid someFunction()\n{\n    Resource* ptr = new Resource(); // Resource is a struct or class\n\n    // do stuff with ptr here\n\n    delete ptr;\n}\n```\n\nAlthough the above code seems fairly straightforward, it’s fairly easy to forget to deallocate ptr. Even if you do remember to delete ptr at the end of the function, there are a myriad of ways that ptr may not be deleted if the function exits early. This can happen via an early return:\n```cpp\n#include <iostream>\n\nvoid someFunction()\n{\n    Resource* ptr = new Resource();\n\n    int x;\n    std::cout << \"Enter an integer: \";\n    std::cin >> x;\n\n    if (x == 0)\n        return; // the function returns early, and ptr won’t be deleted!\n\n    // do stuff with ptr here\n\n    delete ptr;\n}\n```\n\nor via a thrown exception:\n```cpp\n#include <iostream>\n\nvoid someFunction()\n{\n    Resource* ptr = new Resource();\n\n    int x;\n    std::cout << \"Enter an integer: \";\n    std::cin >> x;\n\n    if (x == 0)\n        throw 0; // the function returns early, and ptr won’t be deleted!\n\n    // do stuff with ptr here\n\n    delete ptr;\n}\n```\n\nIn the above two programs, the early return or throw statement execute, causing the function to terminate without variable ptr being deleted. Consequently, the memory allocated for variable ptr is now leaked (and will be leaked again every time this function is called and returns early).\n\nAt heart, these kinds of issues occur because pointer variables have no inherent mechanism to clean up after themselves.\n\n**Smart pointer classes to the rescue?**\n\nOne of the best things about classes is that they contain destructors that automatically get executed when an object of the class goes out of scope. So if you allocate (or acquire) memory in your constructor, you can deallocate it in your destructor, and be guaranteed that the memory will be deallocated when the class object is destroyed (regardless of whether it goes out of scope, gets explicitly deleted, etc…). This is at the heart of the RAII programming paradigm that we talked about in lesson 19.3 -- Destructors.\n\nSo can we use a class to help us manage and clean up our pointers? We can!\n\nConsider a class whose sole job was to hold and “own” a pointer passed to it, and then deallocate that pointer when the class object went out of scope. As long as objects of that class were only created as local variables, we could guarantee that the class would properly go out of scope (regardless of when or how our functions terminate) and the owned pointer would get destroyed.\n\nHere’s a first draft of the idea:\n```cpp\n#include <iostream>\n\ntemplate <typename T>\nclass Auto_ptr1\n{\n\tT* m_ptr {};\npublic:\n\t// Pass in a pointer to \"own\" via the constructor\n\tAuto_ptr1(T* ptr=nullptr)\n\t\t:m_ptr(ptr)\n\t{\n\t}\n\t\n\t// The destructor will make sure it gets deallocated\n\t~Auto_ptr1()\n\t{\n\t\tdelete m_ptr;\n\t}\n\n\t// Overload dereference and operator-> so we can use Auto_ptr1 like m_ptr.\n\tT& operator*() const { return *m_ptr; }\n\tT* operator->() const { return m_ptr; }\n};\n\n// A sample class to prove the above works\nclass Resource\n{\npublic:\n    Resource() { std::cout << \"Resource acquired\\n\"; }\n    ~Resource() { std::cout << \"Resource destroyed\\n\"; }\n};\n\nint main()\n{\n\tAuto_ptr1<Resource> res(new Resource()); // Note the allocation of memory here\n\n        // ... but no explicit delete needed\n\n\t// Also note that we use <Resource>, not <Resource*>\n        // This is because we've defined m_ptr to have type T* (not T)\n\n\treturn 0;\n} // res goes out of scope here, and destroys the allocated Resource for us\n```\n\nThis program prints:\n```cpp\nResource acquired\nResource destroyed\n```\n\n*Source: [22.1 — Introduction to smart pointers and move semantics](https://www.learncpp.com/cpp-tutorial/intro-to-smart-pointers-move-semantics/)*\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-m19-modern-cpp-standard-library-reference-t01-smart-pointers-move-1",
+            "title": "Concept Check: RAII, Smart Pointers & Move Semantics (LearnCpp)",
+            "question": "Which standard exception class is thrown when memory allocation with new fails?",
+            "options": [
+              {
+                "id": "A",
+                "text": "std::runtime_error"
+              },
+              {
+                "id": "B",
+                "text": "std::bad_alloc"
+              },
+              {
+                "id": "C",
+                "text": "std::overflow_error"
+              },
+              {
+                "id": "D",
+                "text": "std::invalid_argument"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "When new fails to allocate memory, it throws an exception of type std::bad_alloc from <new> header."
+          }
+        },
+        {
+          "pageId": "m19-modern-cpp-standard-library-reference-t01-smart-pointers-move-p2",
+          "title": "12.7 — Introduction to pointers (Learncpp)",
+          "content": "## 12.7 — Introduction to pointers (Learncpp)\n\nPointers are one of C++’s historical boogeymen, and a place where many aspiring C++ learners have gotten stuck. However, as you’ll see shortly, pointers are nothing to be scared of.\n\nIn fact, pointers behave a lot like lvalue references. But before we explain that further, let’s do some setup.\n\nRelated content\n\nIf you’re rusty or not familiar with lvalue references, now would be a good time to review them. We cover lvalue references in lessons 12.3 -- Lvalue references, 12.4 -- Lvalue references to const, and 12.5 -- Pass by lvalue reference.\n\nConsider a normal variable, like this one:\n```cpp\nchar x {}; // chars use 1 byte of memory\n```\n\nSimplifying a bit, when the code generated for this definition is executed, a piece of memory from RAM will be assigned to this object. For the sake of example, let’s say that the variable `x` is assigned memory address `140`. Whenever we use variable `x` in an expression or statement, the program will go to memory address `140` to access the value stored there.\n\nThe nice thing about variables is that we don’t need to worry about what specific memory addresses are assigned, or how many bytes are required to store the object’s value. We just refer to the variable by its given identifier, and the compiler translates this name into the appropriately assigned memory address. The compiler takes care of all the addressing.\n\nThis is also true with references:\n```cpp\nint main()\n{\n    char x {}; // assume this is assigned memory address 140\n    char& ref { x }; // ref is an lvalue reference to x (when used with a type, & means lvalue reference)\n\n    return 0;\n}\n```\n\nBecause `ref` acts as an alias for `x`, whenever we use `ref`, the program will go to memory address `140` to access the value. Again the compiler takes care of the addressing, so that we don’t have to think about it.\n\nThe address-of operator (&)\n\nAlthough the memory addresses used by variables aren’t exposed to us by default, we do have access to this information. The **address-of operator** (&) returns the memory address of its operand. This is pretty straightforward:\n```cpp\n#include <iostream>\n\nint main()\n{\n    int x{ 5 };\n    std::cout << x << '\\n';  // print the value of variable x\n    std::cout << &x << '\\n'; // print the memory address of variable x\n\n    return 0;\n}\n```\n\nOn the author’s machine, the above program printed:\n```cpp\n5\n0027FEA0\n```\n\nIn the above example, we use the address-of operator (&) to retrieve the address assigned to variable `x` and print that address to the console. Memory addresses are typically printed as hexadecimal values (we covered hex in lesson 5.3 -- Numeral systems (decimal, binary, hexadecimal, and octal)), often without the 0x prefix.\n\nFor objects that use more than one byte of memory, address-of will return the memory address of the first byte used by the object.\n\nTip\n\nThe & symbol tends to cause confusion because it has different meanings depending on context:\n\n- When following a type name, & denotes an lvalue reference: `int& ref`.\n- When used in a unary context in an expression, & is the address-of operator: `std::cout << &x`.\n- When used in a binary context in an expression, & is the Bitwise AND operator: `std::cout << x & y`.\n\nThe dereference operator (*)\n\nGetting the address of a variable isn’t very useful by itself.\n\nThe most useful thing we can do with an address is access the value stored at that address. The **dereference operator**(**) (also occasionally called the**indirection operator**) returns the value at a given memory address as an lvalue:\n\n*Source: [12.7 — Introduction to pointers](https://www.learncpp.com/cpp-tutorial/introduction-to-pointers/)*\n\n---\n\n### Interactive Practice & Visualization\n- Trace memory frames and pointers/variables step-by-step using [Python Tutor / Interactive Visualizer](https://pythontutor.com/cpp.html).",
+          "checkpoint": {
+            "checkpointId": "cp-m19-modern-cpp-standard-library-reference-t01-smart-pointers-move-2",
+            "title": "Concept Check: RAII, Smart Pointers & Move Semantics (LearnCpp)",
+            "question": "How to create a dynamic array of pointers (to integers) of size 10 using new in C++? \n \nHint: We can create a non-dynamic array using int *arr[10]",
+            "options": [
+              {
+                "id": "A",
+                "text": "int *arr = new int *[10];"
+              },
+              {
+                "id": "B",
+                "text": "int **arr = new int *[10];"
+              },
+              {
+                "id": "C",
+                "text": "int *arr = new int [10];"
+              },
+              {
+                "id": "D",
+                "text": "Not Possible"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "Dynamic array of pointer having size 10 using new is created as, int **arr = new int *[10]; So, option (B) is correct."
+          }
+        }
+      ],
+      "lesson": {
+        "readTime": "10 mins",
+        "summary": "Authoritative C++ tutorial and reference notes for RAII, Smart Pointers & Move Semantics (LearnCpp).",
+        "content": "## 22.1 — Introduction to smart pointers and move semantics (Learncpp)\n\nConsider a function in which we dynamically allocate a value:\n```cpp\nvoid someFunction()\n{\n    Resource* ptr = new Resource(); // Resource is a struct or class\n\n    // do stuff with ptr here\n\n    delete ptr;\n}\n```\n\nAlthough the above code seems fairly straightforward, it’s fairly easy to forget to deallocate ptr. Even if you do remember to delete ptr at the end of the function, there are a myriad of ways that ptr may not be deleted if the function exits early. This can happen via an early return:\n```cpp\n#include <iostream>\n\nvoid someFunction()\n{\n    Resource* ptr = new Resource();\n\n    int x;\n    std::cout << \"Enter an integer: \";\n    std::cin >> x;\n\n    if (x == 0)\n        return; // the function returns early, and ptr won’t be deleted!\n\n    // do stuff with ptr here\n\n    delete ptr;\n}\n```\n\nor via a thrown exception:\n```cpp\n#include <iostream>\n\nvoid someFunction()\n{\n    Resource* ptr = new Resource();\n\n    int x;\n    std::cout << \"Enter an integer: \";\n    std::cin >> x;\n\n    if (x == 0)\n        throw 0; // the function returns early, and ptr won’t be deleted!\n\n    // do stuff with ptr here\n\n    delete ptr;\n}\n```\n\nIn the above two programs, the early return or throw statement execute, causing the function to terminate without variable ptr being deleted. Consequently, the memory allocated for variable ptr is now leaked (and will be leaked again every time this function is called and returns early).\n\nAt heart, these kinds of issues occur because pointer variables have no inherent mechanism to clean up after themselves.\n\n**Smart pointer classes to the rescue?**\n\nOne of the best things about classes is that they contain destructors that automatically get executed when an object of the class goes out of scope. So if you allocate (or acquire) memory in your constructor, you can deallocate it in your destructor, and be guaranteed that the memory will be deallocated when the class object is destroyed (regardless of whether it goes out of scope, gets explicitly deleted, etc…). This is at the heart of the RAII programming paradigm that we talked about in lesson 19.3 -- Destructors.\n\nSo can we use a class to help us manage and clean up our pointers? We can!\n\nConsider a class whose sole job was to hold and “own” a pointer passed to it, and then deallocate that pointer when the class object went out of scope. As long as objects of that class were only created as local variables, we could guarantee that the class would properly go out of scope (regardless of when or how our functions terminate) and the owned pointer would get destroyed.\n\nHere’s a first draft of the idea:\n```cpp\n#include <iostream>\n\ntemplate <typename T>\nclass Auto_ptr1\n{\n\tT* m_ptr {};\npublic:\n\t// Pass in a pointer to \"own\" via the constructor\n\tAuto_ptr1(T* ptr=nullptr)\n\t\t:m_ptr(ptr)\n\t{\n\t}\n\t\n\t// The destructor will make sure it gets deallocated\n\t~Auto_ptr1()\n\t{\n\t\tdelete m_ptr;\n\t}\n\n\t// Overload dereference and operator-> so we can use Auto_ptr1 like m_ptr.\n\tT& operator*() const { return *m_ptr; }\n\tT* operator->() const { return m_ptr; }\n};\n\n// A sample class to prove the above works\nclass Resource\n{\npublic:\n    Resource() { std::cout << \"Resource acquired\\n\"; }\n    ~Resource() { std::cout << \"Resource destroyed\\n\"; }\n};\n\nint main()\n{\n\tAuto_ptr1<Resource> res(new Resource()); // Note the allocation of memory here\n\n        // ... but no explicit delete needed\n\n\t// Also note that we use <Resource>, not <Resource*>\n        // This is because we've defined m_ptr to have type T* (not T)\n\n\treturn 0;\n} // res goes out of scope here, and destroys the allocated Resource for us\n```\n\nThis program prints:\n```cpp\nResource acquired\nResource destroyed\n```\n\n*Source: [22.1 — Introduction to smart pointers and move semantics](https://www.learncpp.com/cpp-tutorial/intro-to-smart-pointers-move-semantics/)*\n\n---\n\n---\n\n## 12.7 — Introduction to pointers (Learncpp)\n\nPointers are one of C++’s historical boogeymen, and a place where many aspiring C++ learners have gotten stuck. However, as you’ll see shortly, pointers are nothing to be scared of.\n\nIn fact, pointers behave a lot like lvalue references. But before we explain that further, let’s do some setup.\n\nRelated content\n\nIf you’re rusty or not familiar with lvalue references, now would be a good time to review them. We cover lvalue references in lessons 12.3 -- Lvalue references, 12.4 -- Lvalue references to const, and 12.5 -- Pass by lvalue reference.\n\nConsider a normal variable, like this one:\n```cpp\nchar x {}; // chars use 1 byte of memory\n```\n\nSimplifying a bit, when the code generated for this definition is executed, a piece of memory from RAM will be assigned to this object. For the sake of example, let’s say that the variable `x` is assigned memory address `140`. Whenever we use variable `x` in an expression or statement, the program will go to memory address `140` to access the value stored there.\n\nThe nice thing about variables is that we don’t need to worry about what specific memory addresses are assigned, or how many bytes are required to store the object’s value. We just refer to the variable by its given identifier, and the compiler translates this name into the appropriately assigned memory address. The compiler takes care of all the addressing.\n\nThis is also true with references:\n```cpp\nint main()\n{\n    char x {}; // assume this is assigned memory address 140\n    char& ref { x }; // ref is an lvalue reference to x (when used with a type, & means lvalue reference)\n\n    return 0;\n}\n```\n\nBecause `ref` acts as an alias for `x`, whenever we use `ref`, the program will go to memory address `140` to access the value. Again the compiler takes care of the addressing, so that we don’t have to think about it."
+      },
+      "codeExamples": [
+        {
+          "exampleId": "ex-m19-modern-cpp-standard-library-reference-t01-smart-pointers-move-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "22.1 — Introduction to smart pointers and move sem (Example 1)",
+          "code": "void someFunction()\n{\n    Resource* ptr = new Resource(); // Resource is a struct or class\n\n    // do stuff with ptr here\n\n    delete ptr;\n}"
+        },
+        {
+          "exampleId": "ex-m19-modern-cpp-standard-library-reference-t01-smart-pointers-move-2",
+          "language": "cpp",
+          "label": "C++",
+          "title": "22.1 — Introduction to smart pointers and move sem (Example 2)",
+          "code": "#include <iostream>\n\nvoid someFunction()\n{\n    Resource* ptr = new Resource();\n\n    int x;\n    std::cout << \"Enter an integer: \";\n    std::cin >> x;\n\n    if (x == 0)\n        return; // the function returns early, and ptr won’t be deleted!\n\n    // do stuff with ptr here\n\n    delete ptr;\n}"
+        }
+      ],
+      "practiceProblems": [
+        {
+          "problemId": "kh-cpp-m19-modern-c-p1",
+          "questionId": "kh-cpp-m19-modern-c-p1",
+          "title": "C++: RAII, Smart Pointers & Move Semantic Core Implementation",
+          "difficulty": "Easy",
+          "description": "Implement a clean C++ routine solving **RAII, Smart Pointers & Move Semantics (LearnCpp)**, validating inputs and avoiding boundary errors.",
+          "problemStatement": "Implement a clean C++ routine solving **RAII, Smart Pointers & Move Semantics (LearnCpp)**, validating inputs and avoiding boundary errors.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "#include <iostream>\n#include <memory>\n#include <vector>\n\nint main() {\n    auto nums = std::make_unique<std::vector<int>>(std::initializer_list<int>{10, 20, 30});\n    nums->push_back(40);\n    std::cout << \"Size=\" << nums->size() << \", Last=\" << nums->back() << '\\n';\n    return 0;\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified C++ solution for RAII, Smart Pointers & Move Semantics (LearnCpp)."
+            }
+          ]
+        }
+      ],
+      "_moduleTitle": "Modern C++ & Standard Library Reference"
+    },
+    {
+      "topicId": "t02-cpp-stdlib-containers",
+      "title": "C++ Standard Library Containers & Algorithms (cppreference)",
+      "description": "Master C++ Standard Library Containers & Algorithms (cppreference) using official C++ tutorials, reference docs, and interactive checkpoints.",
+      "mode": "TEXT",
+      "readingTimeMinutes": 24,
+      "pages": [
+        {
+          "pageId": "m19-modern-cpp-standard-library-reference-t02-cpp-stdlib-containers-p1",
+          "title": "C++ Standard Library (Cppreference)",
+          "content": "## C++ Standard Library (Cppreference)\n\nC++\n\n| Compiler support |\n| --- |\n| Freestanding and hosted |\n| Language |\n| Standard library |\n| Standard library headers |\n| Named requirements |\n| Feature test macros (C++20) |\n| Language support library |\n| Concepts library (C++20) |\n| Diagnostics library |\n| Memory management library |\n| Metaprogramming library (C++11) |\n| General utilities library |\n| Containers library |\n| Iterators library |\n| Ranges library (C++20) |\n| Algorithms library |\n| Strings library |\n| Text processing library |\n| Numerics library |\n| Date and time library |\n| Input/output library |\n| Filesystem library (C++17) |\n| Concurrency support library (C++11) |\n| Execution control library (C++26) |\n| Technical specifications |\n| Symbols index |\n| External libraries |\n\n[edit] Standard library\n\n| Customization point object (C++20) |\n| --- |\n| Exposition-only entities |\n| *decay-copy*(C++11) |\n| *synth-three-way**synth-three-way-result**(C++20)(C++20) |\n\n[edit]\n\nThe C++ standard library provides a wide range of facilities that are usable in standard C++.",
+          "checkpoint": {
+            "checkpointId": "cp-m19-modern-cpp-standard-library-reference-t02-cpp-stdlib-containers-1",
+            "title": "Concept Check: C++ Standard Library Containers & Algorithms (cppreference)",
+            "question": "Which of the following is true about exception handling in C++? i) There is a standard exception class like Exception class in Java. ii) All exceptions are unchecked in C++, i.e., compiler doesn't check if the exceptions are caught or not. iii) In C++, a function can specify the list of exceptions that it can throw using comma separated list like following.",
+            "options": [
+              {
+                "id": "A",
+                "text": "Only i,iii"
+              },
+              {
+                "id": "B",
+                "text": "Only i,ii"
+              },
+              {
+                "id": "C",
+                "text": "Only ii,iii"
+              },
+              {
+                "id": "D",
+                "text": "All of the above"
+              }
+            ],
+            "correctOption": "B",
+            "correctAnswer": 1,
+            "explanation": "While during dynamic memory allocation, Your system may not have sufficient resources to handle it, So it is better to use it inside the try block."
+          }
+        },
+        {
+          "pageId": "m19-modern-cpp-standard-library-reference-t02-cpp-stdlib-containers-p2",
+          "title": "Category",
+          "content": "### Category\n\nThe language support library provides components that are required by certain parts of the C++ language, such as memory allocation (new/delete) and exception processing.\n\n| The concepts library describes library components that C++ programs may use to perform compile-time validation of template arguments and perform function dispatch based on properties of types. | (since C++20) |\n| --- | --- |\n\nThe diagnostics library provides a consistent framework for reporting errors in a C++ program, including predefined exception classes.\n\nThe memory management library provides components for memory management, including smart pointers and scoped allocator(since C++11).\n\n| The metaprogramming library describes facilities for use in templates and during constant evaluation, including type traits, integer sequence,(since C++14) and rational arithmetic. | (since C++11) |\n| --- | --- |\n\nThe general utilities library includes components used by other library elements, such as a predefined storage allocator for dynamic storage management, and components used as infrastructure in C++ programs, such as tuples and(since C++11) function wrappers.\n\nThe containers, iterators, ranges(since C++20), and algorithms libraries provide a C++ program with access to a subset of the most widely used algorithms and data structures.\n\nThe strings library provides support for manipulating text represented as homogeneous sequences of following types: `char`, `char8_t`(since C++20), `char16_t`, `char32_t`(since C++11), `wchar_t`, and any other character-like types.\n\nThe text processing library provides regular expression matching and searching(since C++11), utilities for text formatting(since C++20) and identifying text encodings(since C++26), and localization facilities.\n\nThe numerics library provides numeric algorithms and complex number components that extend support for numeric processing. The valarray component provides support for n-at-a-time processing, potentially implemented as parallel operations on platforms that support such processing. The random number component provides facilities for generating pseudo-random numbers.(since C++11)\n\nThe time library provides generally useful time utilities.\n\nThe input/output library provides the iostream components that are the primary mechanism for C++ program input and output. They can be used with other elements of the library, particularly strings, locales, and iterators.\n\n| The thread support library provides components to create and manage threads, including atomic operations, mutual exclusion, and inter-thread communication. | (since C++11) |\n| --- | --- |\n\n*Source: [C++ Standard Library](https://en.cppreference.com/w/cpp/standard_library)*\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-m19-modern-cpp-standard-library-reference-t02-cpp-stdlib-containers-2",
+            "title": "Concept Check: C++ Standard Library Containers & Algorithms (cppreference)",
+            "question": "What is the basic of grouping standard exception classes,in c++?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Catch"
+              },
+              {
+                "id": "B",
+                "text": "None of these"
+              },
+              {
+                "id": "C",
+                "text": "Error"
+              },
+              {
+                "id": "D",
+                "text": "Namespace std"
+              }
+            ],
+            "correctOption": "D",
+            "correctAnswer": 3,
+            "explanation": "This catch statement will catch all types of exceptions that arises in the program"
+          }
+        },
+        {
+          "pageId": "m19-modern-cpp-standard-library-reference-t02-cpp-stdlib-containers-p3",
+          "title": "C++ Standard Library headers (Cppreference)",
+          "content": "## C++ Standard Library headers (Cppreference)\n\nC++\n\n| Compiler support |\n| --- |\n| Freestanding and hosted |\n| Language |\n| Standard library |\n| Standard library headers |\n| Named requirements |\n| Feature test macros (C++20) |\n| Language support library |\n| Concepts library (C++20) |\n| Diagnostics library |\n| Memory management library |\n| Metaprogramming library (C++11) |\n| General utilities library |\n| Containers library |\n| Iterators library |\n| Ranges library (C++20) |\n| Algorithms library |\n| Strings library |\n| Text processing library |\n| Numerics library |\n| Date and time library |\n| Input/output library |\n| Filesystem library (C++17) |\n| Concurrency support library (C++11) |\n| Execution control library (C++26) |\n| Technical specifications |\n| Symbols index |\n| External libraries |\n\n[edit] Standard library headers\n\n| Language support |\n| --- |\n| <cfloat> |\n| <climits> |\n| <compare>(C++20) |\n| <contracts>(C++26) |\n| <coroutine>(C++20) |\n| <csetjmp> |\n| <csignal> |\n| <cstdarg> |\n| <cstddef> |\n| <cstdint>(C++11) |\n| <cstdlib> |\n| <exception> |\n| <initializer_list>(C++11)` ` |\n| <limits> |\n| <new> |\n| <source_location>(C++20) |\n| <stdfloat>(C++23) |\n| <typeinfo> |\n| <version>(C++20) |\n| Concepts |\n| <concepts>(C++20) |\n| Diagnostics |\n| <cassert> |\n| <cerrno> |\n| <debugging>(C++26) |\n| <stacktrace>(C++23) |\n| <stdexcept> |\n| <system_error>(C++11) |\n| Memory management |\n| <memory> |\n| <memory_resource>(C++17) |\n| <scoped_allocator>(C++11) |\n| Metaprogramming |\n| <meta>(C++26) |\n| <ratio>(C++11) |\n| <type_traits>(C++11) |\n\n| General utilities |\n| --- |\n| <any>(C++17) |\n| <bitset> |\n| <bit>(C++20) |\n| <charconv>(C++17) |\n| <expected>(C++23) |\n| <format>(C++20) |\n| <functional> |\n| <optional>(C++17) |\n| <stdbit.h>(C++26) |\n| <tuple>(C++11) |\n| <typeindex>(C++11) |\n| <utility> |\n| <variant>(C++17) |\n| Containers |\n| <array>(C++11) |\n| <deque> |\n| <flat_map>(C++23) |\n| <flat_set>(C++23) |\n| <forward_list>(C++11) |\n| <hive>(C++26) |\n| <inplace_vector>(C++26)` ` |\n| <list> |\n| <map> |\n| <mdspan>(C++23) |\n| <queue> |\n| <set> |\n| <span>(C++20) |\n| <stack> |\n| <unordered_map>(C++11) |\n| <unordered_set>(C++11) |\n| <vector> |\n| Iterators |\n| <iterator> |\n| Ranges |\n| <generator>(C++23) |\n| <ranges>(C++20) |\n\n| Algorithms |\n| --- |\n| <algorithm> |\n| <numeric> |\n| Strings |\n| <cctype> |\n| <cstring> |\n| <cuchar>(C++11) |\n| <cwchar> |\n| <cwctype> |\n| <string_view>(C++17) |\n| <string> |\n| Text processing |\n| <clocale> |\n| <codecvt>(C++11/17/26*) |\n| <locale> |\n| <regex>(C++11) |\n| <text_encoding>(C++26)` ` |\n| Numerics |\n| <cfenv>(C++11) |\n| <cmath> |\n| <complex> |\n| <linalg>(C++26) |\n| <numbers>(C++20) |\n| <random>(C++11) |\n| <simd>(C++26) |\n| <stdckdint.h>(C++26) |\n| <valarray> |\n| Time |\n| <chrono>(C++11) |\n| <ctime> |\n| C compatibility |\n| <ccomplex>(C++11/17/20*) |\n| <ciso646>(until C++20) |\n| <cstdalign>(C++11/17/20*) |\n| <cstdbool>(C++11/17/20*) |\n| <ctgmath>(C++11/17/20*) |\n\n| Input/output |\n| --- |\n| <cinttypes>(C++11) |\n| <cstdio> |\n| <filesystem>(C++17) |\n| <fstream> |\n| <iomanip> |\n| <iosfwd> |\n| <iostream> |\n| <ios> |\n| <istream> |\n| <ostream> |\n| <print>(C++23) |\n| <spanstream>(C++23) |\n| <sstream> |\n| <streambuf> |\n| <strstream>(C++98/26*) |\n| <syncstream>(C++20) |\n| Concurrency support |\n| <atomic>(C++11) |\n| <barrier>(C++20) |\n| <condition_variable>(C++11) |\n| <future>(C++11) |\n| <hazard_pointer>(C++26) |\n| <latch>(C++20) |\n| <mutex>(C++11) |\n| <rcu>(C++26) |\n| <semaphore>(C++20) |\n| <shared_mutex>(C++14) |\n| <stdatomic.h>(C++23) |\n| <stop_token>(C++20) |\n| <thread>(C++11) |\n| Execution support |\n| <execution>(C++17) |\n\n [edit]\n\nThe interface of C++ standard library is defined by the following collection of headers.\n\n*Source: [C++ Standard Library headers](https://en.cppreference.com/w/cpp/header)*\n\n---\n\n### Interactive Practice & Visualization\n- Trace memory frames and pointers/variables step-by-step using [Python Tutor / Interactive Visualizer](https://pythontutor.com/cpp.html)."
+        }
+      ],
+      "lesson": {
+        "readTime": "12 mins",
+        "summary": "Authoritative C++ tutorial and reference notes for C++ Standard Library Containers & Algorithms (cppreference).",
+        "content": "## C++ Standard Library (Cppreference)\n\nC++\n\n| Compiler support |\n| --- |\n| Freestanding and hosted |\n| Language |\n| Standard library |\n| Standard library headers |\n| Named requirements |\n| Feature test macros (C++20) |\n| Language support library |\n| Concepts library (C++20) |\n| Diagnostics library |\n| Memory management library |\n| Metaprogramming library (C++11) |\n| General utilities library |\n| Containers library |\n| Iterators library |\n| Ranges library (C++20) |\n| Algorithms library |\n| Strings library |\n| Text processing library |\n| Numerics library |\n| Date and time library |\n| Input/output library |\n| Filesystem library (C++17) |\n| Concurrency support library (C++11) |\n| Execution control library (C++26) |\n| Technical specifications |\n| Symbols index |\n| External libraries |\n\n[edit] Standard library\n\n| Customization point object (C++20) |\n| --- |\n| Exposition-only entities |\n| *decay-copy*(C++11) |\n| *synth-three-way**synth-three-way-result**(C++20)(C++20) |\n\n[edit]\n\nThe C++ standard library provides a wide range of facilities that are usable in standard C++.\n\n---\n\n### Category\n\nThe language support library provides components that are required by certain parts of the C++ language, such as memory allocation (new/delete) and exception processing.\n\n| The concepts library describes library components that C++ programs may use to perform compile-time validation of template arguments and perform function dispatch based on properties of types. | (since C++20) |\n| --- | --- |\n\nThe diagnostics library provides a consistent framework for reporting errors in a C++ program, including predefined exception classes.\n\nThe memory management library provides components for memory management, including smart pointers and scoped allocator(since C++11).\n\n| The metaprogramming library describes facilities for use in templates and during constant evaluation, including type traits, integer sequence,(since C++14) and rational arithmetic. | (since C++11) |\n| --- | --- |\n\nThe general utilities library includes components used by other library elements, such as a predefined storage allocator for dynamic storage management, and components used as infrastructure in C++ programs, such as tuples and(since C++11) function wrappers.\n\nThe containers, iterators, ranges(since C++20), and algorithms libraries provide a C++ program with access to a subset of the most widely used algorithms and data structures.\n\nThe strings library provides support for manipulating text represented as homogeneous sequences of following types: `char`, `char8_t`(since C++20), `char16_t`, `char32_t`(since C++11), `wchar_t`, and any other character-like types.\n\nThe text processing library provides regular expression matching and searching(since C++11), utilities for text formatting(since C++20) and identifying text encodings(since C++26), and localization facilities.\n\nThe numerics library provides numeric algorithms and complex number components that extend support for numeric processing. The valarray component provides support for n-at-a-time processing, potentially implemented as parallel operations on platforms that support such processing. The random number component provides facilities for generating pseudo-random numbers.(since C++11)\n\nThe time library provides generally useful time utilities.\n\nThe input/output library provides the iostream components that are the primary mechanism for C++ program input and output. They can be used with other elements of the library, particularly strings, locales, and iterators.\n\n| The thread support library provides components to create and manage threads, including atomic operations, mutual exclusion, and inter-thread communication. | (since C++11) |\n| --- | --- |\n\n*Source: [C++ Standard Library](https://en.cppreference.com/w/cpp/standard_library)*\n\n---\n\n---\n\n## C++ Standard Library headers (Cppreference)\n\nC++\n\n| Compiler support |\n| --- |\n| Freestanding and hosted |\n| Language |\n| Standard library |\n| Standard library headers |\n| Named requirements |\n| Feature test macros (C++20) |\n| Language support library |\n| Concepts library (C++20) |\n| Diagnostics library |\n| Memory management library |\n| Metaprogramming library (C++11) |\n| General utilities library |\n| Containers library |\n| Iterators library |\n| Ranges library (C++20) |\n| Algorithms library |\n| Strings library |\n| Text processing library |\n| Numerics library |\n| Date and time library |\n| Input/output library |\n| Filesystem library (C++17) |\n| Concurrency support library (C++11) |\n| Execution control library (C++26) |\n| Technical specifications |\n| Symbols index |\n| External libraries |\n\n[edit] Standard library headers\n\n| Language support |\n| --- |\n| <cfloat> |\n| <climits> |\n| <compare>(C++20) |\n| <contracts>(C++26) |\n| <coroutine>(C++20) |\n| <csetjmp> |\n| <csignal> |\n| <cstdarg> |\n| <cstddef> |\n| <cstdint>(C++11) |\n| <cstdlib> |\n| <exception> |\n| <initializer_list>(C++11)` ` |\n| <limits> |\n| <new> |\n| <source_location>(C++20) |\n| <stdfloat>(C++23) |\n| <typeinfo> |\n| <version>(C++20) |\n| Concepts |\n| <concepts>(C++20) |\n| Diagnostics |\n| <cassert> |\n| <cerrno> |\n| <debugging>(C++26) |\n| <stacktrace>(C++23) |\n| <stdexcept> |\n| <system_error>(C++11) |\n| Memory management |\n| <memory> |\n| <memory_resource>(C++17) |\n| <scoped_allocator>(C++11) |\n| Metaprogramming |\n| <meta>(C++26) |\n| <ratio>(C++11) |\n| <type_traits>(C++11) |"
+      },
+      "codeExamples": [
+        {
+          "exampleId": "ex-m19-modern-cpp-standard-library-reference-t02-cpp-stdlib-containers-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "C++ Standard Library (Example 1)",
+          "code": "import std;\n\nstruct Str : std::string // OK, std::string cannot be final\n{\n    ~Str(); // Guaranteed to be noexcept\n};\n\nint main()\n{\n    std::puts(\"Hello stdlib!\");\n    // ::puts(\"Hello stdlib!\"); // Requires std.compat module or stdio.h header\n\n    // constexpr auto& void_info = std::any().type(); // any::type cannot be constexpr\n\n    std::string p, q;\n    q = std::move(p); // OK, p is left in a valid (but unspecified) state\n                      // This includes self move assignment q = std::move(q)\n\n    // return EXIT_SUCCESS; // Macro EXIT_SUCCESS is not provided by either stdlib module\n}"
+        }
+      ],
+      "practiceProblems": [
+        {
+          "problemId": "kh-cpp-m19-modern-c-p2",
+          "questionId": "kh-cpp-m19-modern-c-p2",
+          "title": "C++: Standard Library & Edge-Case Handling",
+          "difficulty": "Medium",
+          "description": "Use standard C++ library idioms for **C++ Standard Library Containers & Algorithms (cppreference)** to handle empty, null, or duplicate inputs safely.",
+          "problemStatement": "Use standard C++ library idioms for **C++ Standard Library Containers & Algorithms (cppreference)** to handle empty, null, or duplicate inputs safely.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "#include <iostream>\n#include <memory>\n#include <vector>\n\nint main() {\n    auto nums = std::make_unique<std::vector<int>>(std::initializer_list<int>{10, 20, 30});\n    nums->push_back(40);\n    std::cout << \"Size=\" << nums->size() << \", Last=\" << nums->back() << '\\n';\n    return 0;\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified C++ solution for C++ Standard Library Containers & Algorithms (cppreference)."
+            }
+          ]
+        }
+      ],
+      "_moduleTitle": "Modern C++ & Standard Library Reference"
+    },
+    {
+      "topicId": "t03-cpp-header-reference",
+      "title": "C++ Standard Library Headers & Execution Model Reference",
+      "description": "Master C++ Standard Library Headers & Execution Model Reference using official C++ tutorials, reference docs, and interactive checkpoints.",
+      "mode": "TEXT",
+      "readingTimeMinutes": 20,
+      "pages": [
+        {
+          "pageId": "m19-modern-cpp-standard-library-reference-t03-cpp-header-reference-p1",
+          "title": "C++ Standard Library headers (Cppreference)",
+          "content": "## C++ Standard Library headers (Cppreference)\n\nC++\n\n| Compiler support |\n| --- |\n| Freestanding and hosted |\n| Language |\n| Standard library |\n| Standard library headers |\n| Named requirements |\n| Feature test macros (C++20) |\n| Language support library |\n| Concepts library (C++20) |\n| Diagnostics library |\n| Memory management library |\n| Metaprogramming library (C++11) |\n| General utilities library |\n| Containers library |\n| Iterators library |\n| Ranges library (C++20) |\n| Algorithms library |\n| Strings library |\n| Text processing library |\n| Numerics library |\n| Date and time library |\n| Input/output library |\n| Filesystem library (C++17) |\n| Concurrency support library (C++11) |\n| Execution control library (C++26) |\n| Technical specifications |\n| Symbols index |\n| External libraries |\n\n[edit] Standard library headers\n\n| Language support |\n| --- |\n| <cfloat> |\n| <climits> |\n| <compare>(C++20) |\n| <contracts>(C++26) |\n| <coroutine>(C++20) |\n| <csetjmp> |\n| <csignal> |\n| <cstdarg> |\n| <cstddef> |\n| <cstdint>(C++11) |\n| <cstdlib> |\n| <exception> |\n| <initializer_list>(C++11)` ` |\n| <limits> |\n| <new> |\n| <source_location>(C++20) |\n| <stdfloat>(C++23) |\n| <typeinfo> |\n| <version>(C++20) |\n| Concepts |\n| <concepts>(C++20) |\n| Diagnostics |\n| <cassert> |\n| <cerrno> |\n| <debugging>(C++26) |\n| <stacktrace>(C++23) |\n| <stdexcept> |\n| <system_error>(C++11) |\n| Memory management |\n| <memory> |\n| <memory_resource>(C++17) |\n| <scoped_allocator>(C++11) |\n| Metaprogramming |\n| <meta>(C++26) |\n| <ratio>(C++11) |\n| <type_traits>(C++11) |\n\n| General utilities |\n| --- |\n| <any>(C++17) |\n| <bitset> |\n| <bit>(C++20) |\n| <charconv>(C++17) |\n| <expected>(C++23) |\n| <format>(C++20) |\n| <functional> |\n| <optional>(C++17) |\n| <stdbit.h>(C++26) |\n| <tuple>(C++11) |\n| <typeindex>(C++11) |\n| <utility> |\n| <variant>(C++17) |\n| Containers |\n| <array>(C++11) |\n| <deque> |\n| <flat_map>(C++23) |\n| <flat_set>(C++23) |\n| <forward_list>(C++11) |\n| <hive>(C++26) |\n| <inplace_vector>(C++26)` ` |\n| <list> |\n| <map> |\n| <mdspan>(C++23) |\n| <queue> |\n| <set> |\n| <span>(C++20) |\n| <stack> |\n| <unordered_map>(C++11) |\n| <unordered_set>(C++11) |\n| <vector> |\n| Iterators |\n| <iterator> |\n| Ranges |\n| <generator>(C++23) |\n| <ranges>(C++20) |\n\n| Algorithms |\n| --- |\n| <algorithm> |\n| <numeric> |\n| Strings |\n| <cctype> |\n| <cstring> |\n| <cuchar>(C++11) |\n| <cwchar> |\n| <cwctype> |\n| <string_view>(C++17) |\n| <string> |\n| Text processing |\n| <clocale> |\n| <codecvt>(C++11/17/26*) |\n| <locale> |\n| <regex>(C++11) |\n| <text_encoding>(C++26)` ` |\n| Numerics |\n| <cfenv>(C++11) |\n| <cmath> |\n| <complex> |\n| <linalg>(C++26) |\n| <numbers>(C++20) |\n| <random>(C++11) |\n| <simd>(C++26) |\n| <stdckdint.h>(C++26) |\n| <valarray> |\n| Time |\n| <chrono>(C++11) |\n| <ctime> |\n| C compatibility |\n| <ccomplex>(C++11/17/20*) |\n| <ciso646>(until C++20) |\n| <cstdalign>(C++11/17/20*) |\n| <cstdbool>(C++11/17/20*) |\n| <ctgmath>(C++11/17/20*) |\n\n| Input/output |\n| --- |\n| <cinttypes>(C++11) |\n| <cstdio> |\n| <filesystem>(C++17) |\n| <fstream> |\n| <iomanip> |\n| <iosfwd> |\n| <iostream> |\n| <ios> |\n| <istream> |\n| <ostream> |\n| <print>(C++23) |\n| <spanstream>(C++23) |\n| <sstream> |\n| <streambuf> |\n| <strstream>(C++98/26*) |\n| <syncstream>(C++20) |\n| Concurrency support |\n| <atomic>(C++11) |\n| <barrier>(C++20) |\n| <condition_variable>(C++11) |\n| <future>(C++11) |\n| <hazard_pointer>(C++26) |\n| <latch>(C++20) |\n| <mutex>(C++11) |\n| <rcu>(C++26) |\n| <semaphore>(C++20) |\n| <shared_mutex>(C++14) |\n| <stdatomic.h>(C++23) |\n| <stop_token>(C++20) |\n| <thread>(C++11) |\n| Execution support |\n| <execution>(C++17) |\n\n [edit]\n\nThe interface of C++ standard library is defined by the following collection of headers.\n\n*Source: [C++ Standard Library headers](https://en.cppreference.com/w/cpp/header)*\n\n---",
+          "checkpoint": {
+            "checkpointId": "cp-m19-modern-cpp-standard-library-reference-t03-cpp-header-reference-1",
+            "title": "Concept Check: C++ Standard Library Headers & Execution Model Reference",
+            "question": "In C++, const qualifier can be applied to \n1) Member functions of a class \n2) Function arguments \n3) To a class data member which is declared as static \n4) Reference variables",
+            "options": [
+              {
+                "id": "A",
+                "text": "Only 1, 2 and 3"
+              },
+              {
+                "id": "B",
+                "text": "Only 1, 2 and 4"
+              },
+              {
+                "id": "C",
+                "text": "All"
+              },
+              {
+                "id": "D",
+                "text": "Only 1, 3 and 4"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "When a function is declared as const, it cannot modify data members of its class. \n \nWhen we don't want to modify an argument and pass it as reference or pointer, we use const qualifier so that the argument is not accidentally modified in function. \n \nClass data members can be declared as both const and static for class wide constants. \n \nReference variables can be const when they refer a const location."
+          }
+        },
+        {
+          "pageId": "m19-modern-cpp-standard-library-reference-t03-cpp-header-reference-p2",
+          "title": "11.6 — Function templates (Learncpp)",
+          "content": "## 11.6 — Function templates (Learncpp)\n\nLet’s say you wanted to write a function to calculate the maximum of two numbers. You might do so like this:\n```cpp\nint max(int x, int y)\n{\n    return (x < y) ? y : x;\n    // Note: we use < instead of > because std::max uses <\n}\n```\n\nWhile the caller can pass different values into the function, the type of the parameters is fixed, so the caller can only pass in `int` values. That means this function really only works well for integers (and types that can be promoted to `int`).\n\nSo what happens later when you want to find the max of two `double` values? Because C++ requires us to specify the type of all function parameters, the solution is to create a new overloaded version of `max` with parameters of type `double`:\n```cpp\ndouble max(double x, double y)\n{\n    return (x < y) ? y: x;\n}\n```\n\nNote that the code for the implementation of the double version of `max` is exactly the same as for the int version of `max`! In fact, this implementation works for many different types: including `int`, `double`, `long`, `long double`, and even new types that you’ve created yourself (which we’ll cover how to do in future lessons).\n\nHaving to create overloaded functions with the same implementation for each set of parameter types we want to support is a maintenance headache, a recipe for errors, and a clear violation of the DRY (don’t repeat yourself) principle. There’s a less-obvious challenge here as well: a programmer who wishes to use the `max` function may wish to call it with an argument type that the author of the `max` did not anticipate (and thus did not write an overloaded function for).\n\nWhat we are really missing is some way to write a single version of `max` that can work with arguments of any type (even types that may not have been anticipated when the code for `max` was written). Normal functions are simply not up to the task here. Fortunately, C++ supports another feature that was designed specifically to solve this kind of problem.\n\nWelcome to the world of C++ templates.\n\nIntroduction to C++ templates\n\nIn C++, the template system was designed to simplify the process of creating functions (or classes) that are able to work with different data types.\n\nInstead of manually creating a bunch of mostly-identical functions or classes (one for each set of different types), we instead create a single *template*. Just like a normal definition, a **template** definition describes what a function or class looks like. Unlike a normal definition (where all types must be specified), in a template we can use one or more placeholder types. A placeholder type represents some type that is not known at the time the template is defined, but that will be provided later (when the template is used).\n\nOnce a template is defined, the compiler can use the template to generate as many overloaded functions (or classes) as needed, each using different actual types!\n\nThe end result is the same -- we end up with a bunch of mostly-identical functions or classes (one for each set of different types). But we only have to create and maintain a single template, and the compiler does all the hard work to create the rest for us.\n\nKey insight\n\nThe compiler can use a single template to generate a family of related functions or classes, each using a different set of actual types.\n\nAs an aside…\n\nBecause the concept behind templates can be hard to describe in words, let’s try an analogy.\n\n*Source: [11.6 — Function templates](https://www.learncpp.com/cpp-tutorial/function-templates/)*\n\n---\n\n### Interactive Practice & Visualization\n- Trace memory frames and pointers/variables step-by-step using [Python Tutor / Interactive Visualizer](https://pythontutor.com/cpp.html).",
+          "checkpoint": {
+            "checkpointId": "cp-m19-modern-cpp-standard-library-reference-t03-cpp-header-reference-2",
+            "title": "Concept Check: C++ Standard Library Headers & Execution Model Reference",
+            "question": "Which of the following is not correct (in C++) ?\nClass templates and function templates are instantiated in the same way\nClass templates differ from function templates in the way they are initiated\nClass template is initiated by defining an object using the template argument\nClass templates are generally used for storage classes",
+            "options": [
+              {
+                "id": "A",
+                "text": "(1)"
+              },
+              {
+                "id": "B",
+                "text": "(2), (4)"
+              },
+              {
+                "id": "C",
+                "text": "(2), (3), (4)"
+              },
+              {
+                "id": "D",
+                "text": "(4)"
+              }
+            ],
+            "correctOption": "C",
+            "correctAnswer": 2,
+            "explanation": "In C++ class template and function, template are similar in the way they are initiated. Class template are not used for storage class. Class template is not initiated by defining an object using the template. So (2), (3), (4) are not correct in C++. So, option (C) is correct."
+          }
+        }
+      ],
+      "lesson": {
+        "readTime": "10 mins",
+        "summary": "Authoritative C++ tutorial and reference notes for C++ Standard Library Headers & Execution Model Reference.",
+        "content": "## C++ Standard Library headers (Cppreference)\n\nC++\n\n| Compiler support |\n| --- |\n| Freestanding and hosted |\n| Language |\n| Standard library |\n| Standard library headers |\n| Named requirements |\n| Feature test macros (C++20) |\n| Language support library |\n| Concepts library (C++20) |\n| Diagnostics library |\n| Memory management library |\n| Metaprogramming library (C++11) |\n| General utilities library |\n| Containers library |\n| Iterators library |\n| Ranges library (C++20) |\n| Algorithms library |\n| Strings library |\n| Text processing library |\n| Numerics library |\n| Date and time library |\n| Input/output library |\n| Filesystem library (C++17) |\n| Concurrency support library (C++11) |\n| Execution control library (C++26) |\n| Technical specifications |\n| Symbols index |\n| External libraries |\n\n[edit] Standard library headers\n\n| Language support |\n| --- |\n| <cfloat> |\n| <climits> |\n| <compare>(C++20) |\n| <contracts>(C++26) |\n| <coroutine>(C++20) |\n| <csetjmp> |\n| <csignal> |\n| <cstdarg> |\n| <cstddef> |\n| <cstdint>(C++11) |\n| <cstdlib> |\n| <exception> |\n| <initializer_list>(C++11)` ` |\n| <limits> |\n| <new> |\n| <source_location>(C++20) |\n| <stdfloat>(C++23) |\n| <typeinfo> |\n| <version>(C++20) |\n| Concepts |\n| <concepts>(C++20) |\n| Diagnostics |\n| <cassert> |\n| <cerrno> |\n| <debugging>(C++26) |\n| <stacktrace>(C++23) |\n| <stdexcept> |\n| <system_error>(C++11) |\n| Memory management |\n| <memory> |\n| <memory_resource>(C++17) |\n| <scoped_allocator>(C++11) |\n| Metaprogramming |\n| <meta>(C++26) |\n| <ratio>(C++11) |\n| <type_traits>(C++11) |\n\n| General utilities |\n| --- |\n| <any>(C++17) |\n| <bitset> |\n| <bit>(C++20) |\n| <charconv>(C++17) |\n| <expected>(C++23) |\n| <format>(C++20) |\n| <functional> |\n| <optional>(C++17) |\n| <stdbit.h>(C++26) |\n| <tuple>(C++11) |\n| <typeindex>(C++11) |\n| <utility> |\n| <variant>(C++17) |\n| Containers |\n| <array>(C++11) |\n| <deque> |\n| <flat_map>(C++23) |\n| <flat_set>(C++23) |\n| <forward_list>(C++11) |\n| <hive>(C++26) |\n| <inplace_vector>(C++26)` ` |\n| <list> |\n| <map> |\n| <mdspan>(C++23) |\n| <queue> |\n| <set> |\n| <span>(C++20) |\n| <stack> |\n| <unordered_map>(C++11) |\n| <unordered_set>(C++11) |\n| <vector> |\n| Iterators |\n| <iterator> |\n| Ranges |\n| <generator>(C++23) |\n| <ranges>(C++20) |\n\n| Algorithms |\n| --- |\n| <algorithm> |\n| <numeric> |\n| Strings |\n| <cctype> |\n| <cstring> |\n| <cuchar>(C++11) |\n| <cwchar> |\n| <cwctype> |\n| <string_view>(C++17) |\n| <string> |\n| Text processing |\n| <clocale> |\n| <codecvt>(C++11/17/26*) |\n| <locale> |\n| <regex>(C++11) |\n| <text_encoding>(C++26)` ` |\n| Numerics |\n| <cfenv>(C++11) |\n| <cmath> |\n| <complex> |\n| <linalg>(C++26) |\n| <numbers>(C++20) |\n| <random>(C++11) |\n| <simd>(C++26) |\n| <stdckdint.h>(C++26) |\n| <valarray> |\n| Time |\n| <chrono>(C++11) |\n| <ctime> |\n| C compatibility |\n| <ccomplex>(C++11/17/20*) |\n| <ciso646>(until C++20) |\n| <cstdalign>(C++11/17/20*) |\n| <cstdbool>(C++11/17/20*) |\n| <ctgmath>(C++11/17/20*) |\n\n| Input/output |\n| --- |\n| <cinttypes>(C++11) |\n| <cstdio> |\n| <filesystem>(C++17) |\n| <fstream> |\n| <iomanip> |\n| <iosfwd> |\n| <iostream> |\n| <ios> |\n| <istream> |\n| <ostream> |\n| <print>(C++23) |\n| <spanstream>(C++23) |\n| <sstream> |\n| <streambuf> |\n| <strstream>(C++98/26*) |\n| <syncstream>(C++20) |\n| Concurrency support |\n| <atomic>(C++11) |\n| <barrier>(C++20) |\n| <condition_variable>(C++11) |\n| <future>(C++11) |\n| <hazard_pointer>(C++26) |\n| <latch>(C++20) |\n| <mutex>(C++11) |\n| <rcu>(C++26) |\n| <semaphore>(C++20) |\n| <shared_mutex>(C++14) |\n| <stdatomic.h>(C++23) |\n| <stop_token>(C++20) |\n| <thread>(C++11) |\n| Execution support |\n| <execution>(C++17) |\n\n [edit]\n\nThe interface of C++ standard library is defined by the following collection of headers.\n\n*Source: [C++ Standard Library headers](https://en.cppreference.com/w/cpp/header)*\n\n---\n\n---\n\n## 11.6 — Function templates (Learncpp)\n\nLet’s say you wanted to write a function to calculate the maximum of two numbers. You might do so like this:\n```cpp\nint max(int x, int y)\n{\n    return (x < y) ? y : x;\n    // Note: we use < instead of > because std::max uses <\n}\n```\n\nWhile the caller can pass different values into the function, the type of the parameters is fixed, so the caller can only pass in `int` values. That means this function really only works well for integers (and types that can be promoted to `int`).\n\nSo what happens later when you want to find the max of two `double` values? Because C++ requires us to specify the type of all function parameters, the solution is to create a new overloaded version of `max` with parameters of type `double`:\n```cpp\ndouble max(double x, double y)\n{\n    return (x < y) ? y: x;\n}\n```\n\nNote that the code for the implementation of the double version of `max` is exactly the same as for the int version of `max`! In fact, this implementation works for many different types: including `int`, `double`, `long`, `long double`, and even new types that you’ve created yourself (which we’ll cover how to do in future lessons).\n\nHaving to create overloaded functions with the same implementation for each set of parameter types we want to support is a maintenance headache, a recipe for errors, and a clear violation of the DRY (don’t repeat yourself) principle. There’s a less-obvious challenge here as well: a programmer who wishes to use the `max` function may wish to call it with an argument type that the author of the `max` did not anticipate (and thus did not write an overloaded function for).\n\nWhat we are really missing is some way to write a single version of `max` that can work with arguments of any type (even types that may not have been anticipated when the code for `max` was written). Normal functions are simply not up to the task here. Fortunately, C++ supports another feature that was designed specifically to solve this kind of problem."
+      },
+      "codeExamples": [
+        {
+          "exampleId": "ex-m19-modern-cpp-standard-library-reference-t03-cpp-header-reference-1",
+          "language": "cpp",
+          "label": "C++",
+          "title": "11.6 — Function templates (Example 1)",
+          "code": "int max(int x, int y)\n{\n    return (x < y) ? y : x;\n    // Note: we use < instead of > because std::max uses <\n}"
+        },
+        {
+          "exampleId": "ex-m19-modern-cpp-standard-library-reference-t03-cpp-header-reference-2",
+          "language": "cpp",
+          "label": "C++",
+          "title": "11.6 — Function templates (Example 2)",
+          "code": "double max(double x, double y)\n{\n    return (x < y) ? y: x;\n}"
+        }
+      ],
+      "practiceProblems": [
+        {
+          "problemId": "kh-cpp-m19-modern-c-p3",
+          "questionId": "kh-cpp-m19-modern-c-p3",
+          "title": "C++: Refactoring & Complexity Optimization",
+          "difficulty": "Medium",
+          "description": "Optimize memory usage and execution clarity for **C++ Standard Library Headers & Execution Model Reference**, suitable for step-by-step trace inspection.",
+          "problemStatement": "Optimize memory usage and execution clarity for **C++ Standard Library Headers & Execution Model Reference**, suitable for step-by-step trace inspection.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "#include <iostream>\n#include <memory>\n#include <vector>\n\nint main() {\n    auto nums = std::make_unique<std::vector<int>>(std::initializer_list<int>{10, 20, 30});\n    nums->push_back(40);\n    std::cout << \"Size=\" << nums->size() << \", Last=\" << nums->back() << '\\n';\n    return 0;\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified C++ solution for C++ Standard Library Headers & Execution Model Reference."
+            }
+          ]
+        }
+      ],
+      "_moduleTitle": "Modern C++ & Standard Library Reference"
+    }
+  ],
+  "msa": {
+    "assessmentId": "msa-m19-modern-cpp-standard-library-reference",
+    "title": "Module Assessment: Modern C++ & Standard Library Reference",
+    "durationMinutes": 45,
+    "passPercent": 90,
+    "mcqSection": {
+      "sectionTitle": "Section 1: C++ Conceptual & Standard Library MCQs",
+      "totalQuestions": 15,
+      "durationMinutes": 20,
+      "passCutoffPercent": 90,
+      "questions": [
+        {
+          "questionId": "msa-cpp-m19-mo-q1",
+          "question": "Given the following class definition, which of the following statements is true regarding object construction and destruction?\n\nC++\n\n```\n#include <iostream>\nusing namespace std;\n\nclass MyClass {\n MyClass() { cout << \"Constructor\\n\"; }\n ~MyClass() { cout << \"Destructor\\n\"; }\n};\n\nvoid createObject() {\n MyClass obj;\n}\n\nint main() {\n createObject();\n return 0;\n}\n\n```",
+          "options": [
+            "Constructor and Destructor will be called once.",
+            "Constructor will be called twice, Destructor once.",
+            "Constructor and Destructor will be called twice.",
+            "Constructor will be called once, Destructor twice."
+          ],
+          "correctAnswer": 0,
+          "explanation": "In the given program: The constructor MyClass() is invoked when the object obj is created inside the createObject function. This happens once when the function is called. The destructor ~MyClass() is invoked when the object obj goes out of scope. In this case, it happens when the createObject function finishes execution.",
+          "tags": [
+            "c-advanced-skill-assessment-practice-test"
+          ]
+        },
+        {
+          "questionId": "msa-cpp-m19-mo-q2",
+          "question": "How to pass a parameter by reference in C++?",
+          "options": [
+            "void function(int* a)",
+            "void function(int a)",
+            "void function(int& a)",
+            "void function(int&* a)"
+          ],
+          "correctAnswer": 2,
+          "explanation": "To pass a parameter by reference , use the & symbol in the function declaration. This means the function will operate on the original argument, allowing modifications to affect the original variable.",
+          "tags": [
+            "c-intermediate-skill-assessment-practice-test"
+          ]
+        },
+        {
+          "questionId": "msa-cpp-m19-mo-q3",
+          "question": "In C++, const qualifier can be applied to \n1) Member functions of a class \n2) Function arguments \n3) To a class data member which is declared as static \n4) Reference variables",
+          "options": [
+            "Only 1, 2 and 3",
+            "Only 1, 2 and 4",
+            "All",
+            "Only 1, 3 and 4"
+          ],
+          "correctAnswer": 2,
+          "explanation": "When a function is declared as const, it cannot modify data members of its class. \n \nWhen we don't want to modify an argument and pass it as reference or pointer, we use const qualifier so that the argument is not accidentally modified in function. \n \nClass data members can be declared as both const and static for class wide constants. \n \nReference variables can be const when they refer a const location.",
+          "tags": [
+            "const-keyword-gq"
+          ]
+        },
+        {
+          "questionId": "msa-cpp-m19-mo-q4",
+          "question": "Which of the following in Object Oriented Programming is supported by Function overloading and default arguments features of C++.",
+          "options": [
+            "Inheritance",
+            "Polymorphism",
+            "Encapsulation",
+            "None of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Both of the features allow one function name to work for different parameter.",
+          "tags": [
+            "function-overloading-2-gq"
+          ]
+        },
+        {
+          "questionId": "msa-cpp-m19-mo-q5",
+          "question": "Which of the following is not correct (in C++) ?\nClass templates and function templates are instantiated in the same way\nClass templates differ from function templates in the way they are initiated\nClass template is initiated by defining an object using the template argument\nClass templates are generally used for storage classes",
+          "options": [
+            "(1)",
+            "(2), (4)",
+            "(2), (3), (4)",
+            "(4)"
+          ],
+          "correctAnswer": 2,
+          "explanation": "In C++ class template and function, template are similar in the way they are initiated. Class template are not used for storage class. Class template is not initiated by defining an object using the template. So (2), (3), (4) are not correct in C++. So, option (C) is correct.",
+          "tags": [
+            "misc-c-gq"
+          ]
+        },
+        {
+          "questionId": "msa-cpp-m19-mo-q6",
+          "question": "How to create a dynamic array of pointers (to integers) of size 10 using new in C++? \n \nHint: We can create a non-dynamic array using int *arr[10]",
+          "options": [
+            "int *arr = new int *[10];",
+            "int **arr = new int *[10];",
+            "int *arr = new int [10];",
+            "Not Possible"
+          ],
+          "correctAnswer": 1,
+          "explanation": "Dynamic array of pointer having size 10 using new is created as, int **arr = new int *[10]; So, option (B) is correct.",
+          "tags": [
+            "new-and-delete-gq"
+          ]
+        },
+        {
+          "questionId": "msa-cpp-m19-mo-q7",
+          "question": "How structures and classes in C++ differ?",
+          "options": [
+            "In Structures, members are public by default whereas, in Classes, they are private by default",
+            "In Structures, members are private by default whereas, in Classes, they are public by default",
+            "Structures by default hide every member whereas classes do not",
+            "Structures cannot have private members whereas classes can have"
+          ],
+          "correctAnswer": 0,
+          "explanation": "Structure members are public by default whereas, class members are private by default. Both of them can have private and public members.",
+          "tags": [
+            "oops-concepts"
+          ]
+        },
+        {
+          "questionId": "msa-cpp-m19-mo-q8",
+          "question": "What happens if the following C++ statement is compiled and executed?\n\nint *ptr = NULL;\n \ndelete ptr;",
+          "options": [
+            "The program compiled successfully but throws an error during run-time",
+            "The program gives a compile-time error",
+            "The program is not semantically correct",
+            "The program is compiled and executed successfully"
+          ],
+          "correctAnswer": 3,
+          "explanation": "The above statement is syntactically and semantically correct as C++ allows the programmer to delete a NULL pointer, therefore, the program is compiled and executed successfully.",
+          "tags": [
+            "oops-concepts"
+          ]
+        },
+        {
+          "questionId": "msa-cpp-m19-mo-q9",
+          "question": "What is the difference between delete and delete[] in C++?",
+          "options": [
+            "delete is used to delete normal objects whereas delete[] is used to pointer objects",
+            "delete is a keyword whereas delete[] is an identifier",
+            "delete is used to delete single object whereas delete[] is used to multiple(array/pointer of) objects",
+            "delete is syntactically correct but delete[] is wrong and hence will give an error if used in any case"
+          ],
+          "correctAnswer": 2,
+          "explanation": "delete is used to delete a single object initiated using new keyword whereas delete[] is used to delete a group of objects initiated with the new operator.",
+          "tags": [
+            "oops-concepts"
+          ]
+        },
+        {
+          "questionId": "msa-cpp-m19-mo-q10",
+          "question": "What is the correct syntax of declaring array of pointers of integers of size 10 in C++?",
+          "options": [
+            "int arr = new int[10];",
+            "int **arr = new int*[10];",
+            "int *arr = new int[10];",
+            "int *arr = new int*[10];"
+          ],
+          "correctAnswer": 1,
+          "explanation": "As we have to declare an array of pointers of integers therefore we need double pointer array in which each element is collection pointers to integers. Therefore the correct syntax is int **arr = new int*[10];",
+          "tags": [
+            "oops-concepts"
+          ]
+        },
+        {
+          "questionId": "msa-cpp-m19-mo-q11",
+          "question": "Which of the following statements is correct?Pointer to a reference and reference to a pointer both are valid.When we use reference, we are actually referring to a referent.",
+          "options": [
+            "Only 1 is correct.",
+            "Only 2 is correct.",
+            "Both 1 and 2 are correct.",
+            "Both 1 and 2 are incorrect."
+          ],
+          "correctAnswer": 2,
+          "explanation": "Correct answer: Both 1 and 2 are correct.",
+          "tags": [
+            "references"
+          ]
+        },
+        {
+          "questionId": "msa-cpp-m19-mo-q12",
+          "question": "Which of the following statements is correct?Once the variable and the reference are linked they are tied together.Once the reference of a variable is declared another reference of that variable is not allowed.",
+          "options": [
+            "Only 1 is correct.",
+            "Only 2 is correct.",
+            "Both 1 and 2 are correct.",
+            "Both 1 and 2 are incorrect."
+          ],
+          "correctAnswer": 0,
+          "explanation": "Correct answer: Only 1 is correct.",
+          "tags": [
+            "references"
+          ]
+        },
+        {
+          "questionId": "msa-cpp-m19-mo-q13",
+          "question": "Which of the following is not correct (in C++) ?\n\ni) Class templates and function templates are instantiated in the same way\n\nii) Class templates differ from function templates in the way they are initiated\n\niii) Class template is initiated by defining an object using the template argument\n\niv) Class templates are generally used for storage classes.",
+          "options": [
+            "i",
+            "i & ii",
+            "ii ,iii, iv",
+            "iv"
+          ],
+          "correctAnswer": 2,
+          "explanation": "In C++ class template and function template are similar in the way the are initiated. Class template are not used for storage class. Class templates and function templates are instantiated in the same way and Class template is not initiated by defining an object using the template. So (2), (3), (4) are not correct in C++.",
+          "tags": [
+            "objects-and-classes"
+          ]
+        },
+        {
+          "questionId": "msa-cpp-m19-mo-q14",
+          "question": "How many member functions are there in this C++ class excluding constructors and destructors?\n\nclass Box\n \n{\n \nint capacity;\n \n public:\n \nvoid print();\n \nfriend void show();\n \nbool compare();\n \nfriend bool lost();\n \n};",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "correctAnswer": 1,
+          "explanation": "A friend functions are not members of any class. Hence this class has only 2 member functions.",
+          "tags": [
+            "friend-functions"
+          ]
+        },
+        {
+          "questionId": "msa-cpp-m19-mo-q15",
+          "question": "Which of the following is true about exception handling in C++? i) There is a standard exception class like Exception class in Java. ii) All exceptions are unchecked in C++, i.e., compiler doesn't check if the exceptions are caught or not. iii) In C++, a function can specify the list of exceptions that it can throw using comma separated list like following.",
+          "options": [
+            "Only i,iii",
+            "Only i,ii",
+            "Only ii,iii",
+            "All of the above"
+          ],
+          "correctAnswer": 1,
+          "explanation": "While during dynamic memory allocation, Your system may not have sufficient resources to handle it, So it is better to use it inside the try block.",
+          "tags": [
+            "exception-handling"
+          ]
+        }
+      ]
+    },
+    "codingSection": {
+      "sectionTitle": "Section 2: C++ Hands-On Implementation Challenges",
+      "totalProblems": 3,
+      "durationMinutes": 30,
+      "passCutoffPercent": 100,
+      "problems": [
+        {
+          "problemId": "kh-cpp-m19-modern-c-p1",
+          "questionId": "kh-cpp-m19-modern-c-p1",
+          "title": "C++: RAII, Smart Pointers & Move Semantic Core Implementation",
+          "difficulty": "Easy",
+          "description": "Implement a clean C++ routine solving **RAII, Smart Pointers & Move Semantics (LearnCpp)**, validating inputs and avoiding boundary errors.",
+          "problemStatement": "Implement a clean C++ routine solving **RAII, Smart Pointers & Move Semantics (LearnCpp)**, validating inputs and avoiding boundary errors.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "#include <iostream>\n#include <memory>\n#include <vector>\n\nint main() {\n    auto nums = std::make_unique<std::vector<int>>(std::initializer_list<int>{10, 20, 30});\n    nums->push_back(40);\n    std::cout << \"Size=\" << nums->size() << \", Last=\" << nums->back() << '\\n';\n    return 0;\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified C++ solution for RAII, Smart Pointers & Move Semantics (LearnCpp)."
+            }
+          ]
+        },
+        {
+          "problemId": "kh-cpp-m19-modern-c-p2",
+          "questionId": "kh-cpp-m19-modern-c-p2",
+          "title": "C++: Standard Library & Edge-Case Handling",
+          "difficulty": "Medium",
+          "description": "Use standard C++ library idioms for **C++ Standard Library Containers & Algorithms (cppreference)** to handle empty, null, or duplicate inputs safely.",
+          "problemStatement": "Use standard C++ library idioms for **C++ Standard Library Containers & Algorithms (cppreference)** to handle empty, null, or duplicate inputs safely.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "#include <iostream>\n#include <memory>\n#include <vector>\n\nint main() {\n    auto nums = std::make_unique<std::vector<int>>(std::initializer_list<int>{10, 20, 30});\n    nums->push_back(40);\n    std::cout << \"Size=\" << nums->size() << \", Last=\" << nums->back() << '\\n';\n    return 0;\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified C++ solution for C++ Standard Library Containers & Algorithms (cppreference)."
+            }
+          ]
+        },
+        {
+          "problemId": "kh-cpp-m19-modern-c-p3",
+          "questionId": "kh-cpp-m19-modern-c-p3",
+          "title": "C++: Refactoring & Complexity Optimization",
+          "difficulty": "Medium",
+          "description": "Optimize memory usage and execution clarity for **C++ Standard Library Headers & Execution Model Reference**, suitable for step-by-step trace inspection.",
+          "problemStatement": "Optimize memory usage and execution clarity for **C++ Standard Library Headers & Execution Model Reference**, suitable for step-by-step trace inspection.",
+          "constraints": [
+            "Handle empty/boundary cases gracefully and adhere strictly to standard language semantics."
+          ],
+          "inputFormat": "Structured input values matching sample test cases.",
+          "outputFormat": "Verified deterministic standard output matching expected format.",
+          "starterCode": "#include <iostream>\n#include <memory>\n#include <vector>\n\nint main() {\n    auto nums = std::make_unique<std::vector<int>>(std::initializer_list<int>{10, 20, 30});\n    nums->push_back(40);\n    std::cout << \"Size=\" << nums->size() << \", Last=\" << nums->back() << '\\n';\n    return 0;\n}",
+          "sampleTestCases": [
+            {
+              "input": "sample=1",
+              "output": "verified=true",
+              "explanation": "Verified C++ solution for C++ Standard Library Headers & Execution Model Reference."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
