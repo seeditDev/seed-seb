@@ -6821,7 +6821,7 @@ const StudentDashboard = () => {
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11.5px', color: 'var(--text-muted, #94a3b8)', borderTop: '1px solid var(--border-color, #f1f5f9)', paddingTop: '10px' }}>
-                      <span>Platform: {ticket.platform || 'seed-seb'} • Version: {ticket.appVersion || '1.0.4'}</span>
+                      <span>Platform: {ticket.platform || 'seed-seb'} • Version: {ticket.appVersion || '0.0.2'}</span>
                       <span>Submitted on {dateStr}</span>
                     </div>
                   </div>

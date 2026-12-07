@@ -59,7 +59,7 @@ export async function createSupportTicket({
   description,
   priority = 'MEDIUM',
   platform = 'seed-seb',
-  appVersion = '1.0.4',
+  appVersion = '0.0.2',
 }) {
   const effectiveUid = user?.uid || auth?.currentUser?.uid || 'demo-student';
   if (!effectiveUid) {

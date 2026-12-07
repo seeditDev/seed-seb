@@ -21,7 +21,7 @@
  * @param {Array}  [params.codingSubmissions] - Array of CodingSubmission objects
  * @param {object} [params.proctoring] - { violationCount, totalNoFace, totalMultipleFaces, violations }
  * @param {object} [params.speech]     - { cefrLevel, cefrName, wpm, fillerCount } (SEA only)
- * @param {string} [params.appVersion] - Desktop installer/app version (e.g. '1.0.4')
+ * @param {string} [params.appVersion] - Desktop installer/app version (e.g. '0.0.2')
  * @param {string} [params.engineVersion] - Core execution engine version (e.g. '1.4.0')
  * @param {string} [params.packageVersion] - Assessment package format version (e.g. '1.0.0')
  * @returns {object} Strict Canonical Firestore result document
@@ -40,7 +40,7 @@ export function buildResultDoc({
   questionTiming = {},
   proctoring = {},
   speech = {},
-  appVersion = '1.0.4',
+  appVersion = '0.0.2',
   engineVersion = '1.4.0',
   packageVersion = '1.0.0',
   /**
@@ -150,7 +150,7 @@ export function buildResultDoc({
     // Provenance & Versioning (Auditable multi-system version stamps)
     // NOTE: appVersion/engineVersion/packageVersion come from the destructured parameters above,
     // NOT from a `params` object (which does not exist in this scope).
-    appVersion:         appVersion || '1.0.4',
+    appVersion:         appVersion || '0.0.2',
     engineVersion:      engineVersion || '1.4.0',
     packageVersion:     packageVersion || '1.0.0',
     assessmentVersion:  assessment.version || assessment.assessmentVersion || '1.0.0',

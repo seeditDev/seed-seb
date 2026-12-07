@@ -22,7 +22,7 @@ import { Toaster } from "sonner";
 import '../styles/index.css';
 import '../styles/Login.css';
 
-export const APP_VERSION = "1.0.4";
+export const APP_VERSION = "0.0.2";
 
 const VERSION_COOKIE_NAME = "app_version";
 

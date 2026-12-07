@@ -1,7 +1,7 @@
 // ────────────────────────────────────────────────────────────────────────────
 // System Versions (Auditable provenance for forensic incident investigation)
 // ────────────────────────────────────────────────────────────────────────────
-export const APP_VERSION = '1.0.4';
+export const APP_VERSION = '0.0.2';
 export const ENGINE_VERSION = '1.4.0';
 export const PACKAGE_VERSION = '1.0.0';
 export const DEFAULT_ASSESSMENT_VERSION = '1.0.0';
