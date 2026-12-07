@@ -1,0 +1,805 @@
+{
+  "id": "Q1136",
+  "questionId": "Q1136",
+  "slug": "parallel-courses",
+  "title": "Parallel Courses",
+  "difficulty": "Medium",
+  "category": "Graphs",
+  "patterns": [
+    "topological sort",
+    "graph",
+    "bfs layers"
+  ],
+  "lists": [],
+  "hints": [
+    "if you could take unlimited courses at once, what determines how many semesters you need - the total number of courses, or something about the dependency chains?",
+    "think in terms of Kahn's algorithm, but process the zero-in-degree queue one full layer (semester) at a time instead of one node at a time",
+    "each semester, take every course currently available (in-degree 0), remove their outgoing edges, and see what becomes available for the next semester",
+    "the number of semesters is the number of layers you process; if you finish fewer than n courses total, return -1"
+  ],
+  "commonMistakes": [
+    "counting semesters per node instead of per layer, e.g. incrementing a counter for every node processed instead of once per BFS layer",
+    "not detecting the impossible case and returning a semester count instead of -1",
+    "off-by-one in the semester count when there's exactly one course with no prerequisites"
+  ],
+  "content": {
+    "problemStatement": "There are n courses, labeled 0 to n - 1, and a list of prerequisite pairs `relations`, where each pair `[a, b]` means course a requires course b to be completed first. In one semester you may take any number of courses at once, as long as every prerequisite for each of them has already been completed in an earlier semester.\n\n**Return the minimum number of semesters needed to complete all n courses, or -1 if it's impossible because a cycle exists.**\n",
+    "constraints": [
+      "1 <= n <= 5000",
+      "each pair [a, b] has 0 <= a, b < n",
+      "there is at most one prerequisite pair between any given a and b"
+    ],
+    "notes": [
+      "a cycle exists somewhere in the graph - return -1",
+      "n = 1 with no relations - still needs exactly 1 semester",
+      "no relations at all, with several independent courses - still just 1 semester",
+      "disconnected components with chains of different lengths - the answer is driven by the longest chain"
+    ],
+    "inputFormat": "Arguments passed into solution function",
+    "outputFormat": "Return output matching method signature",
+    "sampleTestCases": [
+      {
+        "id": "sample_1",
+        "type": "reg",
+        "input": "[3,[[1,0],[2,1]]]",
+        "output": "3",
+        "expectedOutput": "3",
+        "explanation": "course 0 must come first, then 1, then 2 - a strict chain needing 3 semesters"
+      },
+      {
+        "id": "sample_2",
+        "type": "reg",
+        "input": "[3,[]]",
+        "output": "1",
+        "expectedOutput": "1",
+        "explanation": "no prerequisites at all, so all 3 courses can be taken together in a single semester"
+      },
+      {
+        "id": "sample_3",
+        "type": "reg",
+        "input": "[4,[[1,0],[2,0],[3,1],[3,2]]]",
+        "output": "3",
+        "expectedOutput": "3",
+        "explanation": "semester 1: course 0; semester 2: courses 1 and 2 together; semester 3: course 3"
+      }
+    ],
+    "testCases": [
+      {
+        "id": "tc_1",
+        "input": "[3,[[1,0],[2,1]]]",
+        "output": "3",
+        "expectedOutput": "3",
+        "hidden": false
+      },
+      {
+        "id": "tc_2",
+        "input": "[3,[]]",
+        "output": "1",
+        "expectedOutput": "1",
+        "hidden": false
+      },
+      {
+        "id": "tc_3",
+        "input": "[4,[[1,0],[2,0],[3,1],[3,2]]]",
+        "output": "3",
+        "expectedOutput": "3",
+        "hidden": false
+      },
+      {
+        "id": "tc_4",
+        "input": "[2,[[1,0],[0,1]]]",
+        "output": "-1",
+        "expectedOutput": "-1",
+        "hidden": true
+      },
+      {
+        "id": "tc_5",
+        "input": "[1,[]]",
+        "output": "1",
+        "expectedOutput": "1",
+        "hidden": true
+      },
+      {
+        "id": "tc_6",
+        "input": "[10,[[1,0],[2,1],[3,2],[4,3],[5,4],[6,5],[7,6],[8,7],[9,8]]]",
+        "output": "10",
+        "expectedOutput": "10",
+        "hidden": true
+      },
+      {
+        "id": "tc_7",
+        "input": "[8,[[1,0],[2,0],[3,0],[4,1],[4,2],[4,3]]]",
+        "output": "3",
+        "expectedOutput": "3",
+        "hidden": true
+      },
+      {
+        "id": "tc_8",
+        "input": "[6,[[1,0],[2,1],[0,2]]]",
+        "output": "-1",
+        "expectedOutput": "-1",
+        "hidden": true
+      },
+      {
+        "id": "tc_9",
+        "input": "[12,[[1,0],[2,1],[3,2],[7,6],[8,7]]]",
+        "output": "4",
+        "expectedOutput": "4",
+        "hidden": true
+      },
+      {
+        "id": "tc_10",
+        "input": "[20,[[1,0],[2,0],[2,1],[3,0],[3,1],[4,1],[4,2],[5,2],[5,0],[6,2],[6,0],[7,5],[7,3],[8,0],[8,3],[9,6],[9,7],[10,1],[10,7],[11,2],[11,3],[12,1],[12,4],[13,3],[13,10],[14,0],[14,1],[15,5],[15,11],[16,8],[16,11],[17,1],[17,8],[18,17],[18,13],[19,16],[19,8]]]",
+        "output": "8",
+        "expectedOutput": "8",
+        "hidden": true
+      },
+      {
+        "id": "tc_11",
+        "input": "[5,[[0,0]]]",
+        "output": "-1",
+        "expectedOutput": "-1",
+        "hidden": true
+      },
+      {
+        "id": "tc_12",
+        "input": "[1,[]]",
+        "output": "1",
+        "expectedOutput": "1",
+        "hidden": true
+      },
+      {
+        "id": "tc_13",
+        "input": "[4,[]]",
+        "output": "1",
+        "expectedOutput": "1",
+        "hidden": true
+      },
+      {
+        "id": "tc_14",
+        "input": "[7,[[1,0],[2,0],[3,1],[3,2],[4,3],[5,3],[6,4]]]",
+        "output": "5",
+        "expectedOutput": "5",
+        "hidden": true
+      },
+      {
+        "id": "tc_15",
+        "input": "[9,[[1,0],[2,1],[3,2],[4,3],[5,4],[6,5],[7,6],[8,7]]]",
+        "output": "9",
+        "expectedOutput": "9",
+        "hidden": true
+      },
+      {
+        "id": "tc_16",
+        "input": "[15,[[1,0],[2,0],[3,0],[4,1],[4,2],[4,3],[5,4]]]",
+        "output": "4",
+        "expectedOutput": "4",
+        "hidden": true
+      },
+      {
+        "id": "tc_17",
+        "input": "[3,[[0,1],[1,2],[2,0]]]",
+        "output": "-1",
+        "expectedOutput": "-1",
+        "hidden": true
+      },
+      {
+        "id": "tc_18",
+        "input": "[10,[[1,0],[3,2],[5,4],[7,6],[9,8]]]",
+        "output": "2",
+        "expectedOutput": "2",
+        "hidden": true
+      },
+      {
+        "id": "tc_19",
+        "input": "[25,[[1,0],[2,1],[2,0],[3,0],[3,1],[4,0],[4,3],[5,4],[5,2],[6,4],[6,3],[7,1],[7,3],[8,6],[8,5],[9,6],[9,3],[10,7],[10,4],[11,0],[11,5],[12,4],[12,11],[13,6],[13,2],[14,9],[14,12],[15,14],[15,12],[16,1],[16,4],[17,4],[17,16],[18,8],[18,15],[19,11],[19,17],[20,2],[20,17],[21,17],[21,15],[22,12],[22,6],[23,7],[23,9],[24,19],[24,1]]]",
+        "output": "10",
+        "expectedOutput": "10",
+        "hidden": true
+      },
+      {
+        "id": "tc_20",
+        "input": "[6,[[1,0],[2,1],[3,2],[4,3],[5,4],[0,5]]]",
+        "output": "-1",
+        "expectedOutput": "-1",
+        "hidden": true
+      }
+    ]
+  },
+  "sampleTestCases": [
+    {
+      "id": "sample_1",
+      "type": "reg",
+      "input": "n = 3, relations = [[1, 0], [2, 1]]",
+      "output": "3",
+      "expectedOutput": "3",
+      "explanation": "course 0 must come first, then 1, then 2 - a strict chain needing 3 semesters"
+    },
+    {
+      "id": "sample_2",
+      "type": "reg",
+      "input": "n = 3, relations = []",
+      "output": "1",
+      "expectedOutput": "1",
+      "explanation": "no prerequisites at all, so all 3 courses can be taken together in a single semester"
+    },
+    {
+      "id": "sample_3",
+      "type": "reg",
+      "input": "n = 4, relations = [[1, 0], [2, 0], [3, 1], [3, 2]]",
+      "output": "3",
+      "expectedOutput": "3",
+      "explanation": "semester 1: course 0; semester 2: courses 1 and 2 together; semester 3: course 3"
+    }
+  ],
+  "sampleTests": [
+    {
+      "id": "sample_1",
+      "type": "reg",
+      "input": "n = 3, relations = [[1, 0], [2, 1]]",
+      "output": "3",
+      "expectedOutput": "3",
+      "explanation": "course 0 must come first, then 1, then 2 - a strict chain needing 3 semesters"
+    },
+    {
+      "id": "sample_2",
+      "type": "reg",
+      "input": "n = 3, relations = []",
+      "output": "1",
+      "expectedOutput": "1",
+      "explanation": "no prerequisites at all, so all 3 courses can be taken together in a single semester"
+    },
+    {
+      "id": "sample_3",
+      "type": "reg",
+      "input": "n = 4, relations = [[1, 0], [2, 0], [3, 1], [3, 2]]",
+      "output": "3",
+      "expectedOutput": "3",
+      "explanation": "semester 1: course 0; semester 2: courses 1 and 2 together; semester 3: course 3"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "id": "tc_1",
+      "input": "[3,[[1,0],[2,1]]]",
+      "output": "3",
+      "expectedOutput": "3",
+      "hidden": false
+    },
+    {
+      "id": "tc_2",
+      "input": "[3,[]]",
+      "output": "1",
+      "expectedOutput": "1",
+      "hidden": false
+    },
+    {
+      "id": "tc_3",
+      "input": "[4,[[1,0],[2,0],[3,1],[3,2]]]",
+      "output": "3",
+      "expectedOutput": "3",
+      "hidden": false
+    },
+    {
+      "id": "tc_4",
+      "input": "[2,[[1,0],[0,1]]]",
+      "output": "-1",
+      "expectedOutput": "-1",
+      "hidden": true
+    },
+    {
+      "id": "tc_5",
+      "input": "[1,[]]",
+      "output": "1",
+      "expectedOutput": "1",
+      "hidden": true
+    },
+    {
+      "id": "tc_6",
+      "input": "[10,[[1,0],[2,1],[3,2],[4,3],[5,4],[6,5],[7,6],[8,7],[9,8]]]",
+      "output": "10",
+      "expectedOutput": "10",
+      "hidden": true
+    },
+    {
+      "id": "tc_7",
+      "input": "[8,[[1,0],[2,0],[3,0],[4,1],[4,2],[4,3]]]",
+      "output": "3",
+      "expectedOutput": "3",
+      "hidden": true
+    },
+    {
+      "id": "tc_8",
+      "input": "[6,[[1,0],[2,1],[0,2]]]",
+      "output": "-1",
+      "expectedOutput": "-1",
+      "hidden": true
+    },
+    {
+      "id": "tc_9",
+      "input": "[12,[[1,0],[2,1],[3,2],[7,6],[8,7]]]",
+      "output": "4",
+      "expectedOutput": "4",
+      "hidden": true
+    },
+    {
+      "id": "tc_10",
+      "input": "[20,[[1,0],[2,0],[2,1],[3,0],[3,1],[4,1],[4,2],[5,2],[5,0],[6,2],[6,0],[7,5],[7,3],[8,0],[8,3],[9,6],[9,7],[10,1],[10,7],[11,2],[11,3],[12,1],[12,4],[13,3],[13,10],[14,0],[14,1],[15,5],[15,11],[16,8],[16,11],[17,1],[17,8],[18,17],[18,13],[19,16],[19,8]]]",
+      "output": "8",
+      "expectedOutput": "8",
+      "hidden": true
+    },
+    {
+      "id": "tc_11",
+      "input": "[5,[[0,0]]]",
+      "output": "-1",
+      "expectedOutput": "-1",
+      "hidden": true
+    },
+    {
+      "id": "tc_12",
+      "input": "[1,[]]",
+      "output": "1",
+      "expectedOutput": "1",
+      "hidden": true
+    },
+    {
+      "id": "tc_13",
+      "input": "[4,[]]",
+      "output": "1",
+      "expectedOutput": "1",
+      "hidden": true
+    },
+    {
+      "id": "tc_14",
+      "input": "[7,[[1,0],[2,0],[3,1],[3,2],[4,3],[5,3],[6,4]]]",
+      "output": "5",
+      "expectedOutput": "5",
+      "hidden": true
+    },
+    {
+      "id": "tc_15",
+      "input": "[9,[[1,0],[2,1],[3,2],[4,3],[5,4],[6,5],[7,6],[8,7]]]",
+      "output": "9",
+      "expectedOutput": "9",
+      "hidden": true
+    },
+    {
+      "id": "tc_16",
+      "input": "[15,[[1,0],[2,0],[3,0],[4,1],[4,2],[4,3],[5,4]]]",
+      "output": "4",
+      "expectedOutput": "4",
+      "hidden": true
+    },
+    {
+      "id": "tc_17",
+      "input": "[3,[[0,1],[1,2],[2,0]]]",
+      "output": "-1",
+      "expectedOutput": "-1",
+      "hidden": true
+    },
+    {
+      "id": "tc_18",
+      "input": "[10,[[1,0],[3,2],[5,4],[7,6],[9,8]]]",
+      "output": "2",
+      "expectedOutput": "2",
+      "hidden": true
+    },
+    {
+      "id": "tc_19",
+      "input": "[25,[[1,0],[2,1],[2,0],[3,0],[3,1],[4,0],[4,3],[5,4],[5,2],[6,4],[6,3],[7,1],[7,3],[8,6],[8,5],[9,6],[9,3],[10,7],[10,4],[11,0],[11,5],[12,4],[12,11],[13,6],[13,2],[14,9],[14,12],[15,14],[15,12],[16,1],[16,4],[17,4],[17,16],[18,8],[18,15],[19,11],[19,17],[20,2],[20,17],[21,17],[21,15],[22,12],[22,6],[23,7],[23,9],[24,19],[24,1]]]",
+      "output": "10",
+      "expectedOutput": "10",
+      "hidden": true
+    },
+    {
+      "id": "tc_20",
+      "input": "[6,[[1,0],[2,1],[3,2],[4,3],[5,4],[0,5]]]",
+      "output": "-1",
+      "expectedOutput": "-1",
+      "hidden": true
+    }
+  ],
+  "testCases": {
+    "sample": [
+      {
+        "id": "sample_1",
+        "type": "reg",
+        "input": "n = 3, relations = [[1, 0], [2, 1]]",
+        "output": "3",
+        "expectedOutput": "3",
+        "explanation": "course 0 must come first, then 1, then 2 - a strict chain needing 3 semesters"
+      },
+      {
+        "id": "sample_2",
+        "type": "reg",
+        "input": "n = 3, relations = []",
+        "output": "1",
+        "expectedOutput": "1",
+        "explanation": "no prerequisites at all, so all 3 courses can be taken together in a single semester"
+      },
+      {
+        "id": "sample_3",
+        "type": "reg",
+        "input": "n = 4, relations = [[1, 0], [2, 0], [3, 1], [3, 2]]",
+        "output": "3",
+        "expectedOutput": "3",
+        "explanation": "semester 1: course 0; semester 2: courses 1 and 2 together; semester 3: course 3"
+      }
+    ],
+    "hidden": [
+      {
+        "id": "tc_01",
+        "type": "reg",
+        "label": "Sample edge case",
+        "input": "[3,[[1,0],[2,1]]]",
+        "expectedOutput": "3",
+        "weight": 4
+      },
+      {
+        "id": "tc_02",
+        "type": "reg",
+        "label": "Sample edge case",
+        "input": "[3,[]]",
+        "expectedOutput": "1",
+        "weight": 4
+      },
+      {
+        "id": "tc_03",
+        "type": "reg",
+        "label": "Sample edge case",
+        "input": "[4,[[1,0],[2,0],[3,1],[3,2]]]",
+        "expectedOutput": "3",
+        "weight": 4
+      },
+      {
+        "id": "tc_04",
+        "type": "reg",
+        "label": "Test case 4",
+        "input": "[2,[[1,0],[0,1]]]",
+        "expectedOutput": "-1",
+        "weight": 4
+      },
+      {
+        "id": "tc_05",
+        "type": "reg",
+        "label": "Test case 5",
+        "input": "[1,[]]",
+        "expectedOutput": "1",
+        "weight": 4
+      },
+      {
+        "id": "tc_06",
+        "type": "reg",
+        "label": "Test case 6",
+        "input": "[10,[[1,0],[2,1],[3,2],[4,3],[5,4],[6,5],[7,6],[8,7],[9,8]]]",
+        "expectedOutput": "10",
+        "weight": 4
+      },
+      {
+        "id": "tc_07",
+        "type": "reg",
+        "label": "Test case 7",
+        "input": "[8,[[1,0],[2,0],[3,0],[4,1],[4,2],[4,3]]]",
+        "expectedOutput": "3",
+        "weight": 4
+      },
+      {
+        "id": "tc_08",
+        "type": "reg",
+        "label": "Test case 8",
+        "input": "[6,[[1,0],[2,1],[0,2]]]",
+        "expectedOutput": "-1",
+        "weight": 4
+      },
+      {
+        "id": "tc_09",
+        "type": "reg",
+        "label": "Test case 9",
+        "input": "[12,[[1,0],[2,1],[3,2],[7,6],[8,7]]]",
+        "expectedOutput": "4",
+        "weight": 4
+      },
+      {
+        "id": "tc_10",
+        "type": "reg",
+        "label": "Test case 10",
+        "input": "[20,[[1,0],[2,0],[2,1],[3,0],[3,1],[4,1],[4,2],[5,2],[5,0],[6,2],[6,0],[7,5],[7,3],[8,0],[8,3],[9,6],[9,7],[10,1],[10,7],[11,2],[11,3],[12,1],[12,4],[13,3],[13,10],[14,0],[14,1],[15,5],[15,11],[16,8],[16,11],[17,1],[17,8],[18,17],[18,13],[19,16],[19,8]]]",
+        "expectedOutput": "8",
+        "weight": 4
+      },
+      {
+        "id": "tc_11",
+        "type": "reg",
+        "label": "Test case 11",
+        "input": "[5,[[0,0]]]",
+        "expectedOutput": "-1",
+        "weight": 3
+      },
+      {
+        "id": "tc_12",
+        "type": "reg",
+        "label": "Test case 12",
+        "input": "[4,[]]",
+        "expectedOutput": "1",
+        "weight": 3
+      },
+      {
+        "id": "tc_13",
+        "type": "reg",
+        "label": "Test case 13",
+        "input": "[7,[[1,0],[2,0],[3,1],[3,2],[4,3],[5,3],[6,4]]]",
+        "expectedOutput": "5",
+        "weight": 3
+      },
+      {
+        "id": "tc_14",
+        "type": "reg",
+        "label": "Test case 14",
+        "input": "[9,[[1,0],[2,1],[3,2],[4,3],[5,4],[6,5],[7,6],[8,7]]]",
+        "expectedOutput": "9",
+        "weight": 3
+      },
+      {
+        "id": "tc_15",
+        "type": "reg",
+        "label": "Test case 15",
+        "input": "[15,[[1,0],[2,0],[3,0],[4,1],[4,2],[4,3],[5,4]]]",
+        "expectedOutput": "4",
+        "weight": 3
+      },
+      {
+        "id": "tc_16",
+        "type": "reg",
+        "label": "Test case 16",
+        "input": "[3,[[0,1],[1,2],[2,0]]]",
+        "expectedOutput": "-1",
+        "weight": 3
+      },
+      {
+        "id": "tc_17",
+        "type": "reg",
+        "label": "Test case 17",
+        "input": "[10,[[1,0],[3,2],[5,4],[7,6],[9,8]]]",
+        "expectedOutput": "2",
+        "weight": 3
+      },
+      {
+        "id": "tc_18",
+        "type": "reg",
+        "label": "Test case 18",
+        "input": "[25,[[1,0],[2,1],[2,0],[3,0],[3,1],[4,0],[4,3],[5,4],[5,2],[6,4],[6,3],[7,1],[7,3],[8,6],[8,5],[9,6],[9,3],[10,7],[10,4],[11,0],[11,5],[12,4],[12,11],[13,6],[13,2],[14,9],[14,12],[15,14],[15,12],[16,1],[16,4],[17,4],[17,16],[18,8],[18,15],[19,11],[19,17],[20,2],[20,17],[21,17],[21,15],[22,12],[22,6],[23,7],[23,9],[24,19],[24,1]]]",
+        "expectedOutput": "10",
+        "weight": 3
+      },
+      {
+        "id": "tc_19",
+        "type": "reg",
+        "label": "Test case 19",
+        "input": "[6,[[1,0],[2,1],[3,2],[4,3],[5,4],[0,5]]]",
+        "expectedOutput": "-1",
+        "weight": 3
+      },
+      {
+        "id": "tc_20",
+        "type": "reg",
+        "label": "Test case 20",
+        "input": "[5,[]]",
+        "expectedOutput": "1",
+        "weight": 3
+      },
+      {
+        "id": "tc_21",
+        "type": "reg",
+        "label": "Test case 21",
+        "input": "[7,[[11,0],[1,3]]]",
+        "expectedOutput": "-1",
+        "weight": 3
+      },
+      {
+        "id": "tc_22",
+        "type": "reg",
+        "label": "Test case 22",
+        "input": "[20,[[5,0],[10,3],[0,0],[4,2],[2,7],[6,4],[7,8]]]",
+        "expectedOutput": "-1",
+        "weight": 3
+      },
+      {
+        "id": "tc_23",
+        "type": "reg",
+        "label": "Test case 23",
+        "input": "[15,[[0,0],[12,0],[5,2],[4,2],[5,0],[9,6],[0,2]]]",
+        "expectedOutput": "-1",
+        "weight": 3
+      },
+      {
+        "id": "tc_24",
+        "type": "reg",
+        "label": "Test case 24",
+        "input": "[0,[]]",
+        "expectedOutput": "0",
+        "weight": 3
+      },
+      {
+        "id": "tc_25",
+        "type": "reg",
+        "label": "Test case 25",
+        "input": "[8,[]]",
+        "expectedOutput": "1",
+        "weight": 3
+      },
+      {
+        "id": "tc_26",
+        "type": "reg",
+        "label": "Test case 26",
+        "input": "[9,[]]",
+        "expectedOutput": "1",
+        "weight": 3
+      },
+      {
+        "id": "tc_27",
+        "type": "reg",
+        "label": "Test case 27",
+        "input": "[4,[[4,1],[0,3]]]",
+        "expectedOutput": "-1",
+        "weight": 3
+      },
+      {
+        "id": "tc_28",
+        "type": "reg",
+        "label": "Test case 28",
+        "input": "[8,[[5,0],[11,4]]]",
+        "expectedOutput": "-1",
+        "weight": 3
+      },
+      {
+        "id": "tc_29",
+        "type": "reg",
+        "label": "Test case 29",
+        "input": "[7,[[0,1],[1,0],[0,4]]]",
+        "expectedOutput": "-1",
+        "weight": 3
+      },
+      {
+        "id": "tc_30",
+        "type": "reg",
+        "label": "Test case 30",
+        "input": "[2,[]]",
+        "expectedOutput": "1",
+        "weight": 3
+      }
+    ],
+    "totalTestCases": 30,
+    "totalWeight": 100
+  },
+  "boilerplates": {
+    "python": "class Solution:\n    def minimumSemesters(self, n, relations):\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <queue>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minimumSemesters(int n, vector<vector<int>>& relations) {\n\n    }\n};\n",
+    "java": "class Solution {\n    public int minimumSemesters(int n, int[][] relations) {\n\n    }\n}\n",
+    "kotlin": "class Solution {\n    fun minimumSemesters(n: Int, relations: Array<IntArray>): Int {\n\n    }\n}\n",
+    "javascript": "class Solution {\n    minimumSemesters(n, relations) {\n\n    }\n}\n"
+  },
+  "boilerPlates": {
+    "C": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <stdbool.h>\n#include <ctype.h>\n#include <limits.h>\n#include <math.h>\n\n// ---------------------------------------------------------------------\n// YOUR SOLUTION  <- Write your code inside the function below\n// ---------------------------------------------------------------------\nint minimumSemesters(int N, int** relations, int relationsSize, int* relationsColSize) {\n    return 0;\n}\n\n// ---------------------------------------------------------------------\n// DRIVER  (do not modify)\n// ---------------------------------------------------------------------\ntypedef struct { const char* s; int pos; int len; } _CTok;\nstatic void _c_skip(_CTok* t) { while (t->pos < t->len && (t->s[t->pos]==' '||t->s[t->pos]==','||t->s[t->pos]=='\\t'||t->s[t->pos]=='\\n'||t->s[t->pos]=='\\r')) t->pos++; }\nstatic char* _c_next(_CTok* t) {\n    _c_skip(t);\n    if (t->pos >= t->len) return NULL;\n    int st = t->pos;\n    if (t->s[t->pos] == '[') {\n        int d = 0; bool inQ = false;\n        while (t->pos < t->len) {\n            char c = t->s[t->pos++];\n            if (c == '\"' && (t->pos < 2 || t->s[t->pos-2] != '\\\\')) inQ = !inQ;\n            else if (!inQ) { if (c == '[') d++; else if (c == ']') { d--; if (d == 0) break; } }\n        }\n    } else if (t->s[t->pos] == '\"') {\n        t->pos++;\n        while (t->pos < t->len) { char c = t->s[t->pos++]; if (c == '\"' && t->s[t->pos-2] != '\\\\') break; }\n    } else {\n        while (t->pos < t->len && t->s[t->pos]!=',' && t->s[t->pos]!=']' && t->s[t->pos]!=' ' && t->s[t->pos]!='\\n' && t->s[t->pos]!='\\r') t->pos++;\n    }\n    int n = t->pos - st; char* r = (char*)malloc(n + 1); memcpy(r, t->s + st, n); r[n] = '\\0'; return r;\n}\nstatic char* _c_unq(const char* t) {\n    if (!t) { char* e = (char*)malloc(1); e[0]='\\0'; return e; }\n    int len = (int)strlen(t), st = 0, en = len;\n    while (st < en && isspace((unsigned char)t[st])) st++;\n    while (en > st && isspace((unsigned char)t[en-1])) en--;\n    if (en - st >= 2 && t[st] == '\"' && t[en-1] == '\"') { st++; en--; }\n    char* r = (char*)malloc(en - st + 1); int j = 0;\n    for (int i = st; i < en; i++) {\n        if (t[i] == '\\\\' && i + 1 < en) {\n            char nx = t[++i];\n            if (nx == 'n') r[j++] = '\\n'; else if (nx == 't') r[j++] = '\\t';\n            else if (nx == 'r') r[j++] = '\\r'; else r[j++] = nx;\n        } else r[j++] = t[i];\n    }\n    r[j] = '\\0'; return r;\n}\nstatic char** _c_splitArr(const char* a, int* outN) {\n    *outN = 0; if (!a) return NULL;\n    int len = (int)strlen(a), st = 0, en = len;\n    while (st < en && isspace((unsigned char)a[st])) st++;\n    while (en > st && isspace((unsigned char)a[en-1])) en--;\n    if (en - st < 2 || a[st] != '[') return NULL;\n    st++; en--;\n    while (st < en && isspace((unsigned char)a[st])) st++;\n    if (st >= en) return NULL;\n    int cap = 16, n = 0; char** out = (char**)malloc(cap * sizeof(char*));\n    int d = 0, cur = st; bool inQ = false;\n    for (int i = st; i < en; i++) {\n        char c = a[i];\n        if (c == '\"' && (i == st || a[i-1] != '\\\\')) inQ = !inQ;\n        else if (!inQ) {\n            if (c == '[' || c == '{') d++;\n            else if (c == ']' || c == '}') d--;\n            else if (c == ',' && d == 0) {\n                int l = i - cur; char* item = (char*)malloc(l + 1); memcpy(item, a + cur, l); item[l] = '\\0';\n                if (n == cap) { cap *= 2; out = (char**)realloc(out, cap * sizeof(char*)); }\n                out[n++] = item; cur = i + 1;\n            }\n        }\n    }\n    int l = en - cur; char* item = (char*)malloc(l + 1); memcpy(item, a + cur, l); item[l] = '\\0';\n    if (n == cap) { cap *= 2; out = (char**)realloc(out, cap * sizeof(char*)); }\n    out[n++] = item; *outN = n; return out;\n}\nstatic int _c_pInt(const char* t) { return (!t || strstr(t,\"null\")) ? 0 : (int)strtol(t, NULL, 10); }\nstatic long long _c_pLong(const char* t) { return (!t || strstr(t,\"null\")) ? 0LL : strtoll(t, NULL, 10); }\nstatic double _c_pDbl(const char* t) { return (!t || strstr(t,\"null\")) ? 0.0 : strtod(t, NULL); }\nstatic bool _c_pBool(const char* t) { return t && strstr(t, \"true\") != NULL; }\nstatic char _c_pChar(const char* t) { char* u = _c_unq(t); char c = u[0]; free(u); return c; }\nstatic int* _c_pIntArr(const char* t, int* sz) { char** ps = _c_splitArr(t, sz); int* r = (*sz > 0) ? (int*)malloc(*sz * sizeof(int)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pInt(ps[i]); return r; }\nstatic long long* _c_pLongArr(const char* t, int* sz) { char** ps = _c_splitArr(t, sz); long long* r = (*sz > 0) ? (long long*)malloc(*sz * sizeof(long long)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pLong(ps[i]); return r; }\nstatic double* _c_pDblArr(const char* t, int* sz) { char** ps = _c_splitArr(t, sz); double* r = (*sz > 0) ? (double*)malloc(*sz * sizeof(double)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pDbl(ps[i]); return r; }\nstatic bool* _c_pBoolArr(const char* t, int* sz) { char** ps = _c_splitArr(t, sz); bool* r = (*sz > 0) ? (bool*)malloc(*sz * sizeof(bool)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pBool(ps[i]); return r; }\nstatic char* _c_pCharArr(const char* t, int* sz) { char** ps = _c_splitArr(t, sz); char* r = (*sz > 0) ? (char*)malloc(*sz * sizeof(char)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pChar(ps[i]); return r; }\nstatic char** _c_pStrArr(const char* t, int* sz) { char** ps = _c_splitArr(t, sz); char** r = (*sz > 0) ? (char**)malloc(*sz * sizeof(char*)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_unq(ps[i]); return r; }\nstatic int** _c_pInt2D(const char* t, int* sz, int** csz) { char** ps = _c_splitArr(t, sz); int** r = (*sz > 0) ? (int**)malloc(*sz * sizeof(int*)) : NULL; *csz = (*sz > 0) ? (int*)malloc(*sz * sizeof(int)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pIntArr(ps[i], &(*csz)[i]); return r; }\nstatic long long** _c_pLong2D(const char* t, int* sz, int** csz) { char** ps = _c_splitArr(t, sz); long long** r = (*sz > 0) ? (long long**)malloc(*sz * sizeof(long long*)) : NULL; *csz = (*sz > 0) ? (int*)malloc(*sz * sizeof(int)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pLongArr(ps[i], &(*csz)[i]); return r; }\nstatic double** _c_pDbl2D(const char* t, int* sz, int** csz) { char** ps = _c_splitArr(t, sz); double** r = (*sz > 0) ? (double**)malloc(*sz * sizeof(double*)) : NULL; *csz = (*sz > 0) ? (int*)malloc(*sz * sizeof(int)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pDblArr(ps[i], &(*csz)[i]); return r; }\nstatic char** _c_pChar2D(const char* t, int* sz, int** csz) { char** ps = _c_splitArr(t, sz); char** r = (*sz > 0) ? (char**)malloc(*sz * sizeof(char*)) : NULL; *csz = (*sz > 0) ? (int*)malloc(*sz * sizeof(int)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pCharArr(ps[i], &(*csz)[i]); return r; }\nstatic char*** _c_pStr2D(const char* t, int* sz, int** csz) { char** ps = _c_splitArr(t, sz); char*** r = (*sz > 0) ? (char***)malloc(*sz * sizeof(char**)) : NULL; *csz = (*sz > 0) ? (int*)malloc(*sz * sizeof(int)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pStrArr(ps[i], &(*csz)[i]); return r; }\nstatic void _c_printStr(const char* s) {\n    if (!s) { printf(\"\\\"\\\"\"); return; }\n    putchar('\"');\n    for (; *s; s++) {\n        if (*s == '\"') printf(\"\\\\\\\"\");\n        else if (*s == '\\\\') printf(\"\\\\\\\\\");\n        else if (*s == '\\n') printf(\"\\\\n\");\n        else if (*s == '\\r') printf(\"\\\\r\");\n        else if (*s == '\\t') printf(\"\\\\t\");\n        else putchar(*s);\n    }\n    putchar('\"');\n}\n\nint main(void) {\n    size_t cap = 65536, len = 0; char* raw = (char*)malloc(cap); int ch;\n    while ((ch = getchar()) != EOF) { if (len + 2 >= cap) { cap *= 2; raw = (char*)realloc(raw, cap); } raw[len++] = (char)ch; }\n    raw[len] = '\\0';\n    while (len > 0 && isspace((unsigned char)raw[len-1])) raw[--len] = '\\0';\n    char* src = raw; while (*src && isspace((unsigned char)*src)) src++;\n    if (!*src) return 0;\n    int sl = (int)strlen(src); if (sl>=2 && src[0]=='[' && src[sl-1]==']'){src[sl-1]='\\0'; src++;}\n    _CTok tok = {src, 0, (int)strlen(src)};\n    int a0 = _c_pInt(_c_next(&tok));\n    int sz1=0, *csz1=NULL; int** a1 = _c_pInt2D(_c_next(&tok), &sz1, &csz1);\n    int res = minimumSemesters(a0, a1, sz1, csz1);\n    printf(\"%d\\n\", res);\n    return 0;\n}\n",
+    "C++": "#include <bits/stdc++.h>\nusing namespace std;\n\n// ---------------------------------------------------------------------\n// YOUR SOLUTION  <- Write your code inside the function below\n// ---------------------------------------------------------------------\nclass Solution {\npublic:\n    int minimumSemesters(int N, vector<vector<int>>& relations) {\n        return 0;\n    }\n};\n\n// ---------------------------------------------------------------------\n// DRIVER  (do not modify)\n// ---------------------------------------------------------------------\nstruct _Tok {\n    string s;\n    int pos = 0;\n    void skipWS() { while (pos < (int)s.size() && (s[pos]==' '||s[pos]==','||s[pos]=='\\t'||s[pos]=='\\n'||s[pos]=='\\r')) pos++; }\n    string nextTok() {\n        skipWS();\n        if (pos >= (int)s.size()) return \"\";\n        if (s[pos] == '[') {\n            int d = 0, st = pos; bool inQ = false;\n            while (pos < (int)s.size()) {\n                char c = s[pos++];\n                if (c == '\"' && (pos < 2 || s[pos-2] != '\\\\')) inQ = !inQ;\n                else if (!inQ) { if (c == '[') d++; else if (c == ']') { d--; if (d == 0) break; } }\n            }\n            return s.substr(st, pos - st);\n        } else if (s[pos] == '\"') {\n            int st = pos++;\n            while (pos < (int)s.size()) { char c = s[pos++]; if (c == '\"' && s[pos-2] != '\\\\') break; }\n            return s.substr(st, pos - st);\n        } else {\n            int st = pos;\n            while (pos < (int)s.size() && s[pos]!=',' && s[pos]!=']' && s[pos]!=' ' && s[pos]!='\\n' && s[pos]!='\\r') pos++;\n            return s.substr(st, pos - st);\n        }\n    }\n};\nstatic string _unq(string t) {\n    while (!t.empty() && isspace((unsigned char)t.front())) t.erase(t.begin());\n    while (!t.empty() && isspace((unsigned char)t.back())) t.pop_back();\n    if (t.size() >= 2 && t.front() == '\"' && t.back() == '\"') t = t.substr(1, t.size()-2);\n    string r;\n    for (size_t i = 0; i < t.size(); ++i) {\n        if (t[i] == '\\\\' && i + 1 < t.size()) {\n            char n = t[++i];\n            if (n == 'n') r += '\\n'; else if (n == 't') r += '\\t';\n            else if (n == 'r') r += '\\r'; else r += n;\n        } else r += t[i];\n    }\n    return r;\n}\nstatic vector<string> _splitArr(string a) {\n    vector<string> out;\n    while (!a.empty() && isspace((unsigned char)a.front())) a.erase(a.begin());\n    while (!a.empty() && isspace((unsigned char)a.back())) a.pop_back();\n    if (a.size() < 2 || a == \"[]\") return out;\n    string inn = a.substr(1, a.size()-2);\n    size_t k = inn.find_first_not_of(\" \\t\\r\\n\");\n    if (k == string::npos) return out;\n    int d = 0, st = 0; bool inQ = false;\n    for (int i = 0; i < (int)inn.size(); ++i) {\n        char c = inn[i];\n        if (c == '\"' && (i == 0 || inn[i-1] != '\\\\')) inQ = !inQ;\n        else if (!inQ) {\n            if (c == '[' || c == '{') d++;\n            else if (c == ']' || c == '}') d--;\n            else if (c == ',' && d == 0) { out.push_back(inn.substr(st, i - st)); st = i + 1; }\n        }\n    }\n    out.push_back(inn.substr(st));\n    return out;\n}\nstatic int _pInt(const string& t) { string s = t; while(!s.empty() && isspace((unsigned char)s.front())) s.erase(s.begin()); return (s.empty() || s==\"null\") ? 0 : stoi(s); }\nstatic long long _pLong(const string& t) { string s = t; while(!s.empty() && isspace((unsigned char)s.front())) s.erase(s.begin()); return (s.empty() || s==\"null\") ? 0LL : stoll(s); }\nstatic double _pDbl(const string& t) { string s = t; while(!s.empty() && isspace((unsigned char)s.front())) s.erase(s.begin()); return (s.empty() || s==\"null\") ? 0.0 : stod(s); }\nstatic bool _pBool(const string& t) { return t.find(\"true\") != string::npos; }\nstatic char _pChar(const string& t) { string s = _unq(t); return s.empty() ? '\\0' : s[0]; }\nstatic vector<int> _pIntArr(const string& t) { auto ps = _splitArr(t); vector<int> r; for (auto& x:ps) r.push_back(_pInt(x)); return r; }\nstatic vector<long long> _pLongArr(const string& t) { auto ps = _splitArr(t); vector<long long> r; for (auto& x:ps) r.push_back(_pLong(x)); return r; }\nstatic vector<double> _pDblArr(const string& t) { auto ps = _splitArr(t); vector<double> r; for (auto& x:ps) r.push_back(_pDbl(x)); return r; }\nstatic vector<bool> _pBoolArr(const string& t) { auto ps = _splitArr(t); vector<bool> r; for (auto& x:ps) r.push_back(_pBool(x)); return r; }\nstatic vector<char> _pCharArr(const string& t) { auto ps = _splitArr(t); vector<char> r; for (auto& x:ps) r.push_back(_pChar(x)); return r; }\nstatic vector<string> _pStrArr(const string& t) { auto ps = _splitArr(t); vector<string> r; for (auto& x:ps) r.push_back(_unq(x)); return r; }\nstatic vector<vector<int>> _pInt2D(const string& t) { auto ps = _splitArr(t); vector<vector<int>> r; for (auto& x:ps) r.push_back(_pIntArr(x)); return r; }\nstatic vector<vector<long long>> _pLong2D(const string& t) { auto ps = _splitArr(t); vector<vector<long long>> r; for (auto& x:ps) r.push_back(_pLongArr(x)); return r; }\nstatic vector<vector<double>> _pDbl2D(const string& t) { auto ps = _splitArr(t); vector<vector<double>> r; for (auto& x:ps) r.push_back(_pDblArr(x)); return r; }\nstatic vector<vector<char>> _pChar2D(const string& t) { auto ps = _splitArr(t); vector<vector<char>> r; for (auto& x:ps) r.push_back(_pCharArr(x)); return r; }\nstatic vector<vector<string>> _pStr2D(const string& t) { auto ps = _splitArr(t); vector<vector<string>> r; for (auto& x:ps) r.push_back(_pStrArr(x)); return r; }\nstatic string _escJson(const string& s) {\n    string r = \"\\\"\";\n    for (char c : s) {\n        if (c == '\"') r += \"\\\\\\\"\";\n        else if (c == '\\\\') r += \"\\\\\\\\\";\n        else if (c == '\\n') r += \"\\\\n\";\n        else if (c == '\\r') r += \"\\\\r\";\n        else if (c == '\\t') r += \"\\\\t\";\n        else r += c;\n    }\n    r += '\"';\n    return r;\n}\n\nint main() {\n    ios_base::sync_with_stdio(false);\n    cin.tie(NULL);\n    string raw, line;\n    while (getline(cin, line)) { if (!raw.empty()) raw += '\\n'; raw += line; }\n    while (!raw.empty() && isspace((unsigned char)raw.back())) raw.pop_back();\n    while (!raw.empty() && isspace((unsigned char)raw.front())) raw.erase(raw.begin());\n    if (raw.empty()) return 0;\n    _Tok tok; tok.s = (raw.size() >= 2 && raw.front()=='[' && raw.back()==']') ? raw.substr(1, raw.size()-2) : raw;\n    int a0 = _pInt(tok.nextTok());\n    vector<vector<int>> a1 = _pInt2D(tok.nextTok());\n    auto res = Solution().minimumSemesters(a0, a1);\n    cout << res << '\\n';\n    return 0;\n}\n",
+    "Java": "import java.io.*;\nimport java.util.*;\nimport java.util.regex.*;\n\n// ---------------------------------------------------------------------\n// YOUR SOLUTION  <- Write your code inside the function below\n// ---------------------------------------------------------------------\nclass Solution {\n    public int minimumSemesters(int N, int[][] relations) {\n        return 0;\n    }\n}\n\n// ---------------------------------------------------------------------\n// DRIVER  (do not modify)\n// ---------------------------------------------------------------------\npublic class Main {\n    static String _s;\n    static int _p;\n    static void skipWS() {\n        while (_p < _s.length() && (_s.charAt(_p)==' ' || _s.charAt(_p)==',' || _s.charAt(_p)=='\\t' || _s.charAt(_p)=='\\n' || _s.charAt(_p)=='\\r')) _p++;\n    }\n    static String nextTok() {\n        skipWS();\n        if (_p >= _s.length()) return \"\";\n        char c = _s.charAt(_p);\n        if (c == '[') {\n            int d = 0, st = _p; boolean inQ = false;\n            while (_p < _s.length()) {\n                char x = _s.charAt(_p++);\n                if (x == '\"' && (_p < 2 || _s.charAt(_p-2) != '\\\\')) inQ = !inQ;\n                else if (!inQ) { if (x == '[') d++; else if (x == ']') { d--; if (d == 0) break; } }\n            }\n            return _s.substring(st, _p);\n        } else if (c == '\"') {\n            int st = _p++;\n            while (_p < _s.length()) {\n                char x = _s.charAt(_p++);\n                if (x == '\"' && _s.charAt(_p-2) != '\\\\') break;\n            }\n            return _s.substring(st, _p);\n        } else {\n            int st = _p;\n            while (_p < _s.length() && _s.charAt(_p)!=',' && _s.charAt(_p)!=']' && _s.charAt(_p)!=' ' && _s.charAt(_p)!='\\n' && _s.charAt(_p)!='\\r') _p++;\n            return _s.substring(st, _p);\n        }\n    }\n    static String unq(String t) {\n        t = t.trim();\n        if (t.length() >= 2 && t.charAt(0) == '\"' && t.charAt(t.length()-1) == '\"') t = t.substring(1, t.length()-1);\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < t.length(); i++) {\n            char c = t.charAt(i);\n            if (c == '\\\\' && i + 1 < t.length()) {\n                char n = t.charAt(++i);\n                if (n == 'n') sb.append('\\n'); else if (n == 't') sb.append('\\t');\n                else if (n == 'r') sb.append('\\r'); else sb.append(n);\n            } else sb.append(c);\n        }\n        return sb.toString();\n    }\n    static List<String> splitArr(String a) {\n        List<String> out = new ArrayList<>();\n        a = a.trim();\n        if (a.length() < 2 || a.equals(\"[]\")) return out;\n        String inn = a.substring(1, a.length()-1).trim();\n        if (inn.isEmpty()) return out;\n        int d = 0, st = 0; boolean inQ = false;\n        for (int i = 0; i < inn.length(); i++) {\n            char c = inn.charAt(i);\n            if (c == '\"' && (i == 0 || inn.charAt(i-1) != '\\\\')) inQ = !inQ;\n            else if (!inQ) {\n                if (c == '[' || c == '{') d++;\n                else if (c == ']' || c == '}') d--;\n                else if (c == ',' && d == 0) { out.add(inn.substring(st, i).trim()); st = i + 1; }\n            }\n        }\n        out.add(inn.substring(st).trim());\n        return out;\n    }\n    static int pInt(String t) { t = t.trim(); return (t.isEmpty() || t.equals(\"null\")) ? 0 : Integer.parseInt(t); }\n    static long pLong(String t) { t = t.trim(); return (t.isEmpty() || t.equals(\"null\")) ? 0L : Long.parseLong(t); }\n    static double pDbl(String t) { t = t.trim(); return (t.isEmpty() || t.equals(\"null\")) ? 0.0 : Double.parseDouble(t); }\n    static boolean pBool(String t) { return t.trim().equals(\"true\"); }\n    static char pChar(String t) { String s = unq(t); return s.isEmpty() ? '\\0' : s.charAt(0); }\n    static int[] pIntArr(String t) { List<String> ps = splitArr(t); int[] r = new int[ps.size()]; for(int i=0;i<ps.size();i++) r[i]=pInt(ps.get(i)); return r; }\n    static long[] pLongArr(String t) { List<String> ps = splitArr(t); long[] r = new long[ps.size()]; for(int i=0;i<ps.size();i++) r[i]=pLong(ps.get(i)); return r; }\n    static double[] pDblArr(String t) { List<String> ps = splitArr(t); double[] r = new double[ps.size()]; for(int i=0;i<ps.size();i++) r[i]=pDbl(ps.get(i)); return r; }\n    static boolean[] pBoolArr(String t) { List<String> ps = splitArr(t); boolean[] r = new boolean[ps.size()]; for(int i=0;i<ps.size();i++) r[i]=pBool(ps.get(i)); return r; }\n    static char[] pCharArr(String t) { List<String> ps = splitArr(t); char[] r = new char[ps.size()]; for(int i=0;i<ps.size();i++) r[i]=pChar(ps.get(i)); return r; }\n    static String[] pStrArr(String t) { List<String> ps = splitArr(t); String[] r = new String[ps.size()]; for(int i=0;i<ps.size();i++) r[i]=unq(ps.get(i)); return r; }\n    static int[][] pInt2D(String t) { List<String> ps = splitArr(t); int[][] r = new int[ps.size()][]; for(int i=0;i<ps.size();i++) r[i]=pIntArr(ps.get(i)); return r; }\n    static long[][] pLong2D(String t) { List<String> ps = splitArr(t); long[][] r = new long[ps.size()][]; for(int i=0;i<ps.size();i++) r[i]=pLongArr(ps.get(i)); return r; }\n    static double[][] pDbl2D(String t) { List<String> ps = splitArr(t); double[][] r = new double[ps.size()][]; for(int i=0;i<ps.size();i++) r[i]=pDblArr(ps.get(i)); return r; }\n    static char[][] pChar2D(String t) { List<String> ps = splitArr(t); char[][] r = new char[ps.size()][]; for(int i=0;i<ps.size();i++) r[i]=pCharArr(ps.get(i)); return r; }\n    static String[][] pStr2D(String t) { List<String> ps = splitArr(t); String[][] r = new String[ps.size()][]; for(int i=0;i<ps.size();i++) r[i]=pStrArr(ps.get(i)); return r; }\n    static List<Integer> toIntList(int[] a) { List<Integer> r=new ArrayList<>(); for(int x:a) r.add(x); return r; }\n    static List<Long> toLongList(long[] a) { List<Long> r=new ArrayList<>(); for(long x:a) r.add(x); return r; }\n    static List<Double> toDblList(double[] a) { List<Double> r=new ArrayList<>(); for(double x:a) r.add(x); return r; }\n    static List<Boolean> toBoolList(boolean[] a) { List<Boolean> r=new ArrayList<>(); for(boolean x:a) r.add(x); return r; }\n    static List<String> toStrList(String[] a) { return new ArrayList<>(Arrays.asList(a)); }\n    static List<List<Integer>> toInt2DList(int[][] a) { List<List<Integer>> r=new ArrayList<>(); for(int[] x:a) r.add(toIntList(x)); return r; }\n    static List<List<Long>> toLong2DList(long[][] a) { List<List<Long>> r=new ArrayList<>(); for(long[] x:a) r.add(toLongList(x)); return r; }\n    static List<List<String>> toStr2DList(String[][] a) { List<List<String>> r=new ArrayList<>(); for(String[] x:a) r.add(toStrList(x)); return r; }\n    static String escJson(String s) {\n        if (s == null) return \"null\";\n        StringBuilder sb = new StringBuilder(\"\\\"\");\n        for (int i = 0; i < s.length(); i++) {\n            char c = s.charAt(i);\n            if (c == '\"') sb.append(\"\\\\\\\"\");\n            else if (c == '\\\\') sb.append(\"\\\\\\\\\");\n            else if (c == '\\n') sb.append(\"\\\\n\");\n            else if (c == '\\r') sb.append(\"\\\\r\");\n            else if (c == '\\t') sb.append(\"\\\\t\");\n            else sb.append(c);\n        }\n        sb.append('\"');\n        return sb.toString();\n    }\n\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        StringBuilder sb = new StringBuilder(); String line;\n        while ((line = br.readLine()) != null) { if (sb.length() > 0) sb.append('\\n'); sb.append(line); }\n        String raw = sb.toString().trim(); if (raw.isEmpty()) return;\n        _s = (raw.startsWith(\"[\") && raw.endsWith(\"]\")) ? raw.substring(1, raw.length()-1) : raw;\n        _p = 0;\n        int a0 = pInt(nextTok());\n        int[][] a1 = pInt2D(nextTok());\n        int res = new Solution().minimumSemesters(a0, a1);\n        System.out.println(res);\n    }\n}\n",
+    "Python3": "import sys, json, math, collections, itertools, heapq, bisect, functools, random\nfrom collections import deque, defaultdict, Counter\nfrom heapq import heappush, heappop, heapify\nfrom bisect import bisect_left, bisect_right, insort\nfrom math import inf, gcd, lcm, comb, perm, sqrt, ceil, floor, log2\nfrom functools import reduce, lru_cache, cache\nfrom typing import *\n\n# ----------------------------------------------------------------------\n# YOUR SOLUTION  <- Write your code inside the method below\n# ----------------------------------------------------------------------\nclass Solution:\n    def minimumSemesters(self, N, relations):\n        pass\n\n# ----------------------------------------------------------------------\n# DRIVER  (do not modify)\n# ----------------------------------------------------------------------\nif __name__ == '__main__':\n    _raw = sys.stdin.read().strip()\n    if _raw:\n        _p = json.loads(_raw)\n        _sol = Solution()\n        _args = _p if isinstance(_p, list) else [_p]\n        _cargs = [_args[0], _args[1]]\n        _res = _sol.minimumSemesters(*_cargs)\n        _out = _res\n        print(json.dumps(_out, separators=(',', ':')))\n",
+    "JavaScript": "'use strict';\nconst fs = require('fs');\n\n// ---------------------------------------------------------------------\n// YOUR SOLUTION  <- Write your code inside the function below\n// ---------------------------------------------------------------------\nvar minimumSemesters = function(N, relations) {\n    \n};\n\n// ---------------------------------------------------------------------\n// DRIVER  (do not modify)\n// ---------------------------------------------------------------------\nconst _raw = fs.readFileSync(0, 'utf8').trim();\nif (_raw) {\n    let _p = JSON.parse(_raw);\n    const _args = Array.isArray(_p) ? _p : [_p];\n    const _cargs = [_args[0], _args[1]];\n    let _res = minimumSemesters(..._cargs);\n    const _out = _res === undefined ? null : _res;\n    console.log(JSON.stringify(_out));\n}\n"
+  },
+  "starterCode": {
+    "python": "class Solution:\n    def minimumSemesters(self, n, relations):\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <queue>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minimumSemesters(int n, vector<vector<int>>& relations) {\n\n    }\n};\n",
+    "java": "class Solution {\n    public int minimumSemesters(int n, int[][] relations) {\n\n    }\n}\n",
+    "kotlin": "class Solution {\n    fun minimumSemesters(n: Int, relations: Array<IntArray>): Int {\n\n    }\n}\n",
+    "javascript": "class Solution {\n    minimumSemesters(n, relations) {\n\n    }\n}\n"
+  },
+  "starterCodes": {
+    "python": "class Solution:\n    def minimumSemesters(self, n, relations):\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <queue>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minimumSemesters(int n, vector<vector<int>>& relations) {\n\n    }\n};\n",
+    "java": "class Solution {\n    public int minimumSemesters(int n, int[][] relations) {\n\n    }\n}\n",
+    "kotlin": "class Solution {\n    fun minimumSemesters(n: Int, relations: Array<IntArray>): Int {\n\n    }\n}\n",
+    "javascript": "class Solution {\n    minimumSemesters(n, relations) {\n\n    }\n}\n"
+  },
+  "complexityAnalysis": {
+    "optimal": {
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "pattern": "Kahn's algorithm processed one full BFS layer (semester) at a time"
+    },
+    "bruteForce": {
+      "approach": "repeatedly scan all remaining courses each round, take every course whose prerequisites are already completed, and count rounds until nothing remains or nothing new can be taken (a cycle)",
+      "time": "O(n^2 + n * m)",
+      "space": "O(n)"
+    }
+  },
+  "optimal": {
+    "pattern": "Kahn's algorithm processed one full BFS layer (semester) at a time",
+    "time": "O(V + E)",
+    "space": "O(V + E)",
+    "hint_ladder": [
+      "if you could take unlimited courses at once, what determines how many semesters you need - the total number of courses, or something about the dependency chains?",
+      "think in terms of Kahn's algorithm, but process the zero-in-degree queue one full layer (semester) at a time instead of one node at a time",
+      "each semester, take every course currently available (in-degree 0), remove their outgoing edges, and see what becomes available for the next semester",
+      "the number of semesters is the number of layers you process; if you finish fewer than n courses total, return -1"
+    ]
+  },
+  "bruteForce": {
+    "approach": "repeatedly scan all remaining courses each round, take every course whose prerequisites are already completed, and count rounds until nothing remains or nothing new can be taken (a cycle)",
+    "time": "O(n^2 + n * m)",
+    "space": "O(n)"
+  },
+  "level": null,
+  "QBCategory": "LCD",
+  "source": "index0-promoted-lc",
+  "metadata": {
+    "category": "Graphs",
+    "difficulty": "Medium",
+    "QBCategory": "LCD"
+  },
+  "solution": {
+    "code": {
+      "Python3": "# Time:  O(|V| + |E|)\n# Space: O(|E|)\n\nimport collections\n\n\nclass Solution(object):\n    def minimumSemesters(self, N, relations):\n        \"\"\"\n        :type N: int\n        :type relations: List[List[int]]\n        :rtype: int\n        \"\"\"\n        g = collections.defaultdict(list)\n        in_degree = [0]*N\n        for x, y in relations:\n            g[x-1].append(y-1)\n            in_degree[y-1] += 1\n        q = collections.deque([(1, i) for i in range(N) if not in_degree[i]])\n\n        result = 0\n        count = N\n        while q:\n            level, u = q.popleft()\n            count -= 1\n            result = level\n            for v in g[u]:\n                in_degree[v] -= 1\n                if not in_degree[v]:\n                    q.append((level+1, v))\n        return result if count == 0 else -1\n",
+      "C++": "// Time:  O(|V| + |E|)\n// Space: O(|E|)\n\nclass Solution {\npublic:\n    int minimumSemesters(int N, vector<vector<int>>& relations) {\n        unordered_map<int, vector<int>> g;\n        vector<int> in_degree(N);\n        for (const auto& r : relations) {\n            g[r[0] - 1].emplace_back(r[1] - 1);          \n            ++in_degree[r[1] - 1];\n        }\n        queue<pair<int, int>> q;\n        for (int i = 0; i < N; ++i) {\n            if (!in_degree[i]) {\n                q.emplace(1, i);\n            }\n        }\n\n        int result = 0;\n        int count = N;\n        while (!q.empty()) {\n            int level, u;\n            tie(level, u) = q.front(); q.pop();\n            --count;\n            result = level;\n            for (const auto& v : g[u]) {\n                --in_degree[v];\n                if (!in_degree[v]) {\n                    q.emplace(level+1, v);\n                }\n            }\n        }\n        return count == 0 ? result : -1;\n    }\n};\n"
+    }
+  },
+  "_internal": {
+    "methodName": "minimumSemesters",
+    "params": [
+      {
+        "name": "n",
+        "type": "integer"
+      },
+      {
+        "name": "relations",
+        "type": "integer[][]"
+      }
+    ],
+    "returnType": "integer"
+  },
+  "judging": {
+    "supportedLanguages": [
+      "C",
+      "C++",
+      "Java",
+      "Python3",
+      "JavaScript"
+    ]
+  },
+  "scoring": {
+    "defaultScoringType": "PARTIAL_SCORE",
+    "testCaseWeights": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "maxScore": 100
+  },
+  "verified": true
+}

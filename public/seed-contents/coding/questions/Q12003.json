@@ -351,7 +351,13 @@
       }
     }
   },
-  "hints": [],
+  "hints": [
+    "for each item, there are only two choices: take it or leave it - what does the answer look like if you know the best value achievable with the remaining items and remaining capacity for both choices?",
+    "define dp[i][c] as the max value achievable using only the first i items with capacity c",
+    "if item i's weight is more than c, you can't take it: dp[i][c] = dp[i-1][c]. otherwise dp[i][c] = max(dp[i-1][c], dp[i-1][c - weight[i]] + value[i])",
+    "process items one at a time, filling in dp[c] for every capacity from 0 up to the max - notice each row only depends on the row above it",
+    "since row i only needs row i-1, you can collapse the 2D table into a single 1D array of size capacity+1, as long as you iterate capacity from high to low for each item so you don't reuse an item twice"
+  ],
   "followUps": [],
   "learningObjectives": [],
   "similarProblems": [],
@@ -385,5 +391,43 @@
   },
   "_internal": {},
   "verified": false,
-  "level": null
+  "level": null,
+  "patterns": [
+    "dynamic programming",
+    "knapsack"
+  ],
+  "commonMistakes": [
+    "iterating capacity from low to high in the 1D rolling version, which lets the same item be counted more than once (that's unbounded knapsack, not 0/1)",
+    "forgetting the base case dp[0][*] = 0 (no items means no value, regardless of capacity)",
+    "comparing weight[i] to capacity using the wrong index after collapsing to 1D, off-by-one on the item loop"
+  ],
+  "complexityAnalysis": {
+    "optimal": {
+      "time": "O(n * capacity)",
+      "space": "O(capacity), or O(n * capacity) if the full 2D table is kept",
+      "pattern": "knapsack (0/1, bottom-up DP over item index and remaining capacity)"
+    },
+    "bruteForce": {
+      "approach": "try every subset of items (2^n possibilities), check which ones fit within capacity, and track the best total value among those",
+      "time": "O(2^n)",
+      "space": "O(n) recursion depth"
+    }
+  },
+  "optimal": {
+    "pattern": "knapsack (0/1, bottom-up DP over item index and remaining capacity)",
+    "time": "O(n * capacity)",
+    "space": "O(capacity), or O(n * capacity) if the full 2D table is kept",
+    "hint_ladder": [
+      "for each item, there are only two choices: take it or leave it - what does the answer look like if you know the best value achievable with the remaining items and remaining capacity for both choices?",
+      "define dp[i][c] as the max value achievable using only the first i items with capacity c",
+      "if item i's weight is more than c, you can't take it: dp[i][c] = dp[i-1][c]. otherwise dp[i][c] = max(dp[i-1][c], dp[i-1][c - weight[i]] + value[i])",
+      "process items one at a time, filling in dp[c] for every capacity from 0 up to the max - notice each row only depends on the row above it",
+      "since row i only needs row i-1, you can collapse the 2D table into a single 1D array of size capacity+1, as long as you iterate capacity from high to low for each item so you don't reuse an item twice"
+    ]
+  },
+  "bruteForce": {
+    "approach": "try every subset of items (2^n possibilities), check which ones fit within capacity, and track the best total value among those",
+    "time": "O(2^n)",
+    "space": "O(n) recursion depth"
+  }
 }

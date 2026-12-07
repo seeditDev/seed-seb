@@ -1,0 +1,817 @@
+{
+  "id": "Q518",
+  "questionId": "Q518",
+  "slug": "coin-change-ii",
+  "title": "Coin Change II",
+  "difficulty": "Medium",
+  "category": "Dynamic Programming",
+  "patterns": [
+    "knapsack",
+    "unbounded knapsack",
+    "dynamic programming"
+  ],
+  "lists": [],
+  "hints": [
+    "this looks like coin change, but you're counting combinations, not minimizing count - if you loop amount in the outer loop and coins in the inner loop, you'll count [1,2] and [2,1] as different, which is wrong for combinations",
+    "define dp[a] as the number of combinations that sum to a, using only coin types considered so far, with dp[0] = 1 (the empty combination)",
+    "process one coin denomination at a time, completely, before moving to the next - for the current coin c, update dp[a] += dp[a - c] for every a from c up to amount",
+    "iterating amount from low to high for a fixed coin allows that coin to be reused (unbounded), while the outer loop over coins (not amounts) is what prevents order from mattering",
+    "after processing every coin denomination this way, dp[amount] holds the final combination count"
+  ],
+  "commonMistakes": [
+    "swapping the loop order (amount outer, coins inner), which counts ordered sequences (permutations) instead of unordered combinations",
+    "forgetting dp[0] = 1 as the base case, which undercounts every combination by effectively starting from nothing",
+    "resetting dp between coin denominations instead of accumulating across all of them"
+  ],
+  "content": {
+    "problemStatement": "You're given a list of distinct coin denominations, each available in unlimited supply, and a target amount.\n\n**Return the number of different combinations of coins that add up to exactly that amount.**\n\nTwo combinations are considered the same if they use the same coins the same number of times, regardless of order.\n",
+    "constraints": [
+      "1 <= coins.length <= 300",
+      "1 <= coins[i] <= 5000",
+      "all values in coins are distinct",
+      "0 <= amount <= 5000"
+    ],
+    "notes": [
+      "amount is 0 (exactly one combination: use no coins)",
+      "no combination can reach the amount (return 0)",
+      "a single coin denomination that evenly divides the amount"
+    ],
+    "inputFormat": "Arguments passed into solution function",
+    "outputFormat": "Return output matching method signature",
+    "sampleTestCases": [
+      {
+        "id": "sample_1",
+        "type": "reg",
+        "input": "[5,[1,2,5]]",
+        "output": "4",
+        "explanation": "4 ways to make 5."
+      },
+      {
+        "id": "sample_2",
+        "type": "reg",
+        "input": "[3,[2]]",
+        "output": "0",
+        "explanation": "No combination sums to 3."
+      },
+      {
+        "id": "sample_3",
+        "type": "reg",
+        "input": "[10,[10]]",
+        "output": "1",
+        "explanation": "One way: 10."
+      }
+    ],
+    "testCases": [
+      {
+        "id": "tc_1",
+        "input": "[5,[1,2,5]]",
+        "output": "4",
+        "expectedOutput": "4",
+        "hidden": false
+      },
+      {
+        "id": "tc_2",
+        "input": "[3,[2]]",
+        "output": "0",
+        "expectedOutput": "0",
+        "hidden": false
+      },
+      {
+        "id": "tc_3",
+        "input": "[10,[10]]",
+        "output": "1",
+        "expectedOutput": "1",
+        "hidden": false
+      },
+      {
+        "id": "tc_4",
+        "input": "[4,[1,2,3]]",
+        "output": "4",
+        "expectedOutput": "4",
+        "hidden": true
+      },
+      {
+        "id": "tc_5",
+        "input": "[0,[1,2,5]]",
+        "output": "1",
+        "expectedOutput": "1",
+        "hidden": true
+      },
+      {
+        "id": "tc_6",
+        "input": "[0,[7]]",
+        "output": "1",
+        "expectedOutput": "1",
+        "hidden": true
+      },
+      {
+        "id": "tc_7",
+        "input": "[1,[2,3]]",
+        "output": "0",
+        "expectedOutput": "0",
+        "hidden": true
+      },
+      {
+        "id": "tc_8",
+        "input": "[5,[1,2,3]]",
+        "output": "5",
+        "expectedOutput": "5",
+        "hidden": true
+      },
+      {
+        "id": "tc_9",
+        "input": "[11,[1,2,5]]",
+        "output": "11",
+        "expectedOutput": "11",
+        "hidden": true
+      },
+      {
+        "id": "tc_10",
+        "input": "[100,[1,5,10,25]]",
+        "output": "242",
+        "expectedOutput": "242",
+        "hidden": true
+      },
+      {
+        "id": "tc_11",
+        "input": "[7,[2,3,7]]",
+        "output": "2",
+        "expectedOutput": "2",
+        "hidden": true
+      },
+      {
+        "id": "tc_12",
+        "input": "[50,[1,2,5,10]]",
+        "output": "341",
+        "expectedOutput": "341",
+        "hidden": true
+      },
+      {
+        "id": "tc_13",
+        "input": "[1,[1]]",
+        "output": "1",
+        "expectedOutput": "1",
+        "hidden": true
+      },
+      {
+        "id": "tc_14",
+        "input": "[500,[1,2,5,10,20,50,100,200,500]]",
+        "output": "6295435",
+        "expectedOutput": "6295435",
+        "hidden": true
+      },
+      {
+        "id": "tc_15",
+        "input": "[3,[1,2]]",
+        "output": "2",
+        "expectedOutput": "2",
+        "hidden": true
+      },
+      {
+        "id": "tc_16",
+        "input": "[6,[1,3,4]]",
+        "output": "4",
+        "expectedOutput": "4",
+        "hidden": true
+      },
+      {
+        "id": "tc_17",
+        "input": "[15,[5,10]]",
+        "output": "2",
+        "expectedOutput": "2",
+        "hidden": true
+      },
+      {
+        "id": "tc_18",
+        "input": "[9,[3]]",
+        "output": "1",
+        "expectedOutput": "1",
+        "hidden": true
+      },
+      {
+        "id": "tc_19",
+        "input": "[8,[2,4]]",
+        "output": "3",
+        "expectedOutput": "3",
+        "hidden": true
+      },
+      {
+        "id": "tc_20",
+        "input": "[1000,[1]]",
+        "output": "1",
+        "expectedOutput": "1",
+        "hidden": true
+      },
+      {
+        "id": "tc_21",
+        "input": "[20,[5,10,25]]",
+        "output": "3",
+        "expectedOutput": "3",
+        "hidden": true
+      }
+    ]
+  },
+  "sampleTestCases": [
+    {
+      "id": "sample_1",
+      "type": "reg",
+      "input": "coins = [1, 2, 5], amount = 5",
+      "output": "4",
+      "expectedOutput": "4",
+      "explanation": "the combinations are: 5; 2+2+1; 2+1+1+1; 1+1+1+1+1"
+    },
+    {
+      "id": "sample_2",
+      "type": "reg",
+      "input": "coins = [2], amount = 3",
+      "output": "0",
+      "expectedOutput": "0",
+      "explanation": "no combination of only 2s can sum to an odd amount"
+    },
+    {
+      "id": "sample_3",
+      "type": "reg",
+      "input": "coins = [10], amount = 10",
+      "output": "1",
+      "expectedOutput": "1",
+      "explanation": "exactly one coin of value 10 is the only combination"
+    }
+  ],
+  "sampleTests": [
+    {
+      "id": "sample_1",
+      "type": "reg",
+      "input": "coins = [1, 2, 5], amount = 5",
+      "output": "4",
+      "expectedOutput": "4",
+      "explanation": "the combinations are: 5; 2+2+1; 2+1+1+1; 1+1+1+1+1"
+    },
+    {
+      "id": "sample_2",
+      "type": "reg",
+      "input": "coins = [2], amount = 3",
+      "output": "0",
+      "expectedOutput": "0",
+      "explanation": "no combination of only 2s can sum to an odd amount"
+    },
+    {
+      "id": "sample_3",
+      "type": "reg",
+      "input": "coins = [10], amount = 10",
+      "output": "1",
+      "expectedOutput": "1",
+      "explanation": "exactly one coin of value 10 is the only combination"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "id": "tc_1",
+      "input": "[5,[1,2,5]]",
+      "output": "4",
+      "expectedOutput": "4",
+      "hidden": false
+    },
+    {
+      "id": "tc_2",
+      "input": "[3,[2]]",
+      "output": "0",
+      "expectedOutput": "0",
+      "hidden": false
+    },
+    {
+      "id": "tc_3",
+      "input": "[10,[10]]",
+      "output": "1",
+      "expectedOutput": "1",
+      "hidden": false
+    },
+    {
+      "id": "tc_4",
+      "input": "[4,[1,2,3]]",
+      "output": "4",
+      "expectedOutput": "4",
+      "hidden": true
+    },
+    {
+      "id": "tc_5",
+      "input": "[0,[1,2,5]]",
+      "output": "1",
+      "expectedOutput": "1",
+      "hidden": true
+    },
+    {
+      "id": "tc_6",
+      "input": "[0,[7]]",
+      "output": "1",
+      "expectedOutput": "1",
+      "hidden": true
+    },
+    {
+      "id": "tc_7",
+      "input": "[1,[2,3]]",
+      "output": "0",
+      "expectedOutput": "0",
+      "hidden": true
+    },
+    {
+      "id": "tc_8",
+      "input": "[5,[1,2,3]]",
+      "output": "5",
+      "expectedOutput": "5",
+      "hidden": true
+    },
+    {
+      "id": "tc_9",
+      "input": "[11,[1,2,5]]",
+      "output": "11",
+      "expectedOutput": "11",
+      "hidden": true
+    },
+    {
+      "id": "tc_10",
+      "input": "[100,[1,5,10,25]]",
+      "output": "242",
+      "expectedOutput": "242",
+      "hidden": true
+    },
+    {
+      "id": "tc_11",
+      "input": "[7,[2,3,7]]",
+      "output": "2",
+      "expectedOutput": "2",
+      "hidden": true
+    },
+    {
+      "id": "tc_12",
+      "input": "[50,[1,2,5,10]]",
+      "output": "341",
+      "expectedOutput": "341",
+      "hidden": true
+    },
+    {
+      "id": "tc_13",
+      "input": "[1,[1]]",
+      "output": "1",
+      "expectedOutput": "1",
+      "hidden": true
+    },
+    {
+      "id": "tc_14",
+      "input": "[500,[1,2,5,10,20,50,100,200,500]]",
+      "output": "6295435",
+      "expectedOutput": "6295435",
+      "hidden": true
+    },
+    {
+      "id": "tc_15",
+      "input": "[3,[1,2]]",
+      "output": "2",
+      "expectedOutput": "2",
+      "hidden": true
+    },
+    {
+      "id": "tc_16",
+      "input": "[6,[1,3,4]]",
+      "output": "4",
+      "expectedOutput": "4",
+      "hidden": true
+    },
+    {
+      "id": "tc_17",
+      "input": "[15,[5,10]]",
+      "output": "2",
+      "expectedOutput": "2",
+      "hidden": true
+    },
+    {
+      "id": "tc_18",
+      "input": "[9,[3]]",
+      "output": "1",
+      "expectedOutput": "1",
+      "hidden": true
+    },
+    {
+      "id": "tc_19",
+      "input": "[8,[2,4]]",
+      "output": "3",
+      "expectedOutput": "3",
+      "hidden": true
+    },
+    {
+      "id": "tc_20",
+      "input": "[1000,[1]]",
+      "output": "1",
+      "expectedOutput": "1",
+      "hidden": true
+    },
+    {
+      "id": "tc_21",
+      "input": "[20,[5,10,25]]",
+      "output": "3",
+      "expectedOutput": "3",
+      "hidden": true
+    }
+  ],
+  "testCases": {
+    "sample": [
+      {
+        "id": "sample_1",
+        "type": "reg",
+        "input": "coins = [1, 2, 5], amount = 5",
+        "output": "4",
+        "expectedOutput": "4",
+        "explanation": "the combinations are: 5; 2+2+1; 2+1+1+1; 1+1+1+1+1"
+      },
+      {
+        "id": "sample_2",
+        "type": "reg",
+        "input": "coins = [2], amount = 3",
+        "output": "0",
+        "expectedOutput": "0",
+        "explanation": "no combination of only 2s can sum to an odd amount"
+      },
+      {
+        "id": "sample_3",
+        "type": "reg",
+        "input": "coins = [10], amount = 10",
+        "output": "1",
+        "expectedOutput": "1",
+        "explanation": "exactly one coin of value 10 is the only combination"
+      }
+    ],
+    "hidden": [
+      {
+        "id": "tc_01",
+        "type": "reg",
+        "label": "Sample edge case",
+        "input": "[5,[1,2,5]]",
+        "expectedOutput": "4",
+        "weight": 4
+      },
+      {
+        "id": "tc_02",
+        "type": "reg",
+        "label": "Sample edge case",
+        "input": "[3,[2]]",
+        "expectedOutput": "0",
+        "weight": 4
+      },
+      {
+        "id": "tc_03",
+        "type": "reg",
+        "label": "Sample edge case",
+        "input": "[10,[10]]",
+        "expectedOutput": "1",
+        "weight": 4
+      },
+      {
+        "id": "tc_04",
+        "type": "reg",
+        "label": "Test case 4",
+        "input": "[4,[1,2,3]]",
+        "expectedOutput": "4",
+        "weight": 4
+      },
+      {
+        "id": "tc_05",
+        "type": "reg",
+        "label": "Test case 5",
+        "input": "[0,[1,2,5]]",
+        "expectedOutput": "1",
+        "weight": 4
+      },
+      {
+        "id": "tc_06",
+        "type": "reg",
+        "label": "Test case 6",
+        "input": "[0,[7]]",
+        "expectedOutput": "1",
+        "weight": 4
+      },
+      {
+        "id": "tc_07",
+        "type": "reg",
+        "label": "Test case 7",
+        "input": "[1,[2,3]]",
+        "expectedOutput": "0",
+        "weight": 4
+      },
+      {
+        "id": "tc_08",
+        "type": "reg",
+        "label": "Test case 8",
+        "input": "[5,[1,2,3]]",
+        "expectedOutput": "5",
+        "weight": 4
+      },
+      {
+        "id": "tc_09",
+        "type": "reg",
+        "label": "Test case 9",
+        "input": "[11,[1,2,5]]",
+        "expectedOutput": "11",
+        "weight": 4
+      },
+      {
+        "id": "tc_10",
+        "type": "reg",
+        "label": "Test case 10",
+        "input": "[100,[1,5,10,25]]",
+        "expectedOutput": "242",
+        "weight": 4
+      },
+      {
+        "id": "tc_11",
+        "type": "reg",
+        "label": "Test case 11",
+        "input": "[7,[2,3,7]]",
+        "expectedOutput": "2",
+        "weight": 3
+      },
+      {
+        "id": "tc_12",
+        "type": "reg",
+        "label": "Test case 12",
+        "input": "[50,[1,2,5,10]]",
+        "expectedOutput": "341",
+        "weight": 3
+      },
+      {
+        "id": "tc_13",
+        "type": "reg",
+        "label": "Test case 13",
+        "input": "[1,[1]]",
+        "expectedOutput": "1",
+        "weight": 3
+      },
+      {
+        "id": "tc_14",
+        "type": "reg",
+        "label": "Test case 14",
+        "input": "[500,[1,2,5,10,20,50,100,200,500]]",
+        "expectedOutput": "6295435",
+        "weight": 3
+      },
+      {
+        "id": "tc_15",
+        "type": "reg",
+        "label": "Test case 15",
+        "input": "[3,[1,2]]",
+        "expectedOutput": "2",
+        "weight": 3
+      },
+      {
+        "id": "tc_16",
+        "type": "reg",
+        "label": "Test case 16",
+        "input": "[6,[1,3,4]]",
+        "expectedOutput": "4",
+        "weight": 3
+      },
+      {
+        "id": "tc_17",
+        "type": "reg",
+        "label": "Test case 17",
+        "input": "[15,[5,10]]",
+        "expectedOutput": "2",
+        "weight": 3
+      },
+      {
+        "id": "tc_18",
+        "type": "reg",
+        "label": "Test case 18",
+        "input": "[9,[3]]",
+        "expectedOutput": "1",
+        "weight": 3
+      },
+      {
+        "id": "tc_19",
+        "type": "reg",
+        "label": "Test case 19",
+        "input": "[8,[2,4]]",
+        "expectedOutput": "3",
+        "weight": 3
+      },
+      {
+        "id": "tc_20",
+        "type": "reg",
+        "label": "Test case 20",
+        "input": "[1000,[1]]",
+        "expectedOutput": "1",
+        "weight": 3
+      },
+      {
+        "id": "tc_21",
+        "type": "reg",
+        "label": "Test case 21",
+        "input": "[7,[4,7,15]]",
+        "expectedOutput": "1",
+        "weight": 3
+      },
+      {
+        "id": "tc_22",
+        "type": "reg",
+        "label": "Test case 22",
+        "input": "[12,[0,7,8,12]]",
+        "expectedOutput": "2",
+        "weight": 3
+      },
+      {
+        "id": "tc_23",
+        "type": "reg",
+        "label": "Test case 23",
+        "input": "[100,[3]]",
+        "expectedOutput": "0",
+        "weight": 3
+      },
+      {
+        "id": "tc_24",
+        "type": "reg",
+        "label": "Test case 24",
+        "input": "[51,[0,0,10,12]]",
+        "expectedOutput": "0",
+        "weight": 3
+      },
+      {
+        "id": "tc_25",
+        "type": "reg",
+        "label": "Test case 25",
+        "input": "[15,[2,3,7]]",
+        "expectedOutput": "5",
+        "weight": 3
+      },
+      {
+        "id": "tc_26",
+        "type": "reg",
+        "label": "Test case 26",
+        "input": "[5,[2,9]]",
+        "expectedOutput": "0",
+        "weight": 3
+      },
+      {
+        "id": "tc_27",
+        "type": "reg",
+        "label": "Test case 27",
+        "input": "[45,[0,2,5,9]]",
+        "expectedOutput": "32",
+        "weight": 3
+      },
+      {
+        "id": "tc_28",
+        "type": "reg",
+        "label": "Test case 28",
+        "input": "[100,[1,4]]",
+        "expectedOutput": "26",
+        "weight": 3
+      },
+      {
+        "id": "tc_29",
+        "type": "reg",
+        "label": "Test case 29",
+        "input": "[2,[4]]",
+        "expectedOutput": "0",
+        "weight": 3
+      },
+      {
+        "id": "tc_30",
+        "type": "reg",
+        "label": "Test case 30",
+        "input": "[9,[0,7,7]]",
+        "expectedOutput": "0",
+        "weight": 3
+      }
+    ],
+    "totalTestCases": 30,
+    "totalWeight": 100
+  },
+  "boilerplates": {
+    "python": "class Solution:\n    def change(self, amount, coins):\n",
+    "cpp": "#include <vector>\n#include <string>\nusing namespace std;\n\nclass Solution {\npublic:\n    int change(int amount, vector<int>& coins) {\n\n    }\n};\n",
+    "java": "class Solution {\n    public int change(int amount, int[] coins) {\n\n    }\n}\n",
+    "kotlin": "class Solution {\n    fun change(amount: Int, coins: IntArray): Int {\n\n    }\n}\n",
+    "javascript": "class Solution {\n    change(amount, coins) {\n\n    }\n}\n"
+  },
+  "boilerPlates": {
+    "C": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <stdbool.h>\n#include <ctype.h>\n#include <limits.h>\n#include <math.h>\n\n// ---------------------------------------------------------------------\n// YOUR SOLUTION  <- Write your code inside the function below\n// ---------------------------------------------------------------------\nint change(int amount, int* coins, int coinsSize) {\n    return 0;\n}\n\n// ---------------------------------------------------------------------\n// DRIVER  (do not modify)\n// ---------------------------------------------------------------------\ntypedef struct { const char* s; int pos; int len; } _CTok;\nstatic void _c_skip(_CTok* t) { while (t->pos < t->len && (t->s[t->pos]==' '||t->s[t->pos]==','||t->s[t->pos]=='\\t'||t->s[t->pos]=='\\n'||t->s[t->pos]=='\\r')) t->pos++; }\nstatic char* _c_next(_CTok* t) {\n    _c_skip(t);\n    if (t->pos >= t->len) return NULL;\n    int st = t->pos;\n    if (t->s[t->pos] == '[') {\n        int d = 0; bool inQ = false;\n        while (t->pos < t->len) {\n            char c = t->s[t->pos++];\n            if (c == '\"' && (t->pos < 2 || t->s[t->pos-2] != '\\\\')) inQ = !inQ;\n            else if (!inQ) { if (c == '[') d++; else if (c == ']') { d--; if (d == 0) break; } }\n        }\n    } else if (t->s[t->pos] == '\"') {\n        t->pos++;\n        while (t->pos < t->len) { char c = t->s[t->pos++]; if (c == '\"' && t->s[t->pos-2] != '\\\\') break; }\n    } else {\n        while (t->pos < t->len && t->s[t->pos]!=',' && t->s[t->pos]!=']' && t->s[t->pos]!=' ' && t->s[t->pos]!='\\n' && t->s[t->pos]!='\\r') t->pos++;\n    }\n    int n = t->pos - st; char* r = (char*)malloc(n + 1); memcpy(r, t->s + st, n); r[n] = '\\0'; return r;\n}\nstatic char* _c_unq(const char* t) {\n    if (!t) { char* e = (char*)malloc(1); e[0]='\\0'; return e; }\n    int len = (int)strlen(t), st = 0, en = len;\n    while (st < en && isspace((unsigned char)t[st])) st++;\n    while (en > st && isspace((unsigned char)t[en-1])) en--;\n    if (en - st >= 2 && t[st] == '\"' && t[en-1] == '\"') { st++; en--; }\n    char* r = (char*)malloc(en - st + 1); int j = 0;\n    for (int i = st; i < en; i++) {\n        if (t[i] == '\\\\' && i + 1 < en) {\n            char nx = t[++i];\n            if (nx == 'n') r[j++] = '\\n'; else if (nx == 't') r[j++] = '\\t';\n            else if (nx == 'r') r[j++] = '\\r'; else r[j++] = nx;\n        } else r[j++] = t[i];\n    }\n    r[j] = '\\0'; return r;\n}\nstatic char** _c_splitArr(const char* a, int* outN) {\n    *outN = 0; if (!a) return NULL;\n    int len = (int)strlen(a), st = 0, en = len;\n    while (st < en && isspace((unsigned char)a[st])) st++;\n    while (en > st && isspace((unsigned char)a[en-1])) en--;\n    if (en - st < 2 || a[st] != '[') return NULL;\n    st++; en--;\n    while (st < en && isspace((unsigned char)a[st])) st++;\n    if (st >= en) return NULL;\n    int cap = 16, n = 0; char** out = (char**)malloc(cap * sizeof(char*));\n    int d = 0, cur = st; bool inQ = false;\n    for (int i = st; i < en; i++) {\n        char c = a[i];\n        if (c == '\"' && (i == st || a[i-1] != '\\\\')) inQ = !inQ;\n        else if (!inQ) {\n            if (c == '[' || c == '{') d++;\n            else if (c == ']' || c == '}') d--;\n            else if (c == ',' && d == 0) {\n                int l = i - cur; char* item = (char*)malloc(l + 1); memcpy(item, a + cur, l); item[l] = '\\0';\n                if (n == cap) { cap *= 2; out = (char**)realloc(out, cap * sizeof(char*)); }\n                out[n++] = item; cur = i + 1;\n            }\n        }\n    }\n    int l = en - cur; char* item = (char*)malloc(l + 1); memcpy(item, a + cur, l); item[l] = '\\0';\n    if (n == cap) { cap *= 2; out = (char**)realloc(out, cap * sizeof(char*)); }\n    out[n++] = item; *outN = n; return out;\n}\nstatic int _c_pInt(const char* t) { return (!t || strstr(t,\"null\")) ? 0 : (int)strtol(t, NULL, 10); }\nstatic long long _c_pLong(const char* t) { return (!t || strstr(t,\"null\")) ? 0LL : strtoll(t, NULL, 10); }\nstatic double _c_pDbl(const char* t) { return (!t || strstr(t,\"null\")) ? 0.0 : strtod(t, NULL); }\nstatic bool _c_pBool(const char* t) { return t && strstr(t, \"true\") != NULL; }\nstatic char _c_pChar(const char* t) { char* u = _c_unq(t); char c = u[0]; free(u); return c; }\nstatic int* _c_pIntArr(const char* t, int* sz) { char** ps = _c_splitArr(t, sz); int* r = (*sz > 0) ? (int*)malloc(*sz * sizeof(int)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pInt(ps[i]); return r; }\nstatic long long* _c_pLongArr(const char* t, int* sz) { char** ps = _c_splitArr(t, sz); long long* r = (*sz > 0) ? (long long*)malloc(*sz * sizeof(long long)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pLong(ps[i]); return r; }\nstatic double* _c_pDblArr(const char* t, int* sz) { char** ps = _c_splitArr(t, sz); double* r = (*sz > 0) ? (double*)malloc(*sz * sizeof(double)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pDbl(ps[i]); return r; }\nstatic bool* _c_pBoolArr(const char* t, int* sz) { char** ps = _c_splitArr(t, sz); bool* r = (*sz > 0) ? (bool*)malloc(*sz * sizeof(bool)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pBool(ps[i]); return r; }\nstatic char* _c_pCharArr(const char* t, int* sz) { char** ps = _c_splitArr(t, sz); char* r = (*sz > 0) ? (char*)malloc(*sz * sizeof(char)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pChar(ps[i]); return r; }\nstatic char** _c_pStrArr(const char* t, int* sz) { char** ps = _c_splitArr(t, sz); char** r = (*sz > 0) ? (char**)malloc(*sz * sizeof(char*)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_unq(ps[i]); return r; }\nstatic int** _c_pInt2D(const char* t, int* sz, int** csz) { char** ps = _c_splitArr(t, sz); int** r = (*sz > 0) ? (int**)malloc(*sz * sizeof(int*)) : NULL; *csz = (*sz > 0) ? (int*)malloc(*sz * sizeof(int)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pIntArr(ps[i], &(*csz)[i]); return r; }\nstatic long long** _c_pLong2D(const char* t, int* sz, int** csz) { char** ps = _c_splitArr(t, sz); long long** r = (*sz > 0) ? (long long**)malloc(*sz * sizeof(long long*)) : NULL; *csz = (*sz > 0) ? (int*)malloc(*sz * sizeof(int)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pLongArr(ps[i], &(*csz)[i]); return r; }\nstatic double** _c_pDbl2D(const char* t, int* sz, int** csz) { char** ps = _c_splitArr(t, sz); double** r = (*sz > 0) ? (double**)malloc(*sz * sizeof(double*)) : NULL; *csz = (*sz > 0) ? (int*)malloc(*sz * sizeof(int)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pDblArr(ps[i], &(*csz)[i]); return r; }\nstatic char** _c_pChar2D(const char* t, int* sz, int** csz) { char** ps = _c_splitArr(t, sz); char** r = (*sz > 0) ? (char**)malloc(*sz * sizeof(char*)) : NULL; *csz = (*sz > 0) ? (int*)malloc(*sz * sizeof(int)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pCharArr(ps[i], &(*csz)[i]); return r; }\nstatic char*** _c_pStr2D(const char* t, int* sz, int** csz) { char** ps = _c_splitArr(t, sz); char*** r = (*sz > 0) ? (char***)malloc(*sz * sizeof(char**)) : NULL; *csz = (*sz > 0) ? (int*)malloc(*sz * sizeof(int)) : NULL; for (int i=0;i<*sz;i++) r[i] = _c_pStrArr(ps[i], &(*csz)[i]); return r; }\nstatic void _c_printStr(const char* s) {\n    if (!s) { printf(\"\\\"\\\"\"); return; }\n    putchar('\"');\n    for (; *s; s++) {\n        if (*s == '\"') printf(\"\\\\\\\"\");\n        else if (*s == '\\\\') printf(\"\\\\\\\\\");\n        else if (*s == '\\n') printf(\"\\\\n\");\n        else if (*s == '\\r') printf(\"\\\\r\");\n        else if (*s == '\\t') printf(\"\\\\t\");\n        else putchar(*s);\n    }\n    putchar('\"');\n}\n\nint main(void) {\n    size_t cap = 65536, len = 0; char* raw = (char*)malloc(cap); int ch;\n    while ((ch = getchar()) != EOF) { if (len + 2 >= cap) { cap *= 2; raw = (char*)realloc(raw, cap); } raw[len++] = (char)ch; }\n    raw[len] = '\\0';\n    while (len > 0 && isspace((unsigned char)raw[len-1])) raw[--len] = '\\0';\n    char* src = raw; while (*src && isspace((unsigned char)*src)) src++;\n    if (!*src) return 0;\n    int sl = (int)strlen(src); if (sl>=2 && src[0]=='[' && src[sl-1]==']'){src[sl-1]='\\0'; src++;}\n    _CTok tok = {src, 0, (int)strlen(src)};\n    int a0 = _c_pInt(_c_next(&tok));\n    int sz1=0; int* a1 = _c_pIntArr(_c_next(&tok), &sz1);\n    int res = change(a0, a1, sz1);\n    printf(\"%d\\n\", res);\n    return 0;\n}\n",
+    "C++": "#include <bits/stdc++.h>\nusing namespace std;\n\n// ---------------------------------------------------------------------\n// YOUR SOLUTION  <- Write your code inside the function below\n// ---------------------------------------------------------------------\nclass Solution {\npublic:\n    int change(int amount, vector<int>& coins) {\n        return 0;\n    }\n};\n\n// ---------------------------------------------------------------------\n// DRIVER  (do not modify)\n// ---------------------------------------------------------------------\nstruct _Tok {\n    string s;\n    int pos = 0;\n    void skipWS() { while (pos < (int)s.size() && (s[pos]==' '||s[pos]==','||s[pos]=='\\t'||s[pos]=='\\n'||s[pos]=='\\r')) pos++; }\n    string nextTok() {\n        skipWS();\n        if (pos >= (int)s.size()) return \"\";\n        if (s[pos] == '[') {\n            int d = 0, st = pos; bool inQ = false;\n            while (pos < (int)s.size()) {\n                char c = s[pos++];\n                if (c == '\"' && (pos < 2 || s[pos-2] != '\\\\')) inQ = !inQ;\n                else if (!inQ) { if (c == '[') d++; else if (c == ']') { d--; if (d == 0) break; } }\n            }\n            return s.substr(st, pos - st);\n        } else if (s[pos] == '\"') {\n            int st = pos++;\n            while (pos < (int)s.size()) { char c = s[pos++]; if (c == '\"' && s[pos-2] != '\\\\') break; }\n            return s.substr(st, pos - st);\n        } else {\n            int st = pos;\n            while (pos < (int)s.size() && s[pos]!=',' && s[pos]!=']' && s[pos]!=' ' && s[pos]!='\\n' && s[pos]!='\\r') pos++;\n            return s.substr(st, pos - st);\n        }\n    }\n};\nstatic string _unq(string t) {\n    while (!t.empty() && isspace((unsigned char)t.front())) t.erase(t.begin());\n    while (!t.empty() && isspace((unsigned char)t.back())) t.pop_back();\n    if (t.size() >= 2 && t.front() == '\"' && t.back() == '\"') t = t.substr(1, t.size()-2);\n    string r;\n    for (size_t i = 0; i < t.size(); ++i) {\n        if (t[i] == '\\\\' && i + 1 < t.size()) {\n            char n = t[++i];\n            if (n == 'n') r += '\\n'; else if (n == 't') r += '\\t';\n            else if (n == 'r') r += '\\r'; else r += n;\n        } else r += t[i];\n    }\n    return r;\n}\nstatic vector<string> _splitArr(string a) {\n    vector<string> out;\n    while (!a.empty() && isspace((unsigned char)a.front())) a.erase(a.begin());\n    while (!a.empty() && isspace((unsigned char)a.back())) a.pop_back();\n    if (a.size() < 2 || a == \"[]\") return out;\n    string inn = a.substr(1, a.size()-2);\n    size_t k = inn.find_first_not_of(\" \\t\\r\\n\");\n    if (k == string::npos) return out;\n    int d = 0, st = 0; bool inQ = false;\n    for (int i = 0; i < (int)inn.size(); ++i) {\n        char c = inn[i];\n        if (c == '\"' && (i == 0 || inn[i-1] != '\\\\')) inQ = !inQ;\n        else if (!inQ) {\n            if (c == '[' || c == '{') d++;\n            else if (c == ']' || c == '}') d--;\n            else if (c == ',' && d == 0) { out.push_back(inn.substr(st, i - st)); st = i + 1; }\n        }\n    }\n    out.push_back(inn.substr(st));\n    return out;\n}\nstatic int _pInt(const string& t) { string s = t; while(!s.empty() && isspace((unsigned char)s.front())) s.erase(s.begin()); return (s.empty() || s==\"null\") ? 0 : stoi(s); }\nstatic long long _pLong(const string& t) { string s = t; while(!s.empty() && isspace((unsigned char)s.front())) s.erase(s.begin()); return (s.empty() || s==\"null\") ? 0LL : stoll(s); }\nstatic double _pDbl(const string& t) { string s = t; while(!s.empty() && isspace((unsigned char)s.front())) s.erase(s.begin()); return (s.empty() || s==\"null\") ? 0.0 : stod(s); }\nstatic bool _pBool(const string& t) { return t.find(\"true\") != string::npos; }\nstatic char _pChar(const string& t) { string s = _unq(t); return s.empty() ? '\\0' : s[0]; }\nstatic vector<int> _pIntArr(const string& t) { auto ps = _splitArr(t); vector<int> r; for (auto& x:ps) r.push_back(_pInt(x)); return r; }\nstatic vector<long long> _pLongArr(const string& t) { auto ps = _splitArr(t); vector<long long> r; for (auto& x:ps) r.push_back(_pLong(x)); return r; }\nstatic vector<double> _pDblArr(const string& t) { auto ps = _splitArr(t); vector<double> r; for (auto& x:ps) r.push_back(_pDbl(x)); return r; }\nstatic vector<bool> _pBoolArr(const string& t) { auto ps = _splitArr(t); vector<bool> r; for (auto& x:ps) r.push_back(_pBool(x)); return r; }\nstatic vector<char> _pCharArr(const string& t) { auto ps = _splitArr(t); vector<char> r; for (auto& x:ps) r.push_back(_pChar(x)); return r; }\nstatic vector<string> _pStrArr(const string& t) { auto ps = _splitArr(t); vector<string> r; for (auto& x:ps) r.push_back(_unq(x)); return r; }\nstatic vector<vector<int>> _pInt2D(const string& t) { auto ps = _splitArr(t); vector<vector<int>> r; for (auto& x:ps) r.push_back(_pIntArr(x)); return r; }\nstatic vector<vector<long long>> _pLong2D(const string& t) { auto ps = _splitArr(t); vector<vector<long long>> r; for (auto& x:ps) r.push_back(_pLongArr(x)); return r; }\nstatic vector<vector<double>> _pDbl2D(const string& t) { auto ps = _splitArr(t); vector<vector<double>> r; for (auto& x:ps) r.push_back(_pDblArr(x)); return r; }\nstatic vector<vector<char>> _pChar2D(const string& t) { auto ps = _splitArr(t); vector<vector<char>> r; for (auto& x:ps) r.push_back(_pCharArr(x)); return r; }\nstatic vector<vector<string>> _pStr2D(const string& t) { auto ps = _splitArr(t); vector<vector<string>> r; for (auto& x:ps) r.push_back(_pStrArr(x)); return r; }\nstatic string _escJson(const string& s) {\n    string r = \"\\\"\";\n    for (char c : s) {\n        if (c == '\"') r += \"\\\\\\\"\";\n        else if (c == '\\\\') r += \"\\\\\\\\\";\n        else if (c == '\\n') r += \"\\\\n\";\n        else if (c == '\\r') r += \"\\\\r\";\n        else if (c == '\\t') r += \"\\\\t\";\n        else r += c;\n    }\n    r += '\"';\n    return r;\n}\n\nint main() {\n    ios_base::sync_with_stdio(false);\n    cin.tie(NULL);\n    string raw, line;\n    while (getline(cin, line)) { if (!raw.empty()) raw += '\\n'; raw += line; }\n    while (!raw.empty() && isspace((unsigned char)raw.back())) raw.pop_back();\n    while (!raw.empty() && isspace((unsigned char)raw.front())) raw.erase(raw.begin());\n    if (raw.empty()) return 0;\n    _Tok tok; tok.s = (raw.size() >= 2 && raw.front()=='[' && raw.back()==']') ? raw.substr(1, raw.size()-2) : raw;\n    int a0 = _pInt(tok.nextTok());\n    vector<int> a1 = _pIntArr(tok.nextTok());\n    auto res = Solution().change(a0, a1);\n    cout << res << '\\n';\n    return 0;\n}\n",
+    "Java": "import java.io.*;\nimport java.util.*;\nimport java.util.regex.*;\n\n// ---------------------------------------------------------------------\n// YOUR SOLUTION  <- Write your code inside the function below\n// ---------------------------------------------------------------------\nclass Solution {\n    public int change(int amount, int[] coins) {\n        return 0;\n    }\n}\n\n// ---------------------------------------------------------------------\n// DRIVER  (do not modify)\n// ---------------------------------------------------------------------\npublic class Main {\n    static String _s;\n    static int _p;\n    static void skipWS() {\n        while (_p < _s.length() && (_s.charAt(_p)==' ' || _s.charAt(_p)==',' || _s.charAt(_p)=='\\t' || _s.charAt(_p)=='\\n' || _s.charAt(_p)=='\\r')) _p++;\n    }\n    static String nextTok() {\n        skipWS();\n        if (_p >= _s.length()) return \"\";\n        char c = _s.charAt(_p);\n        if (c == '[') {\n            int d = 0, st = _p; boolean inQ = false;\n            while (_p < _s.length()) {\n                char x = _s.charAt(_p++);\n                if (x == '\"' && (_p < 2 || _s.charAt(_p-2) != '\\\\')) inQ = !inQ;\n                else if (!inQ) { if (x == '[') d++; else if (x == ']') { d--; if (d == 0) break; } }\n            }\n            return _s.substring(st, _p);\n        } else if (c == '\"') {\n            int st = _p++;\n            while (_p < _s.length()) {\n                char x = _s.charAt(_p++);\n                if (x == '\"' && _s.charAt(_p-2) != '\\\\') break;\n            }\n            return _s.substring(st, _p);\n        } else {\n            int st = _p;\n            while (_p < _s.length() && _s.charAt(_p)!=',' && _s.charAt(_p)!=']' && _s.charAt(_p)!=' ' && _s.charAt(_p)!='\\n' && _s.charAt(_p)!='\\r') _p++;\n            return _s.substring(st, _p);\n        }\n    }\n    static String unq(String t) {\n        t = t.trim();\n        if (t.length() >= 2 && t.charAt(0) == '\"' && t.charAt(t.length()-1) == '\"') t = t.substring(1, t.length()-1);\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < t.length(); i++) {\n            char c = t.charAt(i);\n            if (c == '\\\\' && i + 1 < t.length()) {\n                char n = t.charAt(++i);\n                if (n == 'n') sb.append('\\n'); else if (n == 't') sb.append('\\t');\n                else if (n == 'r') sb.append('\\r'); else sb.append(n);\n            } else sb.append(c);\n        }\n        return sb.toString();\n    }\n    static List<String> splitArr(String a) {\n        List<String> out = new ArrayList<>();\n        a = a.trim();\n        if (a.length() < 2 || a.equals(\"[]\")) return out;\n        String inn = a.substring(1, a.length()-1).trim();\n        if (inn.isEmpty()) return out;\n        int d = 0, st = 0; boolean inQ = false;\n        for (int i = 0; i < inn.length(); i++) {\n            char c = inn.charAt(i);\n            if (c == '\"' && (i == 0 || inn.charAt(i-1) != '\\\\')) inQ = !inQ;\n            else if (!inQ) {\n                if (c == '[' || c == '{') d++;\n                else if (c == ']' || c == '}') d--;\n                else if (c == ',' && d == 0) { out.add(inn.substring(st, i).trim()); st = i + 1; }\n            }\n        }\n        out.add(inn.substring(st).trim());\n        return out;\n    }\n    static int pInt(String t) { t = t.trim(); return (t.isEmpty() || t.equals(\"null\")) ? 0 : Integer.parseInt(t); }\n    static long pLong(String t) { t = t.trim(); return (t.isEmpty() || t.equals(\"null\")) ? 0L : Long.parseLong(t); }\n    static double pDbl(String t) { t = t.trim(); return (t.isEmpty() || t.equals(\"null\")) ? 0.0 : Double.parseDouble(t); }\n    static boolean pBool(String t) { return t.trim().equals(\"true\"); }\n    static char pChar(String t) { String s = unq(t); return s.isEmpty() ? '\\0' : s.charAt(0); }\n    static int[] pIntArr(String t) { List<String> ps = splitArr(t); int[] r = new int[ps.size()]; for(int i=0;i<ps.size();i++) r[i]=pInt(ps.get(i)); return r; }\n    static long[] pLongArr(String t) { List<String> ps = splitArr(t); long[] r = new long[ps.size()]; for(int i=0;i<ps.size();i++) r[i]=pLong(ps.get(i)); return r; }\n    static double[] pDblArr(String t) { List<String> ps = splitArr(t); double[] r = new double[ps.size()]; for(int i=0;i<ps.size();i++) r[i]=pDbl(ps.get(i)); return r; }\n    static boolean[] pBoolArr(String t) { List<String> ps = splitArr(t); boolean[] r = new boolean[ps.size()]; for(int i=0;i<ps.size();i++) r[i]=pBool(ps.get(i)); return r; }\n    static char[] pCharArr(String t) { List<String> ps = splitArr(t); char[] r = new char[ps.size()]; for(int i=0;i<ps.size();i++) r[i]=pChar(ps.get(i)); return r; }\n    static String[] pStrArr(String t) { List<String> ps = splitArr(t); String[] r = new String[ps.size()]; for(int i=0;i<ps.size();i++) r[i]=unq(ps.get(i)); return r; }\n    static int[][] pInt2D(String t) { List<String> ps = splitArr(t); int[][] r = new int[ps.size()][]; for(int i=0;i<ps.size();i++) r[i]=pIntArr(ps.get(i)); return r; }\n    static long[][] pLong2D(String t) { List<String> ps = splitArr(t); long[][] r = new long[ps.size()][]; for(int i=0;i<ps.size();i++) r[i]=pLongArr(ps.get(i)); return r; }\n    static double[][] pDbl2D(String t) { List<String> ps = splitArr(t); double[][] r = new double[ps.size()][]; for(int i=0;i<ps.size();i++) r[i]=pDblArr(ps.get(i)); return r; }\n    static char[][] pChar2D(String t) { List<String> ps = splitArr(t); char[][] r = new char[ps.size()][]; for(int i=0;i<ps.size();i++) r[i]=pCharArr(ps.get(i)); return r; }\n    static String[][] pStr2D(String t) { List<String> ps = splitArr(t); String[][] r = new String[ps.size()][]; for(int i=0;i<ps.size();i++) r[i]=pStrArr(ps.get(i)); return r; }\n    static List<Integer> toIntList(int[] a) { List<Integer> r=new ArrayList<>(); for(int x:a) r.add(x); return r; }\n    static List<Long> toLongList(long[] a) { List<Long> r=new ArrayList<>(); for(long x:a) r.add(x); return r; }\n    static List<Double> toDblList(double[] a) { List<Double> r=new ArrayList<>(); for(double x:a) r.add(x); return r; }\n    static List<Boolean> toBoolList(boolean[] a) { List<Boolean> r=new ArrayList<>(); for(boolean x:a) r.add(x); return r; }\n    static List<String> toStrList(String[] a) { return new ArrayList<>(Arrays.asList(a)); }\n    static List<List<Integer>> toInt2DList(int[][] a) { List<List<Integer>> r=new ArrayList<>(); for(int[] x:a) r.add(toIntList(x)); return r; }\n    static List<List<Long>> toLong2DList(long[][] a) { List<List<Long>> r=new ArrayList<>(); for(long[] x:a) r.add(toLongList(x)); return r; }\n    static List<List<String>> toStr2DList(String[][] a) { List<List<String>> r=new ArrayList<>(); for(String[] x:a) r.add(toStrList(x)); return r; }\n    static String escJson(String s) {\n        if (s == null) return \"null\";\n        StringBuilder sb = new StringBuilder(\"\\\"\");\n        for (int i = 0; i < s.length(); i++) {\n            char c = s.charAt(i);\n            if (c == '\"') sb.append(\"\\\\\\\"\");\n            else if (c == '\\\\') sb.append(\"\\\\\\\\\");\n            else if (c == '\\n') sb.append(\"\\\\n\");\n            else if (c == '\\r') sb.append(\"\\\\r\");\n            else if (c == '\\t') sb.append(\"\\\\t\");\n            else sb.append(c);\n        }\n        sb.append('\"');\n        return sb.toString();\n    }\n\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        StringBuilder sb = new StringBuilder(); String line;\n        while ((line = br.readLine()) != null) { if (sb.length() > 0) sb.append('\\n'); sb.append(line); }\n        String raw = sb.toString().trim(); if (raw.isEmpty()) return;\n        _s = (raw.startsWith(\"[\") && raw.endsWith(\"]\")) ? raw.substring(1, raw.length()-1) : raw;\n        _p = 0;\n        int a0 = pInt(nextTok());\n        int[] a1 = pIntArr(nextTok());\n        int res = new Solution().change(a0, a1);\n        System.out.println(res);\n    }\n}\n",
+    "Python3": "import sys, json, math, collections, itertools, heapq, bisect, functools, random\nfrom collections import deque, defaultdict, Counter\nfrom heapq import heappush, heappop, heapify\nfrom bisect import bisect_left, bisect_right, insort\nfrom math import inf, gcd, lcm, comb, perm, sqrt, ceil, floor, log2\nfrom functools import reduce, lru_cache, cache\nfrom typing import *\n\n# ----------------------------------------------------------------------\n# YOUR SOLUTION  <- Write your code inside the method below\n# ----------------------------------------------------------------------\nclass Solution:\n    def change(self, amount, coins):\n        pass\n\n# ----------------------------------------------------------------------\n# DRIVER  (do not modify)\n# ----------------------------------------------------------------------\nif __name__ == '__main__':\n    _raw = sys.stdin.read().strip()\n    if _raw:\n        _p = json.loads(_raw)\n        _sol = Solution()\n        _args = _p if isinstance(_p, list) else [_p]\n        _cargs = [_args[0], _args[1]]\n        _res = _sol.change(*_cargs)\n        _out = _res\n        print(json.dumps(_out, separators=(',', ':')))\n",
+    "JavaScript": "'use strict';\nconst fs = require('fs');\n\n// ---------------------------------------------------------------------\n// YOUR SOLUTION  <- Write your code inside the function below\n// ---------------------------------------------------------------------\nvar change = function(amount, coins) {\n    \n};\n\n// ---------------------------------------------------------------------\n// DRIVER  (do not modify)\n// ---------------------------------------------------------------------\nconst _raw = fs.readFileSync(0, 'utf8').trim();\nif (_raw) {\n    let _p = JSON.parse(_raw);\n    const _args = Array.isArray(_p) ? _p : [_p];\n    const _cargs = [_args[0], _args[1]];\n    let _res = change(..._cargs);\n    const _out = _res === undefined ? null : _res;\n    console.log(JSON.stringify(_out));\n}\n"
+  },
+  "starterCode": {
+    "python": "class Solution:\n    def change(self, amount, coins):\n",
+    "cpp": "#include <vector>\n#include <string>\nusing namespace std;\n\nclass Solution {\npublic:\n    int change(int amount, vector<int>& coins) {\n\n    }\n};\n",
+    "java": "class Solution {\n    public int change(int amount, int[] coins) {\n\n    }\n}\n",
+    "kotlin": "class Solution {\n    fun change(amount: Int, coins: IntArray): Int {\n\n    }\n}\n",
+    "javascript": "class Solution {\n    change(amount, coins) {\n\n    }\n}\n"
+  },
+  "starterCodes": {
+    "python": "class Solution:\n    def change(self, amount, coins):\n",
+    "cpp": "#include <vector>\n#include <string>\nusing namespace std;\n\nclass Solution {\npublic:\n    int change(int amount, vector<int>& coins) {\n\n    }\n};\n",
+    "java": "class Solution {\n    public int change(int amount, int[] coins) {\n\n    }\n}\n",
+    "kotlin": "class Solution {\n    fun change(amount: Int, coins: IntArray): Int {\n\n    }\n}\n",
+    "javascript": "class Solution {\n    change(amount, coins) {\n\n    }\n}\n"
+  },
+  "complexityAnalysis": {
+    "optimal": {
+      "time": "O(amount * number of coins)",
+      "space": "O(amount)",
+      "pattern": "knapsack (unbounded, counting combinations - process coins one type at a time to avoid counting permutations)"
+    },
+    "bruteForce": {
+      "approach": "recursively try including zero or more of each coin type in a fixed order, branching on how many copies of the current coin to use before moving to the next coin",
+      "time": "exponential in amount",
+      "space": "O(amount / min coin) recursion depth"
+    }
+  },
+  "optimal": {
+    "pattern": "knapsack (unbounded, counting combinations - process coins one type at a time to avoid counting permutations)",
+    "time": "O(amount * number of coins)",
+    "space": "O(amount)",
+    "hint_ladder": [
+      "this looks like coin change, but you're counting combinations, not minimizing count - if you loop amount in the outer loop and coins in the inner loop, you'll count [1,2] and [2,1] as different, which is wrong for combinations",
+      "define dp[a] as the number of combinations that sum to a, using only coin types considered so far, with dp[0] = 1 (the empty combination)",
+      "process one coin denomination at a time, completely, before moving to the next - for the current coin c, update dp[a] += dp[a - c] for every a from c up to amount",
+      "iterating amount from low to high for a fixed coin allows that coin to be reused (unbounded), while the outer loop over coins (not amounts) is what prevents order from mattering",
+      "after processing every coin denomination this way, dp[amount] holds the final combination count"
+    ]
+  },
+  "bruteForce": {
+    "approach": "recursively try including zero or more of each coin type in a fixed order, branching on how many copies of the current coin to use before moving to the next coin",
+    "time": "exponential in amount",
+    "space": "O(amount / min coin) recursion depth"
+  },
+  "level": null,
+  "QBCategory": "LCD",
+  "source": "index0-promoted-lc",
+  "metadata": {
+    "category": "Dynamic Programming",
+    "difficulty": "Medium",
+    "QBCategory": "LCD"
+  },
+  "solution": {
+    "code": {
+      "Python3": "# Dynamic Programming\nclass Solution(object):\n    def change(self, amount, coins):\n        \"\"\"\n        :type amount: int\n        :type coins: List[int]\n        :rtype: int\n        \"\"\"\n        dp = [0 for _ in range(amount + 1)]\n        dp[0] = 1\n        for coin in coins:\n            for i in range(coin, amount + 1):\n                dp[i] += dp[i - coin]\n        return dp[amount]"
+    }
+  },
+  "_internal": {
+    "methodName": "change",
+    "params": [
+      {
+        "name": "amount",
+        "type": "integer"
+      },
+      {
+        "name": "coins",
+        "type": "integer[]"
+      }
+    ],
+    "returnType": "integer"
+  },
+  "judging": {
+    "supportedLanguages": [
+      "C",
+      "C++",
+      "Java",
+      "Python3",
+      "JavaScript"
+    ]
+  },
+  "scoring": {
+    "defaultScoringType": "PARTIAL_SCORE",
+    "testCaseWeights": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "maxScore": 100
+  },
+  "verified": true
+}

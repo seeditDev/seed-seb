@@ -366,7 +366,13 @@
       }
     }
   },
-  "hints": [],
+  "hints": [
+    "unlike 0/1 knapsack, an item can be reused - so the best value for capacity c might already include the very item you're deciding on",
+    "define dp[c] as the max value achievable with capacity exactly c (or less), considering all item types",
+    "for each capacity c, try every item type i whose weight fits: dp[c] = max over valid i of dp[c - weight[i]] + value[i]",
+    "build dp from capacity 0 upward - by the time you compute dp[c], every dp[c - weight[i]] for weight[i] <= c is already known, and it's fine if it reused item i itself",
+    "this is the key difference from 0/1 knapsack's 1D version: here you iterate capacity from low to high (not high to low), which is exactly what allows an item to be picked more than once"
+  ],
   "followUps": [],
   "learningObjectives": [],
   "similarProblems": [],
@@ -400,5 +406,44 @@
   },
   "_internal": {},
   "verified": false,
-  "level": null
+  "level": null,
+  "patterns": [
+    "dynamic programming",
+    "knapsack",
+    "unbounded knapsack"
+  ],
+  "commonMistakes": [
+    "iterating capacity from high to low like the 0/1 knapsack rolling array, which prevents reusing an item and silently turns this into 0/1 knapsack",
+    "forgetting dp[0] = 0 as the base case",
+    "not skipping item weights larger than the current capacity, causing negative index access"
+  ],
+  "complexityAnalysis": {
+    "optimal": {
+      "time": "O(n * capacity) where n is the number of item types",
+      "space": "O(capacity)",
+      "pattern": "knapsack (unbounded, bottom-up DP over capacity, reusing items freely)"
+    },
+    "bruteForce": {
+      "approach": "recursively try, for each capacity, taking zero or more copies of each item type (or equivalently, at each capacity step, try adding one more copy of any item and recurse on the reduced capacity), exploring all combinations",
+      "time": "exponential in capacity without memoization",
+      "space": "O(capacity) recursion depth"
+    }
+  },
+  "optimal": {
+    "pattern": "knapsack (unbounded, bottom-up DP over capacity, reusing items freely)",
+    "time": "O(n * capacity) where n is the number of item types",
+    "space": "O(capacity)",
+    "hint_ladder": [
+      "unlike 0/1 knapsack, an item can be reused - so the best value for capacity c might already include the very item you're deciding on",
+      "define dp[c] as the max value achievable with capacity exactly c (or less), considering all item types",
+      "for each capacity c, try every item type i whose weight fits: dp[c] = max over valid i of dp[c - weight[i]] + value[i]",
+      "build dp from capacity 0 upward - by the time you compute dp[c], every dp[c - weight[i]] for weight[i] <= c is already known, and it's fine if it reused item i itself",
+      "this is the key difference from 0/1 knapsack's 1D version: here you iterate capacity from low to high (not high to low), which is exactly what allows an item to be picked more than once"
+    ]
+  },
+  "bruteForce": {
+    "approach": "recursively try, for each capacity, taking zero or more copies of each item type (or equivalently, at each capacity step, try adding one more copy of any item and recurse on the reduced capacity), exploring all combinations",
+    "time": "exponential in capacity without memoization",
+    "space": "O(capacity) recursion depth"
+  }
 }

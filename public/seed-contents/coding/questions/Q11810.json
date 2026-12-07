@@ -1135,7 +1135,13 @@
       }
     }
   },
-  "hints": [],
+  "hints": [
+    "in a general graph you might reach for Dijkstra, but this graph has no cycles - is there a cheaper ordering that guarantees every predecessor of a node is finalized before you process it?",
+    "get a topological order of the DAG first",
+    "initialize dist[src] = 0 and everything else to infinity, then walk the nodes in topological order",
+    "for each node u you process, relax every outgoing edge (u, v, w): if dist[u] + w improves dist[v], update it",
+    "after processing all nodes in topo order, any node still at the sentinel infinity value was never reached - report it as -1"
+  ],
   "followUps": [],
   "learningObjectives": [],
   "similarProblems": [],
@@ -1169,5 +1175,45 @@
   },
   "_internal": {},
   "verified": false,
-  "level": null
+  "level": null,
+  "patterns": [
+    "dag",
+    "graph",
+    "shortest path",
+    "topological sort"
+  ],
+  "commonMistakes": [
+    "relaxing edges in an order that isn't a valid topological order, which can under-update a node's distance before all of its cheaper incoming paths have been considered",
+    "forgetting to convert the sentinel 'infinity' value to -1 for unreachable nodes before returning",
+    "initializing dist[src] to something other than 0, or leaving other nodes at 0 instead of infinity, causing false 'reachable' results"
+  ],
+  "complexityAnalysis": {
+    "optimal": {
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "pattern": "topologically sort the DAG, then relax edges once in that order"
+    },
+    "bruteForce": {
+      "approach": "enumerate every simple path from src to each node with DFS, and take the minimum total weight found among them",
+      "time": "O(2^n) worst case",
+      "space": "O(n)"
+    }
+  },
+  "optimal": {
+    "pattern": "topologically sort the DAG, then relax edges once in that order",
+    "time": "O(V + E)",
+    "space": "O(V + E)",
+    "hint_ladder": [
+      "in a general graph you might reach for Dijkstra, but this graph has no cycles - is there a cheaper ordering that guarantees every predecessor of a node is finalized before you process it?",
+      "get a topological order of the DAG first",
+      "initialize dist[src] = 0 and everything else to infinity, then walk the nodes in topological order",
+      "for each node u you process, relax every outgoing edge (u, v, w): if dist[u] + w improves dist[v], update it",
+      "after processing all nodes in topo order, any node still at the sentinel infinity value was never reached - report it as -1"
+    ]
+  },
+  "bruteForce": {
+    "approach": "enumerate every simple path from src to each node with DFS, and take the minimum total weight found among them",
+    "time": "O(2^n) worst case",
+    "space": "O(n)"
+  }
 }
