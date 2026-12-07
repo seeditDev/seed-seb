@@ -122,12 +122,13 @@ export const DocumentationModal = ({ isOpen, onClose }) => {
           {/* Guide 1C: Linux */}
           <div style={{ border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '16px' }}>
             <h4 style={{ margin: '0 0 8px', fontSize: '15px', fontWeight: 700, color: '#f59e0b' }}>
-              Linux Installation (.AppImage &amp; .deb)
+              Linux Installation (.tar.gz / .AppImage / .deb)
             </h4>
             <p style={{ margin: '0 0 10px', fontSize: '13px', color: 'var(--text-secondary, #475569)', lineHeight: '1.6' }}>
-              For Ubuntu/Debian, install with <code>sudo apt install ./SEED-SEB-linux-x86_64-full.deb</code> (or <code>-thin.deb</code>). For any Linux distro, mark the AppImage executable and run it directly:
+              For Ubuntu/Debian, install with <code>sudo apt install ./SEED-SEB-linux-x86_64-full.deb</code> (or <code>-thin.deb</code>). For any Linux distro, extract the portable tarball or run the AppImage:
             </p>
-            <div style={{ background: 'var(--bg-secondary, #f8fafc)', padding: '10px 14px', borderRadius: '8px', fontSize: '12px', color: 'var(--text-main)' }}>
+            <div style={{ background: 'var(--bg-secondary, #f8fafc)', padding: '10px 14px', borderRadius: '8px', fontSize: '12px', color: 'var(--text-main)', lineHeight: '1.6' }}>
+              <code>tar -xzf SEED-SEB-linux-x86_64-full.tar.gz &amp;&amp; ./SEED-SEB/seed-seb.sh</code><br />
               <code>chmod +x SEED-SEB-linux-x86_64-full.AppImage &amp;&amp; ./SEED-SEB-linux-x86_64-full.AppImage</code>
             </div>
           </div>
@@ -284,7 +285,7 @@ export const AuthenticityModal = ({ isOpen, onClose }) => {
             <div style={{ background: 'var(--bg-secondary, #f8fafc)', border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 12px', marginTop: '4px', fontSize: '11.5px', fontFamily: 'monospace', wordBreak: 'break-all' }}>
               <strong>Windows:</strong> SEED-SEB-Setup.exe (Full), SEED-SEB-Setup-thin.exe (Thin), SEED-SEB-Clean-Install.exe<br />
               <strong>macOS:</strong> SEED-SEB-macOS-arm64-full.dmg / -thin.dmg, SEED-SEB-macOS-x64-full.dmg / -thin.dmg<br />
-              <strong>Linux:</strong> SEED-SEB-linux-x86_64-full.AppImage / -thin.AppImage, .deb<br />
+              <strong>Linux:</strong> SEED-SEB-linux-x86_64-full.AppImage / -thin.AppImage, .deb, .tar.gz<br />
               <strong>Source:</strong> github.com/seeditDev/SEED-SEB-APP/releases/tag/SEED-SEB-APP<br />
               <strong>Toolchain Integrity:</strong> Ed25519-signed runtime-manifest.json + SHA-256 verification
             </div>
