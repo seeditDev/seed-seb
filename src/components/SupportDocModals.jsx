@@ -105,6 +105,33 @@ export const DocumentationModal = ({ isOpen, onClose }) => {
             </div>
           </div>
 
+          {/* Guide 1B: macOS */}
+          <div style={{ border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '16px' }}>
+            <h4 style={{ margin: '0 0 8px', fontSize: '15px', fontWeight: 700, color: '#6366f1' }}>
+              macOS Gatekeeper ("Developer Cannot Be Verified")
+            </h4>
+            <p style={{ margin: '0 0 10px', fontSize: '13px', color: 'var(--text-secondary, #475569)', lineHeight: '1.6' }}>
+              Choose <code>macOS-arm64</code> for Apple Silicon (M1/M2/M3/M4) or <code>macOS-x64</code> for Intel Macs. Both Full (offline) and Thin (first-launch compiler download) <code>.dmg</code> builds use ad-hoc signing until Apple Notarization is enabled.
+            </p>
+            <div style={{ background: 'var(--bg-secondary, #f8fafc)', padding: '10px 14px', borderRadius: '8px', fontSize: '12.5px', color: 'var(--text-main)', lineHeight: '1.6' }}>
+              <strong>To open:</strong> Drag <code>SEED-SEB.app</code> to <strong>Applications</strong>, then <strong>Right-click (or Control-click) &rarr; Open &rarr; Open</strong> (or allow in <em>System Settings &rarr; Privacy &amp; Security</em>). Or run once in Terminal:<br />
+              <code style={{ display: 'inline-block', marginTop: '4px', fontSize: '11.5px' }}>xattr -dr com.apple.quarantine /Applications/SEED-SEB.app</code>
+            </div>
+          </div>
+
+          {/* Guide 1C: Linux */}
+          <div style={{ border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '16px' }}>
+            <h4 style={{ margin: '0 0 8px', fontSize: '15px', fontWeight: 700, color: '#f59e0b' }}>
+              Linux Installation (.AppImage &amp; .deb)
+            </h4>
+            <p style={{ margin: '0 0 10px', fontSize: '13px', color: 'var(--text-secondary, #475569)', lineHeight: '1.6' }}>
+              For Ubuntu/Debian, install with <code>sudo apt install ./SEED-SEB-linux-x86_64-full.deb</code> (or <code>-thin.deb</code>). For any Linux distro, mark the AppImage executable and run it directly:
+            </p>
+            <div style={{ background: 'var(--bg-secondary, #f8fafc)', padding: '10px 14px', borderRadius: '8px', fontSize: '12px', color: 'var(--text-main)' }}>
+              <code>chmod +x SEED-SEB-linux-x86_64-full.AppImage &amp;&amp; ./SEED-SEB-linux-x86_64-full.AppImage</code>
+            </div>
+          </div>
+
           {/* Guide 2 */}
           <div style={{ border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '16px' }}>
             <h4 style={{ margin: '0 0 8px', fontSize: '15px', fontWeight: 700, color: '#10b981' }}>
@@ -255,9 +282,11 @@ export const AuthenticityModal = ({ isOpen, onClose }) => {
               SEED Safe Exam Browser (Windows 64-bit)
             </label>
             <div style={{ background: 'var(--bg-secondary, #f8fafc)', border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 12px', marginTop: '4px', fontSize: '11.5px', fontFamily: 'monospace', wordBreak: 'break-all' }}>
-              <strong>Package:</strong> SEED-SEB-Setup.exe<br />
-              <strong>Source:</strong> github.com/seeditDev/SEED-SEB-APP/releases<br />
-              <strong>Architecture:</strong> x86_64 / amd64
+              <strong>Windows:</strong> SEED-SEB-Setup.exe (Full), SEED-SEB-Setup-thin.exe (Thin), SEED-SEB-Clean-Install.exe<br />
+              <strong>macOS:</strong> SEED-SEB-macOS-arm64-full.dmg / -thin.dmg, SEED-SEB-macOS-x64-full.dmg / -thin.dmg<br />
+              <strong>Linux:</strong> SEED-SEB-linux-x86_64-full.AppImage / -thin.AppImage, .deb<br />
+              <strong>Source:</strong> github.com/seeditDev/SEED-SEB-APP/releases/tag/SEED-SEB-APP<br />
+              <strong>Toolchain Integrity:</strong> Ed25519-signed runtime-manifest.json + SHA-256 verification
             </div>
           </div>
 

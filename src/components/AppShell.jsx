@@ -10,6 +10,7 @@ import cacheManager from '../utils/cacheManager';
 import TrackingService from '../services/trackingService';
 import timeService from '../services/timeService';
 import desktopBridge from '../utils/desktopBridge';
+import { getPrimaryPlatformConfig, SEED_SEB_RELEASE_TAG_URL } from '../utils/sebDownloads';
 import { logPortalActivityTime } from '../services/codingProgressService';
 import { useLocation, useNavigate } from "./router-compat";
 import { auth, onAuthStateChanged, db } from '../lib/firebase-config';
@@ -879,6 +880,7 @@ export function AppShellLoading() {
 }
 
 function DesktopOnlyNotice({ onEnableWebAccess }) {
+  const primaryPlatform = getPrimaryPlatformConfig();
   return (
     <div className="seb-lock">
       <div className="seb-lock__container">
@@ -905,11 +907,11 @@ function DesktopOnlyNotice({ onEnableWebAccess }) {
             </button>
             <a
               className="seb-btn seb-btn--secondary"
-              href="https://github.com/seeditDev/SEED-SEB-APP/releases/tag/SEED-SEB-APP"
+              href={primaryPlatform.fullUrl}
               target="_blank"
               rel="noopener noreferrer"
             >
-              Download SEED-SEB (.exe)
+              Download SEED-SEB ({primaryPlatform.shortLabel} {primaryPlatform.ext})
             </a>
           </div>
 
@@ -940,7 +942,7 @@ function DesktopOnlyNotice({ onEnableWebAccess }) {
               </li>
               <li className="seb-lock__step-item">
                 <span className="seb-lock__step-num">2</span>
-                <span><strong>Desktop SEB App:</strong> Download and install <code>SEED-SEB-Setup.exe</code> on Windows for high-security official proctored examinations.</span>
+                <span><strong>Desktop SEB App:</strong> Download and install SEED-SEB for Windows (<code>.exe</code>), macOS (<code>.dmg</code> Apple Silicon / Intel), or Linux (<code>.AppImage</code> / <code>.deb</code>) from <a href={SEED_SEB_RELEASE_TAG_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>SEED-SEB-APP Releases</a> for high-security official proctored examinations.</span>
               </li>
             </ul>
           </div>
