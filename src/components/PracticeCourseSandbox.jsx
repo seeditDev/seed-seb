@@ -221,8 +221,51 @@ const PracticeCourseSandbox = () => {
   const [stdout, setStdout] = useState('');
   const [stderr, setStderr] = useState('');
   const [exitCode, setExitCode] = useState(null);
+  const [sampleResults, setSampleResults] = useState([]);
   const [submitResults, setSubmitResults] = useState([]);
   const [submitScore, setSubmitScore] = useState(null);
+  const [runProgressText, setRunProgressText] = useState('');
+  const [passedSamplesKey, setPassedSamplesKey] = useState(null);
+  const passedSamplesKeyRef = useRef(null);
+  const activeRunAbortRef = useRef(null);
+  const activeRunGenRef = useRef(0);
+
+  const invalidateSamplePass = () => {
+    if (passedSamplesKeyRef.current !== null) {
+      passedSamplesKeyRef.current = null;
+      setPassedSamplesKey(null);
+    }
+  };
+
+  useEffect(() => {
+    if (activeRunAbortRef.current) {
+      activeRunAbortRef.current.abort();
+      activeRunAbortRef.current = null;
+    }
+    activeRunGenRef.current += 1;
+    passedSamplesKeyRef.current = null;
+    setPassedSamplesKey(null);
+    setRunProgressText('');
+    setIsRunning(false);
+    setIsSubmitting(false);
+    setStdout('');
+    setStderr('');
+    setExitCode(null);
+    setSampleResults([]);
+    setSubmitResults([]);
+    setSubmitScore(null);
+    setCustomInput('');
+    setUseCustomInput(false);
+    setActiveConsoleTab('output');
+
+    return () => {
+      if (activeRunAbortRef.current) {
+        activeRunAbortRef.current.abort();
+        activeRunAbortRef.current = null;
+      }
+      activeRunGenRef.current += 1;
+    };
+  }, [questionId]);
 
   // Practice Test states
   const [testSelections, setTestSelections] = useState({});
@@ -580,9 +623,19 @@ const PracticeCourseSandbox = () => {
       if (editorRef.current) {
         editorRef.current.setValue(cleanCode);
       }
+      if (activeRunAbortRef.current) {
+        activeRunAbortRef.current.abort();
+        activeRunAbortRef.current = null;
+      }
+      activeRunGenRef.current += 1;
+      invalidateSamplePass();
+      setRunProgressText('');
+      setIsRunning(false);
+      setIsSubmitting(false);
       setStdout('');
       setStderr('');
       setExitCode(null);
+      setSampleResults([]);
       setSubmitResults([]);
       setSubmitScore(null);
     }
@@ -596,73 +649,129 @@ const PracticeCourseSandbox = () => {
   const yieldFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 
   const handleRunCode = async () => {
+    if (activeRunAbortRef.current) {
+      activeRunAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    activeRunAbortRef.current = controller;
+    const runGen = ++activeRunGenRef.current;
+
     setIsRunning(true);
     setActiveConsoleTab('output');
-    setStdout('Compiling and executing code...');
+    setStdout('');
     setStderr('');
     setExitCode(null);
+    setSampleResults([]);
+    setRunProgressText('Compiling and executing code...');
 
     try {
       const bridgeLang = language === 'python3' ? 'python' : language;
       const currentCode = editorRef.current ? editorRef.current.getValue() : code;
+      const timeLimitSec = (question?.judging?.timeLimitMs ? Number(question.judging.timeLimitMs) / 1000 : 2.0) || 2.0;
 
       await yieldFrame();
-        if (useCustomInput || !question?.sampleTestCases || question.sampleTestCases.length === 0) {
-        const result = await Promise.race([
-          desktopBridge.runDirectSandbox(bridgeLang, currentCode, customInput),
-          new Promise(resolve => setTimeout(() => resolve({ error: 'Execution Timed Out (Limit 6s)', stderr: 'Execution Timed Out (Limit 6s)', exit_code: -1 }), 6000))
-        ]);
-        setStdout(result.stdout || (result.exit_code === 0 && !result.stderr ? 'Execution completed successfully with no output.' : ''));
+      if (controller.signal.aborted || activeRunGenRef.current !== runGen) return;
+
+      if (useCustomInput || !question?.sampleTestCases || question.sampleTestCases.length === 0) {
+        const result = await desktopBridge.runDirectSandbox(bridgeLang, currentCode, customInput, {
+          optimize: '-O0',
+          timeLimit: timeLimitSec,
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted || activeRunGenRef.current !== runGen || result?.cancelled) return;
+        setStdout(result.stdout || (result.exit_code === 0 && !result.stderr && !result.error ? 'Execution completed successfully with no output.' : ''));
         setStderr(result.stderr || (result.error ?? ''));
         setExitCode(result.exit_code === undefined ? null : result.exit_code);
       } else {
-        const results = [];
         const samples = question.sampleTestCases || [];
-        for (let i = 0; i < samples.length; i++) {
-          const tc = samples[i];
-          if (i > 0) await yieldFrame();
-          const res = await Promise.race([
-            desktopBridge.runDirectSandbox(bridgeLang, currentCode, tc.input),
-            new Promise(resolve => setTimeout(() => resolve({ error: 'Execution Timed Out (Limit 6s)', stderr: 'Execution Timed Out (Limit 6s)', exit_code: -1 }), 6000))
-          ]);
+        const liveByIndex = new Array(samples.length).fill(null);
 
+        const formatSampleCase = (idx, tc, res) => {
           if (isEngineDisconnected(res)) {
-            results.push({
-              index: i + 1,
+            return {
+              index: idx + 1,
               input: tc.input,
               expected: (tc.expected || (tc.expectedOutput ?? '')).toString().replace(/\r\n/g, '\n').trim(),
               actual: '',
               stderr: 'Evaluation engine not connected. Please restart the application or rerun the code.',
               passed: false,
               exitCode: -1
-            });
-            break; // Stop running further sample test cases!
+            };
           }
-
           const expectedClean = (tc.expected || (tc.expectedOutput ?? '')).toString().replace(/\r\n/g, '\n').trim();
           const isPassed = isTestCasePassed(res.stdout, tc.expected || tc.expectedOutput, tc.input, res.exit_code, res.error);
-
-          results.push({
-            index: i + 1,
+          return {
+            index: idx + 1,
             input: tc.input,
             expected: expectedClean,
             actual: res.stdout ?? '',
             stderr: res.stderr || (res.error ?? ''),
             passed: isPassed,
             exitCode: res.exit_code
-          });
-        }
+          };
+        };
+
+        const batchRes = await desktopBridge.runBatchSandbox(bridgeLang, currentCode, samples, {
+          optimize: '-O0',
+          timeLimit: timeLimitSec,
+          signal: controller.signal,
+          onProgress: ({ index, total, result, compileError }) => {
+            if (controller.signal.aborted || activeRunGenRef.current !== runGen) return;
+            if (compileError) {
+              setRunProgressText('Compilation failed.');
+              return;
+            }
+            if (index >= 0 && index < samples.length && result) {
+              liveByIndex[index] = formatSampleCase(index, samples[index], result);
+              setRunProgressText(`Running Sample Case ${index + 1} of ${total}...`);
+              setSampleResults(liveByIndex.filter(Boolean));
+            }
+          },
+        });
+
+        if (controller.signal.aborted || activeRunGenRef.current !== runGen || batchRes?.cancelled) return;
+
+        const rawResults = batchRes.results || [];
+        const results = samples.map((tc, idx) => {
+          const r = rawResults[idx] || {
+            stdout: '',
+            stderr: batchRes.compileError || 'Evaluation interrupted.',
+            exit_code: -1,
+            error: batchRes.compileError || 'Evaluation interrupted.',
+          };
+          return formatSampleCase(idx, tc, r);
+        });
+        setSampleResults(results);
+
         const last = results[results.length - 1];
         if (last) {
           setStdout(last.actual);
           setStderr(last.stderr);
           setExitCode(last.exitCode);
         }
+
+        const allSamplesPassed = results.length > 0 && results.every(r => r.passed);
+        if (allSamplesPassed) {
+          const passKey = `${questionId}::${language}::${currentCode}`;
+          passedSamplesKeyRef.current = passKey;
+          setPassedSamplesKey(passKey);
+        } else {
+          invalidateSamplePass();
+        }
       }
     } catch (err) {
-      setStderr(`Sandbox execution failed: ${err.message}`);
+      if (!controller.signal.aborted && activeRunGenRef.current === runGen) {
+        setStderr(`Sandbox execution failed: ${err.message}`);
+        invalidateSamplePass();
+      }
     } finally {
-      setIsRunning(false);
+      if (activeRunGenRef.current === runGen) {
+        setIsRunning(false);
+        setRunProgressText('');
+      }
+      if (activeRunAbortRef.current === controller) {
+        activeRunAbortRef.current = null;
+      }
     }
   };
 
@@ -706,13 +815,28 @@ const isCodeBlankOrEmpty = (codeStr) => {
 };
 
   const handleSubmitCode = async () => {
+    const currentCode = editorRef.current ? editorRef.current.getValue() : code;
+    const hasSamples = Boolean(question?.sampleTestCases && question.sampleTestCases.length > 0);
+    const expectedPassKey = `${questionId}::${language}::${currentCode}`;
+    if (hasSamples && passedSamplesKeyRef.current !== expectedPassKey) {
+      toast.error('Please run your code and pass all sample test cases before submitting.');
+      return;
+    }
+
+    if (activeRunAbortRef.current) {
+      activeRunAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    activeRunAbortRef.current = controller;
+    const runGen = ++activeRunGenRef.current;
+
     setIsSubmitting(true);
     setActiveConsoleTab('results');
     setSubmitResults([]);
     setSubmitScore(null);
+    setRunProgressText('Compiling optimized submission...');
 
     const testCases = question.testCases?.hidden || [];
-    const results = [];
     let passedCount = 0;
     let totalWeight = 0;
     let earnedWeight = 0;
@@ -724,55 +848,81 @@ const isCodeBlankOrEmpty = (codeStr) => {
 
     try {
       const bridgeLang = language === 'python3' ? 'python' : language;
-      const currentCode = editorRef.current ? editorRef.current.getValue() : code;
       const isBlank = isCodeBlankOrEmpty(currentCode);
+      const timeLimitSec = (question?.judging?.timeLimitMs ? Number(question.judging.timeLimitMs) / 1000 : 2.0) || 2.0;
+
       await yieldFrame();
-      for (let i = 0; i < testCases.length; i++) {
-        const tc = testCases[i];
-        const tcWeight = tc.weight || 10;
-        totalWeight += tcWeight;
+      if (controller.signal.aborted || activeRunGenRef.current !== runGen) return;
 
-        if (i > 0) await yieldFrame();
-        const res = isBlank
-          ? { stdout: '', stderr: 'No code submitted in editor.', exit_code: 1 }
-          : await Promise.race([
-              desktopBridge.runDirectSandbox(bridgeLang, currentCode, tc.input),
-              new Promise(resolve => setTimeout(() => resolve({ error: 'Time Limit Exceeded (5s)', stderr: 'Time Limit Exceeded (5s)', exit_code: -1 }), 5000))
-            ]);
-
+      const formatHiddenCase = (idx, tc, res) => {
         if (isEngineDisconnected(res)) {
-          results.push({
-            id: tc.id || `tc_${i + 1}`,
+          return {
+            id: tc.id || `tc_${idx + 1}`,
             passed: false,
             input: tc.input,
             expected: (tc.expected || (tc.expectedOutput ?? '')).toString().replace(/\r\n/g, '\n').trim(),
             actual: '',
             stderr: 'Evaluation engine not connected. Please restart the application or rerun the code.'
-          });
-          break; // Stop running further hidden test cases!
+          };
         }
-
         const expectedClean = (tc.expected || (tc.expectedOutput ?? '')).toString().replace(/\r\n/g, '\n').trim();
         const actualClean = (res.stdout || '').toString().replace(/\r\n/g, '\n').trim();
-        
-        // Handle placeholder test cases gracefully (code runs successfully & compiles)
         const isPlaceholder = expectedClean === 'expected' || expectedClean === 'expectedoutput';
         const isPassed = !isBlank && (isPlaceholder ? actualClean.length > 0 : isTestCasePassed(res.stdout, tc.expected || tc.expectedOutput, tc.input, res.exit_code, res.error));
-
-        if (isPassed) {
-          passedCount++;
-          earnedWeight += tcWeight;
-        }
-
-        results.push({
-          id: tc.id || `tc_${i + 1}`,
+        return {
+          id: tc.id || `tc_${idx + 1}`,
           passed: isPassed,
           input: tc.input,
           expected: expectedClean,
           actual: actualClean,
           stderr: isBlank ? 'No code submitted in editor.' : (res.stderr || (res.error ?? ''))
+        };
+      };
+
+      const liveHidden = new Array(testCases.length).fill(null);
+      let rawResults;
+      let batchCompileErr = null;
+      if (isBlank) {
+        rawResults = testCases.map(() => ({ stdout: '', stderr: 'No code submitted in editor.', exit_code: 1 }));
+      } else {
+        const batchRes = await desktopBridge.runBatchSandbox(bridgeLang, currentCode, testCases, {
+          optimize: '-O2',
+          timeLimit: timeLimitSec,
+          signal: controller.signal,
+          onProgress: ({ index, total, result, compileError }) => {
+            if (controller.signal.aborted || activeRunGenRef.current !== runGen) return;
+            if (compileError) {
+              setRunProgressText('Compilation failed.');
+              return;
+            }
+            if (index >= 0 && index < testCases.length && result) {
+              liveHidden[index] = formatHiddenCase(index, testCases[index], result);
+              setRunProgressText(`Checking hidden test case ${index + 1} of ${total}...`);
+              setSubmitResults(liveHidden.filter(Boolean));
+            }
+          },
         });
+        if (controller.signal.aborted || activeRunGenRef.current !== runGen || batchRes?.cancelled) return;
+        rawResults = batchRes.results || [];
+        batchCompileErr = batchRes.compileError || null;
       }
+
+      const results = testCases.map((tc, idx) => {
+        const tcWeight = tc.weight || 10;
+        totalWeight += tcWeight;
+        const r = rawResults[idx] || {
+          stdout: '',
+          stderr: batchCompileErr || 'Evaluation interrupted.',
+          exit_code: -1,
+          error: batchCompileErr || 'Evaluation interrupted.',
+        };
+        const formatted = formatHiddenCase(idx, tc, r);
+        if (formatted.passed) {
+          passedCount++;
+          earnedWeight += tcWeight;
+        }
+        return formatted;
+      });
 
       setSubmitResults(results);
       const score = totalWeight > 0 ? Math.round((earnedWeight / totalWeight) * 100) : (passedCount === testCases.length ? 100 : 0);
@@ -847,9 +997,17 @@ const isCodeBlankOrEmpty = (codeStr) => {
         }
       }
     } catch (err) {
-      toast.error('Verification test failed: ' + err.message);
+      if (!controller.signal.aborted && activeRunGenRef.current === runGen) {
+        toast.error('Verification test failed: ' + err.message);
+      }
     } finally {
-      setIsSubmitting(false);
+      if (activeRunGenRef.current === runGen) {
+        setIsSubmitting(false);
+        setRunProgressText('');
+      }
+      if (activeRunAbortRef.current === controller) {
+        activeRunAbortRef.current = null;
+      }
     }
   };
 
@@ -1257,6 +1415,7 @@ const isCodeBlankOrEmpty = (codeStr) => {
                 defaultValue={code}
                 onChange={(val) => {
                   codeRef.current = val ?? '';
+                  invalidateSamplePass();
                 }}
                 onMount={(editor, monaco) => {
                   editorRef.current = editor;
@@ -1325,9 +1484,51 @@ const isCodeBlankOrEmpty = (codeStr) => {
 
                 {activeConsoleTab === 'output' && (
                   <div style={{ fontSize: '13px' }}>
-                    {isRunning ? (
+                    {isRunning && sampleResults.length === 0 ? (
                       <div style={{ color: 'var(--ps-text-dim)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <FaHourglassHalf className="psb-spin" /> Compiling... Please wait
+                        <FaHourglassHalf className="psb-spin" />
+                        <span>{runProgressText || 'Compiling and executing...'}</span>
+                      </div>
+                    ) : sampleResults && sampleResults.length > 0 ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        {isRunning && (
+                          <div style={{ color: 'var(--ps-text-dim)', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px' }}>
+                            <FaHourglassHalf className="psb-spin" />
+                            <span>{runProgressText || 'Running remaining sample cases...'}</span>
+                          </div>
+                        )}
+                        {sampleResults.map((res) => (
+                          <div key={res.index} style={{
+                            border: '1px solid var(--ps-border)',
+                            borderRadius: '6px',
+                            padding: '10px',
+                            background: 'rgba(255,255,255,0.02)'
+                          }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                              <strong style={{ fontSize: '12.5px', color: 'var(--ps-text)' }}>Sample Case {res.index}</strong>
+                              <span style={{ color: res.passed ? 'var(--ps-success)' : 'var(--ps-error)', fontWeight: 'bold', fontSize: '12px' }}>
+                                {res.passed ? 'Passed' : 'Failed'}
+                              </span>
+                            </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '11.5px' }}>
+                              <div>
+                                <div style={{ color: 'var(--ps-text-dim)', marginBottom: '2px' }}>Input:</div>
+                                <pre style={{ margin: 0, color: 'var(--ps-text)', whiteSpace: 'pre-wrap' }}>{res.input ?? ''}</pre>
+                              </div>
+                              <div>
+                                <div style={{ color: 'var(--ps-text-dim)', marginBottom: '2px' }}>Expected:</div>
+                                <pre style={{ margin: 0, color: 'var(--ps-text)', whiteSpace: 'pre-wrap' }}>{res.expected}</pre>
+                              </div>
+                            </div>
+                            <div style={{ marginTop: '6px', fontSize: '11.5px' }}>
+                              <div style={{ color: 'var(--ps-text-dim)', marginBottom: '2px' }}>Actual Output:</div>
+                              <pre style={{ margin: 0, color: res.passed ? '#f1f5f9' : 'var(--ps-error)', whiteSpace: 'pre-wrap' }}>{res.actual ?? ''}</pre>
+                            </div>
+                            {res.stderr && (
+                              <pre style={{ margin: '6px 0 0 0', color: 'var(--ps-error)', whiteSpace: 'pre-wrap', wordBreak: 'break-all', fontSize: '11.5px' }}>{res.stderr}</pre>
+                            )}
+                          </div>
+                        ))}
                       </div>
                     ) : (
                       <>
@@ -1346,31 +1547,49 @@ const isCodeBlankOrEmpty = (codeStr) => {
 
                 {activeConsoleTab === 'results' && (
                   <div style={{ fontSize: '13px' }}>
-                    {isSubmitting ? (
+                    {isSubmitting && submitResults.length === 0 ? (
                       <div style={{ color: 'var(--ps-text-dim)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <FaHourglassHalf className="psb-spin" /> Running hidden test cases...
+                        <FaHourglassHalf className="psb-spin" />
+                        <span>{runProgressText || 'Running hidden test cases...'}</span>
                       </div>
-                    ) : submitScore !== null ? (
+                    ) : submitScore !== null || (isSubmitting && submitResults.length > 0) ? (
                       <div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--ps-border)', paddingBottom: '8px', marginBottom: '12px' }}>
-                          <span style={{ fontWeight: 'bold' }}>Verification Score</span>
-                          <span style={{ fontSize: '16px', fontWeight: 'bold', color: submitScore === 100 ? 'var(--ps-success)' : '#f59e0b' }}>
-                            {submitScore}% {submitScore === 100 ? 'Passed (Solved!)' : 'Failed Case'}
-                          </span>
-                        </div>
+                        {isSubmitting && (
+                          <div style={{ color: 'var(--ps-text-dim)', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', fontSize: '12px' }}>
+                            <FaHourglassHalf className="psb-spin" />
+                            <span>{runProgressText || 'Checking hidden test cases...'}</span>
+                          </div>
+                        )}
+                        {!isSubmitting && submitScore !== null && (
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--ps-border)', paddingBottom: '8px', marginBottom: '12px' }}>
+                            <span style={{ fontWeight: 'bold' }}>Verification Score</span>
+                            <span style={{ fontSize: '16px', fontWeight: 'bold', color: submitScore === 100 ? 'var(--ps-success)' : '#f59e0b' }}>
+                              {submitScore}% {submitScore === 100 ? 'Passed (Solved!)' : 'Failed Case'}
+                            </span>
+                          </div>
+                        )}
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                          {submitResults.map(tc => (
-                            <div key={tc.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(255,255,255,0.02)', padding: '6px 12px', borderRadius: '4px', borderLeft: `3px solid ${tc.passed ? 'var(--ps-success)' : 'var(--ps-error)'}` }}>
-                              <span style={{ fontSize: '12px' }}>Test Case: {tc.id}</span>
-                              <span style={{ color: tc.passed ? 'var(--ps-success)' : 'var(--ps-error)', fontWeight: 'bold', fontSize: '11px' }}>
-                                {tc.passed ? 'Pass' : 'Fail'}
-                              </span>
+                          {submitResults.map((tc, idx) => (
+                            <div key={tc.id || idx} style={{ display: 'flex', flexDirection: 'column', gap: '4px', background: 'rgba(255,255,255,0.02)', padding: '6px 12px', borderRadius: '4px', borderLeft: `3px solid ${tc.passed ? 'var(--ps-success)' : 'var(--ps-error)'}` }}>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                <span style={{ fontSize: '12px' }}>Test Case: {tc.id}</span>
+                                <span style={{ color: tc.passed ? 'var(--ps-success)' : 'var(--ps-error)', fontWeight: 'bold', fontSize: '11px' }}>
+                                  {tc.passed ? 'Pass' : 'Fail'}
+                                </span>
+                              </div>
+                              {!tc.passed && tc.stderr && (
+                                <div style={{ fontSize: '11px', color: 'var(--ps-error)', whiteSpace: 'pre-wrap' }}>{tc.stderr}</div>
+                              )}
                             </div>
                           ))}
                         </div>
                       </div>
                     ) : (
-                      <span style={{ color: 'var(--ps-text-dim)', fontStyle: 'italic' }}>Submit code to verify correctness against hidden test cases.</span>
+                      <span style={{ color: 'var(--ps-text-dim)', fontStyle: 'italic' }}>
+                        {Boolean(question?.sampleTestCases?.length) && !passedSamplesKey
+                          ? 'Run & pass all sample test cases first to enable Verify & Submit.'
+                          : 'Submit code to verify correctness against hidden test cases.'}
+                      </span>
                     )}
                   </div>
                 )}
@@ -1406,16 +1625,33 @@ const isCodeBlankOrEmpty = (codeStr) => {
               <FaPlay style={{ fontSize: '11px' }} /> Run Code
             </button>
             <button 
-              disabled={isRunning || isSubmitting}
+              disabled={
+                isRunning ||
+                isSubmitting ||
+                (Boolean(question?.sampleTestCases?.length) && !passedSamplesKey)
+              }
+              title={
+                Boolean(question?.sampleTestCases?.length) && !passedSamplesKey
+                  ? 'Pass all sample test cases using Run Code first'
+                  : 'Verify & Submit'
+              }
               onClick={handleSubmitCode}
               className="psb-action-btn submit"
               style={{
                 display: 'flex', alignItems: 'center', gap: '6px', background: 'var(--ps-primary)',
                 border: 'none', color: 'white', padding: '8px 24px', borderRadius: '6px',
-                fontWeight: 'bold', fontSize: '13px', cursor: 'pointer', boxShadow: '0 4px 10px rgba(124,107,255,0.25)'
+                fontWeight: 'bold', fontSize: '13px',
+                opacity: Boolean(question?.sampleTestCases?.length) && !passedSamplesKey ? 0.55 : 1,
+                cursor:
+                  isRunning ||
+                  isSubmitting ||
+                  (Boolean(question?.sampleTestCases?.length) && !passedSamplesKey)
+                    ? 'not-allowed'
+                    : 'pointer',
+                boxShadow: '0 4px 10px rgba(124,107,255,0.25)'
               }}
             >
-              <FaCheck style={{ fontSize: '11px' }} /> Verify & Submit
+              {isSubmitting ? <div className="psb-spinner" /> : <FaCheck style={{ fontSize: '11px' }} />} Verify & Submit
             </button>
           </div>
         )}

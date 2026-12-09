@@ -413,12 +413,15 @@ const isCodeBlankOrEmpty = (codeStr) => {
             const currentCode = editorRef.current ? editorRef.current.getValue() : code;
             const isBlank = isCodeBlankOrEmpty(currentCode);
             await yieldFrame();
+
+            const rawBatch = isBlank
+                ? { results: cases.map(() => ({ stdout: '', stderr: 'No code submitted in editor.', exit_code: 1 })) }
+                : await desktopBridge.runBatchSandbox(language, currentCode, cases, { optimize: '-O2' });
+
+            const rawList = rawBatch.results || [];
             for (let i = 0; i < cases.length; i++) {
                 const tc = cases[i];
-                if (i > 0) await yieldFrame();
-                const res = isBlank
-                    ? { stdout: '', stderr: 'No code submitted in editor.', exit_code: 1 }
-                    : await desktopBridge.runDirectSandbox(language, currentCode, tc.input);
+                const res = rawList[i] || { stdout: '', stderr: rawBatch.compileError || '', exit_code: -1, error: rawBatch.compileError };
 
                 if (isEngineDisconnected(res)) {
                     results.push({
@@ -431,7 +434,7 @@ const isCodeBlankOrEmpty = (codeStr) => {
                     });
                     break; // Stop running remaining test cases!
                 }
-                
+
                 const cleanActual = (res.stdout ?? '').replace(/\r\n/g, '\n').trim();
                 const cleanExpected = (tc.expected ?? '').replace(/\r\n/g, '\n').trim();
                 const isPassed = !isBlank && compareOutputs(res.stdout, tc.expected) && (res.exit_code === 0 || res.exit_code === undefined) && !res.error;
@@ -442,7 +445,7 @@ const isCodeBlankOrEmpty = (codeStr) => {
                     expected: cleanExpected,
                     actual: cleanActual,
                     passed: isPassed,
-                    stderr: isBlank ? 'No code submitted in editor.' : (res.stderr || (res.error  ?? ""))
+                    stderr: isBlank ? 'No code submitted in editor.' : (res.stderr || (res.error ?? ""))
                 });
             }
             setTestResults(results);

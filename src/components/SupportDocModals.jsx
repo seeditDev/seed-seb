@@ -111,7 +111,7 @@ export const DocumentationModal = ({ isOpen, onClose }) => {
               macOS Gatekeeper ("Developer Cannot Be Verified")
             </h4>
             <p style={{ margin: '0 0 10px', fontSize: '13px', color: 'var(--text-secondary, #475569)', lineHeight: '1.6' }}>
-              Choose <code>macOS-arm64</code> for Apple Silicon (M1/M2/M3/M4) or <code>macOS-x64</code> for Intel Macs. Both Full (offline) and Thin (first-launch compiler download) <code>.dmg</code> builds use ad-hoc signing until Apple Notarization is enabled.
+              Choose <code>macOS-arm64</code> for Apple Silicon (M1/M2/M3/M4) or <code>macOS-x64</code> for Intel Macs. Full Portable <code>.dmg</code> builds include all compilers offline and use ad-hoc signing until Apple Notarization is enabled.
             </p>
             <div style={{ background: 'var(--bg-secondary, #f8fafc)', padding: '10px 14px', borderRadius: '8px', fontSize: '12.5px', color: 'var(--text-main)', lineHeight: '1.6' }}>
               <strong>To open:</strong> Drag <code>SEED-SEB.app</code> to <strong>Applications</strong>, then <strong>Right-click (or Control-click) &rarr; Open &rarr; Open</strong> (or allow in <em>System Settings &rarr; Privacy &amp; Security</em>). Or run once in Terminal:<br />
@@ -125,7 +125,7 @@ export const DocumentationModal = ({ isOpen, onClose }) => {
               Linux Installation (.tar.gz / .AppImage / .deb)
             </h4>
             <p style={{ margin: '0 0 10px', fontSize: '13px', color: 'var(--text-secondary, #475569)', lineHeight: '1.6' }}>
-              For Ubuntu/Debian, install with <code>sudo apt install ./SEED-SEB-linux-x86_64-full.deb</code> (or <code>-thin.deb</code>). For any Linux distro, extract the portable tarball or run the AppImage:
+              For Ubuntu/Debian, install with <code>sudo apt install ./SEED-SEB-linux-x86_64-full.deb</code>. For any Linux distro, extract the portable tarball or run the AppImage:
             </p>
             <div style={{ background: 'var(--bg-secondary, #f8fafc)', padding: '10px 14px', borderRadius: '8px', fontSize: '12px', color: 'var(--text-main)', lineHeight: '1.6' }}>
               <code>tar -xzf SEED-SEB-linux-x86_64-full.tar.gz &amp;&amp; ./SEED-SEB/seed-seb.sh</code><br />
@@ -283,9 +283,9 @@ export const AuthenticityModal = ({ isOpen, onClose }) => {
               SEED Safe Exam Browser (Windows 64-bit)
             </label>
             <div style={{ background: 'var(--bg-secondary, #f8fafc)', border: '1px solid var(--border-color)', borderRadius: '8px', padding: '10px 12px', marginTop: '4px', fontSize: '11.5px', fontFamily: 'monospace', wordBreak: 'break-all' }}>
-              <strong>Windows:</strong> SEED-SEB-Setup.exe (Full), SEED-SEB-Setup-thin.exe (Thin), SEED-SEB-Clean-Install.exe<br />
-              <strong>macOS:</strong> SEED-SEB-macOS-arm64-full.dmg / -thin.dmg, SEED-SEB-macOS-x64-full.dmg / -thin.dmg<br />
-              <strong>Linux:</strong> SEED-SEB-linux-x86_64-full.AppImage / -thin.AppImage, .deb, .tar.gz<br />
+              <strong>Windows:</strong> SEED-SEB-Setup.exe (Full Portable), SEED-SEB-Clean-Install.exe<br />
+              <strong>macOS:</strong> SEED-SEB-macOS-arm64-full.dmg, SEED-SEB-macOS-x64-full.dmg<br />
+              <strong>Linux:</strong> SEED-SEB-linux-x86_64-full.AppImage, .deb, .tar.gz<br />
               <strong>Source:</strong> github.com/seeditDev/SEED-SEB-APP/releases/tag/SEED-SEB-APP<br />
               <strong>Toolchain Integrity:</strong> Ed25519-signed runtime-manifest.json + SHA-256 verification
             </div>

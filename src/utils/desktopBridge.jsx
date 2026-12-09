@@ -4,6 +4,53 @@ import { auth } from '../lib/firebase-config';
 
 let bridgeInstance = null;
 let initPromise = null;
+const pendingSandboxJobs = new Map();
+const connectedSandboxBackends = new WeakSet();
+
+const isCodeBlankOrWhitespaceOnly = (code) => {
+    const trimmedCode = String(code ?? "").trim();
+    if (!trimmedCode) return true;
+    const noComments = trimmedCode
+        .replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '')
+        .replace(/#.*/g, '')
+        .trim();
+    return noComments === "";
+};
+
+const ensureSandboxSignalListeners = (backend) => {
+    if (!backend || connectedSandboxBackends.has(backend)) return false;
+    const hasProgress = backend.sandboxProgress && typeof backend.sandboxProgress.connect === 'function';
+    const hasCompleted = backend.sandboxCompleted && typeof backend.sandboxCompleted.connect === 'function';
+    if (!hasCompleted) return false;
+
+    connectedSandboxBackends.add(backend);
+    if (hasProgress) {
+        backend.sandboxProgress.connect((rawJson) => {
+            const payload = safeJsonParse(rawJson, null);
+            if (!payload || !payload.jobId) return;
+            const job = pendingSandboxJobs.get(payload.jobId);
+            if (job && typeof job.onProgress === 'function') {
+                try {
+                    job.onProgress(payload);
+                } catch (err) {
+                    console.warn('[DesktopBridge] onProgress handler error:', err);
+                }
+            }
+        });
+    }
+
+    backend.sandboxCompleted.connect((rawJson) => {
+        const payload = safeJsonParse(rawJson, null);
+        if (!payload || !payload.jobId) return;
+        const job = pendingSandboxJobs.get(payload.jobId);
+        if (!job) return;
+        pendingSandboxJobs.delete(payload.jobId);
+        if (job.timer) clearTimeout(job.timer);
+        if (job.cleanupAbort) job.cleanupAbort();
+        job.resolve(payload);
+    });
+    return true;
+};
 
 export const isDesktopEnvironment = () => {
     return typeof window !== 'undefined' && !!window.qt;
@@ -425,14 +472,206 @@ const desktopBridge = {
         }
     },
     
-    runDirectSandbox: async (language, code, stdin = "") => {
-        const trimmedCode = String(code ?? "").trim();
-        const noComments = trimmedCode
-            .replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '')
-            .replace(/#.*/g, '')
-            .trim();
+    runBatchSandbox: async (language, code, testCases = [], options = {}) => {
+        const cases = Array.isArray(testCases) ? testCases : [];
+        const {
+            optimize = '-O2',
+            timeLimit = 2.0,
+            onProgress = null,
+            signal = null,
+        } = options || {};
 
-        if (trimmedCode === "" || noComments === "") {
+        if (isCodeBlankOrWhitespaceOnly(code)) {
+            const blankResults = cases.map((tc, idx) => ({
+                id: tc?.id || `tc_${idx + 1}`,
+                index: idx + 1,
+                stdout: "",
+                stderr: "No code submitted in editor. Blank submissions cannot be executed or evaluated.",
+                output: "",
+                exit_code: 1,
+                execution_time: 0.0,
+                error: "Blank Code Submitted"
+            }));
+            return {
+                compileError: null,
+                compileTime: 0.0,
+                results: blankResults,
+                cancelled: false,
+            };
+        }
+
+        const cleanLang = String(language ?? "").toLowerCase().trim();
+        const isJs = cleanLang === 'javascript' || cleanLang === 'js' || cleanLang === 'node' || cleanLang === 'nodejs';
+
+        const backend = await initBridge();
+        if (backend) {
+            const canStreamAsync =
+                typeof backend.startBatchSandbox === 'function' &&
+                ensureSandboxSignalListeners(backend);
+
+            if (canStreamAsync) {
+                const jobId = `job_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+                const normalizedCases = cases.map((tc, idx) => ({
+                    id: tc?.id || `tc_${idx + 1}`,
+                    input: String(tc?.input ?? ""),
+                }));
+
+                return await new Promise((resolve) => {
+                    if (signal?.aborted) {
+                        resolve({ compileError: null, compileTime: 0.0, results: [], cancelled: true });
+                        return;
+                    }
+
+                    const watchdogMs = Math.max(90000, normalizedCases.length * 4000 + 35000);
+                    const timer = setTimeout(() => {
+                        if (pendingSandboxJobs.has(jobId)) {
+                            pendingSandboxJobs.delete(jobId);
+                            if (typeof backend.cancelSandboxJob === 'function') {
+                                try { backend.cancelSandboxJob(jobId); } catch (_) {}
+                            }
+                            resolve({
+                                compileError: 'Evaluation engine timed out while executing batch.',
+                                compileTime: 0.0,
+                                results: [],
+                                cancelled: false,
+                                error: 'Batch Evaluation Timeout',
+                            });
+                        }
+                    }, watchdogMs);
+
+                    const onAbort = () => {
+                        if (pendingSandboxJobs.has(jobId)) {
+                            pendingSandboxJobs.delete(jobId);
+                        }
+                        clearTimeout(timer);
+                        if (typeof backend.cancelSandboxJob === 'function') {
+                            try { backend.cancelSandboxJob(jobId); } catch (_) {}
+                        }
+                        resolve({ compileError: null, compileTime: 0.0, results: [], cancelled: true });
+                    };
+
+                    if (signal && typeof signal.addEventListener === 'function') {
+                        signal.addEventListener('abort', onAbort, { once: true });
+                    }
+
+                    pendingSandboxJobs.set(jobId, {
+                        onProgress,
+                        timer,
+                        cleanupAbort: () => {
+                            if (signal && typeof signal.removeEventListener === 'function') {
+                                signal.removeEventListener('abort', onAbort);
+                            }
+                        },
+                        resolve,
+                    });
+
+                    Promise.resolve(
+                        backend.startBatchSandbox(
+                            jobId,
+                            String(language ?? ""),
+                            String(code ?? ""),
+                            JSON.stringify(normalizedCases),
+                            JSON.stringify({ timeLimit, optimize })
+                        )
+                    ).then((rawStart) => {
+                        const startRes = safeJsonParse(rawStart, null);
+                        if (!startRes || startRes.started !== true) {
+                            const entry = pendingSandboxJobs.get(jobId);
+                            if (entry) {
+                                pendingSandboxJobs.delete(jobId);
+                                clearTimeout(timer);
+                                entry.cleanupAbort();
+                                resolve({
+                                    compileError: startRes?.error || 'Failed to start execution job.',
+                                    compileTime: 0.0,
+                                    results: [],
+                                    cancelled: false,
+                                });
+                            }
+                        }
+                    }).catch((err) => {
+                        const entry = pendingSandboxJobs.get(jobId);
+                        if (entry) {
+                            pendingSandboxJobs.delete(jobId);
+                            clearTimeout(timer);
+                            entry.cleanupAbort();
+                            resolve({
+                                compileError: err?.message || 'Failed to invoke evaluation engine.',
+                                compileTime: 0.0,
+                                results: [],
+                                cancelled: false,
+                            });
+                        }
+                    });
+                });
+            }
+
+            // Legacy desktop binary fallback (older desktop EXE without startBatchSandbox)
+            const fallbackResults = [];
+            for (let i = 0; i < cases.length; i++) {
+                if (signal?.aborted) {
+                    return { compileError: null, compileTime: 0.0, results: fallbackResults, cancelled: true };
+                }
+                const tc = cases[i];
+                let res = null;
+                try {
+                    const raw = await backend.runDirectSandbox(String(language ?? ""), String(code ?? ""), String(tc?.input ?? ""));
+                    res = safeJsonParse(raw, null);
+                } catch (_) {}
+                if (!res) {
+                    res = {
+                        stdout: "",
+                        stderr: "Evaluation engine not connected. Please restart the application or rerun the code.",
+                        output: "",
+                        exit_code: -1,
+                        error: "ENGINE_NOT_CONNECTED",
+                        engineDisconnected: true
+                    };
+                }
+                const item = { id: tc?.id || `tc_${i + 1}`, index: i + 1, ...res };
+                fallbackResults.push(item);
+                if (typeof onProgress === 'function') {
+                    try { onProgress({ index: i, total: cases.length, result: item, compileError: null }); } catch (_) {}
+                }
+                if (isEngineDisconnected(item)) break;
+            }
+            return { compileError: null, compileTime: 0.0, results: fallbackResults, cancelled: false };
+        }
+
+        if (isJs) {
+            const jsResults = [];
+            for (let i = 0; i < cases.length; i++) {
+                if (signal?.aborted) {
+                    return { compileError: null, compileTime: 0.0, results: jsResults, cancelled: true };
+                }
+                const tc = cases[i];
+                const res = await executeJavaScript(code, String(tc?.input ?? ""));
+                const item = { id: tc?.id || `tc_${i + 1}`, index: i + 1, ...res };
+                jsResults.push(item);
+                if (typeof onProgress === 'function') {
+                    try { onProgress({ index: i, total: cases.length, result: item, compileError: null }); } catch (_) {}
+                }
+            }
+            return { compileError: null, compileTime: 0.0, results: jsResults, cancelled: false };
+        }
+
+        console.warn("[DesktopBridge] Evaluation engine not connected.");
+        notifyEngineDisconnected();
+        const discResults = cases.map((tc, idx) => ({
+            id: tc?.id || `tc_${idx + 1}`,
+            index: idx + 1,
+            stdout: "",
+            stderr: "Evaluation engine not connected. Please restart the application or rerun the code.",
+            output: "",
+            exit_code: -1,
+            error: "ENGINE_NOT_CONNECTED",
+            engineDisconnected: true
+        }));
+        return { compileError: null, compileTime: 0.0, results: discResults, cancelled: false };
+    },
+
+    runDirectSandbox: async (language, code, stdin = "", options = {}) => {
+        if (isCodeBlankOrWhitespaceOnly(code)) {
             return {
                 stdout: "",
                 stderr: "No code submitted in editor. Blank submissions cannot be executed or evaluated.",
@@ -447,6 +686,29 @@ const desktopBridge = {
 
         const backend = await initBridge();
         if (backend) {
+            if (typeof backend.startDirectSandbox === 'function' && ensureSandboxSignalListeners(backend)) {
+                const batchRes = await desktopBridge.runBatchSandbox(
+                    language,
+                    code,
+                    [{ id: 'custom', input: stdin }],
+                    {
+                        optimize: options?.optimize || '-O0',
+                        timeLimit: options?.timeLimit || 2.0,
+                        signal: options?.signal || null,
+                    }
+                );
+                if (batchRes.results && batchRes.results.length > 0) {
+                    return batchRes.results[0];
+                }
+                return {
+                    stdout: "",
+                    stderr: batchRes.compileError || (batchRes.cancelled ? "Execution cancelled." : "Execution failed."),
+                    output: "",
+                    exit_code: -1,
+                    error: batchRes.compileError || (batchRes.cancelled ? "CANCELLED" : "Execution failed"),
+                    cancelled: batchRes.cancelled,
+                };
+            }
             try {
                 const rawResult = await backend.runDirectSandbox(String(language ?? ""), String(code ?? ""), String(stdin ?? ""));
                 const res = safeJsonParse(rawResult, null);
@@ -460,11 +722,11 @@ const desktopBridge = {
 
         console.warn("[DesktopBridge] Evaluation engine not connected.");
         notifyEngineDisconnected();
-        return { 
-            stdout: "", 
-            stderr: "Evaluation engine not connected. Please restart the application or rerun the code.", 
+        return {
+            stdout: "",
+            stderr: "Evaluation engine not connected. Please restart the application or rerun the code.",
             output: "",
-            exit_code: -1, 
+            exit_code: -1,
             error: "ENGINE_NOT_CONNECTED",
             engineDisconnected: true
         };

@@ -2140,16 +2140,23 @@ const CodingAssessmentPage = ({ isEmbedded = false, testData = null, assessmentI
         }
 
         try {
+            const batchSamples = await desktopBridge.runBatchSandbox(bridgeLang, code, testsToRun, {
+                optimize: '-O0',
+                onProgress: ({ index, total }) => {
+                    setEvalProgressText(`Running Sample Test Case ${index + 1} of ${total}...`);
+                }
+            });
+
+            const sampleRawList = batchSamples.results || [];
             const results = [];
             for (let i = 0; i < testsToRun.length; i++) {
                 const tc = testsToRun[i];
-                setEvalProgressText(`Running Sample Test Case ${i + 1} of ${testsToRun.length}...`);
-
-                // Run process on sandbox backend with 6500ms safety timeout
-                const res = await Promise.race([
-                    desktopBridge.runDirectSandbox(bridgeLang, code, tc.input),
-                    new Promise(resolve => setTimeout(() => resolve({ error: 'Execution Timed Out (Limit 6.5s)', exit_code: -1 }), 6500))
-                ]);
+                const res = sampleRawList[i] || {
+                    stdout: '',
+                    stderr: batchSamples.compileError || 'Execution error.',
+                    exit_code: -1,
+                    error: batchSamples.compileError || 'Execution error.'
+                };
 
                 if (isEngineDisconnected(res)) {
                     results.push({
@@ -2160,7 +2167,7 @@ const CodingAssessmentPage = ({ isEmbedded = false, testData = null, assessmentI
                         stderr: "Evaluation engine not connected. Please restart the application or rerun the code.",
                         passed: false
                     });
-                    break; // Abort remaining testcases immediately!
+                    break;
                 }
 
                 const exit = res.exit_code !== undefined ? res.exit_code : (res.exitCode !== undefined ? res.exitCode : 0);
@@ -2174,17 +2181,13 @@ const CodingAssessmentPage = ({ isEmbedded = false, testData = null, assessmentI
                     stderr: res.stderr || (res.error ?? ""),
                     passed: passed
                 });
-                await new Promise(r => setTimeout(r, 10));
             }
 
             // Run Custom Input if checked (only if engine was not disconnected)
             let customCase = null;
             if (useCustomInput && (results.length === 0 || !isEngineDisconnected(results[results.length - 1]))) {
                 const customStdin = customInput ?? "";
-                const resRaw = await Promise.race([
-                    desktopBridge.runDirectSandbox(bridgeLang, code, customStdin),
-                    new Promise(resolve => setTimeout(() => resolve({ error: 'Execution Timed Out (Limit 6.5s)', exit_code: -1 }), 6500))
-                ]);
+                const resRaw = await desktopBridge.runDirectSandbox(bridgeLang, code, customStdin, { optimize: '-O0' });
                 const res = typeof resRaw === 'string' ? JSON.parse(resRaw) : (resRaw || {});
                 if (isEngineDisconnected(res)) {
                     customCase = {
@@ -2391,22 +2394,36 @@ const CodingAssessmentPage = ({ isEmbedded = false, testData = null, assessmentI
         let evalError = null;
 
         try {
+            let hiddenRawList = [];
+            let batchHiddenErr = null;
+            if (!isEvalBlank) {
+                const batchHidden = await desktopBridge.runBatchSandbox(bridgeLang, code, hiddenTests, {
+                    optimize: '-O2',
+                    onProgress: ({ index, total }) => {
+                        setEvalProgressText(`Evaluating Hidden Test Case ${index + 1} of ${total}...`);
+                    }
+                });
+                hiddenRawList = batchHidden.results || [];
+                batchHiddenErr = batchHidden.compileError || null;
+            }
+
             for (let i = 0; i < hiddenTests.length; i++) {
                 const tc = hiddenTests[i];
-                setEvalProgressText(`Evaluating Hidden Test Case ${i + 1} of ${hiddenTests.length}...`);
                 if (isEvalBlank) {
                     results.push({ index: i + 1, passed: false, error: "No code submitted in editor." });
                     continue;
                 }
-                const res = await Promise.race([
-                    desktopBridge.runDirectSandbox(bridgeLang, code, tc.input),
-                    new Promise(resolve => setTimeout(() => resolve({ error: 'Time Limit Exceeded (6.5s)', exit_code: -1 }), 6500))
-                ]);
+                const res = hiddenRawList[i] || {
+                    stdout: '',
+                    stderr: batchHiddenErr || 'Evaluation error.',
+                    exit_code: -1,
+                    error: batchHiddenErr || 'Evaluation error.'
+                };
 
                 if (isEngineDisconnected(res)) {
                     evalError = "Evaluation engine not connected. Please restart the application or rerun the code.";
                     results.push({ index: i + 1, passed: false, error: evalError });
-                    break; // Abort remaining hidden test cases immediately!
+                    break;
                 }
 
                 const exit = res.exit_code !== undefined ? res.exit_code : (res.exitCode !== undefined ? res.exitCode : 0);
@@ -2414,7 +2431,6 @@ const CodingAssessmentPage = ({ isEmbedded = false, testData = null, assessmentI
 
                 if (passed) passedCount++;
                 results.push({ index: i + 1, passed, error: res.error || (res.stderr ?? "") });
-                await new Promise(r => setTimeout(r, 10));
             }
 
             const total = hiddenTests.length;
