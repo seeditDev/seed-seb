@@ -136,8 +136,10 @@ import {
   saveGitHubConfigToFirestore,
   clearGitHubConfigFromFirestore,
   verifyGitHubToken,
+  getOrCreateRepo,
   connectWithGitHubOAuth,
   batchSyncAllSolved,
+  sanitizeRepoName,
   DEFAULT_REPO_NAME,
 } from '../services/githubSyncService';
 
@@ -688,20 +690,24 @@ const StudentDashboard = () => {
     try {
       const userMeta = await verifyGitHubToken(trimmed);
       const ghUsername = userMeta.username || userMeta.login || '';
+      const cleanRepo = sanitizeRepoName(githubRepoName);
+      const repoInfo = await getOrCreateRepo(trimmed, ghUsername, cleanRepo, githubIsPrivate);
+      const resolvedRepo = repoInfo.repoName || cleanRepo;
       const updatedConfig = {
         token: trimmed,
         username: ghUsername,
         name: userMeta.name || ghUsername,
         email: userMeta.email || '',
         avatar: userMeta.avatarUrl || userMeta.avatar_url || '',
-        repo: githubRepoName || DEFAULT_REPO_NAME,
+        repo: resolvedRepo,
         autoSync: githubAutoSync,
         isPrivate: githubIsPrivate,
         authMethod: 'pat',
       };
       await saveGitHubConfigToFirestore(uid, updatedConfig);
       setGithubConfig({ ...updatedConfig, isConnected: true });
-      toast.success(`Verified & Saved PAT for @${ghUsername}!`);
+      setGithubRepoName(resolvedRepo);
+      toast.success(`Verified & Saved PAT for @${ghUsername} (${resolvedRepo})!`);
     } catch (err) {
       toast.error(`PAT Verification Failed: ${err.message}`);
     } finally {
@@ -711,7 +717,7 @@ const StudentDashboard = () => {
 
   const handleProfileSaveRepoSettings = async () => {
     const uid = user?.uid || getAuthData()?.uid;
-    const repoClean = (githubRepoName || DEFAULT_REPO_NAME).trim().replace(/\s+/g, '-');
+    const repoClean = sanitizeRepoName(githubRepoName);
     const updated = {
       ...githubConfig,
       repo: repoClean,
@@ -744,10 +750,16 @@ const StudentDashboard = () => {
       const result = await batchSyncAllSolved(uid, (prog) => {
         setBatchSyncProgress(prog);
       });
-      if (result.success) {
-        toast.success(`Sync complete! Pushed ${result.synced} solutions to GitHub.`);
+      if (result.total === 0) {
+        toast.info(result.message || 'No accepted coding solutions with saved code found to sync yet.');
+      } else if (result.errors > 0 && result.synced === 0) {
+        toast.error(`Batch sync failed for ${result.errors} problem(s): ${result.failedItems?.[0]?.error || result.message}`);
+      } else if (result.errors > 0) {
+        setGithubConfig(getGitHubConfig());
+        toast.warning(`Synced ${result.synced}/${result.total} solutions (${result.errors} errors: ${result.failedItems?.[0]?.error || 'API error'}).`);
       } else {
-        toast.error(`Sync finished with issues: ${result.errors.length} errors.`);
+        setGithubConfig(getGitHubConfig());
+        toast.success(`Sync complete! Pushed ${result.synced} solution${result.synced !== 1 ? 's' : ''} to GitHub.`);
       }
     } catch (err) {
       toast.error(`Batch sync failed: ${err.message}`);
@@ -4338,7 +4350,7 @@ const StudentDashboard = () => {
                           <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11px' }}>
                             <span style={{ color: '#10b981', display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 600 }}>
                               <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981' }} />
-                              Synced: {githubConfig.repo}
+                              {githubConfig.lastSyncedAt ? 'Synced' : 'Linked'}: {githubConfig.repo}
                             </span>
                             <button
                               type="button"
@@ -5031,15 +5043,17 @@ const StudentDashboard = () => {
 
                   <div className="github-tree-view">
                     <div className="tree-line root"><FaBoxOpen className="tree-icon" /> {githubConfig.repo || 'seed-it-solutions'}/</div>
-                    <div className="tree-line file indent-1"><FaCode className="tree-icon file" /> README.md <span className="tree-tag">Dynamic stats &amp; badges</span></div>
-                    <div className="tree-line file indent-1"><FaCog className="tree-icon file" /> .seed-tracker.json <span className="tree-tag">Sync manifest</span></div>
+                    <div className="tree-line file indent-1"><FaCode className="tree-icon file" /> README.md <span className="tree-tag">Stats, level progress &amp; index</span></div>
+                    <div className="tree-line file indent-1"><FaCog className="tree-icon file" /> .seed-tracker.json <span className="tree-tag">v2.0.0 sync manifest</span></div>
                     <div className="tree-line folder indent-1"><FaBoxOpen className="tree-icon" /> Problems/</div>
-                    <div className="tree-line folder indent-2"><FaBoxOpen className="tree-icon" /> Arrays/</div>
-                    <div className="tree-line folder indent-3"><FaBoxOpen className="tree-icon" /> 001-Two-Sum/</div>
-                    <div className="tree-line file indent-4"><FaCode className="tree-icon file" /> README.md <span className="tree-tag">Statement &amp; examples</span></div>
-                    <div className="tree-line file indent-4"><FaCode className="tree-icon file" /> solution.py <span className="tree-tag">Formatted code</span></div>
-                    <div className="tree-line folder indent-2"><FaBoxOpen className="tree-icon" /> Dynamic-Programming/</div>
-                    <div className="tree-line folder indent-3"><FaBoxOpen className="tree-icon" /> 070-Climbing-Stairs/</div>
+                    <div className="tree-line folder indent-2"><FaBoxOpen className="tree-icon" /> Level-1/</div>
+                    <div className="tree-line folder indent-3"><FaBoxOpen className="tree-icon" /> Arrays/</div>
+                    <div className="tree-line folder indent-4"><FaBoxOpen className="tree-icon" /> Q0.143-read-and-print-array-elements/</div>
+                    <div className="tree-line file indent-4"><FaCode className="tree-icon file" /> README.md <span className="tree-tag">Statement, I/O, constraints</span></div>
+                    <div className="tree-line file indent-4"><FaCode className="tree-icon file" /> solution.c <span className="tree-tag">Solution + metadata</span></div>
+                    <div className="tree-line folder indent-2"><FaBoxOpen className="tree-icon" /> Topic-Practice/</div>
+                    <div className="tree-line folder indent-3"><FaBoxOpen className="tree-icon" /> Dynamic-Programming/</div>
+                    <div className="tree-line folder indent-4"><FaBoxOpen className="tree-icon" /> Q70-climbing-stairs/</div>
                     <div className="tree-line file indent-4"><FaCode className="tree-icon file" /> README.md</div>
                     <div className="tree-line file indent-4"><FaCode className="tree-icon file" /> Solution.java</div>
                   </div>
@@ -7694,7 +7708,16 @@ const StudentDashboard = () => {
       {/* GitHub Sync & PAT Modal */}
       {showGitHubModal && (
         <GitHubSyncModal
+          isOpen={showGitHubModal}
           user={user}
+          onSyncCompleted={() => {
+            const cfg = getGitHubConfig();
+            setGithubConfig(cfg);
+            setGithubPatInput(cfg.token || '');
+            setGithubRepoName(cfg.repo || DEFAULT_REPO_NAME);
+            setGithubAutoSync(cfg.autoSync);
+            setGithubIsPrivate(cfg.isPrivate);
+          }}
           onClose={() => {
             setShowGitHubModal(false);
             const cfg = getGitHubConfig();

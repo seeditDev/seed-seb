@@ -69,18 +69,37 @@ export async function saveSolution(uid, solution) {
     // 1. Add to allSubmissions (append-only log)
     await addDoc(collection(db, `userSolutions/${uid}/allSubmissions`), payload);
 
-    // 2. If accepted → update best solution (overwrite if new or better pass rate)
+    // 2. If accepted → update best solution (overwrite if new or better pass rate,
+    //    and NEVER erase existing source code when a progress-only stub arrives without code)
     if (solution.status === 'accepted') {
       const bestRef = doc(db, `userSolutions/${uid}/solutions/${solution.questionId}`);
       const existing = await getDoc(bestRef);
-      const existingPct = existing.exists()
-        ? (existing.data().testsPassed || 0) / Math.max(existing.data().testsTotal || 1, 1)
+      const existingData = existing.exists() ? (existing.data() || {}) : null;
+      const existingPct = existingData
+        ? (existingData.testsPassed || 0) / Math.max(existingData.testsTotal || 1, 1)
         : 0;
       const newPct = (solution.testsPassed || 0) / Math.max(solution.testsTotal || 1, 1);
 
-      if (!existing.exists() || newPct >= existingPct) {
+      const hasExistingCode = Boolean(existingData?.code && String(existingData.code).trim());
+      const hasNewCode = Boolean(solution.code && String(solution.code).trim());
+
+      if (!existingData || (!hasExistingCode && hasNewCode) || (hasNewCode && newPct >= existingPct)) {
         await setDoc(bestRef, {
+          ...(existingData || {}),
           ...payload,
+          savedAt: serverTimestamp(),
+          isAccepted: true,
+        });
+      } else if (existingData && !hasNewCode) {
+        // Metadata-only update: preserve existing code and test counts
+        await setDoc(bestRef, {
+          ...existingData,
+          ...(solution.category && !existingData.category ? { category: solution.category } : {}),
+          ...(solution.difficulty && !existingData.difficulty ? { difficulty: solution.difficulty } : {}),
+          ...(solution.level !== undefined && solution.level !== null && existingData.level === undefined
+            ? { level: solution.level }
+            : {}),
+          ...(solution.qbCategory && !existingData.qbCategory ? { qbCategory: solution.qbCategory } : {}),
           savedAt: serverTimestamp(),
           isAccepted: true,
         });

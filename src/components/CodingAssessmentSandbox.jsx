@@ -811,6 +811,11 @@ const CodingAssessmentSandbox = ({ isEmbedded = false, testData = null, secTimer
                             saveSolution(currentUid, {
                                 questionId: selectedChallenge.id,
                                 questionTitle: selectedChallenge.title || selectedChallenge.id,
+                                slug: selectedChallenge.slug || '',
+                                category: selectedChallenge.metadata?.category || selectedChallenge.category || 'Assessment',
+                                difficulty: selectedChallenge.metadata?.difficulty || selectedChallenge.difficulty || 'Medium',
+                                level: selectedChallenge.level ?? selectedChallenge.metadata?.level ?? null,
+                                qbCategory: selectedChallenge.metadata?.QBCategory || selectedChallenge.qbCategory || '',
                                 language,
                                 code,
                                 status: 'accepted',

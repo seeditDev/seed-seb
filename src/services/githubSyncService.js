@@ -1,24 +1,57 @@
 /**
  * githubSyncService.js — SEED-IT GitHub Sync Engine
  *
- * Provides one-way synchronization of solved coding problems to the student's
- * personal GitHub repository. Each commit is authored under the user's GitHub identity
- * to illuminate their GitHub Contribution Heatmap and maintain an interview-grade portfolio.
+ * One-way synchronization of solved coding problems and capstone projects to
+ * the student's GitHub repository with canonical problem metadata, level/category
+ * hierarchy, and atomic multi-file commits.
  *
  * Hierarchy:
  *   <repo-name>/
- *   ├── README.md                      # Dynamic portfolio readme with stats, badges & recent activity
- *   ├── .seed-tracker.json              # Sync manifest (tracks solved question IDs, file hashes, timestamps)
+ *   ├── README.md                                  # Portfolio summary, stats, level progress, index
+ *   ├── .seed-tracker.json                         # v2.0.0 sync manifest
  *   └── Problems/
- *       └── <Category-Slug>/
- *           └── <QId>-<Title-Slug>/
- *               ├── README.md          # Problem statement, examples, constraints, tags
- *               └── solution.<ext>     # Solution source code with metadata header
+ *       ├── Level-1/ ... Level-7/
+ *       │   └── <Category>/
+ *       │       └── <QId>-<title-slug>/
+ *       │           ├── README.md                  # Problem statement, I/O, examples, constraints, tags
+ *       │           └── solution.<ext>             # Solution source code with metadata header
+ *       └── Topic-Practice/ (or Course-Practice/)
+ *           └── <Category>/
+ *               └── <QId>-<title-slug>/...
  */
 
 import { db, auth } from '../lib/firebase-config.js';
 import { collection, getDocs, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { GithubAuthProvider, linkWithPopup, signInWithPopup, reauthenticateWithPopup } from 'firebase/auth';
+import {
+  DEFAULT_REPO_NAME,
+  toBase64Utf8,
+  fromBase64Utf8,
+  slugify,
+  sanitizeRepoName,
+  getLangExtension,
+  getSolutionFileName,
+  extractProblemMetadata,
+  buildProblemPaths,
+  formatSolutionCode,
+  formatProblemReadme,
+  formatProjectReadme,
+  generateRootReadme,
+} from '../utils/githubSyncHelpers.js';
+
+export {
+  DEFAULT_REPO_NAME,
+  slugify,
+  sanitizeRepoName,
+  getLangExtension,
+  getSolutionFileName,
+  extractProblemMetadata,
+  buildProblemPaths,
+  formatSolutionCode,
+  formatProblemReadme,
+  formatProjectReadme,
+  generateRootReadme,
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Configuration Keys & Storage Helpers
@@ -34,21 +67,23 @@ const STORAGE_KEYS = {
   IS_PRIVATE: 'seed_github_is_private',
   AUTO_SYNC: 'seed_github_auto_sync',
   LAST_SYNC: 'seed_github_last_sync',
+  LAST_SYNC_REPO: 'seed_github_last_sync_repo',
   AUTH_METHOD: 'seed_github_auth_method',
 };
-
-export const DEFAULT_REPO_NAME = 'seed-it-solutions';
 
 export function getGitHubConfig() {
   const token = localStorage.getItem(STORAGE_KEYS.PAT) || '';
   const username = localStorage.getItem(STORAGE_KEYS.USERNAME) || '';
-  const repo = localStorage.getItem(STORAGE_KEYS.REPO) || DEFAULT_REPO_NAME;
+  const rawRepo = localStorage.getItem(STORAGE_KEYS.REPO) || DEFAULT_REPO_NAME;
+  const repo = sanitizeRepoName(rawRepo);
   const autoSync = localStorage.getItem(STORAGE_KEYS.AUTO_SYNC) !== 'false';
   const name = localStorage.getItem(STORAGE_KEYS.NAME) || username;
   const email = localStorage.getItem(STORAGE_KEYS.EMAIL) || '';
   const avatar = localStorage.getItem(STORAGE_KEYS.AVATAR) || '';
   const isPrivate = localStorage.getItem(STORAGE_KEYS.IS_PRIVATE) === 'true';
   const authMethod = localStorage.getItem(STORAGE_KEYS.AUTH_METHOD) || 'pat';
+  const lastSyncedAt = localStorage.getItem(STORAGE_KEYS.LAST_SYNC) || '';
+  const lastSyncedRepo = localStorage.getItem(STORAGE_KEYS.LAST_SYNC_REPO) || '';
 
   return {
     token,
@@ -60,29 +95,60 @@ export function getGitHubConfig() {
     autoSync,
     isPrivate,
     authMethod,
+    lastSyncedAt,
+    lastSyncedRepo,
     isConnected: Boolean(token && username),
   };
 }
 
 export function saveGitHubConfig(config) {
-  if (config.token !== undefined) localStorage.setItem(STORAGE_KEYS.PAT, config.token.trim());
-  if (config.username !== undefined) localStorage.setItem(STORAGE_KEYS.USERNAME, config.username.trim());
-  if (config.name !== undefined) localStorage.setItem(STORAGE_KEYS.NAME, config.name.trim());
-  if (config.email !== undefined) localStorage.setItem(STORAGE_KEYS.EMAIL, config.email.trim());
-  if (config.avatar !== undefined) localStorage.setItem(STORAGE_KEYS.AVATAR, config.avatar.trim());
-  if (config.repo !== undefined) localStorage.setItem(STORAGE_KEYS.REPO, (config.repo || DEFAULT_REPO_NAME).trim());
+  if (config.token !== undefined) localStorage.setItem(STORAGE_KEYS.PAT, String(config.token).trim());
+  if (config.username !== undefined) localStorage.setItem(STORAGE_KEYS.USERNAME, String(config.username).trim());
+  if (config.name !== undefined) localStorage.setItem(STORAGE_KEYS.NAME, String(config.name).trim());
+  if (config.email !== undefined) localStorage.setItem(STORAGE_KEYS.EMAIL, String(config.email).trim());
+  if (config.avatar !== undefined) localStorage.setItem(STORAGE_KEYS.AVATAR, String(config.avatar).trim());
+  if (config.repo !== undefined) localStorage.setItem(STORAGE_KEYS.REPO, sanitizeRepoName(config.repo));
   if (config.autoSync !== undefined) localStorage.setItem(STORAGE_KEYS.AUTO_SYNC, String(config.autoSync));
-  if (config.isPrivate !== undefined) localStorage.setItem(STORAGE_KEYS.IS_PRIVATE, String(config.isPrivate));
+  if (config.isPrivate !== undefined) localStorage.setItem(STORAGE_KEYS.IS_PRIVATE, String(Boolean(config.isPrivate)));
   if (config.authMethod !== undefined) localStorage.setItem(STORAGE_KEYS.AUTH_METHOD, String(config.authMethod));
+  if (config.lastSyncedAt !== undefined) {
+    if (config.lastSyncedAt) localStorage.setItem(STORAGE_KEYS.LAST_SYNC, String(config.lastSyncedAt));
+    else localStorage.removeItem(STORAGE_KEYS.LAST_SYNC);
+  }
+  if (config.lastSyncedRepo !== undefined) {
+    if (config.lastSyncedRepo) localStorage.setItem(STORAGE_KEYS.LAST_SYNC_REPO, String(config.lastSyncedRepo));
+    else localStorage.removeItem(STORAGE_KEYS.LAST_SYNC_REPO);
+  }
 }
 
 export function clearGitHubConfig() {
   Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
 }
 
+async function recordSyncSuccess(uid, repoName, extra = {}) {
+  const nowIso = new Date().toISOString();
+  const cleanRepo = sanitizeRepoName(repoName);
+  saveGitHubConfig({ lastSyncedAt: nowIso, lastSyncedRepo: cleanRepo });
+  const targetUid = uid || auth?.currentUser?.uid;
+  if (!targetUid) return;
+  try {
+    await setDoc(
+      doc(db, 'users', targetUid, 'settings', 'githubSync'),
+      {
+        lastSyncedAt: nowIso,
+        lastSyncedRepo: cleanRepo,
+        ...extra,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+  } catch (err) {
+    console.warn('[githubSyncService] Could not record lastSyncedAt:', err);
+  }
+}
+
 /**
  * Loads the user's private GitHub Sync settings from Firestore (users/{uid}/settings/githubSync).
- * Never exposed to public profiles, leaderboards, or student lists.
  */
 export async function fetchGitHubConfigFromFirestore(uid) {
   if (!uid) return getGitHubConfig();
@@ -91,15 +157,17 @@ export async function fetchGitHubConfigFromFirestore(uid) {
     if (snap.exists()) {
       const d = snap.data() || {};
       const config = {
-        token: d.token || '',
-        username: d.username || '',
-        name: d.name || '',
-        email: d.email || '',
+        token: (d.token || '').trim(),
+        username: (d.username || '').trim(),
+        name: (d.name || '').trim(),
+        email: (d.email || '').trim(),
         avatar: d.avatarUrl || d.avatar || '',
-        repo: d.repo || DEFAULT_REPO_NAME,
+        repo: sanitizeRepoName(d.repo || DEFAULT_REPO_NAME),
         autoSync: d.autoSync !== false,
         isPrivate: Boolean(d.isPrivate),
         authMethod: d.authMethod || 'pat',
+        lastSyncedAt: typeof d.lastSyncedAt === 'string' ? d.lastSyncedAt : (localStorage.getItem(STORAGE_KEYS.LAST_SYNC) || ''),
+        lastSyncedRepo: d.lastSyncedRepo || (localStorage.getItem(STORAGE_KEYS.LAST_SYNC_REPO) || ''),
         isConnected: Boolean(d.token && d.username),
       };
       saveGitHubConfig(config);
@@ -115,21 +183,26 @@ export async function fetchGitHubConfigFromFirestore(uid) {
  * Persists the user's GitHub Sync settings to their private Firestore document (users/{uid}/settings/githubSync).
  */
 export async function saveGitHubConfigToFirestore(uid, config) {
-  saveGitHubConfig(config);
+  const normalized = {
+    ...config,
+    repo: sanitizeRepoName(config.repo || DEFAULT_REPO_NAME),
+  };
+  saveGitHubConfig(normalized);
   if (!uid) return;
   try {
     await setDoc(
       doc(db, 'users', uid, 'settings', 'githubSync'),
       {
-        token: config.token || '',
-        username: config.username || '',
-        name: config.name || '',
-        email: config.email || '',
-        avatarUrl: config.avatar || '',
-        repo: config.repo || DEFAULT_REPO_NAME,
-        autoSync: config.autoSync !== false,
-        isPrivate: Boolean(config.isPrivate),
-        authMethod: config.authMethod || 'pat',
+        token: normalized.token || '',
+        username: normalized.username || '',
+        name: normalized.name || '',
+        email: normalized.email || '',
+        avatarUrl: normalized.avatar || '',
+        repo: normalized.repo,
+        autoSync: normalized.autoSync !== false,
+        isPrivate: Boolean(normalized.isPrivate),
+        authMethod: normalized.authMethod || 'pat',
+        isConnected: Boolean(normalized.token && normalized.username),
         updatedAt: serverTimestamp(),
       },
       { merge: true }
@@ -154,6 +227,8 @@ export async function clearGitHubConfigFromFirestore(uid) {
         name: '',
         email: '',
         avatarUrl: '',
+        lastSyncedAt: '',
+        lastSyncedRepo: '',
         isConnected: false,
         updatedAt: serverTimestamp(),
       },
@@ -183,9 +258,8 @@ export async function connectWithGitHubOAuth(uid, repoName = DEFAULT_REPO_NAME, 
         token = credential?.accessToken;
       } catch (reauthErr) {
         if (reauthErr.code === 'auth/popup-blocked') {
-          throw new Error('Browser popup blocked. Please allow popups for this site in your browser URL bar.');
+          throw new Error('Browser popup blocked. In desktop lockdown or popup-blocked browsers, connect via Website Profile or enter a PAT.');
         }
-        // Fallback to linkWithPopup
         const result = await linkWithPopup(auth.currentUser, provider);
         credential = GithubAuthProvider.credentialFromResult(result);
         token = credential?.accessToken;
@@ -201,7 +275,7 @@ export async function connectWithGitHubOAuth(uid, repoName = DEFAULT_REPO_NAME, 
     }
   } catch (authErr) {
     if (authErr.code === 'auth/popup-blocked') {
-      throw new Error('Browser popup blocked. Please allow popups for this site in your browser URL bar.');
+      throw new Error('Browser popup blocked. Please connect your GitHub account on the SEED-IT website or enter a Personal Access Token.');
     }
     if (
       authErr.code === 'auth/credential-already-in-use' ||
@@ -215,7 +289,7 @@ export async function connectWithGitHubOAuth(uid, repoName = DEFAULT_REPO_NAME, 
           token = credential?.accessToken;
         } catch (reauthErr) {
           if (reauthErr.code === 'auth/popup-blocked') {
-            throw new Error('Browser popup blocked. Please allow popups for this site in your browser URL bar.');
+            throw new Error('Browser popup blocked. Please allow popups or enter a Personal Access Token.');
           }
           throw reauthErr;
         }
@@ -234,7 +308,7 @@ export async function connectWithGitHubOAuth(uid, repoName = DEFAULT_REPO_NAME, 
   }
 
   const profile = await verifyGitHubToken(token);
-  const cleanRepo = repoName || DEFAULT_REPO_NAME;
+  const cleanRepo = sanitizeRepoName(repoName);
   await getOrCreateRepo(token, profile.username, cleanRepo, isPrivate);
 
   const config = {
@@ -256,63 +330,7 @@ export async function connectWithGitHubOAuth(uid, repoName = DEFAULT_REPO_NAME, 
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// UTF-8 Base64 Encoders & Text Utilities
-// ─────────────────────────────────────────────────────────────────────────────
-
-function toBase64Utf8(str) {
-  return btoa(unescape(encodeURIComponent(str || '')));
-}
-
-function fromBase64Utf8(base64Str) {
-  try {
-    return decodeURIComponent(escape(atob(base64Str.replace(/\s/g, ''))));
-  } catch {
-    return atob(base64Str.replace(/\s/g, ''));
-  }
-}
-
-export function slugify(str) {
-  if (!str) return 'general';
-  return String(str)
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-export function getLangExtension(lang) {
-  const clean = String(lang || '').toLowerCase().trim();
-  switch (clean) {
-    case 'python':
-    case 'python3':
-    case 'py':
-      return 'py';
-    case 'cpp':
-    case 'c++':
-      return 'cpp';
-    case 'c':
-      return 'c';
-    case 'java':
-      return 'java';
-    case 'javascript':
-    case 'js':
-      return 'js';
-    case 'typescript':
-    case 'ts':
-      return 'ts';
-    default:
-      return 'txt';
-  }
-}
-
-export function getSolutionFileName(lang) {
-  const ext = getLangExtension(lang);
-  if (ext === 'java') return 'Solution.java';
-  return `solution.${ext}`;
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// GitHub REST API Integration
+// GitHub REST API Helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
 const GITHUB_API_BASE = 'https://api.github.com';
@@ -334,8 +352,27 @@ function encodeRepoPath(path) {
     .join('/');
 }
 
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function githubFetch(url, options = {}, attempt = 0) {
+  const res = await fetch(url, {
+    ...options,
+    cache: 'no-store',
+  });
+
+  // Handle secondary/primary rate limits or transient 502/503 with short backoff
+  if ((res.status === 429 || res.status === 502 || res.status === 503) && attempt < 2) {
+    const retryAfterSec = Number(res.headers.get('retry-after') || 0);
+    const delayMs = retryAfterSec > 0 ? Math.min(retryAfterSec * 1000, 4000) : 750 * (attempt + 1);
+    await wait(delayMs);
+    return githubFetch(url, options, attempt + 1);
+  }
+
+  return res;
+}
+
 /**
- * Verify GitHub Personal Access Token and fetch profile details.
+ * Verify GitHub Personal Access Token (or OAuth token), scopes, and fetch profile details.
  */
 export async function verifyGitHubToken(token) {
   const cleanToken = (token || '').trim();
@@ -343,28 +380,43 @@ export async function verifyGitHubToken(token) {
     throw new Error('Please enter a valid GitHub Personal Access Token.');
   }
 
-  const res = await fetch(`${GITHUB_API_BASE}/user`, {
+  const res = await githubFetch(`${GITHUB_API_BASE}/user`, {
     headers: getHeaders(cleanToken),
   });
 
   if (!res.ok) {
     if (res.status === 401) {
-      throw new Error('Invalid or expired Personal Access Token. Please check your token.');
+      throw new Error('GitHub token is invalid or expired. Please generate a new PAT with "repo" scope.');
     }
     if (res.status === 403) {
-      throw new Error('GitHub API rate limit exceeded or token lacks required permissions.');
+      throw new Error('GitHub API rate limit exceeded or token lacks permissions.');
     }
     const errData = await res.json().catch(() => ({}));
-    throw new Error(errData.message || `GitHub error: ${res.statusText}`);
+    throw new Error(errData.message || `GitHub error (${res.status}): ${res.statusText}`);
+  }
+
+  // Validate classic token OAuth scopes if header is exposed
+  const scopesHeader = res.headers.get('x-oauth-scopes');
+  let scopes = null;
+  if (scopesHeader !== null) {
+    scopes = scopesHeader
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const hasRepoWriteScope = scopes.includes('repo') || scopes.includes('public_repo');
+    if (!hasRepoWriteScope) {
+      throw new Error(
+        `Your GitHub token is missing the required "repo" write permission (found scopes: ${scopes.join(', ') || 'none'}). Please update your PAT with "repo" checked.`
+      );
+    }
   }
 
   const data = await res.json();
   let email = data.email || '';
 
-  // If primary email is private, attempt fetching from /user/emails
   if (!email) {
     try {
-      const emailRes = await fetch(`${GITHUB_API_BASE}/user/emails`, {
+      const emailRes = await githubFetch(`${GITHUB_API_BASE}/user/emails`, {
         headers: getHeaders(cleanToken),
       });
       if (emailRes.ok) {
@@ -373,7 +425,7 @@ export async function verifyGitHubToken(token) {
         if (primary) email = primary.email;
       }
     } catch {
-      // Non-fatal: email fallback to no-reply
+      // Non-fatal: fallback to noreply
     }
   }
 
@@ -390,38 +442,44 @@ export async function verifyGitHubToken(token) {
     avatar_url: data.avatar_url,
     publicRepos: data.public_repos,
     totalPrivateRepos: data.total_private_repos || 0,
+    scopes,
   };
 }
 
 /**
- * Ensures the target repository exists, creating it if necessary.
+ * Ensures the target repository exists and the token can write to it.
  */
 export async function getOrCreateRepo(token, owner, repoName, isPrivate = false) {
-  const cleanRepo = slugify(repoName || DEFAULT_REPO_NAME);
+  const cleanRepo = sanitizeRepoName(repoName);
 
-  // Check if repository exists
-  const checkRes = await fetch(`${GITHUB_API_BASE}/repos/${owner}/${cleanRepo}`, {
-    headers: getHeaders(token),
-  });
+  const checkRes = await githubFetch(
+    `${GITHUB_API_BASE}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(cleanRepo)}`,
+    { headers: getHeaders(token) }
+  );
 
   if (checkRes.ok) {
     const repoData = await checkRes.json();
+    if (repoData.permissions && repoData.permissions.push === false) {
+      throw new Error(
+        `Token has read-only access to ${owner}/${cleanRepo}. Enable "Contents: Read & write" (fine-grained PAT) or "repo" scope (classic PAT).`
+      );
+    }
     return {
-      repoName: cleanRepo,
+      repoName: repoData.name || cleanRepo,
       htmlUrl: repoData.html_url,
       defaultBranch: repoData.default_branch || 'main',
       isNew: false,
+      isEmpty: repoData.size === 0,
     };
   }
 
   if (checkRes.status === 404) {
-    // Repository does not exist -> create it automatically
-    const createRes = await fetch(`${GITHUB_API_BASE}/user/repos`, {
+    const createRes = await githubFetch(`${GITHUB_API_BASE}/user/repos`, {
       method: 'POST',
       headers: getHeaders(token),
       body: JSON.stringify({
         name: cleanRepo,
-        description: '⚡ Problem solving solutions & algorithmic tracks — Synced from SEED-IT Platform',
+        description: 'Problem solving solutions & level-by-level algorithmic tracks — Synced from SEED-IT Platform',
         private: Boolean(isPrivate),
         auto_init: true,
       }),
@@ -429,15 +487,32 @@ export async function getOrCreateRepo(token, owner, repoName, isPrivate = false)
 
     if (!createRes.ok) {
       const err = await createRes.json().catch(() => ({}));
-      throw new Error(`Failed to create repository "${cleanRepo}": ${err.message || createRes.statusText}`);
+      const hint = createRes.status === 403 || createRes.status === 401
+        ? ' Verify your token has "repo" scope (classic PAT) or "Administration + Contents: Read & write" (fine-grained PAT).'
+        : '';
+      throw new Error(`Failed to create repository "${cleanRepo}": ${err.message || createRes.statusText}.${hint}`);
     }
 
     const created = await createRes.json();
+    const branch = created.default_branch || 'main';
+    const finalName = created.name || cleanRepo;
+
+    // Wait briefly for GitHub's initial commit ref from auto_init:true to become readable
+    for (let i = 0; i < 4; i++) {
+      const refCheck = await githubFetch(
+        `${GITHUB_API_BASE}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(finalName)}/git/ref/heads/${encodeURIComponent(branch)}`,
+        { headers: getHeaders(token) }
+      );
+      if (refCheck.ok) break;
+      await wait(450);
+    }
+
     return {
-      repoName: cleanRepo,
+      repoName: finalName,
       htmlUrl: created.html_url,
-      defaultBranch: created.default_branch || 'main',
+      defaultBranch: branch,
       isNew: true,
+      isEmpty: false,
     };
   }
 
@@ -445,33 +520,15 @@ export async function getOrCreateRepo(token, owner, repoName, isPrivate = false)
   throw new Error(`Error accessing repository "${cleanRepo}": ${err.message || checkRes.statusText}`);
 }
 
-/**
-  * Alias for getOrCreateRepo for dashboard backwards-compatibility.
-  */
 export const createRepository = getOrCreateRepo;
-
-/**
-  * Convenience alias to save personal access token.
-  */
 export const saveGitHubPat = (token) => saveGitHubConfig({ token, authMethod: 'pat' });
-
-/**
-  * Disconnect GitHub integration and wipe local config.
-  */
 export const disconnectGitHub = clearGitHubConfig;
-
-/**
-  * Verify GitHub token and credentials.
-  */
 export const testGitHubConnection = verifyGitHubToken;
 
-/**
-  * Fetch list of user's personal repositories.
-  */
 export async function fetchUserRepositories(token) {
   if (!token) return [];
   try {
-    const res = await fetch(`${GITHUB_API_BASE}/user/repos?sort=updated&per_page=100`, {
+    const res = await githubFetch(`${GITHUB_API_BASE}/user/repos?sort=updated&per_page=100`, {
       headers: getHeaders(token),
     });
     if (!res.ok) return [];
@@ -482,18 +539,13 @@ export async function fetchUserRepositories(token) {
   }
 }
 
-
-/**
- * Fetch a file from the repository to get its current content and SHA.
- * Includes query timestamp and Fetch cache:'no-store' without sending disallowed CORS headers.
- */
-export async function getRepoFile(token, owner, repo, path) {
-  const cleanRepo = slugify(repo || DEFAULT_REPO_NAME);
+export async function getRepoFile(token, owner, repo, path, branch = null) {
+  const cleanRepo = sanitizeRepoName(repo);
   const encodedPath = encodeRepoPath(path);
-  const url = `${GITHUB_API_BASE}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(cleanRepo)}/contents/${encodedPath}?_t=${Date.now()}`;
-  const res = await fetch(url, {
+  const refParam = branch ? `ref=${encodeURIComponent(branch)}&` : '';
+  const url = `${GITHUB_API_BASE}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(cleanRepo)}/contents/${encodedPath}?${refParam}_t=${Date.now()}`;
+  const res = await githubFetch(url, {
     headers: getHeaders(token),
-    cache: 'no-store',
   });
 
   if (res.status === 404) {
@@ -514,59 +566,63 @@ export async function getRepoFile(token, owner, repo, path) {
 }
 
 /**
- * Create or update a file in the repository.
- * Handles HTTP 409 Conflict / SHA mismatch gracefully by auto-resolving to latest remote SHA.
+ * Create or update a single file via GitHub Contents API.
+ * Retries HTTP 409 SHA mismatches and HTTP 422 missing-SHA responses cleanly.
  */
-export async function putRepoFile(token, owner, repo, path, contentStr, commitMessage, sha = null, author = null, retryCount = 0) {
-  const cleanRepo = slugify(repo || DEFAULT_REPO_NAME);
+export async function putRepoFile(
+  token,
+  owner,
+  repo,
+  path,
+  contentStr,
+  commitMessage,
+  sha = null,
+  author = null,
+  retryCount = 0,
+  branch = null
+) {
+  const cleanRepo = sanitizeRepoName(repo);
   const encodedPath = encodeRepoPath(path);
   const bodyPayload = {
     message: commitMessage,
     content: toBase64Utf8(contentStr),
   };
 
-  if (sha) {
-    bodyPayload.sha = sha;
-  }
+  if (sha) bodyPayload.sha = sha;
+  if (branch) bodyPayload.branch = branch;
 
   if (author && author.name && author.email) {
-    bodyPayload.committer = {
-      name: author.name,
-      email: author.email,
-    };
-    bodyPayload.author = {
-      name: author.name,
-      email: author.email,
-    };
+    bodyPayload.committer = { name: author.name, email: author.email };
+    bodyPayload.author = { name: author.name, email: author.email };
   }
 
-  const res = await fetch(`${GITHUB_API_BASE}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(cleanRepo)}/contents/${encodedPath}`, {
-    method: 'PUT',
-    headers: getHeaders(token),
-    cache: 'no-store',
-    body: JSON.stringify(bodyPayload),
-  });
+  const res = await githubFetch(
+    `${GITHUB_API_BASE}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(cleanRepo)}/contents/${encodedPath}`,
+    {
+      method: 'PUT',
+      headers: getHeaders(token),
+      body: JSON.stringify(bodyPayload),
+    }
+  );
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     const rawMsg = err.message || res.statusText || '';
 
-    // Handle GitHub 409 Conflict / SHA mismatch:
-    // e.g. "Problems/... is at 5288367... but expected f5edc40..."
     const shaMatch = rawMsg.match(/is at ([0-9a-f]{40})/i);
-    if ((res.status === 409 || shaMatch) && retryCount < 2) {
-      console.warn(`[githubSyncService] SHA mismatch detected on ${path}. Auto-recovering with latest remote SHA...`);
+    const isMissingSha422 = res.status === 422 && /sha/i.test(rawMsg);
+    if ((res.status === 409 || isMissingSha422 || shaMatch) && retryCount < 2) {
       let latestSha = shaMatch ? shaMatch[1] : null;
       if (!latestSha) {
-        const fresh = await getRepoFile(token, owner, repo, path);
+        const fresh = await getRepoFile(token, owner, cleanRepo, path, branch);
         latestSha = fresh.sha;
       }
       if (latestSha && latestSha !== sha) {
-        return await putRepoFile(token, owner, repo, path, contentStr, commitMessage, latestSha, author, retryCount + 1);
+        return await putRepoFile(token, owner, cleanRepo, path, contentStr, commitMessage, latestSha, author, retryCount + 1, branch);
       }
     }
 
-    throw new Error(`Failed committing ${path}: ${rawMsg}`);
+    throw new Error(`Failed committing ${path} (${res.status}): ${rawMsg}`);
   }
 
   const data = await res.json();
@@ -577,289 +633,325 @@ export async function putRepoFile(token, owner, repo, path, contentStr, commitMe
   };
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Content & README Generators
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
- * Prepend a structured header comment to user solution code.
+ * Commit multiple files in a SINGLE atomic commit using the GitHub Git Data API.
+ * Falls back cleanly to sequential Contents API PUTs if the repo is completely empty
+ * (no commits/refs exist yet).
  */
-export function formatSolutionCode(code, language, question, stats = {}) {
-  const cleanCode = (code || '').trim();
-  const qId = question?.questionId || question?.id || 'Q';
-  const qTitle = question?.title || question?.name || 'Problem';
-  const qDiff = question?.difficulty || 'Medium';
-  const qCat = question?.category || 'General';
-  const dateStr = new Date().toISOString().split('T')[0];
-  const langKey = String(language || 'python3').toLowerCase();
-  const isPython = langKey.includes('py');
+async function commitFilesToRepo(token, owner, repo, branch, files, commitMessage, author, retryCount = 0) {
+  const cleanRepo = sanitizeRepoName(repo);
+  const targetBranch = branch || 'main';
+  const baseRepoUrl = `${GITHUB_API_BASE}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(cleanRepo)}`;
+  const repoHtmlBase = `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(cleanRepo)}`;
 
-  const testsPassed = stats.testsPassed ?? stats.passedTests;
-  const testsTotal = stats.totalTests ?? stats.testsTotal;
-  const score = stats.score !== undefined ? `${stats.score}%` : '100%';
-
-  const statsLine = testsPassed !== undefined && testsTotal !== undefined
-    ? `Test Cases: ${testsPassed} / ${testsTotal} Passed (${score})`
-    : `Score: ${score}`;
-
-  if (isPython) {
-    return `"""
-Problem: ${qId} - ${qTitle}
-Category: ${qCat}
-Difficulty: ${qDiff}
-Platform: SEED-IT Platform (https://seed-it.com)
-Date Solved: ${dateStr}
-Language: ${language}
-${statsLine}
-"""
-
-${cleanCode}
-`;
+  if (!files || files.length === 0) {
+    return { commitSha: null, commitUrl: repoHtmlBase, fileUrls: {} };
   }
 
-  return `/**
- * Problem: ${qId} - ${qTitle}
- * Category: ${qCat}
- * Difficulty: ${qDiff}
- * Platform: SEED-IT Platform (https://seed-it.com)
- * Date Solved: ${dateStr}
- * Language: ${language}
- * ${statsLine}
- */
+  // 1. Read current branch HEAD ref
+  const refRes = await githubFetch(`${baseRepoUrl}/git/ref/heads/${encodeURIComponent(targetBranch)}`, {
+    headers: getHeaders(token),
+  });
 
-${cleanCode}
-`;
-}
+  // Empty/uninitialized repo fallback: commit first file via Contents API to initialize branch, then commit remaining atomically
+  if (refRes.status === 404 || refRes.status === 409) {
+    const [firstFile, ...restFiles] = files;
+    const existingFirst = await getRepoFile(token, owner, cleanRepo, firstFile.path, targetBranch);
+    const firstCommit = await putRepoFile(
+      token,
+      owner,
+      cleanRepo,
+      firstFile.path,
+      firstFile.content,
+      commitMessage,
+      existingFirst.sha,
+      author,
+      0,
+      targetBranch
+    );
 
-/**
- * Generate formatted Markdown README for the individual problem folder.
- */
-export function formatProblemReadme(question) {
-  const qId = question?.questionId || question?.id || 'Q';
-  const qTitle = question?.title || question?.name || 'Problem';
-  const qDiff = question?.difficulty || 'Medium';
-  const qCat = question?.category || 'General';
-  const description = question?.description || question?.problemStatement || 'No description provided.';
-  const sampleTestCases = question?.testCases?.sample || question?.sampleTestCases || [];
-  const constraints = question?.constraints || [];
-  const tags = question?.tags || [qCat];
+    if (restFiles.length === 0) {
+      return {
+        commitSha: firstCommit.commitSha,
+        commitUrl: firstCommit.commitUrl,
+        fileUrls: { [firstFile.path]: firstCommit.contentUrl },
+      };
+    }
 
-  let diffBadgeColor = 'orange';
-  if (qDiff.toLowerCase() === 'easy' || qDiff.toLowerCase() === 'beginner') diffBadgeColor = 'brightgreen';
-  else if (qDiff.toLowerCase() === 'hard') diffBadgeColor = 'red';
+    await wait(350);
+    return await commitFilesToRepo(token, owner, cleanRepo, targetBranch, restFiles, commitMessage, author, 0);
+  }
 
-  let md = `# [${qId}] ${qTitle}\n\n`;
-  md += `![Difficulty](https://img.shields.io/badge/Difficulty-${encodeURIComponent(qDiff)}-${diffBadgeColor}?style=flat-square) `;
-  md += `![Category](https://img.shields.io/badge/Category-${encodeURIComponent(qCat)}-blue?style=flat-square) `;
-  md += `![Platform](https://img.shields.io/badge/Platform-SEED--IT-indigo?style=flat-square)\n\n`;
+  if (!refRes.ok) {
+    const err = await refRes.json().catch(() => ({}));
+    throw new Error(`Failed reading branch ${targetBranch} (${refRes.status}): ${err.message || refRes.statusText}`);
+  }
 
-  md += `## 📝 Problem Statement\n\n${description}\n\n`;
+  const refData = await refRes.json();
+  const parentCommitSha = refData?.object?.sha;
+  if (!parentCommitSha) {
+    throw new Error(`Could not resolve HEAD commit SHA for branch ${targetBranch}.`);
+  }
 
-  if (Array.isArray(sampleTestCases) && sampleTestCases.length > 0) {
-    md += `## 🧪 Examples\n\n`;
-    sampleTestCases.forEach((tc, idx) => {
-      md += `### Example ${idx + 1}\n\n`;
-      md += `**Input:**\n\`\`\`text\n${tc.input || '(None)'}\n\`\`\`\n\n`;
-      md += `**Expected Output:**\n\`\`\`text\n${tc.expected || tc.expectedOutput || ''}\n\`\`\`\n\n`;
-      if (tc.explanation) {
-        md += `**Explanation:** ${tc.explanation}\n\n`;
+  // 2. Get base tree SHA from parent commit
+  const commitObjRes = await githubFetch(`${baseRepoUrl}/git/commits/${parentCommitSha}`, {
+    headers: getHeaders(token),
+  });
+  if (!commitObjRes.ok) {
+    const err = await commitObjRes.json().catch(() => ({}));
+    throw new Error(`Failed reading parent commit (${commitObjRes.status}): ${err.message || commitObjRes.statusText}`);
+  }
+  const commitObj = await commitObjRes.json();
+  const baseTreeSha = commitObj?.tree?.sha;
+
+  // 3. Create blobs via base64 encoding for full UTF-8 fidelity across large/unicode files
+  const treeEntries = await Promise.all(
+    files.map(async (f) => {
+      const cleanPath = String(f.path || '').replace(/^\/+/, '');
+      const blobRes = await githubFetch(`${baseRepoUrl}/git/blobs`, {
+        method: 'POST',
+        headers: getHeaders(token),
+        body: JSON.stringify({
+          content: toBase64Utf8(f.content),
+          encoding: 'base64',
+        }),
+      });
+      if (!blobRes.ok) {
+        const err = await blobRes.json().catch(() => ({}));
+        throw new Error(`Failed creating blob for ${cleanPath}: ${err.message || blobRes.statusText}`);
       }
-    });
+      const blob = await blobRes.json();
+      return {
+        path: cleanPath,
+        mode: '100644',
+        type: 'blob',
+        sha: blob.sha,
+      };
+    })
+  );
+
+  // 4. Create new tree rooted at baseTreeSha
+  const treeRes = await githubFetch(`${baseRepoUrl}/git/trees`, {
+    method: 'POST',
+    headers: getHeaders(token),
+    body: JSON.stringify({
+      base_tree: baseTreeSha,
+      tree: treeEntries,
+    }),
+  });
+  if (!treeRes.ok) {
+    const err = await treeRes.json().catch(() => ({}));
+    throw new Error(`Failed creating git tree: ${err.message || treeRes.statusText}`);
+  }
+  const treeData = await treeRes.json();
+
+  // 5. Create commit
+  const commitPayload = {
+    message: commitMessage,
+    tree: treeData.sha,
+    parents: [parentCommitSha],
+  };
+  if (author && author.name && author.email) {
+    const nowIso = new Date().toISOString();
+    commitPayload.author = { name: author.name, email: author.email, date: nowIso };
+    commitPayload.committer = { name: author.name, email: author.email, date: nowIso };
   }
 
-  if (Array.isArray(constraints) && constraints.length > 0) {
-    md += `## ⚠️ Constraints\n\n`;
-    constraints.forEach((c) => {
-      md += `- ${c}\n`;
-    });
-    md += `\n`;
+  const newCommitRes = await githubFetch(`${baseRepoUrl}/git/commits`, {
+    method: 'POST',
+    headers: getHeaders(token),
+    body: JSON.stringify(commitPayload),
+  });
+  if (!newCommitRes.ok) {
+    const err = await newCommitRes.json().catch(() => ({}));
+    throw new Error(`Failed creating git commit: ${err.message || newCommitRes.statusText}`);
+  }
+  const newCommitData = await newCommitRes.json();
+
+  // 6. Fast-forward branch ref
+  const updateRefRes = await githubFetch(`${baseRepoUrl}/git/refs/heads/${encodeURIComponent(targetBranch)}`, {
+    method: 'PATCH',
+    headers: getHeaders(token),
+    body: JSON.stringify({
+      sha: newCommitData.sha,
+      force: false,
+    }),
+  });
+
+  if (!updateRefRes.ok) {
+    const err = await updateRefRes.json().catch(() => ({}));
+    if ((updateRefRes.status === 409 || updateRefRes.status === 422) && retryCount < 2) {
+      await wait(300 * (retryCount + 1));
+      return await commitFilesToRepo(token, owner, cleanRepo, targetBranch, files, commitMessage, author, retryCount + 1);
+    }
+    throw new Error(`Failed updating branch ${targetBranch} (${updateRefRes.status}): ${err.message || updateRefRes.statusText}`);
   }
 
-  if (Array.isArray(tags) && tags.length > 0) {
-    md += `## 🏷️ Tags\n\n`;
-    tags.forEach((t) => {
-      md += `\`${t}\` `;
-    });
-    md += `\n\n`;
-  }
+  const fileUrls = {};
+  files.forEach((f) => {
+    const cleanPath = String(f.path || '').replace(/^\/+/, '');
+    fileUrls[cleanPath] = `${repoHtmlBase}/blob/${encodeURIComponent(targetBranch)}/${encodeRepoPath(cleanPath)}`;
+  });
 
-  md += `---\n*Solved on [SEED-IT Platform](https://seed-it.com).*\n`;
-  return md;
+  return {
+    commitSha: newCommitData.sha,
+    commitUrl: newCommitData.html_url || `${repoHtmlBase}/commit/${newCommitData.sha}`,
+    fileUrls,
+  };
 }
 
-export function formatProjectReadme(project) {
-  const pTitle = project.title || 'React Project';
-  const pCat = project.category || 'React Development';
-  const pDesc = project.description || 'Guided project completed in SEED Learning Lab.';
-  const skills = project.skills || [];
-  const files = project.files || [];
+// ─────────────────────────────────────────────────────────────────────────────
+// Canonical Question Bank Enrichment
+// ─────────────────────────────────────────────────────────────────────────────
 
-  let md = `# 🚀 ${pTitle}\n\n`;
-  md += `![Category](https://img.shields.io/badge/Track-${encodeURIComponent(pCat)}-blue?style=flat-square) `;
-  md += `![Status](https://img.shields.io/badge/Milestones-Completed%20%E2%9C%93-brightgreen?style=flat-square) `;
-  md += `![Verified](https://img.shields.io/badge/SEED--Learning--Lab-Verified-purple?style=flat-square)\n\n`;
-  md += `## 📖 Project Overview\n\n${pDesc}\n\n`;
+let cachedIndexPromise = null;
 
-  if (skills.length > 0) {
-    md += `## 🛠️ Key Technologies & Concepts\n\n`;
-    skills.forEach((s) => {
-      md += `- \`${s}\`\n`;
-    });
-    md += `\n`;
+async function getCachedQuestionsIndex() {
+  if (!cachedIndexPromise) {
+    cachedIndexPromise = import('./codingQuestionBankService.js')
+      .then((mod) => (typeof mod.fetchQuestionsIndex === 'function' ? mod.fetchQuestionsIndex() : []))
+      .catch(() => []);
   }
-
-  md += `## 📂 Project Structure\n\n\`\`\`text\n`;
-  files.forEach((f) => {
-    md += `${f.path}\n`;
-  });
-  md += `\`\`\`\n\n`;
-
-  md += `## 💻 Running Locally\n\n`;
-  md += `To run this project on your local workstation:\n\n`;
-  md += `\`\`\`bash\n# 1. Install dependencies\nnpm install\n\n# 2. Start dev server\nnpm run dev\n\`\`\`\n\n`;
-  md += `---\n*Crafted in the [SEED Learning Lab](https://seed-it.com).*\n`;
-
-  return md;
+  const list = await cachedIndexPromise;
+  return Array.isArray(list) ? list : [];
 }
 
 /**
- * Generate root portfolio README.md with summary counters and interactive indexes.
+ * Enrich any question object (even a minimal `{ questionId, title }` record) with
+ * canonical Question Bank JSON & `questions_index.json` metadata (`category`, `difficulty`,
+ * `level`, `QBCategory`, `tags`, `content.*`).
  */
-export function generateRootReadme(manifest) {
-  const problems = Object.values(manifest.problems || {}).sort(
-    (a, b) => new Date(b.lastSolvedAt).getTime() - new Date(a.lastSolvedAt).getTime()
+export async function hydrateQuestionForGitHub(question, fallback = {}) {
+  const initialMeta = extractProblemMetadata(question, fallback);
+  const qId = initialMeta.questionId;
+
+  const hasRichContent = Boolean(
+    question?.content?.problemStatement ||
+    (question?.metadata?.category && question?.metadata?.difficulty && question?.level !== undefined)
   );
-  const projects = Object.values(manifest.projects || {}).sort(
-    (a, b) => new Date(b.completedAt || 0).getTime() - new Date(a.completedAt || 0).getTime()
-  );
-
-  const total = problems.length;
-  let easy = 0;
-  let medium = 0;
-  let hard = 0;
-  const langCounts = {};
-  const categoryMap = {};
-
-  problems.forEach((p) => {
-    const diff = (p.difficulty || 'Medium').toLowerCase();
-    if (diff === 'easy' || diff === 'beginner') easy++;
-    else if (diff === 'hard') hard++;
-    else medium++;
-
-    (p.languages || []).forEach((l) => {
-      const normL = l.toLowerCase();
-      langCounts[normL] = (langCounts[normL] || 0) + 1;
-    });
-
-    const cat = p.category || 'General';
-    if (!categoryMap[cat]) categoryMap[cat] = [];
-    categoryMap[cat].push(p);
-  });
-
-  let md = `# ⚡ SEED-IT Problem Solving Portfolio\n\n`;
-  md += `Automated problem solving repository and day-to-day coding tracks powered by [SEED-IT Platform](https://seed-it.com).\n\n`;
-
-  md += `## 📊 Progress & Statistics\n\n`;
-  md += `![Total Solved](https://img.shields.io/badge/Solved-${total}%20Problems-blue?style=for-the-badge&logo=codeforces) `;
-  if (projects.length > 0) {
-    md += `![Projects Built](https://img.shields.io/badge/Projects-${projects.length}%20Built-purple?style=for-the-badge&logo=react) `;
-  }
-  md += `![Easy](https://img.shields.io/badge/Easy-${easy}-brightgreen?style=for-the-badge) `;
-  md += `![Medium](https://img.shields.io/badge/Medium-${medium}-orange?style=for-the-badge) `;
-  md += `![Hard](https://img.shields.io/badge/Hard-${hard}-red?style=for-the-badge)\n\n`;
-
-  if (projects.length > 0) {
-    md += `## 🚀 Full-Stack & Frontend Capstone Projects\n\n`;
-    md += `| Project | Track | Skills & Technologies | Status | Repository Folder |\n`;
-    md += `| :--- | :--- | :--- | :---: | :---: |\n`;
-    projects.forEach((proj) => {
-      const skillsBadge = (proj.skills || []).map((s) => `\`${s}\``).join(' ');
-      md += `| **${proj.title}** | ${proj.category || 'React'} | ${skillsBadge || 'Full-Stack'} | Completed ✓ | [Explore](./${proj.folderPath}) |\n`;
-    });
-    md += `\n`;
+  if (hasRichContent || !qId || qId === 'Q') {
+    return question && typeof question === 'object' ? question : { ...fallback, questionId: qId };
   }
 
-  if (Object.keys(langCounts).length > 0) {
-    md += `### 💻 Languages Breakdown\n\n`;
-    Object.entries(langCounts)
-      .sort((a, b) => b[1] - a[1])
-      .forEach(([lang, cnt]) => {
-        md += `- **${lang.toUpperCase()}**: ${cnt} solution${cnt > 1 ? 's' : ''}\n`;
-      });
-    md += `\n`;
+  let canonical = null;
+  let indexEntry = null;
+
+  try {
+    const bankMod = await import('./codingQuestionBankService.js');
+    if (typeof bankMod.fetchQuestion === 'function') {
+      canonical = await bankMod.fetchQuestion(qId).catch(() => null);
+    }
+  } catch {}
+
+  try {
+    const idx = await getCachedQuestionsIndex();
+    const normQId = qId.toLowerCase();
+    indexEntry = idx.find(
+      (item) =>
+        String(item.questionId || '').toLowerCase() === normQId ||
+        (initialMeta.slug && String(item.slug || '').toLowerCase() === initialMeta.slug.toLowerCase())
+    ) || null;
+  } catch {}
+
+  if (!canonical && !indexEntry) {
+    return question && typeof question === 'object' ? question : { ...fallback, questionId: qId };
   }
 
-  md += `## 📅 Recent Activity (Day-to-Day Solving Log)\n\n`;
-  md += `| Date | Problem | Category | Difficulty | Languages | Folder |\n`;
-  md += `| :--- | :--- | :--- | :---: | :---: | :---: |\n`;
+  const mergedMeta = {
+    ...(indexEntry ? {
+      category: indexEntry.category,
+      difficulty: indexEntry.difficulty,
+      QBCategory: indexEntry.QBCategory,
+      companyTags: indexEntry.companyTags,
+      level: indexEntry.level,
+    } : {}),
+    ...(question?.metadata || {}),
+    ...(canonical?.metadata || {}),
+  };
 
-  const recent = problems.slice(0, 20);
-  if (recent.length === 0) {
-    md += `| — | *No problems synced yet* | — | — | — | — |\n`;
-  } else {
-    recent.forEach((p) => {
-      const dStr = p.lastSolvedAt ? p.lastSolvedAt.split('T')[0] : '—';
-      const langs = (p.languages || []).join(', ');
-      md += `| ${dStr} | [${p.questionId} - ${p.title}](./${p.folderPath}) | ${p.category} | \`${p.difficulty}\` | ${langs} | [View](./${p.folderPath}) |\n`;
-    });
+  return {
+    ...fallback,
+    ...(indexEntry || {}),
+    ...(question || {}),
+    ...(canonical || {}),
+    questionId: canonical?.questionId || indexEntry?.questionId || qId,
+    id: canonical?.questionId || indexEntry?.questionId || qId,
+    title: canonical?.title || indexEntry?.title || question?.title || fallback?.title || qId,
+    slug: canonical?.slug || indexEntry?.slug || question?.slug || fallback?.slug || '',
+    level: canonical?.level ?? indexEntry?.level ?? question?.level ?? fallback?.level,
+    metadata: mergedMeta,
+    content: canonical?.content || question?.content || fallback?.content,
+  };
+}
+
+function buildManifestEntry(meta, folderPath, language, existingEntry = {}) {
+  const existingLangs = new Set(existingEntry.languages || []);
+  if (language) existingLangs.add(language);
+  return {
+    questionId: meta.questionId,
+    title: meta.title,
+    slug: meta.slug || existingEntry.slug || '',
+    category: meta.category,
+    difficulty: meta.difficulty,
+    level: meta.level,
+    qbCategory: meta.qbCategory || existingEntry.qbCategory || '',
+    tags: meta.tags,
+    isCourseProblem: meta.isCourseProblem,
+    folderPath,
+    languages: Array.from(existingLangs),
+    lastSolvedAt: new Date().toISOString(),
+  };
+}
+
+function readManifestFromContent(manifestFile) {
+  let manifest = { version: '2.0.0', lastSynced: new Date().toISOString(), problems: {}, projects: {} };
+  if (manifestFile?.exists && manifestFile.content) {
+    try {
+      const parsed = JSON.parse(manifestFile.content);
+      manifest = {
+        ...manifest,
+        ...parsed,
+        version: '2.0.0',
+        problems: parsed?.problems && typeof parsed.problems === 'object' ? parsed.problems : {},
+        projects: parsed?.projects && typeof parsed.projects === 'object' ? parsed.projects : {},
+      };
+    } catch {}
   }
-  md += `\n`;
-
-  md += `## 📂 Problem Index by Topic\n\n`;
-  Object.keys(categoryMap)
-    .sort()
-    .forEach((cat) => {
-      const list = categoryMap[cat];
-      md += `<details>\n<summary><b>📁 ${cat} (${list.length} Problem${list.length > 1 ? 's' : ''})</b></summary>\n\n`;
-      list.forEach((p) => {
-        md += `- [${p.questionId} - ${p.title}](./${p.folderPath}) — \`${p.difficulty}\`\n`;
-      });
-      md += `\n</details>\n\n`;
-    });
-
-  md += `---\n*Maintained automatically by SEED-IT GitHub Sync.*\n`;
-  return md;
+  return manifest;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Main Push Orchestrator
 // ─────────────────────────────────────────────────────────────────────────────
 
-// In-flight concurrency lock to prevent overlapping commits for the same problem
 const inFlightProblemSyncs = new Map();
 
 /**
- * Pushes a single solved problem solution and updates repository documentation.
+ * Pushes a single solved problem solution and updates repository documentation atomically.
  *
  * @param {object} question       - Problem definition object
  * @param {string} code           - Code submitted by the student
  * @param {string} language       - Programming language string (e.g. 'python3', 'cpp', 'java')
- * @param {object} [stats]        - { testsPassed, totalTests, score }
+ * @param {object} [stats]        - { testsPassed, totalTests, score, uid }
  * @param {object} [customConfig] - Optional override of stored GitHub config
- * @returns {Promise<object>}     - { success: true, commitUrl, fileUrl, repoUrl, problemPath }
  */
 export async function pushProblemSolution(question, code, language, stats = {}, customConfig = null) {
-  const config = customConfig || getGitHubConfig();
+  const uid = stats?.uid || auth?.currentUser?.uid || null;
+  let config = customConfig || getGitHubConfig();
+  if (!config.isConnected && uid) {
+    config = await fetchGitHubConfigFromFirestore(uid);
+  }
   if (!config.isConnected) {
-    throw new Error('GitHub is not connected. Please connect your GitHub account in Settings.');
+    throw new Error('GitHub is not connected. Please connect your GitHub account first.');
   }
 
-  const { token, username, name, email, repo, isPrivate } = config;
+  const { token, username, name, email, isPrivate } = config;
+  const repo = sanitizeRepoName(config.repo);
   const authorInfo = { name: name || username, email: email || `${username}@users.noreply.github.com` };
 
-  // Compute canonical folder & file paths
-  const qId = question?.questionId || question?.id || 'Q';
-  const qTitle = question?.title || question?.name || 'Problem';
-  const qCat = question?.category || 'General';
-  const qDiff = question?.difficulty || 'Medium';
-
-  const catSlug = slugify(qCat);
-  const probSlug = `${slugify(qId)}-${slugify(qTitle)}`;
-  const folderPath = `Problems/${catSlug}/${probSlug}`;
-
-  const fileName = getSolutionFileName(language);
-  const solutionFilePath = `${folderPath}/${fileName}`;
-  const readmeFilePath = `${folderPath}/README.md`;
+  const enrichedQuestion = await hydrateQuestionForGitHub(question);
+  const paths = buildProblemPaths(enrichedQuestion, language);
+  const { meta, folderPath, solutionFilePath, readmeFilePath } = paths;
 
   const syncKey = `${username}/${repo}/${solutionFilePath}`;
   if (inFlightProblemSyncs.has(syncKey)) {
@@ -867,108 +959,54 @@ export async function pushProblemSolution(question, code, language, stats = {}, 
   }
 
   const syncPromise = (async () => {
-    // 1. Ensure target repo exists
     const repoInfo = await getOrCreateRepo(token, username, repo, isPrivate);
+    const activeRepo = repoInfo.repoName || repo;
+    const branch = repoInfo.defaultBranch || 'main';
 
-    // 2. Format solution code with top metadata header
-    const formattedCode = formatSolutionCode(code, language, question, stats);
+    const formattedCode = formatSolutionCode(code, language, enrichedQuestion, stats);
+    const problemReadmeContent = formatProblemReadme(enrichedQuestion);
 
-    // 3. Commit Solution Code File
-    const existingCode = await getRepoFile(token, username, repo, solutionFilePath);
-    const commitMsg = `Solve: [${qId}] ${qTitle} (${qDiff}) - ${language.toUpperCase()} | SEED-IT`;
+    const manifestFile = await getRepoFile(token, username, activeRepo, '.seed-tracker.json', branch);
+    const manifest = readManifestFromContent(manifestFile);
 
-    const codeCommit = await putRepoFile(
+    const cleanQKey = String(meta.questionId).trim();
+    manifest.problems[cleanQKey] = buildManifestEntry(
+      meta,
+      folderPath,
+      language,
+      manifest.problems[cleanQKey] || {}
+    );
+    manifest.lastSynced = new Date().toISOString();
+
+    const newRootReadme = generateRootReadme(manifest);
+    const levelTag = meta.level !== null ? `Level ${meta.level}` : meta.category;
+    const commitMsg = `Solve: [${cleanQKey}] ${meta.title} (${levelTag} · ${meta.difficulty}) - ${String(language || 'code').toUpperCase()} | SEED-IT`;
+
+    const commitRes = await commitFilesToRepo(
       token,
       username,
-      repo,
-      solutionFilePath,
-      formattedCode,
+      activeRepo,
+      branch,
+      [
+        { path: solutionFilePath, content: formattedCode },
+        { path: readmeFilePath, content: problemReadmeContent },
+        { path: '.seed-tracker.json', content: JSON.stringify(manifest, null, 2) },
+        { path: 'README.md', content: newRootReadme },
+      ],
       commitMsg,
-      existingCode.sha,
       authorInfo
     );
 
-    // 4. Commit Problem README.md if not already present or updated
-    const existingReadme = await getRepoFile(token, username, repo, readmeFilePath);
-    const problemReadmeContent = formatProblemReadme(question);
-    await putRepoFile(
-      token,
-      username,
-      repo,
-      readmeFilePath,
-      problemReadmeContent,
-      `Docs: [${qId}] ${qTitle} Problem Statement | SEED-IT`,
-      existingReadme.sha,
-      authorInfo
-    );
-
-    // 5. Update Manifest (.seed-tracker.json) and Root Portfolio README.md
-    try {
-      const manifestFile = await getRepoFile(token, username, repo, '.seed-tracker.json');
-      let manifest = { version: '1.0.0', lastSynced: new Date().toISOString(), problems: {} };
-      if (manifestFile.exists && manifestFile.content) {
-        try {
-          manifest = JSON.parse(manifestFile.content);
-        } catch {
-          // Fallback to fresh manifest
-        }
-      }
-
-      const cleanQKey = String(qId).trim();
-      const existingEntry = manifest.problems[cleanQKey] || {};
-      const existingLangs = new Set(existingEntry.languages || []);
-      existingLangs.add(language);
-
-      manifest.problems[cleanQKey] = {
-        questionId: cleanQKey,
-        title: qTitle,
-        category: qCat,
-        difficulty: qDiff,
-        folderPath,
-        languages: Array.from(existingLangs),
-        lastSolvedAt: new Date().toISOString(),
-      };
-      manifest.lastSynced = new Date().toISOString();
-
-      // Commit updated manifest
-      await putRepoFile(
-        token,
-        username,
-        repo,
-        '.seed-tracker.json',
-        JSON.stringify(manifest, null, 2),
-        `Update sync manifest: [${qId}] | SEED-IT`,
-        manifestFile.sha,
-        authorInfo
-      );
-
-      // Commit updated root README.md
-      const rootReadmeFile = await getRepoFile(token, username, repo, 'README.md');
-      const newRootReadme = generateRootReadme(manifest);
-      await putRepoFile(
-        token,
-        username,
-        repo,
-        'README.md',
-        newRootReadme,
-        `Update portfolio index: [${qId}] ${qTitle} | SEED-IT`,
-        rootReadmeFile.sha,
-        authorInfo
-      );
-    } catch (manifestErr) {
-      console.warn('[githubSyncService] Manifest/Root Readme update notice:', manifestErr);
-      // Non-fatal: solution file commit was already successful
-    }
-
-    localStorage.setItem(STORAGE_KEYS.LAST_SYNC, new Date().toISOString());
+    await recordSyncSuccess(uid, activeRepo);
 
     return {
       success: true,
-      commitSha: codeCommit.commitSha,
-      commitUrl: codeCommit.commitUrl,
-      fileUrl: codeCommit.contentUrl,
+      commitSha: commitRes.commitSha,
+      commitUrl: commitRes.commitUrl,
+      fileUrl: commitRes.fileUrls?.[solutionFilePath] || commitRes.commitUrl,
       repoUrl: repoInfo.htmlUrl,
       problemPath: folderPath,
+      metadata: meta,
     };
   })();
 
@@ -982,114 +1020,273 @@ export async function pushProblemSolution(question, code, language, stats = {}, 
 
 /**
  * Convenience wrapper to sync a single solved problem to GitHub.
- * Automatically loads user's private configuration from Firestore if needed.
  */
 export async function syncSolvedProblemToGitHub(uid, problemData) {
   try {
     const config = uid ? await fetchGitHubConfigFromFirestore(uid) : getGitHubConfig();
     if (!config || !config.isConnected) {
-      return { success: false, message: 'GitHub not connected' };
+      return { success: false, error: 'GitHub not connected', message: 'GitHub not connected' };
     }
 
-    const question = {
-      questionId: problemData.questionId || problemData.id,
-      id: problemData.questionId || problemData.id,
-      title: problemData.title || problemData.questionTitle || 'Solved Problem',
-      difficulty: problemData.difficulty || 'Medium',
-      category: problemData.category || 'Practice',
-      description: problemData.description || `Solution for ${problemData.title || problemData.questionId}.`,
-      testCases: problemData.testCases
-    };
-
-    return await pushProblemSolution(
-      question,
+    const res = await pushProblemSolution(
+      problemData,
       problemData.code,
       problemData.language || 'python3',
-      { score: 100 },
+      {
+        score: problemData.score ?? 100,
+        testsPassed: problemData.testsPassed,
+        totalTests: problemData.totalTests,
+        uid,
+      },
       config
     );
+    return res;
   } catch (err) {
     console.warn('[githubSyncService] syncSolvedProblemToGitHub error:', err);
-    return { success: false, error: err.message };
+    return { success: false, error: err.message, message: err.message };
   }
 }
 
 /**
- * Batch-syncs all accepted solutions previously recorded in Firestore for this student.
+ * Collect all accepted solutions with non-empty source code from:
+ *  1) userSolutions/{uid}/solutions
+ *  2) userSolutions/{uid}/allSubmissions (recovers accepted code if solutions/{qId} lost code)
+ *  3) codingProgress/{uid}.problemDetails (submittedCode fallback)
+ */
+async function collectAcceptedSolutionsForSync(uid) {
+  const byQid = new Map();
+
+  // 1. Primary accepted solutions
+  try {
+    const solutionsSnap = await getDocs(collection(db, `userSolutions/${uid}/solutions`));
+    solutionsSnap.forEach((docSnap) => {
+      const d = docSnap.data() || {};
+      const qid = String(d.questionId || docSnap.id || '').trim();
+      if (!qid) return;
+      byQid.set(qid, { ...d, questionId: qid });
+    });
+  } catch (err) {
+    console.warn('[githubSyncService] Could not read userSolutions/solutions:', err);
+  }
+
+  // 2. Fallback from allSubmissions if any solved question lacks code or is missing
+  try {
+    const allSubsSnap = await getDocs(collection(db, `userSolutions/${uid}/allSubmissions`));
+    allSubsSnap.forEach((docSnap) => {
+      const d = docSnap.data() || {};
+      const qid = String(d.questionId || '').trim();
+      if (!qid || d.status !== 'accepted' || !d.code || !String(d.code).trim()) return;
+      const existing = byQid.get(qid);
+      if (!existing || !existing.code || !String(existing.code).trim()) {
+        byQid.set(qid, { ...(existing || {}), ...d, questionId: qid });
+      }
+    });
+  } catch (err) {
+    console.warn('[githubSyncService] Could not scan allSubmissions fallback:', err);
+  }
+
+  // 3. Fallback from codingProgress/{uid}.problemDetails
+  try {
+    const progSnap = await getDoc(doc(db, 'codingProgress', uid));
+    if (progSnap.exists()) {
+      const details = progSnap.data()?.problemDetails || {};
+      Object.entries(details).forEach(([qId, det]) => {
+        if (!det || det.status !== 'SOLVED') return;
+        const codeStr = det.submittedCode || det.code;
+        if (!codeStr || !String(codeStr).trim()) return;
+        const existing = byQid.get(qId);
+        if (!existing || !existing.code || !String(existing.code).trim()) {
+          byQid.set(qId, {
+            ...(existing || {}),
+            questionId: qId,
+            questionTitle: det.title || qId,
+            category: det.category,
+            difficulty: det.difficulty,
+            level: det.level,
+            qbCategory: det.qbCategory,
+            language: det.language || 'cpp',
+            code: codeStr,
+            testsPassed: existing?.testsPassed ?? 1,
+            testsTotal: existing?.testsTotal ?? 1,
+          });
+        }
+      });
+    }
+  } catch (err) {
+    console.warn('[githubSyncService] Could not check codingProgress fallback:', err);
+  }
+
+  return Array.from(byQid.values()).filter((d) => d.code && String(d.code).trim() && d.questionId);
+}
+
+/**
+ * Batch-syncs all accepted solutions recorded in Firestore for this student.
+ * Updates each solved problem cleanly with canonical metadata + commits updated
+ * manifest and root README once at completion.
  */
 export async function batchSyncAllSolved(uid, onProgress = null) {
-  const config = getGitHubConfig();
-  if (!config.isConnected) {
-    throw new Error('GitHub is not connected.');
+  if (!uid) {
+    throw new Error('User identity is required to batch sync solved problems.');
   }
 
-  // Read solutions from userSolutions/{uid}/solutions
-  const solutionsRef = collection(db, `userSolutions/${uid}/solutions`);
-  const snapshot = await getDocs(solutionsRef);
-
-  if (snapshot.empty) {
-    return { synced: 0, total: 0, message: 'No accepted solutions found to sync.' };
+  let config = await fetchGitHubConfigFromFirestore(uid);
+  if (!config?.isConnected) {
+    config = getGitHubConfig();
+  }
+  if (!config?.isConnected) {
+    throw new Error('GitHub is not connected. Connect your GitHub account first.');
   }
 
-  const docs = snapshot.docs.map((d) => d.data()).filter((d) => d.code && d.questionId);
+  const { token, username, name, email, isPrivate } = config;
+  const requestedRepo = sanitizeRepoName(config.repo);
+
+  // Verify token & write permissions BEFORE looping through solutions
+  await verifyGitHubToken(token);
+  const repoInfo = await getOrCreateRepo(token, username, requestedRepo, isPrivate);
+  const activeRepo = repoInfo.repoName || requestedRepo;
+  const branch = repoInfo.defaultBranch || 'main';
+  const authorInfo = { name: name || username, email: email || `${username}@users.noreply.github.com` };
+
+  const docs = await collectAcceptedSolutionsForSync(uid);
+  if (docs.length === 0) {
+    return {
+      success: true,
+      synced: 0,
+      errors: 0,
+      failedItems: [],
+      total: 0,
+      repoUrl: repoInfo.htmlUrl,
+      message: 'No accepted solutions with saved code found to sync yet.',
+    };
+  }
+
+  const manifestFile = await getRepoFile(token, username, activeRepo, '.seed-tracker.json', branch);
+  const manifest = readManifestFromContent(manifestFile);
+
   const total = docs.length;
   let synced = 0;
-  let errors = 0;
+  const failedItems = [];
 
   for (let i = 0; i < total; i++) {
     const s = docs[i];
     if (onProgress) {
-      onProgress({ current: i + 1, total, currentQuestion: s.questionTitle || s.questionId });
+      onProgress({
+        current: i + 1,
+        total,
+        currentQuestion: s.questionTitle || s.questionId,
+        questionTitle: s.questionTitle || s.questionId,
+      });
     }
 
     try {
-      const mockQ = {
-        questionId: s.questionId,
-        id: s.questionId,
-        title: s.questionTitle || s.questionId,
-        category: s.category || 'Practice',
-        difficulty: s.difficulty || 'Medium',
-        description: s.description || `Solution for ${s.questionTitle || s.questionId}.`,
-      };
+      const enrichedQuestion = await hydrateQuestionForGitHub(
+        {
+          questionId: s.questionId,
+          id: s.questionId,
+          title: s.questionTitle || s.title || s.questionId,
+          category: s.category,
+          difficulty: s.difficulty,
+          level: s.level,
+          qbCategory: s.qbCategory,
+          slug: s.slug,
+          description: s.description,
+        },
+        s
+      );
 
-      await pushProblemSolution(
-        mockQ,
-        s.code,
-        s.language || 'python3',
-        { score: 100, testsPassed: s.testsPassed, totalTests: s.testsTotal },
-        config
+      const language = s.language || 'python3';
+      const paths = buildProblemPaths(enrichedQuestion, language);
+      const { meta, folderPath, solutionFilePath, readmeFilePath } = paths;
+
+      const formattedCode = formatSolutionCode(s.code, language, enrichedQuestion, {
+        score: 100,
+        testsPassed: s.testsPassed,
+        totalTests: s.testsTotal,
+      });
+      const problemReadmeContent = formatProblemReadme(enrichedQuestion);
+
+      const levelTag = meta.level !== null ? `Level ${meta.level}` : meta.category;
+      const commitMsg = `Solve: [${meta.questionId}] ${meta.title} (${levelTag} · ${meta.difficulty}) - ${String(language).toUpperCase()} | SEED-IT`;
+
+      await commitFilesToRepo(
+        token,
+        username,
+        activeRepo,
+        branch,
+        [
+          { path: solutionFilePath, content: formattedCode },
+          { path: readmeFilePath, content: problemReadmeContent },
+        ],
+        commitMsg,
+        authorInfo
+      );
+
+      const cleanQKey = String(meta.questionId).trim();
+      manifest.problems[cleanQKey] = buildManifestEntry(
+        meta,
+        folderPath,
+        language,
+        manifest.problems[cleanQKey] || {}
       );
       synced++;
-      // Polite rate delay between batch commits
-      await new Promise((resolve) => setTimeout(resolve, 600));
+
+      await wait(250);
     } catch (e) {
       console.warn(`[githubSyncService] Failed syncing ${s.questionId}:`, e);
-      errors++;
+      failedItems.push({ questionId: s.questionId, error: e?.message || 'Commit failed' });
     }
   }
 
-  return { synced, errors, total };
+  if (synced > 0) {
+    manifest.lastSynced = new Date().toISOString();
+    const newRootReadme = generateRootReadme(manifest);
+    await commitFilesToRepo(
+      token,
+      username,
+      activeRepo,
+      branch,
+      [
+        { path: '.seed-tracker.json', content: JSON.stringify(manifest, null, 2) },
+        { path: 'README.md', content: newRootReadme },
+      ],
+      `Update SEED-IT portfolio index (${synced} problem${synced !== 1 ? 's' : ''}) | SEED-IT`,
+      authorInfo
+    );
+    await recordSyncSuccess(uid, activeRepo, { lastSyncedCount: Object.keys(manifest.problems).length });
+  }
+
+  const errors = failedItems.length;
+  return {
+    success: errors === 0 && synced > 0,
+    synced,
+    errors,
+    failedItems,
+    total,
+    repoUrl: repoInfo.htmlUrl,
+    message:
+      errors > 0
+        ? `Synced ${synced}/${total} solutions (${errors} failed: ${failedItems[0]?.error || 'API error'}).`
+        : `Successfully synced ${synced} problem${synced !== 1 ? 's' : ''} to GitHub!`,
+  };
 }
 
 /**
  * Pushes a complete guided capstone project directory and documentation to the student's GitHub portfolio repo.
- *
- * @param {string} uid            - User ID
- * @param {object} projectData    - { id, title, category, description, files: [{path, content}], skills }
- * @returns {Promise<object>}     - { success, repoUrl, projectUrl, folderPath, filesCount }
  */
 export async function syncProjectToGitHub(uid, projectData) {
   try {
-    const config = uid ? await fetchGitHubConfigFromFirestore(uid) : getGitHubConfig();
+    let config = uid ? await fetchGitHubConfigFromFirestore(uid) : getGitHubConfig();
     if (!config || !config.isConnected) {
       return { success: false, message: 'GitHub not connected. Please connect your GitHub account in Settings.' };
     }
 
-    const { token, username, name, email, repo, isPrivate } = config;
+    const { token, username, name, email, isPrivate } = config;
+    const repo = sanitizeRepoName(config.repo);
     const authorInfo = { name: name || username, email: email || `${username}@users.noreply.github.com` };
 
-    // 1. Ensure target repo exists
     const repoInfo = await getOrCreateRepo(token, username, repo, isPrivate);
+    const activeRepo = repoInfo.repoName || repo;
+    const branch = repoInfo.defaultBranch || 'main';
 
     const projId = projectData.projectId || projectData.id || 'react-project';
     const projTitle = projectData.title || 'React Project';
@@ -1098,104 +1295,58 @@ export async function syncProjectToGitHub(uid, projectData) {
     const projSlug = slugify(projTitle || projId);
     const folderPath = `Projects/${catSlug}/${projSlug}`;
 
-    // 2. Commit each source file in projectData.files
-    const files = projectData.files || [];
-    for (const f of files) {
-      const filePath = `${folderPath}/${f.path}`;
-      const existingFile = await getRepoFile(token, username, repo, filePath);
-      await putRepoFile(
-        token,
-        username,
-        repo,
-        filePath,
-        f.content,
-        `Feat(${projSlug}): Update ${f.path} | SEED Learning Lab`,
-        existingFile.sha,
-        authorInfo
-      );
-      // Wait polite delay to avoid hitting GitHub API burst limits
-      await new Promise((r) => setTimeout(r, 400));
-    }
+    const files = (projectData.files || []).map((f) => ({
+      path: `${folderPath}/${f.path}`,
+      content: f.content,
+    }));
 
-    // 3. Commit Project README.md
     const projectReadmeContent = formatProjectReadme({
       ...projectData,
       title: projTitle,
       category: projCat,
       folderPath,
-      files,
+      files: projectData.files || [],
     });
-    const readmeFilePath = `${folderPath}/README.md`;
-    const existingReadme = await getRepoFile(token, username, repo, readmeFilePath);
-    await putRepoFile(
+    files.push({ path: `${folderPath}/README.md`, content: projectReadmeContent });
+
+    const manifestFile = await getRepoFile(token, username, activeRepo, '.seed-tracker.json', branch);
+    const manifest = readManifestFromContent(manifestFile);
+    manifest.projects[projSlug] = {
+      id: projId,
+      title: projTitle,
+      category: projCat,
+      folderPath,
+      skills: projectData.skills || [],
+      completedAt: new Date().toISOString(),
+    };
+    manifest.lastSynced = new Date().toISOString();
+
+    files.push(
+      { path: '.seed-tracker.json', content: JSON.stringify(manifest, null, 2) },
+      { path: 'README.md', content: generateRootReadme(manifest) }
+    );
+
+    await commitFilesToRepo(
       token,
       username,
-      repo,
-      readmeFilePath,
-      projectReadmeContent,
-      `Docs(${projSlug}): Project README and Setup Guide | SEED Learning Lab`,
-      existingReadme.sha,
+      activeRepo,
+      branch,
+      files,
+      `Feat(${projSlug}): Sync ${projTitle} capstone project | SEED Learning Lab`,
       authorInfo
     );
 
-    // 4. Update manifest & root portfolio README
-    try {
-      const manifestFile = await getRepoFile(token, username, repo, '.seed-tracker.json');
-      let manifest = { version: '1.0.0', lastSynced: new Date().toISOString(), problems: {}, projects: {} };
-      if (manifestFile.exists && manifestFile.content) {
-        try {
-          manifest = JSON.parse(manifestFile.content);
-          if (!manifest.projects) manifest.projects = {};
-        } catch (_) {}
-      }
-
-      manifest.projects[projSlug] = {
-        id: projId,
-        title: projTitle,
-        category: projCat,
-        folderPath,
-        skills: projectData.skills || [],
-        completedAt: new Date().toISOString(),
-      };
-      manifest.lastSynced = new Date().toISOString();
-
-      await putRepoFile(
-        token,
-        username,
-        repo,
-        '.seed-tracker.json',
-        JSON.stringify(manifest, null, 2),
-        `Update sync manifest: project [${projTitle}] | SEED-IT`,
-        manifestFile.sha,
-        authorInfo
-      );
-
-      const rootReadmeFile = await getRepoFile(token, username, repo, 'README.md');
-      const newRootReadme = generateRootReadme(manifest);
-      await putRepoFile(
-        token,
-        username,
-        repo,
-        'README.md',
-        newRootReadme,
-        `Update portfolio showcase: project [${projTitle}] | SEED-IT`,
-        rootReadmeFile.sha,
-        authorInfo
-      );
-    } catch (mErr) {
-      console.warn('[githubSyncService] Manifest/Root project update note:', mErr);
-    }
+    await recordSyncSuccess(uid, activeRepo);
 
     return {
       success: true,
       repoUrl: repoInfo.htmlUrl,
-      projectUrl: `${repoInfo.htmlUrl}/tree/${repoInfo.defaultBranch || 'main'}/${folderPath}`,
+      projectUrl: `${repoInfo.htmlUrl}/tree/${branch}/${folderPath}`,
       folderPath,
-      filesCount: files.length,
+      filesCount: (projectData.files || []).length,
     };
   } catch (err) {
     console.error('[githubSyncService] syncProjectToGitHub error:', err);
-    return { success: false, error: err.message };
+    return { success: false, error: err.message, message: err.message };
   }
 }
-

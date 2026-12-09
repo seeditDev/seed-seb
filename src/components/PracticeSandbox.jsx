@@ -182,12 +182,36 @@ const normalizeQuestion = (q) => {
     }));
   }
 
+  const resolvedCategory = q.metadata?.category || q.category || 'General';
+  const resolvedDifficulty = q.metadata?.difficulty || q.difficulty || 'Beginner';
+  const resolvedLevel =
+    q.level !== undefined && q.level !== null && q.level !== ''
+      ? q.level
+      : (q.metadata?.level ?? (String(id).toLowerCase().startsWith('q0.') ? 1 : null));
+  const resolvedQbCategory = q.metadata?.QBCategory || q.qbCategory || q.QBCategory || '';
+  const resolvedTags = q.metadata?.tags || q.tags || [];
+  const resolvedTopicTags = q.metadata?.topicTags || q.topicTags || [];
+  const resolvedCompanyTags = q.metadata?.companyTags || q.companyTags || [];
+
   return {
     ...q,
     id,
+    questionId: id,
     title,
+    slug: q.slug ?? '',
+    category: resolvedCategory,
+    difficulty: resolvedDifficulty,
+    level: resolvedLevel,
+    qbCategory: resolvedQbCategory,
+    tags: resolvedTags,
+    topicTags: resolvedTopicTags,
+    companyTags: resolvedCompanyTags,
     description,
+    problemStatement: description,
+    inputFormat: q.content?.inputFormat || q.inputFormat || '',
+    outputFormat: q.content?.outputFormat || q.outputFormat || '',
     constraints,
+    notes: q.content?.notes || q.notes || [],
     boilerplates,
     boilerPlates: boilerplates,
     sampleTestCases,
@@ -195,6 +219,7 @@ const normalizeQuestion = (q) => {
     hiddenTests: hidden,
     testCases: {
       ...q.testCases,
+      sample: sampleTestCases,
       hidden: hidden
     },
     content: q.content ? {
@@ -280,6 +305,7 @@ const PracticeSandbox = () => {
     setSubmitResults([]);
     setSubmitScore(null);
     setComplexityAnalysisResult(null);
+    setGitHubSyncedUrl(null);
     setCustomInput('');
     setUseCustomInput(false);
     setActiveConsoleTab('input');
@@ -405,7 +431,12 @@ const PracticeSandbox = () => {
   }, [user?.uid]);
 
   const handleManualGitHubSync = async () => {
-    const cfg = getGitHubConfig();
+    const effectiveUid = user?.uid ?? getAuthData()?.uid ?? '';
+    let cfg = getGitHubConfig();
+    if (!cfg.isConnected && effectiveUid) {
+      cfg = await fetchGitHubConfigFromFirestore(effectiveUid);
+      setGitHubConfigState(cfg);
+    }
     if (!cfg.isConnected) {
       setShowGitHubModal(true);
       return;
@@ -428,12 +459,15 @@ const PracticeSandbox = () => {
         currentCode,
         language,
         {
+          uid: effectiveUid,
           score: submitScore ?? 100,
           testsPassed: submitResults.filter(r => r.passed).length || (question.testCases?.hidden || []).length || 1,
           totalTests: submitResults.length || (question.testCases?.hidden || []).length || 1,
-        }
+        },
+        cfg
       );
 
+      setGitHubConfigState(getGitHubConfig());
       setGitHubSyncedUrl(res.commitUrl || res.fileUrl);
       toast.success(
         <div>
@@ -1127,9 +1161,12 @@ const isCodeBlankOrEmpty = (codeStr) => {
           const timeSpentMs = nowMs - questionOpenedAt;
 
           const qMeta = {
-            difficulty: question?.difficulty || 'Easy',
-            category: question?.category ?? '',
-            title: question?.title || question?.name || questionId
+            difficulty: question?.metadata?.difficulty || question?.difficulty || 'Easy',
+            category: question?.metadata?.category || question?.category || '',
+            level: question?.level ?? question?.metadata?.level ?? null,
+            qbCategory: question?.metadata?.QBCategory || question?.qbCategory || '',
+            title: question?.title || question?.name || questionId,
+            skipSolutionStub: true,
           };
 
           if (score === 100) {
@@ -1141,6 +1178,11 @@ const isCodeBlankOrEmpty = (codeStr) => {
             await saveSolution(uid, {
               questionId,
               questionTitle: question?.title || question?.name || questionId,
+              slug: question?.slug || '',
+              category: qMeta.category,
+              difficulty: qMeta.difficulty,
+              level: qMeta.level,
+              qbCategory: qMeta.qbCategory,
               language,
               code: currentCode,
               status: 'accepted',
@@ -1151,14 +1193,20 @@ const isCodeBlankOrEmpty = (codeStr) => {
             });
 
             // Auto-sync to GitHub if configured
-            const ghCfg = getGitHubConfig();
+            let ghCfg = getGitHubConfig();
+            if (!ghCfg.isConnected && uid) {
+              ghCfg = await fetchGitHubConfigFromFirestore(uid);
+              setGitHubConfigState(ghCfg);
+            }
             if (ghCfg.isConnected && ghCfg.autoSync) {
               setIsSyncingToGitHub(true);
               pushProblemSolution(question, currentCode, language, {
+                uid,
                 score: 100,
                 testsPassed: passedCount,
                 totalTests: testCases.length,
-              }).then((res) => {
+              }, ghCfg).then((res) => {
+                setGitHubConfigState(getGitHubConfig());
                 setGitHubSyncedUrl(res.commitUrl || res.fileUrl);
                 toast.success(
                   <div>
@@ -1174,7 +1222,8 @@ const isCodeBlankOrEmpty = (codeStr) => {
                   </div>
                 );
               }).catch((err) => {
-                console.warn('[PracticeSandbox] Background GitHub auto-sync note:', err);
+                console.warn('[PracticeSandbox] GitHub auto-sync failed:', err);
+                toast.error(`GitHub auto-sync failed: ${err?.message || 'Please check your GitHub token in Settings.'}`);
               }).finally(() => {
                 setIsSyncingToGitHub(false);
               });
@@ -1668,7 +1717,7 @@ const isCodeBlankOrEmpty = (codeStr) => {
               className="psb-reset-btn"
               onClick={handleManualGitHubSync}
               disabled={isSyncingToGitHub}
-              title={gitHubConfigState.isConnected ? `Synced to GitHub repo: ${gitHubConfigState.repo}` : 'Connect your GitHub repository'}
+              title={gitHubConfigState.isConnected ? `Sync solution to GitHub repo: ${gitHubConfigState.repo}` : 'Connect your GitHub repository'}
               style={{ display: 'flex', alignItems: 'center', gap: '6px', color: gitHubConfigState.isConnected ? '#10b981' : 'inherit' }}
             >
               {isSyncingToGitHub ? <div className="psb-spinner" /> : <FaGithub />} {gitHubConfigState.isConnected ? 'Sync to GitHub' : 'Connect GitHub'}

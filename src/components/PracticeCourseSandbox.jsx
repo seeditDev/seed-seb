@@ -170,18 +170,41 @@ const normalizeQuestion = (q) => {
     }));
   }
 
+  const resolvedCategory = q.metadata?.category || q.category || 'General';
+  const resolvedDifficulty = q.metadata?.difficulty || q.difficulty || 'Easy';
+  const resolvedLevel =
+    q.level !== undefined && q.level !== null && q.level !== ''
+      ? q.level
+      : (q.metadata?.level ?? (String(id).toLowerCase().startsWith('q0.') ? 1 : null));
+  const resolvedQbCategory = q.metadata?.QBCategory || q.qbCategory || q.QBCategory || '';
+
   return {
     ...q,
     id,
+    questionId: id,
     title,
+    slug: q.slug ?? '',
+    category: resolvedCategory,
+    difficulty: resolvedDifficulty,
+    level: resolvedLevel,
+    qbCategory: resolvedQbCategory,
+    tags: q.metadata?.tags || q.tags || [],
+    topicTags: q.metadata?.topicTags || q.topicTags || [],
+    companyTags: q.metadata?.companyTags || q.companyTags || [],
     description,
+    problemStatement: description,
+    inputFormat: q.content?.inputFormat || q.inputFormat || '',
+    outputFormat: q.content?.outputFormat || q.outputFormat || '',
     constraints,
+    notes: q.content?.notes || q.notes || [],
     boilerplates,
+    boilerPlates: boilerplates,
     sampleTestCases,
     sampleTests: sampleTestCases,
     hiddenTests: hidden,
     testCases: {
       ...q.testCases,
+      sample: sampleTestCases,
       hidden: hidden
     },
     content: q.content ? {
@@ -931,9 +954,12 @@ const isCodeBlankOrEmpty = (codeStr) => {
       if (uid) {
         try {
           const pMeta = {
-            difficulty: question?.difficulty || 'Easy',
-            category: question?.category ?? '',
-            title: question?.title || question?.name || questionId
+            difficulty: question?.metadata?.difficulty || question?.difficulty || 'Easy',
+            category: question?.metadata?.category || question?.category || '',
+            level: question?.level ?? question?.metadata?.level ?? null,
+            qbCategory: question?.metadata?.QBCategory || question?.qbCategory || '',
+            title: question?.title || question?.name || questionId,
+            skipSolutionStub: true,
           };
 
           if (score === 100) {
@@ -941,6 +967,11 @@ const isCodeBlankOrEmpty = (codeStr) => {
               await saveSolution(uid, {
                 questionId,
                 questionTitle: question?.title || question?.name || questionId,
+                slug: question?.slug || '',
+                category: pMeta.category,
+                difficulty: pMeta.difficulty,
+                level: pMeta.level,
+                qbCategory: pMeta.qbCategory,
                 language,
                 code: currentCode,
                 status: 'accepted',
@@ -957,23 +988,40 @@ const isCodeBlankOrEmpty = (codeStr) => {
             toast.success(` Problem Solved! 100% test cases passed.`);
 
             // Trigger GitHub Portfolio Sync if connected and auto-sync is enabled
-            if (githubConfig.isConnected && githubConfig.autoSync) {
+            let activeGhCfg = getGitHubConfig();
+            if (!activeGhCfg.isConnected && uid) {
+              activeGhCfg = await fetchGitHubConfigFromFirestore(uid);
+              setGithubConfig(activeGhCfg);
+            }
+            if (activeGhCfg.isConnected && activeGhCfg.autoSync) {
               syncSolvedProblemToGitHub(uid, {
+                ...(question || {}),
                 questionId,
                 title: question?.title || question?.name || questionId,
-                difficulty: question?.difficulty || 'Easy',
-                category: question?.category || 'Course Coding Practice',
+                difficulty: pMeta.difficulty,
+                category: pMeta.category || 'Course Coding Practice',
+                level: pMeta.level,
+                qbCategory: pMeta.qbCategory,
                 language,
                 code: currentCode,
-                testCases,
+                testsPassed: passedCount,
+                totalTests: testCases.length,
+                testCases: question?.testCases || testCases,
                 isPractice: true,
+                courseId,
                 description: question?.description || (question?.content?.problemStatement ?? '')
               }).then((syncRes) => {
                 if (syncRes?.success) {
+                  setGithubConfig(getGitHubConfig());
                   setGithubSyncResult(syncRes);
-                  toast.success(`⚡ Solution synced to GitHub (${githubConfig.repo})!`);
+                  toast.success(`⚡ Solution synced to GitHub (${activeGhCfg.repo})!`);
+                } else if (syncRes?.error || syncRes?.message) {
+                  toast.error(`GitHub sync failed: ${syncRes.error || syncRes.message}`);
                 }
-              }).catch((err) => console.warn('[GitHubSync] Course problem sync error:', err));
+              }).catch((err) => {
+                console.warn('[GitHubSync] Course problem sync error:', err);
+                toast.error(`GitHub sync failed: ${err?.message || 'Check GitHub Settings.'}`);
+              });
             }
           } else {
             try {
@@ -1788,7 +1836,9 @@ const isCodeBlankOrEmpty = (codeStr) => {
       {/* GitHub Sync Modal */}
       {showGitHubModal && (
         <GitHubSyncModal
+          isOpen={showGitHubModal}
           user={user}
+          onSyncCompleted={() => setGithubConfig(getGitHubConfig())}
           onClose={() => {
             setShowGitHubModal(false);
             setGithubConfig(getGitHubConfig());

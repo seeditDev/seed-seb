@@ -423,11 +423,18 @@ export const markQuestionSolved = async (uid, questionId, language, score, attem
 
   const wasAlreadySolved = existing && existing.status === 'SOLVED' && existing.xpAwarded;
 
+  const resolvedLevel =
+    meta.level !== undefined && meta.level !== null && meta.level !== ''
+      ? meta.level
+      : (existing?.level ?? (strQId.toLowerCase().startsWith('q0.') ? 1 : null));
+
   const detail = {
     status: 'SOLVED',
     language: language || existing?.language || 'cpp',
-    difficulty: meta.difficulty || existing?.difficulty || (strQId.startsWith('Q0.') ? 'Easy' : 'Easy'),
-    category: meta.category || (existing?.category  ?? ''),
+    difficulty: meta.difficulty || existing?.difficulty || (strQId.startsWith('Q0.') ? 'Beginner' : 'Easy'),
+    category: meta.category || (existing?.category ?? ''),
+    level: resolvedLevel,
+    qbCategory: meta.qbCategory || existing?.qbCategory || '',
     title: meta.title || meta.name || existing?.title || strQId,
     attempts: (existing?.attempts || 0) + numAttempts,
     bestScore: Math.max(typeof score === 'number' ? score : 100, existing?.bestScore || 0),
@@ -551,7 +558,7 @@ export const markQuestionSolved = async (uid, questionId, language, score, attem
       // Synchronize streak, lastActiveDate, problemsSolvedCount, and stats to users/{uid}
       updateDoc(doc(db, 'users', uid), userUpdatePayload).catch(err => console.warn('[CodingProgressService] users update skipped:', err.message));
 
-      if (isQB) {
+      if (isQB && !meta.skipSolutionStub) {
         // Also record to userSolutions/{uid}/allSubmissions for cross-app parity
         try {
           import('./userSolutionsService').then(({ saveSolution }) => {
@@ -559,6 +566,10 @@ export const markQuestionSolved = async (uid, questionId, language, score, attem
               questionId: strQId,
               questionTitle: detail.title || strQId,
               language: detail.language || 'c',
+              category: detail.category || '',
+              difficulty: detail.difficulty || '',
+              level: detail.level ?? null,
+              qbCategory: detail.qbCategory || '',
               status: 'accepted',
               testsPassed: 1,
               testsTotal: 1,
@@ -567,6 +578,9 @@ export const markQuestionSolved = async (uid, questionId, language, score, attem
             }).catch(() => {});
           }).catch(() => {});
         } catch (_) {}
+      }
+
+      if (isQB) {
 
         // Synchronize public profile at publicProfiles/{username}
         try {

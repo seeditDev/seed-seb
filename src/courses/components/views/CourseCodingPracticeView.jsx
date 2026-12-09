@@ -16,6 +16,7 @@ import {
   isTestCasePassed 
 } from '../../../utils/testCaseUtils';
 import { syncPracticeProblemToQuestionBank } from '../../services/learningEngineService';
+import { saveSolution } from '../../../services/userSolutionsService';
 import { useSystemTheme } from '../../services/courseThemeHelper';
 import GitHubSyncModal from '../../../components/common/GitHubSyncModal';
 import {
@@ -298,14 +299,22 @@ const CourseCodingPracticeView = ({
           const fullObj = {
             ...qbData,
             id: qbData.questionId || qId,
+            questionId: qbData.questionId || qId,
             problemId: qbData.questionId || qId,
+            slug: qbData.slug || activeQMeta.slug || '',
             title: qbData.title || activeQMeta.title,
-            difficulty: qbData.metadata?.difficulty || activeQMeta.difficulty || 'Medium',
-            tags: qbData.metadata?.tags || [],
+            category: qbData.metadata?.category || qbData.category || activeQMeta.category || '',
+            difficulty: qbData.metadata?.difficulty || qbData.difficulty || activeQMeta.difficulty || 'Medium',
+            level: qbData.level ?? qbData.metadata?.level ?? activeQMeta.level ?? null,
+            qbCategory: qbData.metadata?.QBCategory || qbData.qbCategory || '',
+            tags: qbData.metadata?.tags || qbData.tags || [],
+            topicTags: qbData.metadata?.topicTags || qbData.topicTags || [],
+            companyTags: qbData.metadata?.companyTags || qbData.companyTags || [],
             problemStatement: qbData.content?.problemStatement || qbData.description || activeQMeta.description || '',
             constraints: qbData.content?.constraints || qbData.constraints || [],
-            inputFormat: qbData.content?.inputFormat || '',
-            outputFormat: qbData.content?.outputFormat || '',
+            inputFormat: qbData.content?.inputFormat || qbData.inputFormat || '',
+            outputFormat: qbData.content?.outputFormat || qbData.outputFormat || '',
+            notes: qbData.content?.notes || qbData.notes || [],
             sampleTestCases: sampleCases.length > 0 ? sampleCases : [{ id: 1, input: '', expected: '' }],
             hiddenTestCases: hiddenCases,
             solution: qbData.solution || null
@@ -543,28 +552,75 @@ const CourseCodingPracticeView = ({
         // 2. Notify parent with the exact unique ID for this question
         onProblemSolved?.(solvedId, [solvedId]);
 
-        // 3. One-way sync to global Question Bank & Practice Bank
+        // 3. One-way sync to global Question Bank & Practice Bank + save source code for GitHub Batch Sync
+        const syncQId = (canonicalSeedId && String(canonicalSeedId).startsWith('Q')) ? canonicalSeedId : solvedId;
+        const resolvedCat =
+          loadedQuestion?.metadata?.category ||
+          loadedQuestion?.category ||
+          topic?.name ||
+          topic?.title ||
+          'Course Coding Practice';
+        const resolvedDiff = loadedQuestion?.metadata?.difficulty || loadedQuestion?.difficulty || activeQMeta?.difficulty || 'Medium';
+        const resolvedLevel = loadedQuestion?.level ?? loadedQuestion?.metadata?.level ?? activeQMeta?.level ?? null;
+        const resolvedQbCat = loadedQuestion?.metadata?.QBCategory || loadedQuestion?.qbCategory || '';
+
+        if (user?.uid) {
+          saveSolution(user.uid, {
+            questionId: syncQId,
+            questionTitle: loadedQuestion?.title || activeQMeta?.title || syncQId,
+            slug: loadedQuestion?.slug || activeQMeta?.slug || '',
+            category: resolvedCat,
+            difficulty: resolvedDiff,
+            level: resolvedLevel,
+            qbCategory: resolvedQbCat,
+            language: selectedLang,
+            code: currentCode,
+            status: 'accepted',
+            testsPassed: passedCount,
+            testsTotal: totalCount,
+            executionTimeMs: 0,
+            isPractice: true,
+          }).catch(() => {});
+        }
+
         if (canonicalSeedId && String(canonicalSeedId).startsWith('Q')) {
           syncPracticeProblemToQuestionBank(user?.uid, canonicalSeedId, selectedLang, 100);
         }
 
         // 3b. One-way sync to personal GitHub repository
-        if (githubConfig.isConnected && githubConfig.autoSync) {
+        let activeGhCfg = getGitHubConfig();
+        if (!activeGhCfg.isConnected && user?.uid) {
+          activeGhCfg = await fetchGitHubConfigFromFirestore(user.uid);
+          setGithubConfig(activeGhCfg);
+        }
+        if (activeGhCfg.isConnected && activeGhCfg.autoSync) {
           syncSolvedProblemToGitHub(user?.uid, {
-            questionId: solvedId,
-            title: loadedQuestion?.title || activeQMeta?.title || solvedId,
-            difficulty: loadedQuestion?.difficulty || activeQMeta?.difficulty || 'Medium',
-            category: topic?.name || topic?.title || 'Course Coding Practice',
+            ...(loadedQuestion || {}),
+            questionId: syncQId,
+            title: loadedQuestion?.title || activeQMeta?.title || syncQId,
+            difficulty: resolvedDiff,
+            category: resolvedCat,
+            level: resolvedLevel,
+            qbCategory: resolvedQbCat,
+            track: resolvedLevel === null ? 'course' : undefined,
             language: selectedLang,
             code: currentCode,
-            testCases: hiddenCases,
+            testsPassed: passedCount,
+            totalTests: totalCount,
+            testCases: loadedQuestion?.testCases || hiddenCases,
             isPractice: true,
             description: loadedQuestion?.description || loadedQuestion?.problemStatement || ''
           }).then((res) => {
             if (res?.success) {
-              toast.success(`⚡ Solution synced to GitHub (${githubConfig.repo})!`);
+              setGithubConfig(getGitHubConfig());
+              toast.success(`⚡ Solution synced to GitHub (${activeGhCfg.repo})!`);
+            } else if (res?.error || res?.message) {
+              toast.error(`GitHub sync failed: ${res.error || res.message}`);
             }
-          }).catch((err) => console.warn('[GitHubSync] Course problem sync error:', err));
+          }).catch((err) => {
+            console.warn('[GitHubSync] Course problem sync error:', err);
+            toast.error(`GitHub sync failed: ${err?.message || 'Check GitHub Settings.'}`);
+          });
         }
 
         // 4. Check if all problems in topic are now solved
@@ -1169,7 +1225,9 @@ const CourseCodingPracticeView = ({
       {/* GitHub Sync Modal */}
       {showGitHubModal && (
         <GitHubSyncModal
+          isOpen={showGitHubModal}
           user={user}
+          onSyncCompleted={() => setGithubConfig(getGitHubConfig())}
           onClose={() => {
             setShowGitHubModal(false);
             setGithubConfig(getGitHubConfig());

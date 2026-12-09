@@ -24,6 +24,7 @@ import {
   verifyGitHubToken,
   getOrCreateRepo,
   batchSyncAllSolved,
+  sanitizeRepoName,
   DEFAULT_REPO_NAME
 } from '../../services/githubSyncService';
 import '../../styles/GitHubSyncModal.css';
@@ -54,19 +55,34 @@ export default function GitHubSyncModal({ isOpen, onClose, user, onSyncCompleted
     try {
       const cloudCfg = await fetchGitHubConfigFromFirestore(uid);
       if (cloudCfg && cloudCfg.isConnected) {
-        setConfig(cloudCfg);
-        setTokenInput(cloudCfg.token || '');
-        setRepoInput(cloudCfg.repo || DEFAULT_REPO_NAME);
-        setIsPrivateInput(cloudCfg.isPrivate || false);
-        setAutoSyncInput(cloudCfg.autoSync);
-        toast.success(`GitHub connected as @${cloudCfg.username} from your website profile!`);
+        // Verify stored token still works and has repo write access before marking connected
+        const profile = await verifyGitHubToken(cloudCfg.token);
+        const cleanRepo = sanitizeRepoName(cloudCfg.repo || DEFAULT_REPO_NAME);
+        await getOrCreateRepo(cloudCfg.token, profile.username, cleanRepo, cloudCfg.isPrivate);
+
+        const verifiedConfig = {
+          ...cloudCfg,
+          username: profile.username,
+          name: profile.name || cloudCfg.name || profile.username,
+          email: profile.email || cloudCfg.email || '',
+          avatar: profile.avatarUrl || cloudCfg.avatar || '',
+          repo: cleanRepo,
+        };
+        await saveGitHubConfigToFirestore(uid, verifiedConfig);
+
+        setConfig(verifiedConfig);
+        setTokenInput(verifiedConfig.token || '');
+        setRepoInput(verifiedConfig.repo || DEFAULT_REPO_NAME);
+        setIsPrivateInput(verifiedConfig.isPrivate || false);
+        setAutoSyncInput(verifiedConfig.autoSync);
+        toast.success(`Verified GitHub connection as @${profile.username} (${cleanRepo})!`);
         if (onSyncCompleted) onSyncCompleted();
       } else {
         toast.info('No connected GitHub account found in your profile. Please connect your GitHub account under Website → Profile → GitHub Sync first, then click "Sync Here".');
       }
     } catch (err) {
       console.error('[GitHubSyncModal] Cloud sync error:', err);
-      toast.error(err.message || 'Failed to sync GitHub configuration from profile.');
+      toast.error(err.message || 'Saved GitHub token could not be verified. Please reconnect or update your PAT on the website.');
     } finally {
       setIsSyncingFromCloud(false);
     }
@@ -136,12 +152,13 @@ export default function GitHubSyncModal({ isOpen, onClose, user, onSyncCompleted
     const uid = user?.uid;
     setIsVerifying(true);
     try {
-      // Verify token with GitHub
+      // Verify token & repo scope with GitHub
       const profile = await verifyGitHubToken(tokenInput);
 
-      // Ensure repository is available
-      const cleanRepo = repoInput.trim() || DEFAULT_REPO_NAME;
+      // Ensure repository is available & writable
+      const cleanRepo = sanitizeRepoName(repoInput);
       const repoResult = await getOrCreateRepo(tokenInput, profile.username, cleanRepo, isPrivateInput);
+      const resolvedRepo = repoResult.repoName || cleanRepo;
 
       const newConfig = {
         token: tokenInput.trim(),
@@ -149,19 +166,20 @@ export default function GitHubSyncModal({ isOpen, onClose, user, onSyncCompleted
         name: profile.name,
         email: profile.email,
         avatar: profile.avatarUrl,
-        repo: cleanRepo,
+        repo: resolvedRepo,
         isPrivate: isPrivateInput,
         autoSync: autoSyncInput,
         authMethod: 'pat',
       };
 
       await saveGitHubConfigToFirestore(uid, newConfig);
-      setConfig(newConfig);
+      setConfig({ ...newConfig, isConnected: true });
+      setRepoInput(resolvedRepo);
 
       toast.success(
         repoResult.isNew
-          ? `Created and linked GitHub repository: ${cleanRepo}`
-          : `Connected to GitHub as @${profile.username}!`
+          ? `Created and linked GitHub repository: ${resolvedRepo}`
+          : `Verified & connected to GitHub as @${profile.username}!`
       );
 
       if (onSyncCompleted) onSyncCompleted();
@@ -175,16 +193,19 @@ export default function GitHubSyncModal({ isOpen, onClose, user, onSyncCompleted
 
   const handleSaveSettings = async () => {
     const uid = user?.uid;
+    const cleanRepo = sanitizeRepoName(repoInput);
     const updated = {
       ...config,
-      repo: repoInput.trim() || DEFAULT_REPO_NAME,
+      repo: cleanRepo,
       autoSync: autoSyncInput,
       isPrivate: isPrivateInput,
       token: tokenInput.trim() || config.token,
     };
     await saveGitHubConfigToFirestore(uid, updated);
     setConfig(updated);
+    setRepoInput(cleanRepo);
     toast.success('GitHub sync settings saved.');
+    if (onSyncCompleted) onSyncCompleted();
     onClose();
   };
 
@@ -212,7 +233,17 @@ export default function GitHubSyncModal({ isOpen, onClose, user, onSyncCompleted
         setBatchProgress(prog);
       });
 
-      toast.success(`Successfully synced ${res.synced} problem${res.synced !== 1 ? 's' : ''} to GitHub!`);
+      if (res.total === 0) {
+        toast.info(res.message || 'No accepted coding solutions with saved code found to sync yet.');
+      } else if (res.errors > 0 && res.synced === 0) {
+        const reason = res.failedItems?.[0]?.error || res.message || 'GitHub rejected the commits.';
+        toast.error(`GitHub sync failed for all ${res.total} problem${res.total !== 1 ? 's' : ''}: ${reason}`);
+      } else if (res.errors > 0) {
+        toast.warning(`Synced ${res.synced} of ${res.total} problems to GitHub (${res.errors} failed: ${res.failedItems?.[0]?.error || 'API error'}).`);
+      } else {
+        setConfig(getGitHubConfig());
+        toast.success(`Successfully synced ${res.synced} problem${res.synced !== 1 ? 's' : ''} to GitHub!`);
+      }
       if (onSyncCompleted) onSyncCompleted();
     } catch (err) {
       console.error('[GitHubSyncModal] Batch sync error:', err);
@@ -289,7 +320,7 @@ export default function GitHubSyncModal({ isOpen, onClose, user, onSyncCompleted
                   />
                 </div>
                 <div className="ghm-input-hint">
-                  Solutions are committed to <code>Problems/&lt;Category&gt;/&lt;QId-Title&gt;/</code> in this repo.
+                  Solutions are committed under <code>Problems/&lt;Level-or-Track&gt;/&lt;Category&gt;/&lt;QId-Title&gt;/</code> in this repo.
                 </div>
               </div>
 
