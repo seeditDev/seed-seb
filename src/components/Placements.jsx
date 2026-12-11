@@ -102,7 +102,9 @@ const Placements = ({ user }) => {
           if (tList.length === 0) {
             tList.push(
               { id: 'SEEDIT', name: 'SEED Innovating Technologies and Educational Services (SEED-IT)' },
-              { id: 'KITE', name: 'KGiSL Institute of Technology (KITE)' }
+              { id: 'KITE', name: 'KGiSL Institute of Technology (KITE)' },
+              { id: 'TN000125', name: 'AVS Engineering College' },
+              { id: 'TN000126', name: 'CSI College of Engineering, Ooty' }
             );
           }
           if (mounted) setTenants(tList);

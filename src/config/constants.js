@@ -50,7 +50,12 @@ export const ACADEMIC_YEARS = {
 // ────────────────────────────────────────────────────────────────────────────
 export const COLLEGES = {
     'SEEDIT': 'SEED Innovating Technologies and Educational Services (SEED-IT)',
-    'KITE': 'KGiSL Institute of Technology (KITE)'
+    'KITE': 'KGiSL Institute of Technology (KITE)',
+  'TN000084': 'KGiSL Institute of Technology (KITE)',
+  'TS000012': 'Malla Reddy College of Engineering for Women (MRCEW)',
+  'AP000012': 'GATES Institute of Technology',
+  'TN000125': 'AVS Engineering College',
+  'TN000126': 'CSI College of Engineering, Ooty'
 };
 
 // ────────────────────────────────────────────────────────────────────────────
