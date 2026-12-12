@@ -72,6 +72,10 @@ export default {
         response.status === 200
       ) {
         const newHeaders = new Headers(response.headers);
+        if (url.pathname.startsWith("/seed-contents/")) {
+          newHeaders.set("Access-Control-Allow-Origin", "*");
+          newHeaders.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
+        }
         newHeaders.set(
           "Cache-Control",
           "public, max-age=604800, s-maxage=2592000, stale-while-revalidate=86400",
