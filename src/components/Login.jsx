@@ -50,6 +50,9 @@ const Login = () => {
     if (reason === "simultaneous_login") {
       setError("Simultaneous login detected: Your account was signed in on another machine or browser. For exam security, your previous session was terminated.");
       sessionStorage.removeItem("session_terminated_reason");
+    } else if (reason === "account_disabled") {
+      setError("Your account has been disabled by an administrator. Please contact your institution or support.");
+      sessionStorage.removeItem("session_terminated_reason");
     }
   }, [navigate]);
 
@@ -116,7 +119,9 @@ const Login = () => {
       }, 1200);
     } catch (err) {
       const code = err?.code ?? "";
-      if (code.includes("user-not-found") || code.includes("wrong-password") || code.includes("invalid-credential")) {
+      if (code === "auth/user-disabled" || code.includes("user-disabled")) {
+        setError(err?.message || "Your account has been disabled by an administrator.");
+      } else if (code.includes("user-not-found") || code.includes("wrong-password") || code.includes("invalid-credential")) {
         setError("Invalid email or password. Please try again.");
       } else if (code.includes("too-many-requests")) {
         setError("Too many failed attempts. Please wait a few minutes before trying again.");

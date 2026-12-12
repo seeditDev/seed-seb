@@ -73,8 +73,27 @@ function buildAuthData(firebaseUser, profile = {}, tenantDetails = null) {
         streak: typeof profile.streak === 'number' ? profile.streak : 0,
         lastStreakDate: profile.lastStreakDate ?? null,
         photoURL: firebaseUser.photoURL ?? profile.photoURL ?? '',
+        disabled: Boolean(profile.disabled) || profile.active === false,
+        active: !(Boolean(profile.disabled) || profile.active === false),
         isAuthenticated: true,
     };
+}
+
+/** Reject sign-in immediately when an administrator has disabled the user profile. */
+async function ensureAccountEnabled(profile) {
+    if (profile?.disabled === true || profile?.active === false) {
+        sessionStorage.removeItem('is_logging_in');
+        localStorage.removeItem('active_session_id');
+        sessionStorage.removeItem('active_session_id');
+        await signOut(auth).catch(() => {});
+        const disabledErr = new Error(
+            profile?.disabledReason
+                ? `Your account has been disabled by an administrator (${profile.disabledReason}). Please contact support.`
+                : "Your account has been disabled by an administrator. Please contact your institution or support."
+        );
+        disabledErr.code = "auth/user-disabled";
+        throw disabledErr;
+    }
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -105,6 +124,8 @@ class DataService {
             if (!profile && firebaseUser.email) {
                 profile = await DataService.getUserProfileByEmail(firebaseUser.email.toLowerCase());
             }
+
+            await ensureAccountEnabled(profile);
 
             // 4. Verify Tenant Status & Subscription Validity
             let tenantDetails = null;
@@ -207,7 +228,7 @@ class DataService {
         } catch (error) {
             sessionStorage.removeItem('is_logging_in');
             console.error('[DataService] validateCredentials error:', error?.code || error);
-            if (error?.code === "tenant-subscription-expired" || error?.message?.includes("placement department")) {
+            if (error?.code === "auth/user-disabled" || error?.code === "tenant-subscription-expired" || error?.message?.includes("placement department")) {
                 throw error;
             }
             return null;
@@ -316,6 +337,7 @@ class DataService {
                 }, { merge: true }).catch(() => {});
                 await setDoc(doc(db, COLLECTIONS.USERS, firebaseUser.uid), profile);
             } else {
+                await ensureAccountEnabled(profile);
                 await setDoc(doc(db, "userSessions", firebaseUser.uid), {
                     activeSessionId: sessionId,
                     lastLoginAt: serverTimestamp()

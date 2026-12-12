@@ -428,6 +428,19 @@ export default function AppShell({ children }) {
             }
           }
 
+          if (!isLoggingIn && remoteData?.accountDisabled === true) {
+            console.warn("[SessionGuard] Account disabled by administrator. Terminating current session.");
+            try { desktopBridge.clearStudentSession(); } catch (_) { }
+            try { TrackingService.stopTracking(); } catch (_) { }
+            clearAllStudentLocalData();
+            auth.signOut().catch(() => { });
+            if (!isLoginPage) {
+              sessionStorage.setItem("session_terminated_reason", "account_disabled");
+              window.location.href = "/login?reason=account_disabled";
+            }
+            return;
+          }
+
           if (isLoggingIn || isLoginPage) {
             return;
           }
